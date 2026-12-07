@@ -29,6 +29,38 @@ sets of frames, then let them continue. Only the atc session may change `package
   [07 Fivefold — gomoku](07-gomoku.md) (5286) · [08 Double Cross — dab](08-dab.md) (5287) ·
   [09 Homeward — backgammon](09-backgammon.md) (5288). Each stops at its hero frames.
 - Wave 3 (cards and dice): cribbage, canfield, fish, mille, pig, monop.
+  - **Ready:** [10 Thirteen Down — canfield](10-canfield.md) (port 5289, owns `packages/kit/cards`) ·
+    [11 Before the Tide — hangman](11-hangman.md) (port 5290). Both follow `wave2-shared.md` with their
+    own overrides, run in parallel, and stop at hero frames.
+- **12, 13 and 14 are READY** (designs approved 2026-10-11; 13 is "Number Sprint" with two
+  player-selectable themes, Sprint and Atom; 14 adds flag semaphore as a sixth machine by owner request).
+- Wave 4 (words and numbers), three parallel sessions, all Opus 5.5 `xhigh`, each stops at hero
+  frames, follow `wave2-shared.md` with their own overrides (no kit changes):
+  [12 Chain Letter — letters](12-letters.md) (5291) · [13 Number Sprint — arithmetic, factor, primes,
+  number](13-arithmetic.md) (5292) · [14 Dits & Daws — caesar, morse, bcd, ppt, banner](14-signal.md)
+  (5293).
+- **15 READY:** [15 Deeds & Dice — monop](15-monop.md) (port 5294; Opus 5.5 `xhigh`; 3D tilt-shift
+  miniature with three boards — Harbour City, Ring Colony, Pop-up 1904; AI rivals with Markov
+  valuation and negotiation; two owner checkpoints: hero frames, then a vertical slice).
+- **16 READY:** [16 Gone Fishing — fish](16-fish.md) (port 5295; Opus 5.5 `xhigh`; uses
+  `packages/kit/cards` unchanged; design approved 2026-10-12).
+- **17 READY:** [17 Detour — mille](17-mille.md) (port 5296; Opus 5.5 `xhigh`; own 101-card deck;
+  design approved 2026-10-12).
+- **18 READY:** [18 Fifteen-Two — cribbage](18-cribbage.md) (port 5297; Opus 5.5 `xhigh`; uses
+  `packages/kit/cards` unchanged; design approved 2026-10-15).
+- 16, 17 and 18 can run as three parallel sessions.
+- **19 and 20 READY (2026-12-05), run in parallel:** [19 Oinkway — pig](19-pig.md) (port 5298; Pig
+  Latin game plus the folk dice game Pig, switchable in Settings — the old "dice" placeholder was a
+  mistake: BSD `pig` is a Pig Latin filter) · [20 Either Way — quiz](20-quiz.md) (port 5299; our own
+  question banks). Both follow the new **Crew and efficiency** rules in `CLAUDE.md`.
+- **21-preview READY (2026-12-07):** [21-preview Colossal Cave paper pop-up style
+  preview — adventure](21-adventure-preview.md) (port 5300; Fable 5.2 high or Opus 5.5 `xhigh`; four
+  scenes only, stops for the owner). The full `21-adventure.md` follows after the owner reviews it.
+- **23-preview READY (2026-12-07):** [23-preview Phantasia living-painting style
+  preview — phantasia](23-phantasia-preview.md) (port 5302; Fable 5.2 high or Opus 5.5 `xhigh`; three
+  ring scenes, walk, one fight, ring travel; stops for the owner). Run after 21-preview, not alongside
+  it (both change `pnpm-lock.yaml`). The full `23-phantasia.md` follows after the design talk.
+- Note: `16-robots-classic.md` shares number 16 with `16-fish.md`; both are valid, different prompts.
 - Modification prompts for the adopted battlestar, trek and robots (owner will describe the changes).
 - Consolidation + QA once most games exist.
 

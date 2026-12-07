@@ -41,8 +41,33 @@ AGENTS.md wins. Where this file and a prompt disagree, this file wins — report
 10. **Light and dark appearance everywhere**, both designed, never one derived by inverting the other.
 11. **No gambling mechanics; all-ages content.** Points and chips are scores only; no purchases, no
     loot boxes. Progression is honest: no loss-framed streaks, no guilt copy, no timers designed to
-    pull players back.
+    pull players back. Owner-approved exception: Thirteen Down (`canfield`) offers an optional
+    **Bank** scoring mode with fictional play money (never bought, sold or exchanged; points default).
+    Owner-approved exception: Deeds & Dice (`monop`) uses fictional in-game money as its core
+    mechanic (rent, prices, debt) — never bought, sold or exchanged, no real-money wording.
 12. **Navigation standard:** "Game menu" and "Back to the Hall" everywhere, same pause and results
     order in every game (see the builder skill).
 13. **Games never import from each other.** Shared code goes through `packages/kit` (native games) or
     `packages/bridge` (hosted games), owned by one named session per wave.
+
+## Crew and efficiency (owner rules, added 2026-12-05)
+- **Opus 5.5 is the director, architect and art lead, not the whole crew.** Hand work to the cheapest
+  agent that can do it well: Haiku subagents for mechanical edits, data entry and doc updates; Sonnet
+  subagents for routine engine code and tests; Agy (Gemini Flash for logic, gameplay and tests; Argon
+  only for genuinely hard problems) and OpenCode DeepSeek (v4.1 Flash for bulk, v4 Pro for harder
+  logic) when available. Opus keeps design decisions, the art itself and the final review. Inside Agy
+  and OpenCode pick the fitting model/agent per task. Do not re-check work another agent already
+  verified.
+- **Laptop safety:** at most 8 worker threads and one heavy job (build, e2e, render) at a time; no
+  massively parallel test runs.
+- **Testing:** run the tests for what you changed, the full suite once at the end; don't re-run
+  unchanged suites; prove fundamentals once rather than every variant (day/night, every level).
+- **Browser and screenshots:** open the browser only when a visual check is truly needed; take only the
+  screenshots required (no series, no videos unless a prompt asks). All review images for the owner go
+  to one central folder: `docs/review/<YYYY-MM-DD>-<game-id>/`, shown in real context (full game
+  screen), never isolated props.
+- **Visual quality:** no lazy shapes standing in for real objects; every prop gets real detail.
+- **AI opponents** have human-like, limited memory and judgement that varies by personality — never
+  perfect recall.
+- **Token log:** at the end of each task, add a row to `docs/TOKEN-LOG.md` (date, prompt, stage, agents
+  used, approximate tokens or cost per agent) so the owner can pace work.
