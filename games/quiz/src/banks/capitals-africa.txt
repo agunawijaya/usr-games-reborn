@@ -1,0 +1,91 @@
+# Capitals of Africa. Region: UN M49 Africa (Northern, Eastern, Middle, Southern and Western Africa),
+# all 54 UN member states, plus the dependent territories M49 lists in Africa with a capital.
+# Disputed and excluded: Western Sahara.
+# Capitals: CIA World Factbook "Capital" field, checked 2026-12-05 for the moving capitals.
+@id capitals-africa
+@title Capitals of Africa
+@shelf Capitals
+@categories Country : Capital : Flag
+@kind Flag flag
+@pair Country > Capital
+@asof 2026-12-05
+@quip Fifty-four countries, fifty-four capitals. You will get there before I rust.
+@quip Not quite. Write it on your hand for next time. Not on mine; I am a screen.
+@quip A continent that big deserves a second look. Have one on me.
+
+# Benin: Porto-Novo is the constitutional capital; Cotonou hosts the government and most ministries.
+# Porto-Novo is the Factbook's primary name, so it comes first; Cotonou is accepted.
+Benin : Porto-Novo|Cotonou : bj   # wf iso
+# Botswana, Burkina Faso and the others in this list have one capital each.
+Botswana : Gaborone : bw   # wf iso
+Burkina Faso : Ouagadougou : bf   # wf iso
+# Burundi moved its political capital from Bujumbura to Gitega in 2019; Bujumbura is the largest city
+# and remains the economic capital, so it is not accepted here.
+Burundi : Gitega : bi   # wf iso
+Cabo Verde|Cape Verde : Praia : cv   # wf iso
+Cameroon : Yaoundé : cm   # wf iso
+Central African Republic|CAR : Bangui : cf   # wf iso
+Chad : N'Djamena : td   # wf iso
+Comoros : Moroni : km   # wf iso
+# Congo (Brazzaville): the everyday name is "Congo" or "Republic of the Congo". Longer names first.
+Republic of the Congo|Congo Republic|Congo-Brazzaville|Congo : Brazzaville : cg   # wf iso
+# DR Congo: the longer names first, so the matcher does not stop at "Congo".
+DR Congo|Democratic Republic of the Congo|DRC|Congo-Kinshasa : Kinshasa : cd   # wf iso
+# Côte d'Ivoire: Yamoussoukro is the official political capital; Abidjan is the seat of government
+# and the largest city, so it is accepted.
+Côte d'Ivoire|Ivory Coast : Yamoussoukro|Abidjan : ci   # wf iso
+Djibouti : Djibouti : dj   # wf iso
+Egypt : Cairo : eg   # wf iso
+# Equatorial Guinea: Malabo is the official capital; Ciudad de la Paz is a planned replacement
+# under construction and is not accepted as a current capital.
+Equatorial Guinea : Malabo : gq   # wf iso
+Eritrea : Asmara : er   # wf iso
+# Eswatini: Mbabane is the administrative capital; Lobamba is the royal and legislative capital.
+# Mbabane is the commonly cited answer, so it comes first.
+Eswatini|Swaziland : Mbabane|Lobamba : sz   # wf iso
+Ethiopia : Addis Ababa : et   # wf iso
+Gabon : Libreville : ga   # wf iso
+Gambia|The Gambia : Banjul : gm   # wf iso
+Ghana : Accra : gh   # wf iso
+Guinea : Conakry : gn   # wf iso
+Guinea-Bissau : Bissau : gw   # wf iso
+Kenya : Nairobi : ke   # wf iso
+Lesotho : Maseru : ls   # wf iso
+Liberia : Monrovia : lr   # wf iso
+Libya : Tripoli : ly   # wf iso
+Madagascar : Antananarivo : mg   # wf iso
+Malawi : Lilongwe : mw   # wf iso
+Mali : Bamako : ml   # wf iso
+Mauritania : Nouakchott : mr   # wf iso
+Mauritius : Port Louis : mu   # wf iso
+Morocco : Rabat : ma   # wf iso
+Mozambique : Maputo : mz   # wf iso
+Namibia : Windhoek : na   # wf iso
+Niger : Niamey : ne   # wf iso
+Nigeria : Abuja : ng   # wf iso
+Rwanda : Kigali : rw   # wf iso
+São Tomé and Príncipe : São Tomé : st   # wf iso
+Senegal : Dakar : sn   # wf iso
+Seychelles : Victoria : sc   # wf iso
+Sierra Leone : Freetown : sl   # wf iso
+Somalia : Mogadishu|Muqdisho : so   # wf iso
+# South Africa has three capitals: Pretoria (executive), Cape Town (legislative) and Bloemfontein
+# (judicial). Pretoria is the most commonly cited, so it comes first; the others are accepted.
+South Africa : Pretoria|Cape Town|Bloemfontein : za   # wf iso
+South Sudan : Juba : ss   # wf iso
+Sudan : Khartoum : sd   # wf iso
+# Tanzania: Dodoma is the official capital (since 1996); Dar es Salaam is the former capital and
+# largest city, so it is not accepted here.
+Tanzania : Dodoma : tz   # wf iso
+Togo : Lomé : tg   # wf iso
+Tunisia : Tunis : tn   # wf iso
+Uganda : Kampala : ug   # wf iso
+Zambia : Lusaka : zm   # wf iso
+Zimbabwe : Harare : zw   # wf iso
+Algeria : Algiers|Alger : dz   # wf iso
+Angola : Luanda : ao   # wf iso
+
+# Dependent territories and places with a capital or seat (M49 Africa). No flag: not sovereign states.
+Réunion : Saint-Denis : # wf m49
+Mayotte : Mamoudzou : # wf m49
+Saint Helena, Ascension and Tristan da Cunha : Jamestown : # wf m49

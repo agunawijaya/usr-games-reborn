@@ -1,0 +1,64 @@
+# Morse code, as fixed by ITU-R M.1677-1 (International Morse code), Annex 1.
+# Letters and figures are in section 1.1.1 and 1.1.2; punctuation and miscellaneous
+# signs in section 1.1.3. Prosigns such as "Understood" and "Wait" are left out because
+# they are procedure signals, not characters.
+@id morse
+@title Morse code
+@shelf Words
+@categories Character : Code
+@kind Code morse
+@pair Character > Code
+@asof 2026-12-05
+@quip Dot, dash, dot, and not quite.
+@quip Somewhere a telegraph operator just raised an eyebrow. Like this.
+@quip Listen with your eyes, then send it again.
+
+A : .-   # itu:1.1.1
+B : -...   # itu:1.1.1
+C : -.-.   # itu:1.1.1
+D : -..   # itu:1.1.1
+E : .   # itu:1.1.1
+F : ..-.   # itu:1.1.1
+G : --.   # itu:1.1.1
+H : ....   # itu:1.1.1
+I : ..   # itu:1.1.1
+J : .---   # itu:1.1.1
+K : -.-   # itu:1.1.1
+L : .-..   # itu:1.1.1
+M : --   # itu:1.1.1
+N : -.   # itu:1.1.1
+O : ---   # itu:1.1.1
+P : .--.   # itu:1.1.1
+Q : --.-   # itu:1.1.1
+R : .-.   # itu:1.1.1
+S : ...   # itu:1.1.1
+T : -   # itu:1.1.1
+U : ..-   # itu:1.1.1
+V : ...-   # itu:1.1.1
+W : .--   # itu:1.1.1
+X : -..-   # itu:1.1.1
+Y : -.--   # itu:1.1.1
+Z : --..   # itu:1.1.1
+1 : .----   # itu:1.1.2
+2 : ..---   # itu:1.1.2
+3 : ...--   # itu:1.1.2
+4 : ....-   # itu:1.1.2
+5 : .....   # itu:1.1.2
+6 : -....   # itu:1.1.2
+7 : --...   # itu:1.1.2
+8 : ---..   # itu:1.1.2
+9 : ----.   # itu:1.1.2
+0 : -----   # itu:1.1.2
+. : .-.-.-   # itu:1.1.3
+, : --..--   # itu:1.1.3
+\: : ---...   # itu:1.1.3
+? : ..--..   # itu:1.1.3
+' : .----.   # itu:1.1.3
+- : -....-   # itu:1.1.3
+/ : -..-.   # itu:1.1.3
+( : -.--.   # itu:1.1.3
+) : -.--.-   # itu:1.1.3
+" : .-..-.   # itu:1.1.3
+= : -...-   # itu:1.1.3
++ : .-.-.   # itu:1.1.3
+@ : .--.-.   # itu:1.1.3

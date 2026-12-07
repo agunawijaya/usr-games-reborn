@@ -1,0 +1,68 @@
+# Capitals of Oceania. Region: UN M49 Oceania (Australia and New Zealand, Melanesia, Micronesia and
+# Polynesia). The 14 UN member states in the region, the dependent territories and associated states M49
+# lists here with a capital or seat, and the six Australian states plus the Northern Territory and the
+# Australian Capital Territory (flag empty: they are not sovereign states). The total stays under 40
+# because M49 Oceania is small: it has 14 member states and only 12 territories with a capital; Tokelau
+# and Heard Island and McDonald Islands have no capital, so they are left out.
+# Capitals: CIA World Factbook "Capital" field unless a note says otherwise; state capitals from the
+# Australian Government and each state's own government site.
+@id capitals-oceania
+@title Capitals of Oceania
+@shelf Capitals
+@categories Country : Capital : Flag
+@kind Flag flag
+@pair Country > Capital
+@asof 2026-12-05
+@quip So many islands, so little time. Try a different island.
+@quip Lovely spot. Wrong spot.
+@quip Out here even the capitals are small. Easy to sail past.
+
+# Australia and New Zealand
+Australia|Commonwealth of Australia : Canberra : au   # wf iso
+New Zealand|Aotearoa : Wellington : nz   # wf iso
+
+# Melanesia
+Fiji Islands|Fiji : Suva : fj   # wf iso
+Papua New Guinea|PNG : Port Moresby : pg   # wf iso
+Solomon Islands|Solomons : Honiara : sb   # wf iso
+Vanuatu : Port Vila : vu   # wf iso
+
+# Micronesia
+# Kiribati: South Tarawa is the seat of government; Tarawa is the Factbook's short form.
+Kiribati : South Tarawa|Tarawa : ki   # wf iso
+Marshall Islands|Republic of the Marshall Islands : Majuro : mh   # wf iso
+Micronesia|Federated States of Micronesia : Palikir : fm   # wf iso
+# Nauru has no official capital; the government is in Yaren, the de facto capital, which is accepted.
+Nauru : Yaren : nr   # wf iso
+# Palau: the capital moved from Koror to Ngerulmud in 2006; Koror is not accepted.
+Palau|Belau : Ngerulmud : pw   # wf iso
+
+# Polynesia
+Samoa|Independent State of Samoa : Apia : ws   # wf iso
+Tonga|Kingdom of Tonga : Nuku'alofa : to   # wf iso
+Tuvalu : Funafuti : tv   # wf iso
+
+# Dependent territories and associated states (M49 Oceania). No flag: not sovereign states.
+# Cook Islands and Niue are self-governing in free association with New Zealand.
+American Samoa : Pago Pago : # wf m49
+Cook Islands : Avarua : # wf m49
+Niue : Alofi : # wf m49
+Pitcairn Islands|Pitcairn : Adamstown : # wf m49
+Guam : Hagåtña : # wf m49
+Northern Mariana Islands : Saipan : # wf m49
+French Polynesia : Papeete : # wf m49
+New Caledonia : Nouméa : # wf m49
+Wallis and Futuna : Mata-Utu : # wf m49
+Norfolk Island : Kingston : # wf m49
+Christmas Island : Flying Fish Cove : # wf m49
+Cocos (Keeling) Islands|Cocos Islands : West Island : # wf m49
+
+# Australian states and territories (the Country column holds the state or territory name).
+New South Wales : Sydney : # au-gov
+Victoria : Melbourne : # au-gov
+Queensland : Brisbane : # au-gov
+South Australia : Adelaide : # au-gov
+Western Australia : Perth : # au-gov
+Tasmania : Hobart : # au-gov
+Northern Territory : Darwin : # au-gov
+Australian Capital Territory : Canberra : # au-gov

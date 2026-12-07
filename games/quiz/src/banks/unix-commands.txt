@@ -1,0 +1,99 @@
+# Unix commands. Most rows are utilities from The Open Group Base Specifications Issue 8
+# (IEEE Std 1003.1-2024), cited per utility. The Issue 8 pages themselves were not reachable
+# from the build machine, so the ls, rm and ed rows were checked against the man7.org copy of
+# the same POSIX utility pages; the other rows are from the standard's utility list and are
+# not each re-read. A few universal non-POSIX commands are cited to man7.org manual pages.
+# The ed rows are commands of the line editor ed. Clues are our own wording and never contain
+# the command they describe.
+@id unix-commands
+@title Unix commands
+@shelf Computing
+@categories What it does : Command
+@kind What it does clue
+@kind Command command
+@pair What it does > Command
+@asof 2026-12-05
+@quip The shell would say: command not found. I say: nice try.
+@quip Read the manual page. Everyone says so, nobody does, it really helps.
+@quip Unix forgives nothing. Luckily, I am softer.
+@quip That one would have done something else entirely. Good thing this is only a quiz.
+
+list the files in a directory : ls   # posix:ls
+print files one after another : cat   # posix:cat
+copy a file to another name or place : cp   # posix:cp
+move or rename a file : mv   # posix:mv
+remove files : rm   # posix:rm
+make a new directory : mkdir   # posix:mkdir
+remove an empty directory : rmdir   # posix:rmdir
+print the current directory : pwd   # posix:pwd
+change the working directory : cd   # posix:cd
+change file permission bits : chmod   # posix:chmod
+change who owns a file : chown   # posix:chown
+print lines that match a pattern : grep   # posix:grep
+edit a stream of text with a script : sed   # posix:sed
+scan and process text by pattern and action : awk   # posix:awk
+put lines in order : sort   # posix:sort
+remove adjacent duplicate lines : uniq   # posix:uniq
+count lines, words and bytes : wc   # posix:wc
+print the first lines of input : head   # posix:head
+print the last lines of input : tail   # posix:tail
+print selected fields or columns : cut   # posix:cut
+translate or delete characters : tr   # posix:tr
+copy input to a file and to output : tee   # posix:tee
+search a directory tree for matching files : find   # posix:find
+build command arguments from input : xargs   # posix:xargs
+show how two files differ : diff   # posix:diff
+compare two files byte by byte : cmp   # posix:cmp
+compare two sorted files line by line : comm   # posix:comm
+merge lines of two files on a common field : join   # posix:join
+place corresponding lines side by side : paste   # posix:paste
+cut a file into pieces : split   # posix:split
+print or set the system clock : date   # posix:date
+print the arguments : echo   # posix:echo
+print text in a chosen format : printf   # posix:printf
+evaluate a condition, reporting through exit status : test   # posix:test
+compute arithmetic or string results : expr   # posix:expr
+a calculator with arbitrary precision : bc   # posix:bc
+run a program with a changed environment : env   # posix:env
+print user and group numbers : id   # posix:id
+print system name and release details : uname   # posix:uname
+list users currently logged in : who   # posix:who
+report the state of running processes : ps   # posix:ps
+send a signal to processes : kill   # posix:kill
+run a program at an adjusted priority : nice   # posix:nice
+run a command that ignores hangups : nohup   # posix:nohup
+pause for some seconds : sleep   # posix:sleep
+return a successful exit status : true   # posix:true
+return an unsuccessful exit status : false   # posix:false
+guess what kind of data a path holds : file   # posix:file
+set a file's times, creating it if missing : touch   # posix:touch
+make a hard or symbolic link : ln   # posix:ln
+strip the directory part from a path : basename   # posix:basename
+print a path without its last part : dirname   # posix:dirname
+report space used by files and folders : du   # posix:du
+report free space on file systems : df   # posix:df
+show file bytes in octal or other formats : od   # posix:od
+bundle files into one archive : tar   # man7:tar
+measure how long a command takes : time   # posix:time
+schedule commands to run repeatedly : crontab   # posix:crontab
+make a named pipe : mkfifo   # posix:mkfifo
+run commands once, at a time you choose : at   # posix:at
+list files in long format with details : ls -l   # posix:ls
+list all entries, including hidden ones : ls -a   # posix:ls
+remove a directory and everything in it : rm -r   # posix:rm
+print lines that do not match : grep -v   # posix:grep
+sort in reverse order : sort -r   # posix:sort
+prefix each line with its repeat count : uniq -c   # posix:uniq
+print lines in reverse order : tac   # man7:tac
+shuffle lines into random order : shuf   # man7:shuf
+run a command again and again, showing output : watch   # man7:watch
+In ed\: print the addressed lines : p   # posix:ed
+In ed\: print the addressed lines with numbers : n   # posix:ed
+In ed\: append text after the addressed line : a   # posix:ed
+In ed\: insert text before the addressed line : i   # posix:ed
+In ed\: replace the addressed lines with new text : c   # posix:ed
+In ed\: delete the addressed lines : d   # posix:ed
+In ed\: substitute text matching a pattern : s   # posix:ed
+In ed\: run commands on every matching line : g   # posix:ed
+In ed\: move the addressed lines after a line : m   # posix:ed
+In ed\: undo the most recent change : u   # posix:ed

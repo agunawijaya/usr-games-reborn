@@ -1,0 +1,64 @@
+# US states: exactly the 50 states. Abbreviations are the USPS two-letter codes (USPS Publication 28,
+# Appendix B). Capitals are the seats of state government, as the state governments and Britannica give
+# them. The District of Columbia is not a state and is not in this bank.
+@id us-states
+@title US states
+@shelf Capitals
+@categories State : Capital : Abbreviation
+@pair State > Capital
+@asof 2026-12-05
+@quip Fifty states. Forty-nine other chances.
+@quip A fine city. It just is not running the state.
+@quip The biggest city is rarely the capital. Lawmakers like it quiet.
+
+Alabama : Montgomery : AL   # us-gov usps
+Alaska : Juneau : AK   # us-gov usps
+Arizona : Phoenix : AZ   # us-gov usps
+Arkansas : Little Rock : AR   # us-gov usps
+California : Sacramento : CA   # us-gov usps
+Colorado : Denver : CO   # us-gov usps
+Connecticut : Hartford : CT   # us-gov usps
+Delaware : Dover : DE   # us-gov usps
+Florida : Tallahassee : FL   # us-gov usps
+Georgia : Atlanta : GA   # us-gov usps
+Hawaii : Honolulu : HI   # us-gov usps
+Idaho : Boise : ID   # us-gov usps
+Illinois : Springfield : IL   # us-gov usps
+Indiana : Indianapolis : IN   # us-gov usps
+Iowa : Des Moines : IA   # us-gov usps
+Kansas : Topeka : KS   # us-gov usps
+Kentucky : Frankfort : KY   # us-gov usps
+Louisiana : Baton Rouge : LA   # us-gov usps
+Maine : Augusta : ME   # us-gov usps
+Maryland : Annapolis : MD   # us-gov usps
+Massachusetts : Boston : MA   # us-gov usps
+Michigan : Lansing : MI   # us-gov usps
+# Minnesota: Saint Paul is the official name; St Paul is the usual short form.
+Minnesota : Saint Paul|St Paul : MN   # us-gov usps
+Mississippi : Jackson : MS   # us-gov usps
+Missouri : Jefferson City : MO   # us-gov usps
+Montana : Helena : MT   # us-gov usps
+Nebraska : Lincoln : NE   # us-gov usps
+Nevada : Carson City : NV   # us-gov usps
+New Hampshire : Concord : NH   # us-gov usps
+New Jersey : Trenton : NJ   # us-gov usps
+New Mexico : Santa Fe : NM   # us-gov usps
+New York : Albany : NY   # us-gov usps
+North Carolina : Raleigh : NC   # us-gov usps
+North Dakota : Bismarck : ND   # us-gov usps
+Ohio : Columbus : OH   # us-gov usps
+Oklahoma : Oklahoma City : OK   # us-gov usps
+Oregon : Salem : OR   # us-gov usps
+Pennsylvania : Harrisburg : PA   # us-gov usps
+Rhode Island : Providence : RI   # us-gov usps
+South Carolina : Columbia : SC   # us-gov usps
+South Dakota : Pierre : SD   # us-gov usps
+Tennessee : Nashville : TN   # us-gov usps
+Texas : Austin : TX   # us-gov usps
+Utah : Salt Lake City : UT   # us-gov usps
+Vermont : Montpelier : VT   # us-gov usps
+Virginia : Richmond : VA   # us-gov usps
+Washington : Olympia : WA   # us-gov usps
+West Virginia : Charleston : WV   # us-gov usps
+Wisconsin : Madison : WI   # us-gov usps
+Wyoming : Cheyenne : WY   # us-gov usps

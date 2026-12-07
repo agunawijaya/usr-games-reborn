@@ -1,0 +1,51 @@
+@id animal-pairs
+@title Animal pairs
+@shelf Nature
+@categories Animal : Male : Female
+@pair Animal > Female
+@asof 2026-12-05
+@quip The animals have their own naming committee. They did not ask us.
+@quip Not that one. A farmer would have spotted it from the gate.
+@quip Biology, one. You, please hold.
+# Species-specific terms where they differ: red deer stag and hind, fallow and roe deer bucks and does.
+# Several standard terms are alternatives, the commoner first.
+Horse : stallion : mare   # wan
+Zebra : stallion : mare   # wan
+Donkey : jack : jenny   # wan
+Sheep : ram|tup : ewe   # wan
+Goat : billy|buck : nanny|doe   # wan
+Pig : boar : sow   # wan
+Guinea pig : boar : sow   # wan
+Badger : boar : sow   # wan
+Hedgehog : boar : sow   # wan
+Bear : boar : she-bear   # wan
+Chicken : rooster|cock : hen   # wan
+Turkey : tom|gobbler : hen   # wan
+Pheasant : cock : hen   # wan
+Peafowl : peacock : peahen   # wan
+Swan : cob : pen   # wan
+Partridge : cock : hen   # wan
+Pigeon : cock : hen   # wan
+Duck : drake : hen   # wan
+Mallard : drake|greenhead : hen   # wan
+Elephant : bull : cow   # wan
+Whale : bull : cow   # wan
+Hippopotamus : bull : cow   # wan
+Giraffe : bull : cow   # wan
+Camel : bull : cow   # wan
+Rhinoceros : bull : cow   # wan
+Bison : bull : cow   # wan
+Seal : bull : cow   # wan
+Crocodile : bull : cow   # wan
+Alligator : bull : cow   # wan
+Elk : bull : cow   # wan
+Moose : bull : cow   # wan
+Red deer : stag|hart : hind   # wan
+Fallow deer : buck : doe   # wan wde
+Roe deer : buck : doe   # wan wde
+Ferret : hob : jill   # wan
+Hare : buck : doe   # wan
+Rabbit : buck : doe   # wan
+Kangaroo : boomer|buck : doe   # wan
+Cat : tomcat|tom : queen   # wan
+Fox : dog : vixen   # wan

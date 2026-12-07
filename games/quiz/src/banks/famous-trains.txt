@@ -1,0 +1,88 @@
+# Individual locomotives and trainsets, all listed by the name people know.
+# Year is the build year unless the clue names a record or event; the note above says which.
+@id famous-trains
+@title Famous trains
+@shelf Culture
+@categories Name : Locomotive : Known for : Country : Year
+@kind Locomotive clue
+@kind Known for clue
+@kind Year number
+@pair Known for > Name
+@asof 2026-12-05
+@quip That one has already left the station.
+@quip Close, but the steam has gone out of it.
+@quip A noble guess. Different engine.
+
+Rocket :  : Won the 1829 Rainhill Trials for steam locomotives : United Kingdom|UK : 1829   # nrm
+# Locomotion: the year is 1825, the opening of the Stockton and Darlington Railway.
+Locomotion :  : Hauled the first steam-hauled public railway service, 1825 : United Kingdom|UK : 1825   # nrm
+# Puffing Billy: built 1813-14; the year given is 1813, the date the Science Museum lists first.
+Puffing Billy :  : Oldest surviving steam locomotive; on show in London : United Kingdom|UK : 1813   # sci
+# Stourbridge Lion: sources differ on 'first': Smithsonian says first steam locomotive to operate in the Western Hemisphere; Britannica says first to run on a North American railroad. The clue follows the railroad wording.
+Stourbridge Lion :  : First steam locomotive to run on a US railroad, 1829 : USA|United States : 1829   # smith
+# Tom Thumb: the race date is given as 28 August 1830 by most sources, but some differ.
+Tom Thumb :  : Lost a 1830 race against a horse when its belt slipped : USA|United States : 1830   # borail
+# Best Friend of Charleston: sources differ on wording; the clue says early because the claim of first is worded differently by each source.
+Best Friend of Charleston :  : Early US-built steam locomotive in regular public service : USA|United States : 1830   # brit
+# Fairy Queen: year is the build year (1855); Guinness recognised the record in 1998.
+Fairy Queen : East Indian Railway No. 22 : Oldest steam locomotive in regular service, per Guinness : India : 1855   # guin
+Mallard : LNER Class A4 No. 4468 : Set the world steam speed record, 126 mph in 1938 : United Kingdom|UK : 1938   # nrm
+# Flying Scotsman: year is 1928, the year of the non-stop service the clue names; the locomotive was built in 1923.
+Flying Scotsman : LNER Class A3 No. 4472 : Hauled the first non-stop London to Edinburgh service in 1928 : United Kingdom|UK : 1928   # nrm
+Evening Star : BR Standard Class 9F No. 92220 : Last steam locomotive built for British Railways : United Kingdom|UK : 1960   # nrm
+# Tornado: year is 2008, when it was completed and first steamed; sources give 1960 or 1961 for the gap the clue names (the A1 Trust uses both).
+Tornado : LNER Peppercorn Class A1 No. 60163 : First new steam locomotive for British main lines since 1960 : United Kingdom|UK : 2008   # a1st
+Turbomotive : LMS Princess Royal Class No. 6202 : Ran on a steam turbine rather than pistons, built 1935 : United Kingdom|UK : 1935   # gg
+# Royal Scot: the 1933 tour engine carried the number 6100; the numbers 6100 and 6152 were later swapped.
+Royal Scot : LMS Royal Scot Class No. 6100 : Toured the US and Canada on a publicity tour in 1933 : United Kingdom|UK : 1933   # sci
+Big Boy : Union Pacific Class 4000 No. 4004 : Among the largest steam locomotives ever built : USA|United States : 1941   # brit
+SCMaglev : L0 Series : Set the world rail speed record of 603 km/h in 2015 : Japan : 2015   # guin
+# Bullet train: year is 1964, the opening of the Tokaido Shinkansen; the Series 0 is the first Shinkansen trainset.
+Bullet train : Series 0 Shinkansen : Opened Japan's first high-speed line, Tokyo to Osaka : Japan : 1964   # asme
+# Schienenzeppelin: year is the 1931 record run; sources differ on the design year (1929 or 1930), not used here.
+Schienenzeppelin :  : Set a 230 km/h rail speed record in 1931 with an aircraft propeller : Germany : 1931   # guin
+# Jupiter: the locomotive and its replica differ on dates; the clue is about the 1869 ceremony only.
+Jupiter : Central Pacific No. 60 : Met Union Pacific No. 119 at the 1869 Golden Spike ceremony : USA|United States : 1869   # nps
+# The General: Wikipedia gives the build as December 1855; a search summary of the Atlanta History Center gives 1856, so the year is a doubt. The clue is the 1862 seizure, not a build event.
+The General : Western & Atlantic No. 3 : Seized by Union raiders in 1862 and chased down in the Great Locomotive Chase : USA|United States : 1855   # wp-general
+# Texas: Wikipedia gives an October 1856 build by Danforth, Cooke and Company; the clue is its pursuit in April 1862, which the row does not date.
+Texas :  : Pursuit engine that chased down the stolen locomotive in the Great Locomotive Chase : USA|United States : 1856   # wp-texas
+# City of Truro: the 102 mph figure rests on stopwatch timings from 1904; the GWR never accepted it and modern analyses put the peak between about 99 and 102 mph.
+City of Truro : GWR 3700 Class No. 3440 : Claimed to reach 102 mph downhill in 1904; figure disputed : United Kingdom|UK : 1904   # sci
+# Leader: the single completed example, 36001, was built in 1949; withdrawal and scrapping are dated 1950 or 1951 by different sources.
+Leader : SR Leader Class No. 36001 : Only completed member of its class; never entered regular service : United Kingdom|UK : 1949   # slo
+
+# Penydarren: sources differ on the load (ten tons of iron or coal, with passengers) and the engine's weight; the clue only claims the first load on rails.
+Penydarren :  : First steam locomotive to haul a load on rails, in Wales : United Kingdom|UK : 1804   # guin mwales
+# Catch Me Who Can: the 1808 demonstration ran on a circular track in London; sources differ on the exact dates and the site. The best-known picture of it is now considered a twentieth-century forgery, so the row does not rely on it.
+Catch Me Who Can :  : London circular-track steam demonstration, 1808 : United Kingdom|UK : 1808   # bl
+# Puffing Devil: passenger numbers differ between sources (six, seven or several); the clue avoids the number.
+Puffing Devil :  : Steam road carriage that carried passengers in Cornwall, 1801 : United Kingdom|UK : 1801   # ht
+# London Steam Carriage: some sources call it the first self-propelled passenger steam vehicle; others give the 1801 Puffing Devil that title. The clue states only the passengers in London.
+London Steam Carriage :  : Steam carriage that carried passengers around London, 1803 : United Kingdom|UK : 1803   # ht
+# Royal George: the Science Museum credits Timothy Hackworth and 1827; the blastpipe claim is Hackworth's, as Grace's Guide and the Science Museum record it.
+Royal George : Stockton and Darlington No. 5 : Early engine with a blastpipe, on the Stockton and Darlington line : United Kingdom|UK : 1827   # sci
+# Novelty: Rainhill 1829 entrant; the Science Museum records that it was lightly built and broke down during the trials.
+Novelty :  : Fast lightweight Rainhill entrant that broke down in the trials : United Kingdom|UK : 1829   # sci
+# Sans Pareil: sources differ on why it failed (machinery giving way, or a boiler failure) and on whether it was excluded for weight; the clue states only the failure.
+Sans Pareil :  : Rainhill entrant whose machinery failed during the trials : United Kingdom|UK : 1829   # sci
+# Invicta: Wikipedia calls it the first locomotive to be preserved; sources date its withdrawal and preservation differently (1836, 1839), so the clue states only the claim. Year is the 1829 build.
+Invicta :  : Said to be the first locomotive ever preserved; now at Whitstable Museum : United Kingdom|UK : 1829   # wp-invicta
+# Adler: the engine was built in England by Robert Stephenson and Company and was not German-built; the year is 1835, the first Nuremberg to Fürth service.
+Adler :  : First successful steam locomotive in Germany, Nuremberg to Fürth : Germany : 1835   # dbm
+# Lion: Wikipedia gives the build as 1838 by Todd, Kitson and Laird of Leeds. Its identity as the engine numbered 57 is disputed (Anthony Dawson, 2021), so the clue does not rely on the number.
+Lion :  : Early 0-4-2 engine that featured in the 1953 Ealing comedy The Titfield Thunderbolt : United Kingdom|UK : 1838   # wp-lion
+Flying Hamburger : DRG SVT 877 : Diesel railcar on Berlin to Hamburg, up to 160 km/h : Germany : 1933   # dbm
+# Duchess of Hamilton: built 1938; sources agree 6229 went to America for the 1939 fair. The Coronation (6220) article says the two engines swapped identities; the majority of sources say 6229 went.
+Duchess of Hamilton : LMS Princess Coronation Class No. 6229 : Streamlined express engine sent to the 1939 New York World's Fair : United Kingdom|UK : 1938   # sci
+# Sir Nigel Gresley: built 1937 as LNER 4498; the 112 mph post-war steam record (Stoke Bank, 1959) is the one the sources give; present operating status changes, so the clue avoids it.
+Sir Nigel Gresley : LNER Class A4 No. 4498 : Holds the post-war steam speed record, 112 mph, set in 1959 : United Kingdom|UK : 1937   # sng
+Pioneer Zephyr :  : First stainless-steel, streamlined diesel passenger train : USA|United States : 1934   # asme:58 nmah
+# Old Rivets: the ASME landmark gives 1943 for the locomotive; the prototype was first numbered 4899 and then renumbered 4800, which some sources note.
+Old Rivets : PRR GG1 No. 4800 : Only GG1 electric with a riveted, not welded, body : USA|United States : 1943   # asme:83
+# John Bull: built in England for a New Jersey railroad, but the clue uses the country where it ran and is now displayed.
+John Bull :  : Built in England for a New Jersey railroad; now at the Smithsonian : USA|United States : 1831   # nmah
+# Old Peppersass: sources agree on the 1866 build; the first-trip date differs (1866 or 1868), so the clue avoids it.
+Old Peppersass :  : First locomotive of the Mount Washington Cog Railway : USA|United States : 1866   # cog
+# Deltic: the claim is the most powerful single-unit diesel in the world at its 1961 debut (3,300 hp), not the fastest; the official service speed was 100 mph.
+Deltic : British Rail Class 55 : Most powerful single-unit diesel in the world on its 1961 debut : United Kingdom|UK : 1961   # wp

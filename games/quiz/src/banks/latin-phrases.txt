@@ -1,0 +1,92 @@
+# Latin phrases that English speakers use without translating. Meanings are short English
+# renderings with the common alternatives; the first is what players see. Meanings are the
+# standard dictionary senses (Merriam-Webster, cited in SOURCES.md); only the visible part of
+# the Wikipedia list of Latin phrases was spot-checked against them. "et alii" sits before
+# "et al." so the matcher does not stop at the shorter spelling.
+@id latin-phrases
+@title Latin phrases
+@shelf Words
+@categories Phrase : Meaning
+@pair Phrase > Meaning
+@asof 2026-12-05
+@quip Errare humanum est. Look that one up afterwards.
+@quip A language nobody speaks, and it still put up a fight. Impressive.
+@quip The Romans wrote it on walls. You can write it on your memory.
+
+carpe diem : seize the day|pluck the day   # mw
+ad hoc : for this purpose|improvised   # mw
+bona fide : in good faith|genuine   # mw
+status quo : the existing state of affairs|the existing situation   # mw
+vice versa : the other way round|conversely   # mw
+quid pro quo : something in return|one thing in exchange for another   # mw
+terra firma : solid ground|dry land   # mw
+magnum opus : masterpiece|greatest work   # mw
+per se : in itself|by itself   # mw
+alma mater : former school|nourishing mother   # mw
+et cetera : and so on|and the rest   # mw
+ex libris : from the library of|from the books of   # mw
+persona non grata : unwelcome person|person not welcome   # mw
+de facto : in fact|in practice   # mw
+de jure : by law|legally   # mw
+ex post facto : after the fact|retroactive   # mw
+in vitro : in a test tube|outside a living body   # mw
+in vivo : within a living organism|in a living body   # mw
+alter ego : second self|other self   # mw
+modus operandi : method of operation|method of working   # mw
+non sequitur : it does not follow|a conclusion that does not follow   # mw
+ad infinitum : without end|forever   # mw
+ad nauseam : to the point of nausea|to a tiresome extent   # mw
+ad libitum|ad lib : as much as you like|at one's pleasure   # mw
+caveat emptor : let the buyer beware|buyer beware   # mw
+curriculum vitae : course of life|career summary   # mw
+habeas corpus : you shall have the body   # mw
+mea culpa : my fault|through my fault   # mw
+non compos mentis : not of sound mind|not mentally competent   # mw
+pro bono : for the public good|free of charge   # mw
+pro rata : in proportion|proportionally   # mw
+pro forma : as a formality|as a matter of form   # mw
+prima facie : at first sight|on the face of it   # mw
+quod erat demonstrandum|QED : which was to be demonstrated   # mw
+sine qua non : an essential condition|an indispensable condition   # mw
+sub judice : under judicial consideration|before a court   # mw
+tabula rasa : blank slate|clean slate   # mw
+versus|vs : against   # mw
+verbatim : word for word|exactly as written   # mw
+vox populi : voice of the people|popular opinion   # mw
+veto : I forbid|I prohibit   # mw
+ipso facto : by that very fact|by the fact itself   # mw
+id est|i.e. : that is|in other words   # mw
+exempli gratia|e.g. : for example|for instance   # mw
+et alii|et al. : and others   # mw
+a priori : from general principles|deductively   # mw
+a posteriori : from experience|from observation   # mw
+cum laude : with honour|with praise   # mw
+magna cum laude : with great honour|with high praise   # mw
+summa cum laude : with the highest honour|with the highest praise   # mw
+de rigueur : required by custom|required by etiquette   # mw
+ex officio : by virtue of office|by virtue of position   # mw
+in camera : in private|in chambers   # mw
+in extremis : at the point of death|in desperate straits   # mw
+in situ : in place|in its original place   # mw
+in toto : entirely|as a whole   # mw
+per annum : each year|yearly   # mw
+per capita : per head|for each person   # mw
+post mortem : after death|autopsy   # mw
+quorum : minimum number needed for a meeting|minimum attendance   # mw
+stet : let it stand|keep as it was   # mw
+ad valorem : according to value|based on value   # mw
+agenda : things to be done|list of items to discuss   # mw
+ad astra : to the stars|toward the stars   # mw
+veni, vidi, vici : I came, I saw, I conquered   # mw
+e pluribus unum : out of many, one   # mw
+in memoriam : in memory of   # mw
+ad interim : in the meantime|meanwhile   # mw
+nota bene|NB : note well|take note   # mw
+sic : thus|as written   # mw
+terra incognita : unknown land|unexplored territory   # mw
+tempus fugit : time flies   # mw
+deus ex machina : unexpected rescue|contrived plot solution   # mw
+fiat lux : let there be light   # mw
+sub rosa : in secret|confidentially   # mw
+in absentia : in one's absence|while absent   # mw
+modus vivendi : a working arrangement|way of living together   # mw

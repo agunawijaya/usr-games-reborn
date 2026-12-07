@@ -1,0 +1,70 @@
+@id collective-nouns
+@title Collective nouns
+@shelf Words
+@categories Animals : Group
+@pair Animals > Group
+@asof 2026-12-05
+@quip English has a word for every crowd. That was not it.
+@quip Someone made these up centuries ago, for fun. Now they are our puzzle.
+@quip A gaggle of guesses, and the right one is still out there.
+# Group words as the Macquarie Dictionary lists them for each animal. Where it gives several
+# attested terms, they are alternatives, the most widely used first.
+Crows : murder   # mac
+Ravens : unkindness   # mac
+Rooks : building|parliament   # mac
+Owls : parliament   # mac
+Geese : gaggle|skein   # mac
+Ducks : raft|paddling   # mac
+Pheasants : bevy|bouquet   # mac
+Quails : bevy   # mac
+Partridges : covey   # mac
+Grouse : covey|pack   # mac
+Starlings : murmuration   # mac
+Larks : bevy|exaltation   # mac
+Sparrows : host   # mac
+Finches : charm   # mac
+Magpies : tidings   # mac
+Peacocks : muster|ostentation   # mac
+Doves : dole|dule   # mac
+Hawks : kettle|cast   # mac
+Falcons : cast   # mac
+Herons : siege|sedge   # mac
+Lions : pride   # mac
+Cats : clowder   # mac
+Kittens : kindle   # mac
+Cubs : litter   # mac
+Pups : litter   # mac
+Wolves : pack|rout   # mac
+Dogs : pack   # mac
+Foxes : earth|skulk   # mac
+Bears : sloth|sleuth   # mac
+Badgers : cete   # mac
+Monkeys : troop   # mac
+Kangaroos : mob|troop   # mac
+Gorillas : band   # mac
+Elephants : herd   # mac
+Whales : pod|gam|herd   # mac
+Dolphins : pod|school|herd   # mac
+Fish : shoal|school   # mac
+Jellyfish : smack   # mac
+Bees : swarm|hive|drift   # mac
+Butterflies : flight|wing   # mac
+Frogs : knot   # mac
+Toads : knot   # mac
+Turkeys : rafter   # mac
+Ferrets : business   # mac
+Moles : labour|labor   # mac
+Rhinoceroses : crash   # mac
+Giraffes : herd   # mac
+Horses : string|span   # mac
+Ponies : string   # mac
+Goats : trip|flock   # mac
+Sheep : flock|fold   # mac
+Cattle : herd|drove|drift   # mac
+Swine : sounder|drift|trip   # mac
+Hares : down|leash   # mac
+Rabbits : berry   # mac
+Bats : colony   # mac
+Gnats : cloud   # mac
+Nightingales : watch   # mac
+Chicks : brood|peep|clutch   # mac

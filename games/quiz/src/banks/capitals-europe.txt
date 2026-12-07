@@ -1,0 +1,79 @@
+# Capitals of Europe. Region: UN M49 Europe (Northern, Southern, Western and Eastern Europe),
+# plus the Holy See. Disputed and excluded: Kosovo. Cyprus, Georgia, Turkey (Türkiye) and the
+# Caucasus are Western Asia in M49, so they belong in capitals-asia, not here.
+# Capitals: CIA World Factbook "Capital" field unless a note says otherwise.
+@id capitals-europe
+@title Capitals of Europe
+@shelf Capitals
+@categories Country : Capital : Flag
+@kind Flag flag
+@pair Country > Capital
+@asof 2026-12-05
+@quip Close. Geography moves, but not that fast.
+@quip The map is right there in your head. Somewhere behind the snacks.
+@quip Europe has a lot of capitals. You have just met another one.
+@quip Even the pigeons in that square know this one.
+
+# Holy See: sovereign under international law, not a UN member; flag va kept.
+Vatican City|Holy See|Vatican : Vatican City : va   # wf iso
+Albania : Tirana : al   # wf iso
+Andorra : Andorra la Vella : ad   # wf iso
+Austria : Vienna|Wien : at   # wf iso
+Belarus : Minsk : by   # wf iso
+Belgium : Brussels|Brussel : be   # wf iso
+# Bosnia: the longer name comes first so the matcher does not stop at "Bosnia".
+Bosnia and Herzegovina|Bosnia|Herzegovina : Sarajevo : ba   # wf iso
+Bulgaria : Sofia : bg   # wf iso
+Croatia : Zagreb : hr   # wf iso
+Czechia|Czech Republic : Prague|Praha : cz   # wf iso
+Denmark : Copenhagen|København : dk   # wf iso
+Estonia : Tallinn : ee   # wf iso
+Finland : Helsinki|Helsingfors : fi   # wf iso
+France : Paris : fr   # wf iso
+Germany|Deutschland : Berlin : de   # wf iso
+Greece|Hellenic Republic : Athens : gr   # wf iso
+Hungary : Budapest : hu   # wf iso
+Iceland : Reykjavik : is   # wf iso
+Ireland|Republic of Ireland : Dublin : ie   # wf iso
+Italy : Rome|Roma : it   # wf iso
+Latvia : Riga : lv   # wf iso
+Liechtenstein : Vaduz : li   # wf iso
+Lithuania : Vilnius : lt   # wf iso
+# Luxembourg City is longer than Luxembourg, so it comes first.
+Luxembourg : Luxembourg City|Luxembourg : lu   # wf iso
+Malta : Valletta : mt   # wf iso
+Moldova|Republic of Moldova : Chisinau : md   # wf iso
+Monaco : Monaco : mc   # wf iso
+Montenegro : Podgorica : me   # wf iso
+# Netherlands: the constitutional capital is Amsterdam; the government sits in The Hague.
+# Amsterdam is the commonly cited answer, so it comes first; The Hague is accepted.
+Netherlands|Holland : Amsterdam|The Hague : nl   # wf iso
+North Macedonia|Macedonia|Republic of North Macedonia : Skopje : mk   # wf iso
+Norway : Oslo : no   # wf iso
+Poland : Warsaw|Warszawa : pl   # wf iso
+Portugal : Lisbon|Lisboa : pt   # wf iso
+Romania : Bucharest|București : ro   # wf iso
+# Russian Federation is longer than Russia, so it comes first.
+Russian Federation|Russia : Moscow|Moskva : ru   # wf iso
+San Marino : San Marino : sm   # wf iso
+Serbia : Belgrade|Beograd : rs   # wf iso
+Slovakia : Bratislava : sk   # wf iso
+Slovenia : Ljubljana : si   # wf iso
+Spain : Madrid : es   # wf iso
+Sweden : Stockholm : se   # wf iso
+# Switzerland: Bern is the federal city; the Factbook names Bern as the capital.
+Switzerland : Bern : ch   # wf iso
+# Ukraine: Kyiv is the official spelling; Kiev is the older Russian-derived form.
+Ukraine : Kyiv|Kiev : ua   # wf iso
+# United States of America is not in this bank; the United Kingdom is.
+United Kingdom|UK|Britain|Great Britain : London : gb   # wf iso
+
+# Dependent territories and places with a capital or seat (M49 Europe). No flag: not sovereign states.
+Faroe Islands : Tórshavn : # wf m49
+Åland Islands : Mariehamn : # wf m49
+Guernsey : St Peter Port|Saint Peter Port : # wf m49
+Jersey : St Helier|Saint Helier : # wf m49
+Isle of Man : Douglas : # wf m49
+Gibraltar : Gibraltar : # wf m49
+# Svalbard and Jan Mayen: Longyearbyen is the administrative centre and governor's seat, not a capital.
+Svalbard and Jan Mayen : Longyearbyen : # wf m49

@@ -1,0 +1,141 @@
+{
+  "id": "quiz",
+  "title": "Either Way",
+  "tagline": "Ask it forwards. Answer it backwards.",
+  "teaser": "A quiz show where every topic works both ways: name the capital, or the country it belongs to; the element, or its symbol; the baby animal, or its parent. Type your answer — near misses with the right spelling variants count — and learn as you go.",
+  "category": "words",
+  "directory": "/usr/games/words",
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "sessionMinutes": [3, 15],
+  "status": "shipped",
+  "accent": "#ff6a55",
+  "emblem": "M11 19a14 14 0 0 1 25-5M37 8v7h-7M37 29a14 14 0 0 1-25 5M11 40v-7h7",
+  "inspiredBy": {
+    "program": "quiz",
+    "originalTitle": "quiz",
+    "uiTitle": "the Berkeley random-knowledge quiz",
+    "year": 1991
+  },
+  "daily": true,
+  "kind": "native",
+  "build": {
+    "kind": "native"
+  },
+  "manPage": {
+    "synopsis": "either way — any two columns of a subject make a question, asked forwards or backwards; answers forgive spelling variants.",
+    "description": "Jim R. Oldroyd's quiz (1991) kept its subjects as rows of categories and let you pick any two, either way round: country to capital or capital to country. Its answers were tiny patterns, so every accepted spelling counted, and its tutorial brought back what you had given up on. Either Way keeps that matcher exactly and puts it in a TV studio, with Ray the host, a two-sided board that turns over when you reverse the question, twenty subjects written fresh for this collection, Learn, Blitz, a Party for four and a Daily Ten.",
+    "seeAlso": ["letters", "hangman", "arithmetic"]
+  },
+  "howToPlay": [
+    "Pick a subject and two of its columns: the board asks from one, you answer with the other.",
+    "Type the answer, or pick from four in multiple choice; an empty answer shows the right one.",
+    "Press F to flip the board and ask the other way round."
+  ],
+  "controls": [
+    { "action": "flip", "label": "Flip the board", "keys": ["KeyF"] },
+    { "action": "choice-1", "label": "Choose answer 1", "keys": ["Digit1", "Numpad1"] },
+    { "action": "choice-2", "label": "Choose answer 2", "keys": ["Digit2", "Numpad2"] },
+    { "action": "choice-3", "label": "Choose answer 3", "keys": ["Digit3", "Numpad3"] },
+    { "action": "choice-4", "label": "Choose answer 4", "keys": ["Digit4", "Numpad4"] }
+  ],
+  "cronGoals": [
+    {
+      "id": "rights",
+      "stat": "rights",
+      "label": "Answer {n} questions right",
+      "min": 30,
+      "max": 120
+    },
+    {
+      "id": "reversed",
+      "stat": "reversedRights",
+      "label": "Answer {n} questions asked the other way round",
+      "min": 10,
+      "max": 40
+    },
+    {
+      "id": "dailies",
+      "stat": "dailies",
+      "label": "Play {n} Daily Tens",
+      "min": 2,
+      "max": 5
+    }
+  ],
+  "packages": [
+    {
+      "id": "first-right",
+      "title": "Right first time",
+      "description": "Answer your first question right.",
+      "tier": "core"
+    },
+    {
+      "id": "no-reveal",
+      "title": "No peeking",
+      "description": "Finish a Classic round without asking for a single answer.",
+      "tier": "core"
+    },
+    {
+      "id": "typo-forgiven",
+      "title": "Close enough",
+      "description": "Some slips of the keys are forgiven. Find out which.",
+      "tier": "core"
+    },
+    {
+      "id": "cynic",
+      "title": "Heard it all",
+      "description": "Collect twenty of Ray's remarks.",
+      "tier": "core"
+    },
+    {
+      "id": "party-host",
+      "title": "Full house",
+      "description": "Host a Party with four players at the podiums.",
+      "tier": "core"
+    },
+    {
+      "id": "daily-regular",
+      "title": "Regular contestant",
+      "description": "Play the Daily Ten on seven different days.",
+      "tier": "core"
+    },
+    {
+      "id": "both-ways",
+      "title": "Either way",
+      "description": "Master one pair of columns in Learn, forwards and backwards.",
+      "tier": "extra"
+    },
+    {
+      "id": "bard",
+      "title": "Next line, please",
+      "description": "Give the next line of Shakespeare ten times.",
+      "tier": "extra"
+    },
+    {
+      "id": "blitz-20",
+      "title": "Twenty in a minute",
+      "description": "Get twenty right in a single Blitz.",
+      "tier": "extra"
+    },
+    {
+      "id": "daily-perfect",
+      "title": "Ten out of ten",
+      "description": "Answer all ten questions of a Daily Ten right.",
+      "tier": "extra"
+    },
+    {
+      "id": "capital-tourist",
+      "title": "Capital tourist",
+      "description": "Reach 80 % mastery in all five capitals subjects.",
+      "tier": "rare"
+    },
+    {
+      "id": "periodic",
+      "title": "Periodic",
+      "description": "Master every element in Learn, from name to symbol.",
+      "tier": "rare"
+    }
+  ]
+}

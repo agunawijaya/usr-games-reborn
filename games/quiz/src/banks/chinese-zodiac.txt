@@ -1,0 +1,99 @@
+# Chinese zodiac. Each zodiac year begins at the Lunar New Year (late January or February),
+# not on 1 January: someone born in January or early February belongs to the previous year's animal.
+# Each Gregorian year is listed with the animal of the zodiac year that starts within it.
+# Source: Hong Kong Observatory Gregorian-Lunar calendar conversion tables (12-year cycle).
+@id chinese-zodiac
+@title Chinese zodiac
+@shelf Culture
+@categories Year : Animal : Next
+@kind Year number
+@pair Year > Animal
+@asof 2026-12-05
+@quip Twelve animals, and that was a different one.
+@quip The calendar turns every year. So can your luck.
+@quip The animals raced across the river for their places. That guess is still paddling.
+
+1948 : Rat : Ox   # hko brit
+1949 : Ox : Tiger   # hko brit
+1950 : Tiger : Rabbit   # hko brit
+1951 : Rabbit : Dragon   # hko brit
+1952 : Dragon : Snake   # hko brit
+1953 : Snake : Horse   # hko brit
+1954 : Horse : Goat|Sheep|Ram   # hko brit
+1955 : Goat|Sheep|Ram : Monkey   # hko brit
+1956 : Monkey : Rooster|Chicken   # hko brit
+1957 : Rooster|Chicken : Dog   # hko brit
+1958 : Dog : Pig|Boar   # hko brit
+1959 : Pig|Boar : Rat   # hko brit
+1960 : Rat : Ox   # hko brit
+1961 : Ox : Tiger   # hko brit
+1962 : Tiger : Rabbit   # hko brit
+1963 : Rabbit : Dragon   # hko brit
+1964 : Dragon : Snake   # hko brit
+1965 : Snake : Horse   # hko brit
+1966 : Horse : Goat|Sheep|Ram   # hko brit
+1967 : Goat|Sheep|Ram : Monkey   # hko brit
+1968 : Monkey : Rooster|Chicken   # hko brit
+1969 : Rooster|Chicken : Dog   # hko brit
+1970 : Dog : Pig|Boar   # hko brit
+1971 : Pig|Boar : Rat   # hko brit
+1972 : Rat : Ox   # hko brit
+1973 : Ox : Tiger   # hko brit
+1974 : Tiger : Rabbit   # hko brit
+1975 : Rabbit : Dragon   # hko brit
+1976 : Dragon : Snake   # hko brit
+1977 : Snake : Horse   # hko brit
+1978 : Horse : Goat|Sheep|Ram   # hko brit
+1979 : Goat|Sheep|Ram : Monkey   # hko brit
+1980 : Monkey : Rooster|Chicken   # hko brit
+1981 : Rooster|Chicken : Dog   # hko brit
+1982 : Dog : Pig|Boar   # hko brit
+1983 : Pig|Boar : Rat   # hko brit
+1984 : Rat : Ox   # hko brit
+1985 : Ox : Tiger   # hko brit
+1986 : Tiger : Rabbit   # hko brit
+1987 : Rabbit : Dragon   # hko brit
+1988 : Dragon : Snake   # hko brit
+1989 : Snake : Horse   # hko brit
+1990 : Horse : Goat|Sheep|Ram   # hko brit
+1991 : Goat|Sheep|Ram : Monkey   # hko brit
+1992 : Monkey : Rooster|Chicken   # hko brit
+1993 : Rooster|Chicken : Dog   # hko brit
+1994 : Dog : Pig|Boar   # hko brit
+1995 : Pig|Boar : Rat   # hko brit
+1996 : Rat : Ox   # hko brit
+1997 : Ox : Tiger   # hko brit
+1998 : Tiger : Rabbit   # hko brit
+1999 : Rabbit : Dragon   # hko brit
+2000 : Dragon : Snake   # hko brit
+2001 : Snake : Horse   # hko brit
+2002 : Horse : Goat|Sheep|Ram   # hko brit
+2003 : Goat|Sheep|Ram : Monkey   # hko brit
+2004 : Monkey : Rooster|Chicken   # hko brit
+2005 : Rooster|Chicken : Dog   # hko brit
+2006 : Dog : Pig|Boar   # hko brit
+2007 : Pig|Boar : Rat   # hko brit
+2008 : Rat : Ox   # hko brit
+2009 : Ox : Tiger   # hko brit
+2010 : Tiger : Rabbit   # hko brit
+2011 : Rabbit : Dragon   # hko brit
+2012 : Dragon : Snake   # hko brit
+2013 : Snake : Horse   # hko brit
+2014 : Horse : Goat|Sheep|Ram   # hko brit
+2015 : Goat|Sheep|Ram : Monkey   # hko brit
+2016 : Monkey : Rooster|Chicken   # hko brit
+2017 : Rooster|Chicken : Dog   # hko brit
+2018 : Dog : Pig|Boar   # hko brit
+2019 : Pig|Boar : Rat   # hko brit
+2020 : Rat : Ox   # hko brit
+2021 : Ox : Tiger   # hko brit
+2022 : Tiger : Rabbit   # hko brit
+2023 : Rabbit : Dragon   # hko brit
+2024 : Dragon : Snake   # hko brit
+2025 : Snake : Horse   # hko brit
+2026 : Horse : Goat|Sheep|Ram   # hko brit
+2027 : Goat|Sheep|Ram : Monkey   # hko brit
+2028 : Monkey : Rooster|Chicken   # hko brit
+2029 : Rooster|Chicken : Dog   # hko brit
+2030 : Dog : Pig|Boar   # hko brit
+2031 : Pig|Boar : Rat   # hko brit

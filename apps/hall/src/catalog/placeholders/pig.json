@@ -3,8 +3,8 @@
   "title": "Dice push-your-luck",
   "tagline": "Roll again or bank it? One unlucky roll ends the turn.",
   "teaser": "Roll the die to build a turn total, then bank it before a one takes it away. First to the target wins.",
-  "category": "cards",
-  "directory": "/usr/games/cards",
+  "category": "words",
+  "directory": "/usr/games/words",
   "players": {
     "min": 1,
     "max": 1

@@ -1,0 +1,42 @@
+# The 24 letters of the classic Greek alphabet, in order. Only 24 rows is right for this
+# subject: the alphabet has no more letters. Letter is the lower-case form (sigma is σ, not
+# the final form ς). Glyphs are checked against the Unicode Greek block (U+0391–U+03C9).
+# Names are the English names; the first spelling is the common one. The alternatives
+# (Lamda, My, Ny, Ksi, Ypsilon, Khi, Psy) are common English spellings, not Greek forms.
+@id greek-alphabet
+@title Greek alphabet
+@shelf Words
+@categories Letter : Capital : Name : Position
+@kind Letter glyph
+@kind Capital glyph
+@kind Position number
+@pair Letter > Name
+@asof 2026-12-05
+@quip It is all Greek to me. Well, it should be.
+@quip Twenty-four letters. You have narrowed it down to twenty-three.
+@quip Alpha and omega are the easy ones. The middle gets crowded.
+
+α : Α : Alpha : 1   # unicode:U+03B1
+β : Β : Beta : 2   # unicode:U+03B2
+γ : Γ : Gamma : 3   # unicode:U+03B3
+δ : Δ : Delta : 4   # unicode:U+03B4
+ε : Ε : Epsilon : 5   # unicode:U+03B5
+ζ : Ζ : Zeta : 6   # unicode:U+03B6
+η : Η : Eta : 7   # unicode:U+03B7
+θ : Θ : Theta : 8   # unicode:U+03B8
+ι : Ι : Iota : 9   # unicode:U+03B9
+κ : Κ : Kappa : 10   # unicode:U+03BA
+λ : Λ : Lambda|Lamda : 11   # unicode:U+03BB
+μ : Μ : Mu|My : 12   # unicode:U+03BC
+ν : Ν : Nu|Ny : 13   # unicode:U+03BD
+ξ : Ξ : Xi|Ksi : 14   # unicode:U+03BE
+ο : Ο : Omicron : 15   # unicode:U+03BF
+π : Π : Pi : 16   # unicode:U+03C0
+ρ : Ρ : Rho : 17   # unicode:U+03C1
+σ : Σ : Sigma : 18   # unicode:U+03C3
+τ : Τ : Tau : 19   # unicode:U+03C4
+υ : Υ : Upsilon|Ypsilon : 20   # unicode:U+03C5
+φ : Φ : Phi : 21   # unicode:U+03C6
+χ : Χ : Chi|Khi : 22   # unicode:U+03C7
+ψ : Ψ : Psi|Psy : 23   # unicode:U+03C8
+ω : Ω : Omega : 24   # unicode:U+03C9

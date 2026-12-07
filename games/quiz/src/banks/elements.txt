@@ -1,0 +1,132 @@
+@id elements
+@title Elements
+@shelf Science
+@categories Symbol : Element : Atomic number
+@kind Atomic number number
+@pair Element > Symbol
+@asof 2026-12-05
+@quip Chemistry is cooking you are not allowed to taste.
+@quip Not quite. Somewhere a periodic table sighed.
+@quip That reaction was a little inert.
+@quip Half the symbols come from Latin. The other half from people who loved Latin.
+# All 118 elements by IUPAC name and symbol, as in the IUPAC Periodic Table of the Elements
+# (latest release dated 4 May 2022). The IUPAC spelling comes first; the other recognised spellings
+# (aluminum, sulphur, cesium) are alternatives. Tungsten's old name wolfram is also accepted.
+H : Hydrogen : 1   # iupac
+He : Helium : 2   # iupac
+Li : Lithium : 3   # iupac
+Be : Beryllium : 4   # iupac
+B : Boron : 5   # iupac
+C : Carbon : 6   # iupac
+N : Nitrogen : 7   # iupac
+O : Oxygen : 8   # iupac
+F : Fluorine : 9   # iupac
+Ne : Neon : 10   # iupac
+Na : Sodium : 11   # iupac
+Mg : Magnesium : 12   # iupac
+Al : Aluminium|Aluminum : 13   # iupac
+Si : Silicon : 14   # iupac
+P : Phosphorus : 15   # iupac
+S : Sulfur|Sulphur : 16   # iupac
+Cl : Chlorine : 17   # iupac
+Ar : Argon : 18   # iupac
+K : Potassium : 19   # iupac
+Ca : Calcium : 20   # iupac
+Sc : Scandium : 21   # iupac
+Ti : Titanium : 22   # iupac
+V : Vanadium : 23   # iupac
+Cr : Chromium : 24   # iupac
+Mn : Manganese : 25   # iupac
+Fe : Iron : 26   # iupac
+Co : Cobalt : 27   # iupac
+Ni : Nickel : 28   # iupac
+Cu : Copper : 29   # iupac
+Zn : Zinc : 30   # iupac
+Ga : Gallium : 31   # iupac
+Ge : Germanium : 32   # iupac
+As : Arsenic : 33   # iupac
+Se : Selenium : 34   # iupac
+Br : Bromine : 35   # iupac
+Kr : Krypton : 36   # iupac
+Rb : Rubidium : 37   # iupac
+Sr : Strontium : 38   # iupac
+Y : Yttrium : 39   # iupac
+Zr : Zirconium : 40   # iupac
+Nb : Niobium : 41   # iupac
+Mo : Molybdenum : 42   # iupac
+Tc : Technetium : 43   # iupac
+Ru : Ruthenium : 44   # iupac
+Rh : Rhodium : 45   # iupac
+Pd : Palladium : 46   # iupac
+Ag : Silver : 47   # iupac
+Cd : Cadmium : 48   # iupac
+In : Indium : 49   # iupac
+Sn : Tin : 50   # iupac
+Sb : Antimony : 51   # iupac
+Te : Tellurium : 52   # iupac
+I : Iodine : 53   # iupac
+Xe : Xenon : 54   # iupac
+Cs : Caesium|Cesium : 55   # iupac
+Ba : Barium : 56   # iupac
+La : Lanthanum : 57   # iupac
+Ce : Cerium : 58   # iupac
+Pr : Praseodymium : 59   # iupac
+Nd : Neodymium : 60   # iupac
+Pm : Promethium : 61   # iupac
+Sm : Samarium : 62   # iupac
+Eu : Europium : 63   # iupac
+Gd : Gadolinium : 64   # iupac
+Tb : Terbium : 65   # iupac
+Dy : Dysprosium : 66   # iupac
+Ho : Holmium : 67   # iupac
+Er : Erbium : 68   # iupac
+Tm : Thulium : 69   # iupac
+Yb : Ytterbium : 70   # iupac
+Lu : Lutetium : 71   # iupac
+Hf : Hafnium : 72   # iupac
+Ta : Tantalum : 73   # iupac
+W : Tungsten|Wolfram : 74   # iupac
+Re : Rhenium : 75   # iupac
+Os : Osmium : 76   # iupac
+Ir : Iridium : 77   # iupac
+Pt : Platinum : 78   # iupac
+Au : Gold : 79   # iupac
+Hg : Mercury : 80   # iupac
+Tl : Thallium : 81   # iupac
+Pb : Lead : 82   # iupac
+Bi : Bismuth : 83   # iupac
+Po : Polonium : 84   # iupac
+At : Astatine : 85   # iupac
+Rn : Radon : 86   # iupac
+Fr : Francium : 87   # iupac
+Ra : Radium : 88   # iupac
+Ac : Actinium : 89   # iupac
+Th : Thorium : 90   # iupac
+Pa : Protactinium : 91   # iupac
+U : Uranium : 92   # iupac
+Np : Neptunium : 93   # iupac
+Pu : Plutonium : 94   # iupac
+Am : Americium : 95   # iupac
+Cm : Curium : 96   # iupac
+Bk : Berkelium : 97   # iupac
+Cf : Californium : 98   # iupac
+Es : Einsteinium : 99   # iupac
+Fm : Fermium : 100   # iupac
+Md : Mendelevium : 101   # iupac
+No : Nobelium : 102   # iupac
+Lr : Lawrencium : 103   # iupac
+Rf : Rutherfordium : 104   # iupac
+Db : Dubnium : 105   # iupac
+Sg : Seaborgium : 106   # iupac
+Bh : Bohrium : 107   # iupac
+Hs : Hassium : 108   # iupac
+Mt : Meitnerium : 109   # iupac
+Ds : Darmstadtium : 110   # iupac
+Rg : Roentgenium : 111   # iupac
+Cn : Copernicium : 112   # iupac
+Nh : Nihonium : 113   # iupac
+Fl : Flerovium : 114   # iupac
+Mc : Moscovium : 115   # iupac
+Lv : Livermorium : 116   # iupac
+Ts : Tennessine : 117   # iupac
+Og : Oganesson : 118   # iupac

@@ -1,0 +1,64 @@
+@id baby-animals
+@title Baby animals
+@shelf Nature
+@categories Animal : Young
+@pair Animal > Young
+@asof 2026-12-05
+@quip Nearly. Nearly counts in petting zoos.
+@quip That little one would like a word with you.
+@quip Cute guess. Different animal, but cute.
+# Young terms as listed in the encyclopaedic list of animal names; where the list gives several
+# terms, they are alternatives with the common one first.
+Cat : kitten|kit   # wan
+Dog : puppy|pup|whelp   # wan
+Cow : calf   # wan
+Horse : foal|colt|filly   # wan
+Sheep : lamb   # wan
+Goat : kid   # wan
+Pig : piglet|shoat   # wan
+Chicken : chick   # wan
+Duck : duckling   # wan
+Goose : gosling   # wan
+Swan : cygnet   # wan
+Turkey : poult   # wan
+Pheasant : chick|poult   # wan
+Pigeon : squab   # wan
+Penguin : chick   # wan
+Owl : owlet   # wan
+Eagle : eaglet   # wan
+Falcon : eyass|eyas   # wan
+Kangaroo : joey   # wan
+Koala : joey   # wan
+Wallaby : joey   # wan
+Bear : cub   # wan
+Lion : cub   # wan
+Tiger : cub|whelp   # wan
+Wolf : pup|cub   # wan
+Fox : cub|kit|pup   # wan
+Badger : cub|kit   # wan
+Seal : pup   # wan
+Shark : pup|cub   # wan
+Bat : pup   # wan
+Otter : pup|whelp   # wan
+Rabbit : kitten|kit   # wan
+Hare : leveret   # wan
+Beaver : kitten|kit   # wan
+Ferret : kit   # wan
+Hedgehog : hoglet   # wan
+Deer : fawn   # wan
+Elephant : calf   # wan
+Giraffe : calf   # wan
+Zebra : foal|colt|filly   # wan
+Donkey : foal   # wan
+Camel : calf   # wan
+Rhinoceros : calf   # wan
+Hippopotamus : calf   # wan
+Whale : calf   # wan
+Dolphin : calf   # wan
+Moose : calf   # wan
+Bison : calf   # wan
+Frog : tadpole   # wan
+Eel : elver   # wan
+Salmon : parr   # wan
+Butterfly : caterpillar   # wan
+Spider : spiderling   # wan

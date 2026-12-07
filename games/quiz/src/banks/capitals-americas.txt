@@ -1,0 +1,80 @@
+# Capitals of the Americas. Region: UN M49 Americas (Northern America, the Caribbean, Central America
+# and South America). All 35 UN member states in the region, plus the dependent territories M49 lists
+# here with a capital or seat of government. Excluded: none disputed in this region.
+# Capitals: CIA World Factbook "Capital" field unless a note says otherwise.
+@id capitals-americas
+@title Capitals of the Americas
+@shelf Capitals
+@categories Country : Capital : Flag
+@kind Flag flag
+@pair Country > Capital
+@asof 2026-12-05
+@quip From pole to pole, and you picked that. Bold.
+@quip Not this time. The Americas are long, and so is my patience.
+@quip Two continents, one stray answer. Onwards.
+
+Antigua and Barbuda : Saint John's|St John's : ag   # wf iso
+Argentina : Buenos Aires : ar   # wf iso
+Bahamas|The Bahamas : Nassau : bs   # wf iso
+Barbados : Bridgetown : bb   # wf iso
+Belize : Belmopan : bz   # wf iso
+# Bolivia: La Paz is the seat of government and the commonly cited capital; Sucre is the
+# constitutional capital. Both are accepted; La Paz comes first.
+Bolivia|Plurinational State of Bolivia : La Paz|Sucre : bo   # wf iso
+Brazil : Brasília : br   # wf iso
+Canada : Ottawa : ca   # wf iso
+Chile : Santiago : cl   # wf iso
+Colombia : Bogotá : co   # wf iso
+Costa Rica : San José : cr   # wf iso
+Cuba : Havana|La Habana : cu   # wf iso
+Dominica : Roseau : dm   # wf iso
+Dominican Republic : Santo Domingo : do   # wf iso
+Ecuador : Quito : ec   # wf iso
+El Salvador : San Salvador : sv   # wf iso
+Grenada : St. George's|Saint George's : gd   # wf iso
+Guatemala : Guatemala City : gt   # wf iso
+Guyana : Georgetown : gy   # wf iso
+Haiti : Port-au-Prince : ht   # wf iso
+Honduras : Tegucigalpa : hn   # wf iso
+Jamaica : Kingston : jm   # wf iso
+Mexico : Mexico City|Ciudad de Mexico : mx   # wf iso
+Nicaragua : Managua : ni   # wf iso
+Panama : Panama City : pa   # wf iso
+Paraguay : Asunción : py   # wf iso
+Peru : Lima : pe   # wf iso
+# Saint Kitts and Nevis: the longer name first, so the matcher does not stop at "St Kitts".
+Saint Kitts and Nevis|St Kitts and Nevis : Basseterre : kn   # wf iso
+Saint Lucia|St Lucia : Castries : lc   # wf iso
+Saint Vincent and the Grenadines|St Vincent and the Grenadines : Kingstown : vc   # wf iso
+Suriname : Paramaribo : sr   # wf iso
+Trinidad and Tobago : Port of Spain : tt   # wf iso
+# United States: the longer names first. Washington, D.C. is the federal district, not a state.
+United States of America|United States|USA|US|America : Washington, D.C.|Washington DC|Washington : us   # wf iso
+Uruguay : Montevideo : uy   # wf iso
+Venezuela : Caracas : ve   # wf iso
+
+# Dependent territories and places with a capital or seat (M49 Americas). No flag: not sovereign states.
+Anguilla : The Valley : # wf m49
+Aruba : Oranjestad : # wf m49
+Bermuda : Hamilton : # wf m49
+Bonaire : Kralendijk : # wf m49
+Sint Eustatius : Oranjestad : # wf m49
+Saba : The Bottom : # wf m49
+Cayman Islands : George Town : # wf m49
+Curaçao : Willemstad : # wf m49
+British Virgin Islands : Road Town : # wf m49
+Falkland Islands : Stanley : # wf m49
+French Guiana : Cayenne : # wf m49
+Greenland : Nuuk : # wf m49
+Guadeloupe : Basse-Terre : # wf m49
+Martinique : Fort-de-France : # wf m49
+# Montserrat: Plymouth is the de jure capital (buried by volcanic eruptions since 1995-97); Brades is
+# the working seat of government. Both are accepted; Plymouth comes first.
+Montserrat : Plymouth|Brades : # wf m49
+Puerto Rico : San Juan : # wf m49
+Saint Barthélemy : Gustavia : # wf m49
+Saint Martin : Marigot : # wf m49
+Sint Maarten : Philipsburg : # wf m49
+Saint Pierre and Miquelon : Saint-Pierre : # wf m49
+Turks and Caicos Islands : Cockburn Town : # wf m49
+United States Virgin Islands|US Virgin Islands : Charlotte Amalie : # wf m49

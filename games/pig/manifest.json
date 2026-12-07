@@ -1,0 +1,130 @@
+{
+  "id": "pig",
+  "title": "Oinkway",
+  "tagline": "Ellohay! Can you speak pig?",
+  "teaser": "Two piglets are gossiping in Pig Latin and the farmer can’t keep up — can you? Decode secrets, encode your own, and when the gossip’s done, roll the dice in the farmyard’s favourite push-your-luck game. From a 1993 Berkeley filter whose manual is written in Pig Latin.",
+  "category": "words",
+  "directory": "/usr/games/words",
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "sessionMinutes": [2, 10],
+  "status": "shipped",
+  "accent": "#ec6f95",
+  "emblem": "M10 26a14 14 0 1 0 28 0a14 14 0 1 0-28 0M13.5 16.5L11 8l8.5 4.5M34.5 16.5L37 8l-8.5 4.5M18 31a6 4.5 0 1 0 12 0a6 4.5 0 1 0-12 0M22 31h.01M26 31h.01M18.5 23h.01M29.5 23h.01",
+  "inspiredBy": {
+    "program": "pig",
+    "originalTitle": "pig",
+    "uiTitle": "the Berkeley Pig Latin filter",
+    "year": 1993
+  },
+  "daily": true,
+  "kind": "native",
+  "build": {
+    "kind": "native"
+  },
+  "manPage": {
+    "synopsis": "oinkway — eavesdrop on piglets gossiping in Pig Latin, decode and encode it, and play the folk dice game Pig at the feed trough.",
+    "description": "The Berkeley pig program read text and wrote it back in Pig Latin, letter rule for letter rule; its own manual page is written in Pig Latin, and a word longer than 1,024 letters made it give up with “ate too much!”. Oinkway keeps its rules exactly as the Berkeley dialect, adds the playground “-yay” and “-hay”, sets two gossiping piglets and an eavesdropping farmer around them, and adds the farmyard dice game Pig with four animals who each push their luck their own way.",
+    "seeAlso": ["hangman", "letters", "backgammon"]
+  },
+  "howToPlay": [
+    "Pig Latin: a word starting with a vowel takes “way”; otherwise its first consonants hop to the end and “ay” follows.",
+    "Eavesdrop on the piglets, answer what they said, and name who hid the farmer’s things.",
+    "Pig: roll as often as you dare, hold to bank your points, and never roll a one."
+  ],
+  "cronGoals": [
+    {
+      "id": "decoded",
+      "stat": "decoded",
+      "label": "Decode {n} words of Pig Latin",
+      "min": 20,
+      "max": 80
+    },
+    {
+      "id": "secrets",
+      "stat": "secretsCaught",
+      "label": "Catch {n} secrets by eavesdropping",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "id": "dice-wins",
+      "stat": "diceWins",
+      "label": "Win {n} games of Pig",
+      "min": 2,
+      "max": 6
+    }
+  ],
+  "packages": [
+    {
+      "id": "first-oink",
+      "title": "First oink",
+      "description": "Decode your first word of Pig Latin.",
+      "tier": "core"
+    },
+    {
+      "id": "qu-queen",
+      "title": "Qu queen",
+      "description": "Decode ten words whose qu travels as one.",
+      "tier": "extra"
+    },
+    {
+      "id": "y-not",
+      "title": "Y not?",
+      "description": "Decode ten words that turn on a y.",
+      "tier": "extra"
+    },
+    {
+      "id": "all-caps",
+      "title": "Loud and clear",
+      "description": "Decode a phrase written in capital letters.",
+      "tier": "core"
+    },
+    {
+      "id": "dialect-hopper",
+      "title": "Dialect hopper",
+      "description": "Finish a round in each of the three dialects.",
+      "tier": "core"
+    },
+    {
+      "id": "eavesdropper",
+      "title": "Eavesdropper",
+      "description": "Answer every question in a game of Eavesdrop.",
+      "tier": "rare"
+    },
+    {
+      "id": "ate-too-much",
+      "title": "Ate too much!",
+      "description": "Feed a Secret Note a word too long for the 1993 filter.",
+      "tier": "extra",
+      "hidden": true
+    },
+    { "id": "pig-out", "title": "Pig out", "description": "Win a game of Pig.", "tier": "core" },
+    {
+      "id": "hundred-in-one",
+      "title": "Hundred in one",
+      "description": "Bank 100 points in a single turn of Pig.",
+      "tier": "rare"
+    },
+    {
+      "id": "beat-the-fox",
+      "title": "Outfoxed",
+      "description": "Win a game of Pig with the fox at the table.",
+      "tier": "extra"
+    },
+    {
+      "id": "daily-gossip-7",
+      "title": "Gossip column",
+      "description": "Hear the Daily Gossip on seven different days.",
+      "tier": "extra"
+    },
+    {
+      "id": "daily-regular",
+      "title": "Farmyard regular",
+      "description": "Play the Daily Dice on seven different days.",
+      "tier": "core"
+    }
+  ]
+}

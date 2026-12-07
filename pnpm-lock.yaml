@@ -208,6 +208,12 @@ importers:
 
   games/atc-classic/app: {}
 
+  games/backgammon:
+    dependencies:
+      '@usr-games/kit':
+        specifier: workspace:*
+        version: link:../../packages/kit
+
   games/battlestar/app:
     devDependencies:
       playwright:
@@ -311,17 +317,35 @@ importers:
         specifier: 0.169.0
         version: 0.169.0
 
+  games/pig:
+    dependencies:
+      '@usr-games/kit':
+        specifier: workspace:*
+        version: link:../../packages/kit
+    devDependencies:
+      '@usr-games/words':
+        specifier: workspace:*
+        version: link:../../packages/words
+
   games/pom/app:
     devDependencies:
       playwright:
         specifier: 1.63.0
         version: 1.63.0
 
+  games/quiz:
+    dependencies:
+      '@usr-games/kit':
+        specifier: workspace:*
+        version: link:../../packages/kit
+
   games/rain/app:
     devDependencies:
       playwright:
         specifier: 1.63.0
         version: 1.63.0
+
+  games/robots-classic/app: {}
 
   games/robots/app:
     dependencies:

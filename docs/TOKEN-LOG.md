@@ -1,0 +1,11 @@
+# Token log
+
+One row per task or stage, so the owner can pace the work (CLAUDE.md, "Crew and efficiency").
+Subagent figures are what each agent reported; the director's own figure is an estimate.
+
+| Date | Prompt | Stage | Agents used | Approximate tokens per agent |
+| --- | --- | --- | --- | --- |
+| 2026-12-05 | 19 Oinkway (pig) | 1: engines, cast, farm, hero frames (checkpoint) | Opus 5.5 director (design, art, review); 2 × Sonnet engineer (Pig Latin engine with C capture; dice engine, AI, optimal tables) | Sonnet Pig Latin 128 k; Sonnet dice 128 k; Opus ≈ 350 k (estimate) |
+| 2026-12-05 | 20 Either Way (quiz) | 1: engine, 20 question banks, studio and host, hero frames (checkpoint) | Opus 5.5 director (design, studio and host art, copy, review); Sonnet engineer (matcher port with C corpus, engine, validator, tests); 5 × Haiku bank drafters; Haiku trains top-up; Sonnet fact-checker (10 % spot check) | Sonnet engine 198 k; Haiku banks 131 k + 157 k + 138 k + 145 k + 183 k; Haiku trains 171 k; Sonnet spot check 91 k; Opus ≈ 400 k (estimate) |
+| 2026-12-05 | 20 Either Way (quiz) | 2: app shell, five modes, show runner, sound, demo, poster, flags, docs, browser tests, shipping | Opus 5.5 director (app, show, screens, art direction, sound, review); 4 × Sonnet flag drafters (by region); Sonnet engineer (flip, saves, packages, share + tests); Haiku trains rows; Sonnet docs and ADRs; Sonnet Playwright specs | Sonnet flags 123 k (Europe, Oceania) + 113 k (Africa) + 150 k (Americas) + 111 k (Asia); Sonnet state 115 k; Haiku trains 109 k; Sonnet docs 232 k; Sonnet e2e 162 k; Opus ≈ 450 k (estimate) |
+| 2026-12-05 | 19 Oinkway (pig) | 2: owner’s two changes (smaller dice, the farmer at the barn door), app shell, Eavesdrop, Decode/Encode, Secret Notes, dice game, Dailies, sound, demo, poster, docs, browser tests, shipping | Opus 5.5 director (design, farmer and scene art, app and runs, copy review, final review); Sonnet engineer (mystery generator, drills, notes, packages, records, saves + tests, then six follow-ups); Haiku writer (25 gossip templates, 60 phrases); Haiku docs (ABOUT, HOW-TO-PLAY, ARCHITECTURE, CHANGES, 2 ADRs); Sonnet Playwright specs | Sonnet engine 184 k; Haiku stories 139 k; Haiku docs 149 k; Sonnet e2e 158 k; Opus ≈ 500 k (estimate) |

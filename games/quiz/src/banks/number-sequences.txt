@@ -1,0 +1,61 @@
+# Each row is a sequence written as its first terms and the next term.
+# Every row cites its OEIS entry; the terms were checked against the OEIS data and definitions.
+# Unnamed patterns (adding a fixed step) keep an empty Name cell on purpose.
+@id number-sequences
+@title Number sequences
+@shelf Science
+@categories Sequence : Next : Name
+@kind Sequence sequence
+@kind Next number
+@pair Sequence > Next
+@asof 2026-12-05
+@quip Patterns are patient. They will wait for you.
+@quip Close, but the numbers had other plans.
+@quip Count it again. Counting is free.
+
+1, 1, 2, 3, 5, 8 : 13 : Fibonacci numbers|Fibonacci   # oeis:A000045
+2, 1, 3, 4, 7, 11 : 18 : Lucas numbers|Lucas   # oeis:A000032
+1, 4, 9, 16, 25, 36 : 49 : Square numbers|Squares   # oeis:A000290
+1, 8, 27, 64, 125, 216 : 343 : Cube numbers|Cubes   # oeis:A000578
+1, 3, 6, 10, 15, 21 : 28 : Triangular numbers   # oeis:A000217
+1, 2, 4, 8, 16, 32 : 64 : Powers of two   # oeis:A000079
+1, 3, 9, 27, 81, 243 : 729 : Powers of three   # oeis:A000244
+1, 2, 6, 24, 120, 720 : 5040 : Factorials   # oeis:A000142
+1, 1, 2, 5, 14, 42 : 132 : Catalan numbers|Catalan   # oeis:A000108
+2, 3, 5, 7, 11, 13 : 17 : primes|prime{ numbers}   # oeis:A000040
+1, 2, 5, 12, 29, 70 : 169 : Pell numbers   # oeis:A000129
+1, 1, 2, 4, 7, 13 : 24 : Tribonacci numbers   # oeis:A000073
+1, 3, 5, 7, 9, 11 : 13 : Odd numbers   # oeis:A005408
+2, 4, 6, 8, 10, 12 : 14 : Even numbers   # oeis:A005843
+4, 8, 12, 16, 20, 24 : 28 :    # oeis:A008585
+3, 7, 11, 15, 19, 23 : 27 :    # oeis:A004767
+1, 4, 7, 10, 13, 16 : 19 :    # oeis:A016777
+5, 10, 15, 20, 25, 30 : 35 :    # oeis:A008587
+4, 6, 9, 10, 14, 15 : 21 : Semiprimes   # oeis:A001358
+1, 6, 15, 28, 45, 66 : 91 : Hexagonal numbers   # oeis:A000384
+1, 5, 12, 22, 35, 51 : 70 : Pentagonal numbers   # oeis:A000326
+1, 1, 2, 4, 9, 21 : 51 : Motzkin numbers   # oeis:A001006
+1, 1, 2, 5, 15, 52 : 203 : Bell numbers   # oeis:A000110
+1, 2, 3, 5, 7, 11 : 15 : Partition numbers|Partitions   # oeis:A000041
+2, 6, 12, 20, 30, 42 : 56 : Pronic numbers|Oblong numbers   # oeis:A002378
+1, 4, 10, 20, 35, 56 : 84 : Tetrahedral numbers   # oeis:A000292
+1, 1, 3, 5, 11, 21 : 43 : Jacobsthal numbers   # oeis:A001045
+1, 3, 7, 15, 31, 63 : 127 : Mersenne numbers   # oeis:A000225
+1, 2, 4, 7, 11, 16 : 22 : Lazy caterer numbers   # oeis:A000124
+1, 2, 4, 8, 15, 26 : 42 : Cake numbers   # oeis:A000125
+1, 2, 3, 4, 5, 6 : 7 : Natural numbers|Counting numbers   # oeis:A000027
+1, 11, 111, 1111, 11111, 111111 : 1111111 : Repunits   # oeis:A002275
+1, 7, 19, 37, 61, 91 : 127 : Centered hexagonal numbers|Hex numbers   # oeis:A003215
+30, 42, 66, 70, 78, 102 : 105 : Sphenic numbers   # oeis:A007304
+2, 5, 10, 17, 26, 37 : 50 :    # oeis:A002522
+1, 2, 6, 20, 70, 252 : 924 : Central binomial coefficients|Central binomials   # oeis:A000984
+1, 5, 13, 25, 41, 61 : 85 : Centered square numbers   # oeis:A001844
+1, 3, 15, 105, 945 : 10395 : Double factorials of odd numbers|Odd double factorials   # oeis:A001147
+2, 6, 30, 210, 2310 : 30030 : Primorials   # oeis:A002110
+3, 5, 17, 257, 65537 : 4294967297 : Fermat numbers   # oeis:A000215
+1, 5, 14, 30, 55, 91 : 140 : Square pyramidal numbers   # oeis:A000330
+1, 6, 19, 44, 85, 146 : 231 : Octahedral numbers   # oeis:A005900
+1, 5, 15, 35, 70, 126 : 210 : Pentatope numbers   # oeis:A000332
+1, 2, 5, 13, 34, 89 : 233 : Odd-indexed Fibonacci numbers   # oeis:A001519
+1, 3, 8, 21, 55 : 144 : Even-indexed Fibonacci numbers   # oeis:A001906
+7, 14, 21, 28, 35, 42 : 49 :    # oeis:A008589

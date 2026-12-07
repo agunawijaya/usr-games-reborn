@@ -73,11 +73,11 @@ the days you play, and two quiet days a week are covered automatically.
 | Thirteen Down       | `/usr/games/cards`    | the Berkeley solitaire with a bank account (1980) | shipped     | native |
 | Gone Fishing        | `/usr/games/cards`    | the Berkeley Go Fish (1990)                       | shipped     | native |
 | Detour              | `/usr/games/cards`    | the Berkeley road-race card game (1982)           | shipped     | native |
-| Dice push-your-luck | `/usr/games/cards`    | pig (1992)                                        | coming soon | native |
+| Oinkway             | `/usr/games/words`    | the Berkeley Pig Latin filter (1993)              | shipped     | native |
 | Chain Letter        | `/usr/games/words`    | the 1988 letter-cube word hunt (1988)             | shipped     | native |
 | Before the Tide     | `/usr/games/words`    | the Berkeley word-guessing game (1983)            | shipped     | native |
 | Escape the Gallows  | `/usr/games/words`    | the Berkeley word-guessing game (1983)            | shipped     | hosted |
-| Trivia              | `/usr/games/words`    | quiz (1991)                                       | coming soon | native |
+| Either Way          | `/usr/games/words`    | the Berkeley random-knowledge quiz (1991)         | shipped     | native |
 | Number Sprint       | `/usr/games/numbers`  | four Unix number tools (1989)                     | shipped     | native |
 | Dits & Daws         | `/usr/games/numbers`  | six Unix tools for codes and signals (1980)       | shipped     | native |
 | Colossal cave       | `/usr/games/stories`  | adventure (1991)                                  | coming soon | native |

@@ -1,0 +1,87 @@
+# Capitals of Asia. Region: UN M49 Asia (Central, Eastern, South-eastern, Southern and Western Asia).
+# All 47 UN member states in these five subregions. Cyprus, Georgia, Armenia, Azerbaijan and Türkiye are
+# Western Asia in M49, so they are here, not in capitals-europe. Excluded: Palestine and Taiwan (both
+# disputed or not fully recognised). Hong Kong and Macao are listed by M49 under Eastern Asia but are
+# special administrative regions of China, not dependent territories, and no Factbook capital field
+# could be confirmed, so they are left out.
+# Capitals: CIA World Factbook "Capital" field unless a note says otherwise.
+@id capitals-asia
+@title Capitals of Asia
+@shelf Capitals
+@categories Country : Capital : Flag
+@kind Flag flag
+@pair Country > Capital
+@asof 2026-12-05
+@quip The biggest continent, and the biggest hint: not that one.
+@quip Close. Within a few thousand kilometres, anyway.
+@quip Add it to the itinerary. Mentally. Tickets are expensive.
+
+# Central Asia
+Kazakhstan : Astana : kz   # wf iso
+Kyrgyzstan : Bishkek : kg   # wf iso
+Tajikistan : Dushanbe : tj   # wf iso
+Turkmenistan : Ashgabat : tm   # wf iso
+Uzbekistan : Tashkent : uz   # wf iso
+
+# Eastern Asia
+China|People's Republic of China : Beijing|Peking : cn   # wf iso
+Japan : Tokyo : jp   # wf iso
+Mongolia : Ulaanbaatar|Ulan Bator : mn   # wf iso
+North Korea|Democratic People's Republic of Korea : Pyongyang : kp   # wf iso
+South Korea|Republic of Korea : Seoul : kr   # wf iso
+
+# South-eastern Asia
+Brunei : Bandar Seri Begawan : bn   # wf iso
+Cambodia : Phnom Penh : kh   # wf iso
+# Indonesia: Jakarta is still the capital in law; the move to Nusantara needs a presidential decree that
+# has not been issued (Constitutional Court, May 2026), so Nusantara is not accepted.
+Indonesia : Jakarta : id   # wf iso
+Laos|Lao PDR : Vientiane : la   # wf iso
+# Malaysia: Kuala Lumpur is the official capital and royal seat; Putrajaya is the administrative seat.
+Malaysia : Kuala Lumpur|Putrajaya : my   # wf iso
+# Myanmar: the Factbook names Naypyidaw; Yangon was the capital until 2005 and is not accepted.
+Myanmar|Burma : Naypyidaw|Nay Pyi Taw : mm   # wf iso
+Philippines : Manila : ph   # wf iso
+Singapore : Singapore : sg   # wf iso
+# Thailand: Bangkok's official name is Krung Thep Maha Nakhon; Krung Thep is accepted.
+Thailand : Bangkok|Krung Thep : th   # wf iso
+Timor-Leste|East Timor : Dili : tl   # wf iso
+Vietnam|Viet Nam : Hanoi : vn   # wf iso
+
+# Southern Asia
+Afghanistan : Kabul : af   # wf iso
+Bangladesh : Dhaka : bd   # wf iso
+Bhutan : Thimphu : bt   # wf iso
+India : New Delhi|Delhi : in   # wf iso
+Iran|Islamic Republic of Iran|Persia : Tehran|Teheran : ir   # wf iso
+Maldives : Malé : mv   # wf iso
+Nepal : Kathmandu : np   # wf iso
+Pakistan : Islamabad : pk   # wf iso
+# Sri Lanka: Sri Jayawardenepura Kotte is the legislative capital; Colombo is the commercial capital and
+# seat of the executive and judiciary. Colombo is the commonly cited answer, so it comes first.
+Sri Lanka : Colombo|Sri Jayawardenepura Kotte : lk   # wf iso
+
+# Western Asia
+Armenia : Yerevan|Erevan : am   # wf iso
+Azerbaijan : Baku : az   # wf iso
+Bahrain : Manama : bh   # wf iso
+Cyprus : Nicosia : cy   # wf iso
+Georgia : Tbilisi : ge   # wf iso
+Iraq : Baghdad : iq   # wf iso
+# Israel: Jerusalem is the capital the Factbook names and Israel's government uses; most states do not
+# recognise it, and its status is disputed. Included with that caveat.
+Israel : Jerusalem : il   # wf iso
+Jordan : Amman : jo   # wf iso
+Kuwait : Kuwait City|Kuwait : kw   # wf iso
+Lebanon : Beirut : lb   # wf iso
+Oman : Muscat : om   # wf iso
+Qatar : Doha : qa   # wf iso
+# Saudi Arabia: the longer name first, so the matcher does not stop at "Saudi".
+Saudi Arabia|KSA|Saudi : Riyadh : sa   # wf iso
+# Syria: the longer "Syrian Arab Republic" first, since "Syria" begins it.
+Syrian Arab Republic|Syria : Damascus : sy   # wf iso
+# Türkiye: Turkey is the older name in English and is still widely used.
+Türkiye|Turkey : Ankara : tr   # wf iso
+United Arab Emirates|UAE|Emirates : Abu Dhabi : ae   # wf iso
+# Yemen: Sanaa is the Factbook capital; Aden is the interim seat of government and is not accepted.
+Yemen : Sanaa|Sana'a : ye   # wf iso

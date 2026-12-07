@@ -1,0 +1,1148 @@
+/*
+ * The pages laid over the studio, and the board's live states (verdicts, choices with flags, the
+ * Blitz clock). Day and night are designed separately: cream show cards with navy ink for the
+ * Daytime Show, deep navy cards with neon trim for the Late Night Show.
+ */
+
+.ew-app {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  outline: none;
+}
+
+.ew-stage[data-look='day'] {
+  --ew-panel: #fffaf1;
+  --ew-panel-2: #fff1e2;
+  --ew-panel-ink: #1c2252;
+  --ew-panel-soft: #4b4f78;
+  --ew-panel-line: #e3c7b1;
+  --ew-panel-strong: #1c2252;
+  --ew-panel-accent: #b7372a;
+  --ew-chip: #ffffff;
+  --ew-chip-on: #1c2252;
+  --ew-chip-on-ink: #fff6dc;
+  --ew-primary: #c2412b;
+  --ew-primary-ink: #ffffff;
+  --ew-panel-shadow: 0 30px 60px -24px rgba(60, 30, 20, 0.45);
+  --ew-tile-fill: #ffd6c8;
+  --ew-wall-empty: #efe2d4;
+  --ew-wall-full: #13795b;
+}
+
+.ew-stage[data-look='night'] {
+  --ew-panel: #0c1240;
+  --ew-panel-2: #121a55;
+  --ew-panel-ink: #f6f3ff;
+  --ew-panel-soft: #c3c7f2;
+  --ew-panel-line: #34409c;
+  --ew-panel-strong: #ff4fb4;
+  --ew-panel-accent: #5ff0ff;
+  --ew-chip: #141c56;
+  --ew-chip-on: #5ff0ff;
+  --ew-chip-on-ink: #071034;
+  --ew-primary: #ff4fb4;
+  --ew-primary-ink: #14031c;
+  --ew-panel-shadow:
+    0 0 0 1px rgba(255, 79, 180, 0.35), 0 0 46px -6px rgba(255, 79, 180, 0.45),
+    0 30px 60px -20px rgba(0, 0, 0, 0.7);
+  --ew-tile-fill: #2a2f86;
+  --ew-wall-empty: #1a2160;
+  --ew-wall-full: #6dffb4;
+}
+
+/* The live layer's pieces set their own display; hidden must still mean hidden. */
+.ew-stage [hidden] {
+  display: none !important;
+}
+
+.ew-overlay {
+  pointer-events: none;
+}
+
+.ew-overlay > * {
+  pointer-events: auto;
+}
+
+.ew-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ew-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  margin-left: 12px;
+  padding: 1px 7px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  font:
+    700 0.62em/1.3 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+/* ---------- The board's live states ---------- */
+
+.ew-face__counter.is-urgent {
+  color: var(--ew-bad);
+  font-weight: 700;
+}
+
+.ew-face__typing {
+  height: 96px;
+}
+
+.ew-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+  padding: 10px 30px 10px 18px;
+  border-radius: 999px;
+  border: 3px solid currentColor;
+  font:
+    700 40px/1.1 'Atkinson Hyperlegible Next',
+    sans-serif;
+}
+
+.ew-verdict.is-right,
+.ew-verdict.is-forgiven {
+  color: var(--ew-good);
+  background: var(--ew-good-fill);
+}
+
+.ew-verdict.is-reveal,
+.ew-verdict.is-wrong {
+  color: var(--ew-bad);
+  background: var(--ew-bad-fill);
+}
+
+.ew-verdict__mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--ew-good);
+  color: var(--ew-face);
+  font-size: 30px;
+}
+
+.ew-verdict.is-reveal .ew-verdict__mark,
+.ew-verdict.is-wrong .ew-verdict__mark {
+  background: var(--ew-bad);
+}
+
+.ew-verdict__text {
+  color: var(--ew-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ew-verdict__note {
+  font:
+    600 22px/1.1 'Atkinson Hyperlegible Next',
+    sans-serif;
+  color: var(--ew-ink-soft);
+}
+
+.ew-verdict.is-compact {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  font-size: 26px;
+  padding: 4px 18px 4px 10px;
+}
+
+.ew-verdict.is-compact .ew-verdict__mark {
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+}
+
+.ew-options.has-flags .ew-option {
+  justify-content: flex-start;
+}
+
+.ew-option__flag {
+  height: 54px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--ew-option-line);
+}
+
+.ew-face__prompt--glyph {
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
+  font-weight: 600;
+}
+
+/* The flip button cannot flip this pair: it stays visible, quieter, and says why when pressed. */
+.ew-flip-button.is-disabled {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
+/* ---------- The answer screen's states ---------- */
+
+.ew-answer.is-choosing .ew-answer__input,
+.ew-answer.is-choosing .ew-answer__caret {
+  visibility: hidden;
+}
+
+.ew-answer.is-choosing .ew-answer__field::after {
+  content: attr(data-note) ' · 1 – 4';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  font:
+    600 44px/1 'Atkinson Hyperlegible Next',
+    sans-serif;
+  color: var(--ew-screen-dim);
+}
+
+.ew-answer--board.is-choosing {
+  display: none;
+}
+
+.ew-answer__input::selection {
+  background: var(--ew-caret);
+  color: #050822;
+}
+
+.ew-answer.is-locked .ew-answer__input {
+  opacity: 0.75;
+}
+
+.ew-answer.is-shaking {
+  animation: ew-shake 0.38s ease-in-out;
+}
+
+@keyframes ew-shake {
+  0%,
+  100% {
+    translate: 0;
+  }
+  20% {
+    translate: -12px;
+  }
+  45% {
+    translate: 10px;
+  }
+  70% {
+    translate: -6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-answer.is-shaking {
+    animation: none;
+  }
+}
+
+/* In a Party the field sits on the board itself, in the row where "which …?" would be. */
+.ew-answer--board {
+  grid-template-rows: 1fr auto;
+  padding: 6px 22px;
+  border-radius: 18px;
+  background: var(--ew-pill);
+  color: var(--ew-pill-ink);
+  --ew-screen-ink: var(--ew-pill-ink);
+  --ew-screen-dim: var(--ew-pill-ink);
+}
+
+.ew-answer--board .ew-answer__label {
+  display: none;
+}
+
+.ew-answer--board .ew-answer__hint {
+  font-size: 17px;
+  gap: 18px;
+}
+
+/* ---------- The title card on the board ---------- */
+
+.ew-titlecard {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.ew-titlecard__kicker {
+  margin: 0;
+  font:
+    600 24px/1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ew-ink-soft);
+}
+
+.ew-titlecard__logo {
+  margin: 0;
+  font:
+    800 150px/1 'Bricolage Grotesque Variable',
+    'Bricolage Grotesque',
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--ew-ink);
+  text-shadow: 0 6px 0 var(--ew-bezel-shade);
+}
+
+.ew-stage[data-look='night'] .ew-titlecard__logo {
+  text-shadow:
+    0 0 18px rgba(255, 79, 180, 0.75),
+    0 5px 0 #a3237a;
+}
+
+.ew-titlecard__tagline {
+  margin: 4px 0 0;
+  font:
+    italic 600 40px/1.1 'Fraunces Variable',
+    'Fraunces',
+    serif;
+  color: var(--ew-accent);
+}
+
+/* ---------- The game menu ---------- */
+
+.ew-menu {
+  position: absolute;
+  left: 1474px;
+  top: 132px;
+  width: 424px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ew-menu__item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'label key' 'detail key';
+  align-items: center;
+  column-gap: 12px;
+  padding: 11px 16px 12px 22px;
+  border: 3px solid var(--ew-panel-line);
+  border-radius: 22px;
+  background: var(--ew-panel);
+  color: var(--ew-panel-ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--ew-panel-shadow);
+  transition:
+    transform 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.ew-menu__item:hover {
+  border-color: var(--ew-panel-strong);
+  transform: translateX(-6px);
+}
+
+.ew-menu__item.is-featured {
+  border-color: var(--ew-panel-strong);
+  background: linear-gradient(90deg, var(--ew-panel-2), var(--ew-panel));
+}
+
+.ew-menu__label {
+  grid-area: label;
+  font:
+    700 31px/1.1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+}
+
+.ew-menu__detail {
+  grid-area: detail;
+  margin-top: 3px;
+  font:
+    600 20px/1.25 'Atkinson Hyperlegible Next',
+    sans-serif;
+  color: var(--ew-panel-soft);
+}
+
+.ew-menu__item .ew-kbd {
+  grid-area: key;
+  font-size: 26px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-menu__item,
+  .ew-menu__item:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---------- Pages ---------- */
+
+.ew-panel {
+  position: absolute;
+  box-sizing: border-box;
+  border: 3px solid var(--ew-panel-line);
+  border-radius: 30px;
+  background: var(--ew-panel);
+  color: var(--ew-panel-ink);
+  box-shadow: var(--ew-panel-shadow);
+  font:
+    400 24px/1.4 'Atkinson Hyperlegible Next',
+    sans-serif;
+}
+
+.ew-page {
+  left: 478px;
+  top: 96px;
+  width: 1392px;
+  height: 930px;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 40px 30px;
+}
+
+.ew-page__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 14px;
+  border-bottom: 3px solid var(--ew-panel-line);
+}
+
+.ew-page__title {
+  margin: 0;
+  font:
+    800 58px/1 'Bricolage Grotesque Variable',
+    'Bricolage Grotesque',
+    sans-serif;
+  outline: none;
+}
+
+.ew-page__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ew-split {
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  gap: 30px;
+  min-height: 0;
+}
+
+.ew-split--even {
+  grid-template-columns: 1fr 1fr;
+}
+
+.ew-split__side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ew-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 22px;
+  border: 3px solid var(--ew-panel-strong);
+  border-radius: 999px;
+  background: var(--ew-chip);
+  color: var(--ew-panel-ink);
+  font:
+    700 26px/1.1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  cursor: pointer;
+}
+
+.ew-button--quiet {
+  border-color: var(--ew-panel-line);
+  background: transparent;
+}
+
+.ew-button--primary {
+  border-color: var(--ew-primary);
+  background: var(--ew-primary);
+  color: var(--ew-primary-ink);
+  font-size: 32px;
+  padding: 16px 32px;
+}
+
+.ew-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ew-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.ew-group legend,
+.ew-subhead {
+  margin: 0 0 8px;
+  padding: 0;
+  font:
+    700 22px/1.1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ew-panel-accent);
+}
+
+.ew-group__row {
+  display: flex;
+  gap: 10px;
+}
+
+.ew-group__row--wrap {
+  flex-wrap: wrap;
+}
+
+.ew-chip {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.ew-chip input,
+.ew-tile input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ew-chip__text {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 20px;
+  border: 3px solid var(--ew-panel-line);
+  border-radius: 16px;
+  background: var(--ew-chip);
+  font:
+    600 20px/1.25 'Atkinson Hyperlegible Next',
+    sans-serif;
+  color: var(--ew-panel-soft);
+}
+
+.ew-chip__text strong {
+  font:
+    700 26px/1.15 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  color: var(--ew-panel-ink);
+}
+
+.ew-chip input:checked + .ew-chip__text {
+  border-color: var(--ew-chip-on);
+  background: var(--ew-chip-on);
+  color: var(--ew-chip-on-ink);
+}
+
+.ew-chip input:checked + .ew-chip__text strong {
+  color: var(--ew-chip-on-ink);
+}
+
+.ew-chip input:checked + .ew-chip__text strong::before {
+  content: '✓ ';
+}
+
+.ew-chip.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.ew-chip input:focus-visible + .ew-chip__text,
+.ew-tile input:focus-visible ~ .ew-tile__title {
+  outline: 4px solid var(--ew-focus);
+  outline-offset: 3px;
+}
+
+/* The subject grid. */
+.ew-subjects {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ew-shelf {
+  display: grid;
+  grid-template-columns: 136px 1fr;
+  align-items: start;
+  gap: 8px;
+}
+
+.ew-shelf__name {
+  margin: 14px 0 0;
+  font-size: 18px !important;
+  font:
+    700 20px/1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ew-panel-soft);
+}
+
+.ew-shelf__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.ew-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 6px 12px 7px;
+  border: 3px solid var(--ew-panel-line);
+  border-radius: 16px;
+  background: var(--ew-chip);
+  cursor: pointer;
+}
+
+.ew-tile:has(input:checked) {
+  border-color: var(--ew-chip-on);
+  background: var(--ew-tile-fill);
+  box-shadow: inset 0 0 0 2px var(--ew-chip-on);
+}
+
+.ew-tile__title {
+  font:
+    700 21px/1.12 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  border-radius: 6px;
+}
+
+.ew-tile__meta {
+  font:
+    600 17px/1.2 'Atkinson Hyperlegible Next',
+    sans-serif;
+  color: var(--ew-panel-soft);
+}
+
+.ew-direction {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--ew-panel-2);
+  border: 3px dashed var(--ew-panel-line);
+}
+
+.ew-direction__side {
+  font:
+    800 36px/1.05 'Bricolage Grotesque Variable',
+    'Bricolage Grotesque',
+    sans-serif;
+}
+
+.ew-direction__arrow {
+  font:
+    700 36px/1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  color: var(--ew-panel-accent);
+}
+
+.ew-direction__swap {
+  margin-left: auto;
+  font-size: 22px;
+  padding: 8px 16px;
+}
+
+.ew-note {
+  margin: 0;
+  font:
+    600 20px/1.35 'Atkinson Hyperlegible Next',
+    sans-serif;
+  color: var(--ew-panel-soft);
+}
+
+.ew-lead {
+  margin: 0;
+  font:
+    600 32px/1.3 'Atkinson Hyperlegible Next',
+    sans-serif;
+}
+
+.ew-kicker {
+  margin: 0;
+  font:
+    700 22px/1.1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ew-panel-accent);
+}
+
+.ew-facts {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+
+.ew-record {
+  margin: 0;
+  font:
+    700 28px/1.2 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  color: var(--ew-panel-accent);
+}
+
+.ew-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ew-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.ew-page__body > .ew-button--primary {
+  align-self: flex-start;
+}
+
+/* The mastery wall: one tile for every way round of every subject, filling as it is learned. */
+.ew-wallrow {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--ew-panel-line);
+}
+
+.ew-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 20px);
+  gap: 5px;
+}
+
+.ew-wall__tile {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: linear-gradient(
+    0deg,
+    var(--ew-wall-full) calc(var(--ew-fill) * 100%),
+    var(--ew-wall-empty) calc(var(--ew-fill) * 100%)
+  );
+  box-shadow: inset 0 0 0 2px var(--ew-panel-line);
+}
+
+.ew-wall__tile.is-current {
+  box-shadow: inset 0 0 0 3px var(--ew-panel-strong);
+}
+
+.ew-pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ew-pair {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'label value' 'meter meter';
+  align-items: center;
+  gap: 6px 12px;
+  padding: 9px 16px 11px;
+  border: 3px solid var(--ew-panel-line);
+  border-radius: 18px;
+  background: var(--ew-chip);
+  color: var(--ew-panel-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ew-pair:hover {
+  border-color: var(--ew-panel-strong);
+}
+
+.ew-pair__label {
+  grid-area: label;
+  font:
+    700 24px/1.1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+}
+
+.ew-pair__meter {
+  grid-area: meter;
+  height: 10px;
+  border-radius: 7px;
+  background: var(--ew-wall-empty);
+  overflow: hidden;
+}
+
+.ew-pair__meter span {
+  display: block;
+  height: 100%;
+  width: calc(var(--ew-fill) * 100%);
+  background: var(--ew-wall-full);
+}
+
+.ew-pair__value {
+  grid-area: value;
+  font:
+    600 18px/1.2 'Atkinson Hyperlegible Next',
+    sans-serif;
+  color: var(--ew-panel-soft);
+}
+
+/* Party names, each by its podium colour. */
+.ew-names {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ew-name {
+  display: grid;
+  grid-template-columns: 28px 120px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.ew-name__swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.2);
+}
+
+.ew-name__seat {
+  font:
+    700 20px/1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  color: var(--ew-panel-soft);
+}
+
+.ew-name input {
+  padding: 10px 16px;
+  border: 3px solid var(--ew-panel-line);
+  border-radius: 14px;
+  background: var(--ew-chip);
+  color: var(--ew-panel-ink);
+  font:
+    700 28px/1.1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+}
+
+.ew-name input:focus-visible {
+  outline: 4px solid var(--ew-focus);
+  outline-offset: 2px;
+}
+
+/* How to play. */
+.ew-prose p {
+  margin: 0 0 12px;
+}
+
+.ew-keys {
+  border-collapse: collapse;
+  align-self: start;
+  font-size: 22px;
+}
+
+.ew-keys caption {
+  text-align: left;
+  margin-bottom: 8px;
+  font:
+    700 22px/1.1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ew-panel-accent);
+}
+
+.ew-keys th,
+.ew-keys td {
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--ew-panel-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ew-keys th {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- Results ---------- */
+
+.ew-results {
+  left: 520px;
+  top: 120px;
+  width: 1320px;
+  max-height: 880px;
+  overflow-y: auto;
+  padding: 30px 44px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ew-results__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.ew-results__title {
+  margin: 6px 0;
+  font:
+    800 66px/1 'Bricolage Grotesque Variable',
+    'Bricolage Grotesque',
+    sans-serif;
+  outline: none;
+}
+
+.ew-results__story {
+  margin: 0;
+  font-size: 26px;
+  color: var(--ew-panel-soft);
+}
+
+.ew-results__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 220px;
+  padding: 10px 24px;
+  border-radius: 24px;
+  background: var(--ew-panel-2);
+  border: 3px solid var(--ew-panel-strong);
+}
+
+.ew-results__figure b {
+  font:
+    800 84px/1 'Bricolage Grotesque Variable',
+    'Bricolage Grotesque',
+    sans-serif;
+  color: var(--ew-panel-ink);
+}
+
+.ew-results__figure span {
+  font:
+    700 22px/1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ew-panel-soft);
+}
+
+.ew-stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.ew-stat {
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: var(--ew-panel-2);
+}
+
+.ew-stat dt {
+  font:
+    600 19px/1.2 'Atkinson Hyperlegible Next',
+    sans-serif;
+  color: var(--ew-panel-soft);
+}
+
+.ew-stat dd {
+  margin: 2px 0 0;
+  font:
+    700 32px/1.1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+}
+
+.ew-footnotes {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 21px;
+  color: var(--ew-panel-soft);
+}
+
+.ew-standings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.ew-standings li {
+  display: grid;
+  grid-template-columns: 48px 28px 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: var(--ew-panel-2);
+  font:
+    700 28px/1.1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+}
+
+.ew-standings li.is-winner {
+  box-shadow: inset 0 0 0 3px var(--ew-panel-strong);
+}
+
+.ew-standings__swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.ew-standings__rights {
+  font:
+    600 22px/1 'Atkinson Hyperlegible Next',
+    sans-serif;
+  color: var(--ew-panel-soft);
+}
+
+.ew-cells {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: 10px;
+}
+
+.ew-cell {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  font:
+    700 30px/1 'Fredoka Variable',
+    'Fredoka',
+    sans-serif;
+  color: #ffffff;
+}
+
+.ew-cell.is-typed {
+  background: #13795b;
+}
+
+.ew-cell.is-choice {
+  background: #b07a00;
+}
+
+.ew-cell.is-wrong {
+  background: #3b3f5c;
+}
+
+.ew-stage :is(button, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 4px solid var(--ew-focus);
+  outline-offset: 4px;
+}
+
+/* Headings take focus only so screen readers start there; they need no ring. */
+.ew-stage [tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+/* The answer field's focus is its blinking block cursor, like a terminal's. */
+.ew-stage .ew-answer__input:focus-visible {
+  outline: none;
+}
+
+.ew-answer.has-caret:not(:focus-within) .ew-answer__caret {
+  opacity: 0.3;
+  animation: none;
+}
+
+.ew-answer.has-caret:focus-within .ew-answer__caret {
+  animation: ew-blink 1.06s steps(1) infinite;
+}
+
+@keyframes ew-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ew-answer.has-caret:focus-within .ew-answer__caret {
+    animation: none;
+  }
+}
+
+/* Small print grows back a little in small windows (--ew-boost is 1 at the design size). */
+.ew-stage .ew-answer__hint {
+  font-size: calc(20px * var(--ew-boost, 1));
+}
+
+.ew-stage .ew-tile__meta {
+  font-size: calc(17px * var(--ew-boost, 1));
+}
+
+.ew-stage .ew-note,
+.ew-stage .ew-pair__value,
+.ew-stage .ew-stat dt,
+.ew-stage .ew-chip__text {
+  font-size: calc(19px * var(--ew-boost, 1));
+}
+
+.ew-stage .ew-footnotes {
+  font-size: calc(20px * var(--ew-boost, 1));
+}
+
+.ew-stage .ew-menu__detail {
+  font-size: calc(19px * min(var(--ew-boost, 1), 1.12));
+}

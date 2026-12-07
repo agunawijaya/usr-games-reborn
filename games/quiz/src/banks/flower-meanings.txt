@@ -1,0 +1,89 @@
+@id flower-meanings
+@title Flower meanings
+@shelf Nature
+@categories Flower : Meaning
+@pair Flower > Meaning
+@asof 2026-12-05
+@quip In the language of flowers, that answer means: have another go.
+@quip The Victorians had a bloom for every feeling. Mine right now is patience.
+@quip Pressed for time? So was that guess.
+# Victorian floriography from Kate Greenaway's "Language of Flowers" (1884, illustrated edition,
+# Routledge; Project Gutenberg eBook #31591, public domain). Meanings are quoted from the list as
+# printed; where the list gives several meanings for one flower, they are alternatives.
+Rose : Love   # gw
+White rose : I am worthy of you   # gw
+Daisy : Innocence   # gw
+Daffodil : Regard   # gw
+Tulip : Fame   # gw
+Sunflower : Haughtiness   # gw
+White lily : Purity|Sweetness   # gw
+Lily of the valley : Return of happiness   # gw
+Imperial lily : Majesty   # gw
+Forget-me-not : True love|Forget me not   # gw
+Bluebell : Constancy   # gw
+Pansy : Thoughts   # gw
+Sweet violet : Modesty   # gw
+Blue violet : Faithfulness   # gw
+Honeysuckle : Generous and devoted affection   # gw
+Lavender : Distrust   # gw
+Rosemary : Remembrance   # gw
+Peony : Shame|Bashfulness   # gw
+Snowdrop : Hope   # gw
+Spring crocus : Youthful gladness   # gw
+Hyacinth : Sport|Game|Play   # gw
+White hyacinth : Unobtrusive loveliness   # gw
+Iris : Message   # gw
+Ivy : Fidelity|Marriage   # gw
+Jasmine : Amiability   # gw
+Yellow jasmine : Grace and elegance   # gw
+Laurel : Glory   # gw
+Magnolia : Love of nature   # gw
+Marigold : Grief   # gw
+Mint : Virtue   # gw
+Narcissus : Egotism   # gw
+Nasturtium : Patriotism   # gw
+Oak tree : Hospitality   # gw
+White oak : Independence   # gw
+Olive : Peace   # gw
+Primrose : Early youth   # gw
+Sweet pea : Delicate pleasures   # gw
+Sweet William : Gallantry   # gw
+Common thistle : Austerity   # gw
+Thyme : Activity   # gw
+Thrift : Sympathy   # gw
+Dandelion : Rustic oracle   # gw
+Foxglove : Insincerity   # gw
+Oak-leaved geranium : True friendship   # gw
+Heliotrope : Devotion   # gw
+Hollyhock : Ambition|Fecundity   # gw
+Hibiscus : Delicate beauty   # gw
+Holly : Foresight   # gw
+Columbine : Folly   # gw
+Cyclamen : Diffidence   # gw
+Coreopsis : Always cheerful   # gw
+Cowslip : Pensiveness|Winning grace   # gw
+Dahlia : Instability   # gw
+Clematis : Mental beauty   # gw
+White camellia : Perfected loveliness   # gw
+Amaryllis : Pride|Timidity|Splendid beauty   # gw
+Azalea : Temperance   # gw
+Red chrysanthemum : I love   # gw
+Striped carnation : Refusal   # gw
+Four-leaved clover : Be mine   # gw
+Mimosa : Sensitiveness   # gw
+Marjoram : Blushes   # gw
+Snapdragon : Presumption   # gw
+Lotus : Eloquence   # gw
+Lilac : First emotions of love   # gw
+Mistletoe : I surmount difficulties   # gw
+Morning glory : Affectation   # gw
+Pink : Boldness   # gw
+Hazel : Reconciliation   # gw
+Fern : Fascination   # gw
+Birch : Meekness   # gw
+Ash tree : Grandeur   # gw
+Elm : Dignity   # gw
+Cactus : Warmth   # gw
+Stock : Lasting beauty   # gw
+Sweet basil : Good wishes   # gw
+Sweetbrier : I wound to heal   # gw

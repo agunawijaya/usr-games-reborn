@@ -1,0 +1,72 @@
+@id classic-poetry
+@title Classic poetry
+@shelf Culture
+@categories Line : Next line : Poem : Poet
+@kind Line verse
+@kind Next line verse
+@pair Line > Next line
+@quip Good rhythm. Different poem.
+@quip The poet would forgive you. They had harsher critics.
+@quip Poetry is what slips away between two lines. Catch it next time.
+
+Tiger, tiger, burning bright : In the forests of the night, : The Tyger : William Blake|Blake   # gut:1934
+What immortal hand or eye : Could frame thy fearful symmetry? : The Tyger : William Blake|Blake   # gut:1934
+O rose, thou art sick! : The invisible worm, : The Sick Rose : William Blake|Blake   # gut:1934
+I wander through each chartered street, : Near where the chartered Thames does flow, : London : William Blake|Blake   # gut:1934
+Piping down the valleys wild, : Piping songs of pleasant glee, : Introduction : William Blake|Blake   # gut:1934
+Little lamb, who made thee? : Does thou know who made thee, : The Lamb : William Blake|Blake   # gut:1934
+I went to the Garden of Love, : And saw what I never had seen; : The Garden of Love : William Blake|Blake   # gut:1934
+Five years have passed; five summers, with the length : Of five long winters! and again I hear : Lines Written a Few Miles above Tintern Abbey : William Wordsworth|Wordsworth   # gut:9622
+A simple child, dear brother Jim, : That lightly draws its breath, : We Are Seven : William Wordsworth|Wordsworth   # gut:9622
+I heard a thousand blended notes, : While in a grove I sate reclined, : Lines Written in Early Spring : William Wordsworth|Wordsworth   # gut:9622
+To her fair works did nature link : The human soul that through me ran; : Lines Written in Early Spring : William Wordsworth|Wordsworth   # gut:9622
+Her eyes are wild, her head is bare, : The sun has burnt her coal-black hair, : The Thorn : William Wordsworth|Wordsworth   # gut:9622
+Much have I traveled in the realms of gold, : And many goodly states and kingdoms seen; : On First Looking into Chapman's Homer : John Keats|Keats   # gut:8209
+I stood tip-toe upon a little hill, : The air was cooling, and so very still. : I stood tip-toe upon a little hill : John Keats|Keats   # gut:8209
+O Solitude! if I must with thee dwell, : Let it not be among the jumbled heap : O Solitude : John Keats|Keats   # gut:8209
+It is an ancient Mariner, : And he stoppeth one of three. : The Rime of the Ancient Mariner : Samuel Taylor Coleridge|Coleridge   # gut:151
+Water, water, every where, : And all the boards did shrink; : The Rime of the Ancient Mariner : Samuel Taylor Coleridge|Coleridge   # gut:151
+The fair breeze blew, the white foam flew, : The furrow followed free\: : The Rime of the Ancient Mariner : Samuel Taylor Coleridge|Coleridge   # gut:151
+Alone, alone, all, all alone, : Alone on a wide wide sea! : The Rime of the Ancient Mariner : Samuel Taylor Coleridge|Coleridge   # gut:151
+There is a pleasure in the pathless woods, : There is a rapture on the lonely shore, : Childe Harold's Pilgrimage : George Gordon Byron|Lord Byron|Byron   # gut:5131
+Roll on, thou deep and dark blue Ocean--roll! : Ten thousand fleets sweep over thee in vain; : Childe Harold's Pilgrimage : George Gordon Byron|Lord Byron|Byron   # gut:5131
+'Tears, idle tears, I know not what they mean, : Tears from the depth of some divine despair : Tears, Idle Tears : Alfred, Lord Tennyson|Alfred Tennyson|Tennyson   # gut:791
+The splendour falls on castle walls : And snowy summits old in story\: : The Bugle Song : Alfred, Lord Tennyson|Alfred Tennyson|Tennyson   # gut:791
+Sweet and low, sweet and low, : Wind of the western sea, : Sweet and Low : Alfred, Lord Tennyson|Alfred Tennyson|Tennyson   # gut:791
+Ask me no more\: the moon may draw the sea; : The cloud may stoop from heaven and take the shape : Ask Me No More : Alfred, Lord Tennyson|Alfred Tennyson|Tennyson   # gut:791
+I celebrate myself, and sing myself, : And what I assume you shall assume, : Song of Myself : Walt Whitman|Whitman   # gut:1322
+Do I contradict myself? : Very well then I contradict myself, : Song of Myself : Walt Whitman|Whitman   # gut:1322
+I hear America singing, the varied carols I hear, : Those of mechanics, each one singing his as it should be blithe and strong, : I Hear America Singing : Walt Whitman|Whitman   # gut:1322
+Hope is the thing with feathers : That perches in the soul, : Hope is the thing with feathers : Emily Dickinson|Dickinson   # gut:12242
+I'm nobody! Who are you? : Are you nobody, too? : I'm nobody! Who are you? : Emily Dickinson|Dickinson   # gut:12242
+Success is counted sweetest : By those who ne'er succeed. : Success is counted sweetest : Emily Dickinson|Dickinson   # gut:12242
+I taste a liquor never brewed, : From tankards scooped in pearl; : I taste a liquor never brewed : Emily Dickinson|Dickinson   # gut:12242
+Once upon a midnight dreary, while I pondered, weak and weary, : Over many a quaint and curious volume of forgotten lore-- : The Raven : Edgar Allan Poe|Poe   # gut:1065
+Deep into that darkness peering, long I stood there wondering, fearing, : Doubting, dreaming dreams no mortals ever dared to dream before; : The Raven : Edgar Allan Poe|Poe   # gut:1065
+Tell me not, in mournful numbers, : Life is but an empty dream! : A Psalm of Life : Henry Wadsworth Longfellow|Longfellow   # gut:1365
+Lives of great men all remind us : We can make our lives sublime, : A Psalm of Life : Henry Wadsworth Longfellow|Longfellow   # gut:1365
+The shades of night were falling fast, : As through an Alpine village passed : Excelsior : Henry Wadsworth Longfellow|Longfellow   # gut:1365
+Under a spreading chestnut-tree : The village smithy stands; : The Village Blacksmith : Henry Wadsworth Longfellow|Longfellow   # gut:1365
+We stood by a pond that winter day, : And the sun was white, as though chidden of God, : Neutral Tones : Thomas Hardy|Hardy   # gut:3167
+If but some vengeful god would call to me : From up the sky, and laugh\: "Thou suffering thing, : Hap : Thomas Hardy|Hardy   # gut:3167
+Loveliest of trees, the cherry now : Is hung with bloom along the bough, : Loveliest of trees, the cherry now : A. E. Housman|Housman   # gut:5720
+By the old Moulmein Pagoda, lookin' eastward to the sea, : There's a Burma girl a-settin', and I know she thinks o' me; : Mandalay : Rudyard Kipling|Kipling   # gut:2819
+'Twas brillig, and the slithy toves : Did gyre and gimble in the wabe; : Jabberwocky : Lewis Carroll|Carroll   # gut:12
+"Just the place for a Snark!" the Bellman cried, : As he landed his crew with care; : The Hunting of the Snark : Lewis Carroll|Carroll   # gut:13
+The Owl and the Pussy-Cat went to sea : In a beautiful pea-green boat\: : The Owl and the Pussy-Cat : Edward Lear|Lear   # gut:13647
+They took some honey, and plenty of money : Wrapped up in a five-pound note. : The Owl and the Pussy-Cat : Edward Lear|Lear   # gut:13647
+When I was sick and lay a-bed, : I had two pillows at my head, : The Land of Counterpane : Robert Louis Stevenson|Stevenson   # gut:136
+The rain is raining all around, : It falls on field and tree, : Rain : Robert Louis Stevenson|Stevenson   # gut:136
+How do you like to go up in a swing, : Up in the air so blue? : The Swing : Robert Louis Stevenson|Stevenson   # gut:136
+Dark brown is the river, : Golden is the sand. : Where Go the Boats? : Robert Louis Stevenson|Stevenson   # gut:136
+In winter I get up at night : And dress by yellow candle-light. : Bed in Summer : Robert Louis Stevenson|Stevenson   # gut:136
+I saw you toss the kites on high : And blow the birds about the sky; : The Wind : Robert Louis Stevenson|Stevenson   # gut:136
+Whenever the moon and stars are set, : Whenever the wind is high, : Windy Nights : Robert Louis Stevenson|Stevenson   # gut:136
+Should auld acquaintance be forgot, : And never brought to mind? : Auld Lang Syne : Robert Burns|Burns   # gut:1279
+Wee, sleekit, cow'rin, tim'rous beastie, : O, what a panic's in thy breastie! : To a Mouse : Robert Burns|Burns   # gut:1279
+Gather ye rose-buds while ye may\: : Old Time is still a-flying; : To the Virgins, to Make Much of Time : Robert Herrick|Herrick   # gut:1211
+Then be not coy, but use your time, : And while ye may, go marry; : To the Virgins, to Make Much of Time : Robert Herrick|Herrick   # gut:1211
+Afoot and light-hearted I take to the open road, : Healthy, free, the world before me, : Song of the Open Road : Walt Whitman|Whitman   # gut:1322
+All mimsy were the borogoves, : And the mome raths outgrabe. : Jabberwocky : Lewis Carroll|Carroll   # gut:12
+They went to sea in a sieve, they did; : In a sieve they went to sea\: : The Jumblies : Edward Lear|Lear   # gut:13647
+A mark in every face I meet, : Marks of weakness, marks of woe. : London : William Blake|Blake   # gut:1934
