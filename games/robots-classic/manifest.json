@@ -1,0 +1,123 @@
+{
+  "id": "robots-classic",
+  "title": "Pied Type",
+  "tagline": "Lead sorts hunt you across the forme. Outlast the forme, or watch the press roll your epitaph.",
+  "teaser": "A print shop worked after hours: type-metal robots converge on your maple sort across a compositor's ruled make-up sheet. Read the pencil ghosts, dodge into the crash, or hold still and let the chain do the work for you. Lose, and the proof press rolls the forme and turns your last position to face you.",
+  "category": "arcade",
+  "directory": "/usr/games/arcade",
+  "players": {
+    "min": 1,
+    "max": 1
+  },
+  "sessionMinutes": [3, 10],
+  "status": "adopting",
+  "accent": "#cf3a2c",
+  "emblem": "M24 10v28M10 24h28M15.5 15.5l17 17M32.5 15.5l-17 17",
+  "inspiredBy": {
+    "program": "robots",
+    "originalTitle": "robots",
+    "uiTitle": "robots",
+    "year": 1991
+  },
+  "daily": true,
+  "kind": "hosted",
+  "build": {
+    "kind": "hosted-static",
+    "source": "games/robots-classic/app",
+    "output": "play/robots-classic/"
+  },
+  "manPage": {
+    "synopsis": "robots — cross a ruled make-up sheet where type-metal robots step straight at you every turn; wait and let the chain do the work, or move and live by a square.",
+    "description": "The owner's earlier Pied Type port of robots(6): the forme at night, lead sorts with a red '+', a maple sort with a black '@', and a proof press that prints your epitaph. Around it, a compositor's career across repeated formes, a daily seeded sheet and a lore codex, in the same spirit as the collection's other faithful '-classic' adoptions. A second interpretation beside the collection's own stadium-themed robots.",
+    "seeAlso": ["robots", "zoomies"]
+  },
+  "howToPlay": [
+    "Each turn you take one step (or stay), then every robot takes one step straight at you.",
+    "Two robots on one square wreck each other into scrap; a robot that walks into scrap is scrap too.",
+    "A move the game would refuse is fatal: only teleporting, or waiting, can still kill you."
+  ],
+  "cronGoals": [
+    {
+      "id": "levels-cleared",
+      "stat": "levelsCleared",
+      "label": "Clear {n} formes",
+      "min": 3,
+      "max": 10
+    },
+    {
+      "id": "chain-robots",
+      "stat": "chainKills",
+      "label": "Wreck {n} robots in one chain",
+      "min": 4,
+      "max": 10
+    }
+  ],
+  "packages": [
+    {
+      "id": "first-forme",
+      "title": "First forme",
+      "description": "Clear your first forme.",
+      "tier": "core"
+    },
+    {
+      "id": "first-chain",
+      "title": "Stet, stet, stet",
+      "description": "Wreck three or more robots on the same turn.",
+      "tier": "core"
+    },
+    {
+      "id": "safe-teleport",
+      "title": "Clean jump",
+      "description": "Teleport out of a square every robot could reach.",
+      "tier": "core"
+    },
+    {
+      "id": "daily-pull",
+      "title": "Daily pull",
+      "description": "Finish a Daily Sheet.",
+      "tier": "core"
+    },
+    {
+      "id": "advance-bonus",
+      "title": "Starting late",
+      "description": "Claim the advance bonus on an advance game.",
+      "tier": "extra"
+    },
+    {
+      "id": "wait-bonus",
+      "title": "Patience of a compositor",
+      "description": "Clear a forme entirely by waiting.",
+      "tier": "extra"
+    },
+    {
+      "id": "hunter-killer-clear",
+      "title": "Past the brass band",
+      "description": "Clear a forme in Hunter-killer.",
+      "tier": "extra"
+    },
+    {
+      "id": "coordinated-clear",
+      "title": "Past the sidestep",
+      "description": "Clear a forme in Coordinated.",
+      "tier": "extra"
+    },
+    {
+      "id": "big-chain",
+      "title": "The whole case spills",
+      "description": "Wreck eight or more robots on the same turn.",
+      "tier": "rare"
+    },
+    {
+      "id": "deep-forme",
+      "title": "Forty on the stone",
+      "description": "Clear a forme of forty robots.",
+      "tier": "rare"
+    },
+    {
+      "id": "clean-run",
+      "title": "Clean proof",
+      "description": "Clear six formes without a single teleport.",
+      "tier": "rare"
+    }
+  ]
+}

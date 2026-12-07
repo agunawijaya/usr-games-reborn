@@ -1,0 +1,20 @@
+{
+  "name": "@usr-games/robots-classic-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pied Type: the owner's earlier Three.js port of robots(6), set in wood type and lead, with a compositor's forme, a proof press that prints your epitaph, and (from prompt 16 onward) a career across repeated formes, a Daily Sheet and a lore codex.",
+  "main": "src/engine/game.js",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "bsdgames",
+    "robots",
+    "three.js",
+    "webgl",
+    "procedural-generation"
+  ],
+  "author": "Agun Wijaya",
+  "license": "MIT"
+}

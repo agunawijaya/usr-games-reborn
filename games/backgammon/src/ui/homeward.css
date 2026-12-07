@@ -1,0 +1,505 @@
+/*
+ * Homeward's panels, drawn in HTML over the table: the two player cards with their pip counts,
+ * the Coach's card, the Notation box, the buttons and the score pad. Every class starts with
+ * hw-. The panels sit on the 1920 × 1080 sheet the board is laid out on, scaled with it, so
+ * they are written in sheet pixels. Colours come from the look (--hw-* on .hw-app): the café's
+ * paper cards in daylight, the study's lamplit leather and parchment at night.
+ */
+
+.hw-app {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  color: var(--hw-ink);
+  --hw-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --hw-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --hw-radius: 18px;
+}
+
+.hw-app[data-look='cafe'] {
+  --hw-ink: #2b1d12;
+  --hw-ink-2: #5b4633;
+  --hw-panel: rgba(255, 251, 243, 0.95);
+  --hw-panel-edge: rgba(140, 104, 64, 0.3);
+  --hw-panel-strong: #fffdf8;
+  --hw-paper-line: rgba(80, 130, 170, 0.22);
+  --hw-accent: #9c3f22;
+  --hw-accent-ink: #fff8f0;
+  --hw-accent-soft: rgba(156, 63, 34, 0.1);
+  --hw-coach: #1d6f66;
+  --hw-coach-soft: rgba(29, 111, 102, 0.1);
+  --hw-focus: #1f5fbf;
+  --hw-good: #1d6f43;
+  --hw-warn: #8a5300;
+  --hw-bad: #a3241a;
+  --hw-shadow: 0 12px 30px rgba(80, 50, 20, 0.2), 0 2px 6px rgba(80, 50, 20, 0.14);
+  --hw-key: rgba(43, 29, 18, 0.08);
+}
+
+.hw-app[data-look='study'] {
+  --hw-ink: #f6e7cf;
+  --hw-ink-2: #d8c2a0;
+  --hw-panel: rgba(34, 20, 12, 0.92);
+  --hw-panel-edge: rgba(217, 165, 72, 0.3);
+  --hw-panel-strong: #2c1a0f;
+  --hw-paper-line: rgba(217, 165, 72, 0.16);
+  --hw-accent: #e3b25a;
+  --hw-accent-ink: #26150a;
+  --hw-accent-soft: rgba(227, 178, 90, 0.14);
+  --hw-coach: #7fdccb;
+  --hw-coach-soft: rgba(127, 220, 203, 0.12);
+  --hw-focus: #8fc7ff;
+  --hw-good: #8fe0a8;
+  --hw-warn: #ffc76a;
+  --hw-bad: #ff9a8a;
+  --hw-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.5);
+  --hw-key: rgba(246, 231, 207, 0.1);
+}
+
+.hw-app canvas.hw-table {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hw-app :focus-visible {
+  outline: 3px solid var(--hw-focus);
+  outline-offset: 3px;
+}
+
+.hw-sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.hw-sheet > * {
+  pointer-events: auto;
+}
+
+.hw-panel {
+  background: var(--hw-panel);
+  border: 1px solid var(--hw-panel-edge);
+  border-radius: var(--hw-radius);
+  box-shadow: var(--hw-shadow);
+}
+
+/* The right-hand column: rival, coach, notation, buttons, you. */
+.hw-side {
+  position: absolute;
+  left: 1556px;
+  top: 84px;
+  width: 336px;
+  height: 950px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hw-player {
+  display: grid;
+  grid-template-columns: 54px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+}
+
+.hw-player__swatch {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  box-shadow:
+    inset -3px -4px 6px rgba(0, 0, 0, 0.25),
+    0 3px 6px rgba(0, 0, 0, 0.25);
+}
+
+.hw-app[data-look='cafe'] .hw-player__swatch--you {
+  background: radial-gradient(circle at 36% 32%, #fffaf0 0 30%, #e6dac2 70%, #c9b998);
+  outline: 6px solid #c25b37;
+  outline-offset: -19px;
+}
+
+.hw-app[data-look='cafe'] .hw-player__swatch--rival {
+  background: radial-gradient(circle at 36% 32%, #5a7ca6 0 18%, #284670 60%, #142a48);
+}
+
+.hw-app[data-look='study'] .hw-player__swatch--you {
+  background: radial-gradient(circle at 36% 32%, #fffaf0 0 25%, #e2d6c2 65%, #a99a83);
+  outline: 6px solid #d9a548;
+  outline-offset: -19px;
+}
+
+.hw-app[data-look='study'] .hw-player__swatch--rival {
+  background: radial-gradient(circle at 36% 30%, #6a6a76 0 10%, #26262d 55%, #08080b);
+}
+
+.hw-player__name {
+  margin: 0;
+  font-family: var(--hw-display);
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.hw-player__role {
+  margin: 4px 0 0;
+  font-size: 17px;
+  color: var(--hw-ink-2);
+}
+
+.hw-player__pips {
+  text-align: right;
+}
+
+.hw-player__pips strong {
+  display: block;
+  font-family: var(--hw-mono);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.hw-player__pips span {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hw-ink-2);
+}
+
+.hw-player.is-turn {
+  border-color: var(--hw-accent);
+  box-shadow:
+    var(--hw-shadow),
+    0 0 0 3px var(--hw-accent-soft);
+}
+
+/* The Coach's card: a note pinned to the side of the table. */
+.hw-coach {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px 18px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 33px,
+    var(--hw-paper-line) 33px 34px
+  );
+  background-color: var(--hw-panel-strong);
+}
+
+.hw-coach__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hw-coach__title {
+  margin: 0;
+  font-family: var(--hw-display);
+  font-size: 24px;
+  font-weight: 650;
+  color: var(--hw-coach);
+}
+
+.hw-coach__state {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hw-coach);
+  background: var(--hw-coach-soft);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.hw-coach__lead {
+  margin: 0;
+  font-family: var(--hw-display);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.hw-coach__detail {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--hw-ink-2);
+}
+
+.hw-coach__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hw-coach__facts li {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--hw-key);
+}
+
+.hw-coach__facts li.is-good {
+  color: var(--hw-good);
+}
+
+.hw-coach__facts li.is-risky {
+  color: var(--hw-bad);
+}
+
+.hw-coach__ask {
+  margin-top: 4px;
+}
+
+/* The record of the game: every turn in the 1980 notation, newest at the bottom. */
+.hw-log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px 12px;
+  overflow: hidden;
+}
+
+.hw-log__title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hw-ink-2);
+}
+
+.hw-log__list {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  /* Older turns slide out of sight at the top. */
+  mask-image: linear-gradient(to bottom, transparent 0, #000 30px);
+}
+
+.hw-log__list li {
+  display: grid;
+  grid-template-columns: 112px 46px 1fr;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px solid var(--hw-paper-line);
+  font-size: 18px;
+  color: var(--hw-ink-2);
+}
+
+.hw-log__list li.is-mine {
+  color: var(--hw-ink);
+}
+
+.hw-log__who {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hw-log__dice,
+.hw-log__move {
+  font: 600 17px var(--hw-mono);
+}
+
+/* Buttons. */
+.hw-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 20px;
+  font:
+    700 19px 'Atkinson Hyperlegible Next',
+    system-ui,
+    sans-serif;
+  color: var(--hw-ink);
+  background: var(--hw-panel-strong);
+  border: 1.5px solid var(--hw-panel-edge);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.hw-button:hover:not(:disabled) {
+  border-color: var(--hw-accent);
+}
+
+.hw-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.hw-button--primary {
+  color: var(--hw-accent-ink);
+  background: var(--hw-accent);
+  border-color: var(--hw-accent);
+}
+
+.hw-button--coach {
+  width: 100%;
+  font-size: 18px;
+  white-space: nowrap;
+  color: var(--hw-coach);
+  border-color: var(--hw-coach);
+  background: var(--hw-coach-soft);
+}
+
+.hw-key {
+  font: 600 15px var(--hw-mono);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--hw-key);
+  border: 1px solid var(--hw-panel-edge);
+}
+
+.hw-button--primary .hw-key {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.hw-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+}
+
+/* The Notation box: the 1980 move language, typed. */
+.hw-notation {
+  padding: 14px 16px 12px;
+}
+
+.hw-notation label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hw-ink-2);
+}
+
+.hw-notation input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  font: 600 22px var(--hw-mono);
+  color: var(--hw-ink);
+  background: var(--hw-key);
+  border: 1.5px solid var(--hw-panel-edge);
+  border-radius: 10px;
+}
+
+.hw-notation__hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 600 17px var(--hw-mono);
+  color: var(--hw-ink-2);
+}
+
+.hw-notation__hints li {
+  padding: 3px 8px;
+  border: 1px dashed var(--hw-panel-edge);
+  border-radius: 8px;
+}
+
+/* The score pad: the match, kept in pencil (café) or ink (study). */
+.hw-pad {
+  position: absolute;
+  left: 34px;
+  top: 64px;
+  width: 210px;
+  padding: 18px 18px 16px;
+  transform: rotate(-2.2deg);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    var(--hw-paper-line) 31px 32px
+  );
+  background-color: var(--hw-panel-strong);
+}
+
+.hw-pad__title {
+  margin: 0 0 10px;
+  font-family: var(--hw-display);
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.hw-pad__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 19px;
+  line-height: 32px;
+}
+
+.hw-pad__row strong {
+  font: 600 26px var(--hw-mono);
+}
+
+.hw-pad__note {
+  margin: 8px 0 0;
+  font-size: 17px;
+  color: var(--hw-ink-2);
+}
+
+/* A short line spoken over the board: a hit, a gammon, "Home!". */
+.hw-callout {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 12px 26px;
+  font-family: var(--hw-display);
+  font-size: 40px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--hw-ink);
+  background: var(--hw-panel-strong);
+  border: 2px solid var(--hw-accent);
+  border-radius: 999px;
+  box-shadow: var(--hw-shadow);
+}
+
+.hw-callout small {
+  display: block;
+  margin-top: 2px;
+  font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--hw-ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-app * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

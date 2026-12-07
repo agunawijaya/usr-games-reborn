@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pied Type — hero-frame harness</title>
+<meta name="description" content="robots(6) set in wood type and lead. Hero-frame checkpoint harness; not the playable game yet.">
+<link rel="stylesheet" href="src/ui/style.css">
+<script type="importmap">{ "imports": { "three": "./src/vendor/three.module.js" } }</script>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="scene" aria-label="The forme: robots as red plus signs, you as the at-sign" role="img"></canvas>
+    <div id="top-bar">
+      <span class="brand">Pied Type</span>
+      <span class="pill">hero-frame harness — not the finished game</span>
+    </div>
+    <div id="bottom-bar">
+      <span class="pill" id="level-pill">Level 1</span>
+      <span class="pill" id="score-pill">Score 0</span>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
