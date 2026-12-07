@@ -1,0 +1,441 @@
+/*
+ * The preview's page layout: the stage on the left and the text page on the right at desktop
+ * widths, the page below the stage on narrow screens. Light is a sunlit desk; dark is the same
+ * desk at night, the page lit warm by the reading lamp.
+ */
+
+:root {
+  --desk: #e7dcc6;
+  --page: #f6efe0;
+  --page-edge: #dccdb0;
+  --ink: #2e2620;
+  --ink-soft: #5c4f43;
+  --ink-faint: #85776a;
+  --accent: #9b3f2e;
+  --chip: #ece2cd;
+  --chip-ink: #3a2f27;
+  --chip-border: #c9b896;
+  --focus: #1f5fa8;
+  --panel: rgba(250, 245, 234, 0.92);
+  --panel-ink: #2e2620;
+  --bag: #a7764a;
+  --bag-dark: #6f4a2c;
+  --serif: 'Source Serif 4 Variable', Georgia, serif;
+  --display: 'Fraunces Variable', Georgia, serif;
+  --ui: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+:root[data-look='dark'] {
+  --desk: #151a2b;
+  --page: #252b40;
+  --page-edge: #353d58;
+  --ink: #efe5cf;
+  --ink-soft: #cbbfa6;
+  --ink-faint: #9d947f;
+  --accent: #f0b46a;
+  --chip: #313954;
+  --chip-ink: #f0e6cf;
+  --chip-border: #4c5678;
+  --focus: #ffd38a;
+  --panel: rgba(30, 35, 54, 0.9);
+  --panel-ink: #efe5cf;
+  --bag: #b98a5a;
+  --bag-dark: #7c5634;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--serif);
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr clamp(360px, 29vw, 580px);
+  grid-template-rows: 100%;
+}
+
+.page-host {
+  display: flex;
+  min-height: 0;
+}
+
+.page-host > .text-page {
+  flex: 1;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.stage canvas {
+  display: block;
+}
+
+/* The text page: a sheet of the book lying beside the pop-up, with a soft gutter shadow. */
+.text-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: clamp(28px, 4.2vh, 56px) clamp(24px, 2.6vw, 52px) clamp(20px, 3vh, 36px);
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 22px),
+    radial-gradient(ellipse at 70% 10%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 60%),
+    var(--page);
+  border-left: 1px solid var(--page-edge);
+}
+
+:root[data-look='dark'] .text-page {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 22px),
+    radial-gradient(ellipse at 30% 0%, rgba(255, 190, 110, 0.13), rgba(255, 190, 110, 0) 70%),
+    var(--page);
+}
+
+.running-head {
+  margin: 0 0 1.4em;
+  font: 600 0.78rem/1 var(--ui);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.room-title {
+  margin: 0 0 0.6em;
+  font: 600 clamp(1.7rem, 2.3vw, 2.6rem) / 1.08 var(--display);
+  font-variation-settings:
+    'SOFT' 100,
+    'opsz' 72;
+  color: var(--ink);
+}
+
+.story {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: clamp(1.06rem, 1.12vw, 1.3rem);
+  line-height: 1.62;
+}
+
+.room-text {
+  margin: 0 0 1em;
+}
+
+/* The drop cap: the first letter of each room, set large in the display face. */
+.room-text::first-letter {
+  float: left;
+  margin: 0.08em 0.1em 0 0;
+  font: 700 3.6em/0.82 var(--display);
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 1;
+  color: var(--accent);
+}
+
+.line {
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+.line.shown {
+  opacity: 1;
+}
+
+.reply {
+  margin: 0 0 0.7em;
+  animation: arrive 260ms ease-out;
+}
+
+.reply.event {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.reply.echo {
+  font: 600 0.92em/1.4 var(--ui);
+  color: var(--ink-faint);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.preview-note {
+  margin: 0.8em 0 1em;
+  font: 0.78rem/1.3 var(--ui);
+  color: var(--ink-faint);
+}
+
+.command-line .prompt {
+  display: block;
+  margin-bottom: 0.4em;
+  font: 600 0.82rem/1 var(--ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.5em 0.7em;
+  border-bottom: 2px solid var(--ink-soft);
+}
+
+.caret {
+  font: 700 1.3rem/1 var(--display);
+  color: var(--accent);
+}
+
+.entry input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 1.15rem/1.3 var(--serif);
+  outline: none;
+}
+
+.entry:focus-within {
+  border-bottom-color: var(--focus);
+}
+
+.entry input::placeholder {
+  color: var(--ink-faint);
+  opacity: 0.8;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+  margin-top: 0.9em;
+}
+
+.chip,
+.preview-panel button {
+  padding: 0.42em 0.8em;
+  border: 1px solid var(--chip-border);
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--chip-ink);
+  font: 600 0.88rem/1.1 var(--ui);
+  cursor: pointer;
+}
+
+.chip:hover,
+.preview-panel button:hover {
+  border-color: var(--ink-soft);
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The bag: a little leather satchel drawn in the stage's corner. */
+.bag {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  width: 78px;
+  height: 78px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+
+.bag svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bag-body {
+  fill: var(--bag);
+}
+
+.bag-flap {
+  fill: var(--bag-dark);
+}
+
+.bag-strap {
+  stroke: var(--bag-dark);
+}
+
+.bag-stitch,
+.bag-buckle {
+  stroke: #f3dfb8;
+}
+
+.bag-count {
+  position: absolute;
+  right: -4px;
+  top: 6px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 13px;
+  background: var(--accent);
+  color: #fff8ec;
+  font: 700 0.9rem/26px var(--ui);
+  text-align: center;
+}
+
+:root[data-look='dark'] .bag-count {
+  color: #2a1d10;
+}
+
+.bag.empty .bag-count {
+  opacity: 0.55;
+}
+
+.bag.bump {
+  animation: bump 380ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes bump {
+  30% {
+    transform: translateY(-8px) scale(1.1, 0.94);
+  }
+}
+
+.preview-panel {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--panel-ink);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  font-family: var(--ui);
+}
+
+.preview-panel .panel-title {
+  margin: 0 0 2px 4px;
+  font: 700 0.72rem/1 var(--ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.preview-panel button {
+  text-align: left;
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+
+.preview-panel button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff8ec;
+}
+
+:root[data-look='dark'] .preview-panel button[aria-pressed='true'] {
+  color: #2a1d10;
+}
+
+.preview-panel .fps {
+  margin: 2px 4px 0;
+  font: 600 0.72rem/1 var(--ui);
+  color: var(--ink-faint);
+}
+
+.wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.wash.hurt {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(160, 20, 10, 0) 35%,
+    rgba(170, 25, 15, 0.75) 100%
+  );
+}
+
+.wash.hurt.on {
+  animation: hurt 900ms ease-out;
+}
+
+@keyframes hurt {
+  10% {
+    opacity: 1;
+  }
+}
+
+.wash.fade {
+  background: var(--desk);
+}
+
+.skip-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  margin: 0;
+  padding: 0.35em 0.9em;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--panel-ink);
+  font: 600 0.8rem/1.2 var(--ui);
+  opacity: 0;
+  transition: opacity 200ms;
+  pointer-events: none;
+}
+
+.skip-hint.shown {
+  opacity: 0.85;
+}
+
+@media (max-width: 1099px) {
+  #app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 60vh auto;
+    height: auto;
+    overflow-y: auto;
+    position: static;
+  }
+
+  .text-page {
+    border-left: 0;
+    border-top: 1px solid var(--page-edge);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .reply,
+  .bag.bump,
+  .wash.hurt.on {
+    transition: none;
+    animation: none;
+  }
+}

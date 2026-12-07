@@ -1,0 +1,20 @@
+{
+  "name": "@usr-games/game-adventure",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Colossal Cave as a paper pop-up book: a four-scene style preview. Inspired by adventure (Will Crowther and Don Woods, 1976–77).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5300 --strictPort",
+    "smoke": "playwright test -c . --grep @smoke",
+    "capture": "playwright test -c . --grep @capture"
+  },
+  "dependencies": {
+    "@usr-games/kit": "workspace:*",
+    "three": "0.169.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.169.0"
+  }
+}
