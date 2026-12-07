@@ -56,6 +56,10 @@ sets of frames, then let them continue. Only the atc session may change `package
 - **21-preview READY (2026-12-07):** [21-preview Colossal Cave paper pop-up style
   preview — adventure](21-adventure-preview.md) (port 5300; Fable 5.2 high or Opus 5.5 `xhigh`; four
   scenes only, stops for the owner). The full `21-adventure.md` follows after the owner reviews it.
+- **22 READY (2026-12-07):** [22 Deepwick — hack](22-hack.md) (port 5301; Fable 5.2 high or Opus 5.5
+  `xhigh`; horror cellar roguelike for pre-teens; three phases, stops at three owner checkpoints,
+  starting with hero frames). Run on its own, not alongside 21-preview or 23-preview (all change
+  `pnpm-lock.yaml`).
 - **23-preview READY (2026-12-07):** [23-preview Phantasia living-painting style
   preview — phantasia](23-phantasia-preview.md) (port 5302; Fable 5.2 high or Opus 5.5 `xhigh`; three
   ring scenes, walk, one fight, ring travel; stops for the owner). Run after 21-preview, not alongside
