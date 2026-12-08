@@ -10,6 +10,10 @@
         "reason": "Per-game documentation screenshots; never shipped (zero-raster ADR)."
       },
       {
+        "path": "docs/review/**",
+        "reason": "Review images and recordings for the owner (CLAUDE.md “Browser and screenshots”); never shipped (zero-raster ADR)."
+      },
+      {
         "path": "packages/bridge/src/*.test.ts",
         "reason": "Tests of the poster message use tiny truncated sample data URLs to prove the validator (ADR 0009); test files are never shipped."
       },
