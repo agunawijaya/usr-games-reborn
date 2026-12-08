@@ -1,0 +1,20 @@
+{
+  "name": "@usr-games/game-phantasia",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Phantasia as a living painting: a three-ring style preview. Inspired by phantasia (Edward Estes, with changes by Chris Robertson).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5302 --strictPort",
+    "smoke": "playwright test -c . --grep @smoke",
+    "capture": "playwright test -c . --grep @capture"
+  },
+  "dependencies": {
+    "@usr-games/kit": "workspace:*",
+    "three": "0.169.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.169.0"
+  }
+}

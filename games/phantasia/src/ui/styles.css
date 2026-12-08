@@ -1,0 +1,672 @@
+/*
+ * The preview's interface: as little as possible, so the painting carries the screen. Panels are
+ * translucent with a faint canvas weave. Day and night have their own palettes (never inverted).
+ */
+:root {
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --font-ui: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  color-scheme: light dark;
+}
+
+body[data-look='light'] {
+  --panel: rgba(251, 245, 233, 0.86);
+  --panel-strong: rgba(253, 249, 240, 0.95);
+  --ink: #2b2219;
+  --ink-soft: #5b4b3c;
+  --edge: rgba(84, 62, 40, 0.28);
+  --accent: #1f6b6b;
+  --accent-ink: #fdf8ee;
+  --warm: #a0521f;
+  --danger: #9b2f1c;
+  --energy: #2f7a4a;
+  --foe: #8c3b1f;
+  --gold: #8a6212;
+  --focus: #0d5a8a;
+  --weave: rgba(120, 90, 60, 0.05);
+}
+
+body[data-look='dark'] {
+  --panel: rgba(17, 21, 36, 0.8);
+  --panel-strong: rgba(20, 25, 42, 0.94);
+  --ink: #f1eadb;
+  --ink-soft: #c2b9a8;
+  --edge: rgba(200, 190, 255, 0.2);
+  --accent: #5fc4c0;
+  --accent-ink: #0b1420;
+  --warm: #f0a35e;
+  --danger: #ff9a7a;
+  --energy: #7fd69b;
+  --foe: #ff9e6e;
+  --gold: #f2c86a;
+  --focus: #9ad8ff;
+  --weave: rgba(255, 255, 255, 0.035);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: var(--font-ui);
+  color: var(--ink);
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+}
+
+.stage canvas {
+  display: block;
+  cursor: crosshair;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-size: 16px;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.hud [hidden]:not(.caption) {
+  display: none !important;
+}
+
+.panel {
+  background-color: var(--panel);
+  /* A faint woven canvas behind the text, drawn with gradients only. */
+  background-image:
+    repeating-linear-gradient(0deg, var(--weave) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, var(--weave) 0 1px, transparent 1px 3px);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(6px);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus {
+  outline: none;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.key {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.35em;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  font-size: 0.78em;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+/* Status badge, top left. */
+.badge {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 10px 16px 12px 12px;
+  min-width: 230px;
+}
+
+.badge .portrait {
+  grid-row: span 3;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 22px;
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
+.badge .name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.meter {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(127, 127, 127, 0.25);
+  overflow: hidden;
+}
+
+.meter > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  transition: width 0.45s ease;
+}
+
+.meter.energy > span {
+  background: var(--energy);
+}
+
+.meter.strength > span {
+  background: var(--foe);
+}
+
+.badge .facts {
+  display: flex;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.badge .gold {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.badge.bump {
+  animation: bump 0.5s ease;
+}
+
+@keyframes bump {
+  40% {
+    transform: scale(1.06);
+  }
+}
+
+/* Map and Game menu, top right. */
+.corner {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  gap: 10px;
+}
+
+.corner button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.corner svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* One line of story, bottom centre. */
+.caption {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  transform: translateX(-50%);
+  max-width: min(760px, 86vw);
+  padding: 10px 20px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.35;
+  text-align: center;
+  transition:
+    opacity 0.4s ease,
+    bottom 0.3s ease;
+}
+
+.caption[hidden] {
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.caption .tag {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+body.fighting .caption {
+  bottom: 196px;
+}
+
+/* The walk preview label that hangs over the path's end. */
+.path-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 7px 12px 8px;
+  white-space: nowrap;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.path-label .where {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.path-label .row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--ink-soft);
+}
+
+.path-label .danger {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-weight: 700;
+}
+
+.path-label .danger svg {
+  width: 17px;
+  height: 17px;
+}
+
+.path-label .danger.calm {
+  color: var(--energy);
+}
+
+.path-label .danger.uneasy {
+  color: var(--warm);
+}
+
+.path-label .danger.dangerous {
+  color: var(--danger);
+}
+
+.path-label .confirm {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* The creature's strength and intent, top centre during a fight. */
+.foe {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 360px;
+  padding: 10px 16px 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.foe .title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.foe .numbers {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.foe .intent {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.foe .intent svg {
+  width: 22px;
+  height: 22px;
+  color: var(--foe);
+}
+
+.foe .intent b {
+  color: var(--ink);
+}
+
+/* The card bar along the bottom during a fight. */
+.cards {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  width: 172px;
+  min-height: 150px;
+  padding: 12px 12px 10px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  background: var(--panel-strong);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.card:hover:not(:disabled) {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+.card:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.card .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card svg {
+  width: 30px;
+  height: 30px;
+  color: var(--accent);
+}
+
+.card .label {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 19px;
+}
+
+.card .effect {
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+.card .chance {
+  margin-top: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* Floating rewards that fly to the badge. */
+.reward {
+  position: absolute;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  pointer-events: none;
+  transition:
+    left 0.9s cubic-bezier(0.5, 0, 0.3, 1),
+    top 0.9s cubic-bezier(0.5, 0, 0.3, 1),
+    opacity 0.9s ease,
+    transform 0.9s ease;
+}
+
+.reward.xp {
+  color: var(--accent);
+}
+
+.reward.gold {
+  color: var(--gold);
+}
+
+/* The choice at the stones, and the game menu: centred dialogs. */
+.dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* The choice at the stones sits low, so the stones and the mist stay in view above it. */
+.dialog-backdrop.choice {
+  place-items: end end;
+  padding: 0 64px 120px 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.28), transparent 45%);
+}
+
+.dialog {
+  width: min(520px, 90vw);
+  padding: 24px 26px 22px;
+  display: grid;
+  gap: 12px;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 26px;
+}
+
+.dialog p {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.dialog .actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.dialog .actions button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 9px;
+  border: 1px solid var(--edge);
+  background: var(--panel-strong);
+}
+
+.dialog .actions button.grave {
+  border-color: var(--danger);
+}
+
+.dialog .actions button small {
+  display: block;
+  color: var(--ink-soft);
+}
+
+.dialog .actions button.grave small {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* The painted world map. */
+.map {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: center;
+  padding: 60px 80px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.map .sheet {
+  justify-self: center;
+  width: min(78vh, 60vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+
+.map .sheet svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.map .legend {
+  padding: 20px 22px;
+  display: grid;
+  gap: 10px;
+}
+
+.map .legend h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+
+.map .legend p {
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.map .legend button {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 9px;
+  border: 1px solid var(--edge);
+  background: var(--panel-strong);
+}
+
+.map .legend button[aria-current='true'] {
+  border-color: var(--accent);
+}
+
+.map .legend button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.map .legend .swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+.map .legend .note {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* The preview panel: only in this preview, tucked bottom right. */
+.preview-panel {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 250px;
+  padding: 10px 12px 12px;
+  font-size: 13.5px;
+}
+
+.preview-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+}
+
+.preview-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.preview-panel .group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.preview-panel .group > span {
+  width: 100%;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.preview-panel button {
+  padding: 4px 9px;
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+  background: var(--panel-strong);
+}
+
+.preview-panel button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.preview-panel .fps {
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+body.fighting .preview-panel,
+body.hide-panel .preview-panel {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reward,
+  .card,
+  .meter > span,
+  .caption {
+    transition: none;
+  }
+}
+
+body.reduced-motion .reward,
+body.reduced-motion .card,
+body.reduced-motion .meter > span {
+  transition: none;
+}

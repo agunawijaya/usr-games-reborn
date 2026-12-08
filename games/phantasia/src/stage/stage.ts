@@ -1,0 +1,111 @@
+import {
+  ACESFilmicToneMapping,
+  PCFSoftShadowMap,
+  PerspectiveCamera,
+  SRGBColorSpace,
+  WebGLRenderer,
+  type Scene,
+} from 'three';
+import { PaintClock } from './clock';
+import { PainterlyPipeline, type PaintQuality } from './painterly';
+
+export type QualityLevel = 'high' | 'balanced';
+
+/** What each Quality setting costs: the brush filter's resolution, grass and particle counts. */
+export interface QualityBudget {
+  paint: PaintQuality;
+  grassDensity: number;
+  particleShare: number;
+  shadowSize: number;
+}
+
+export const QUALITY: Record<QualityLevel, QualityBudget> = {
+  high: {
+    paint: { canvasScale: 0.6, brushRadius: 4 },
+    grassDensity: 1,
+    particleShare: 1,
+    shadowSize: 2048,
+  },
+  balanced: {
+    paint: { canvasScale: 0.45, brushRadius: 3 },
+    grassDensity: 0.5,
+    particleShare: 0.55,
+    shadowSize: 1024,
+  },
+};
+
+export type FrameListener = (now: number, delta: number) => void;
+
+/** The renderer, the painting pipeline and the clock every animation reads. */
+export class Stage {
+  readonly renderer: WebGLRenderer;
+  readonly camera = new PerspectiveCamera(38, 16 / 9, 0.2, 420);
+  readonly clock = new PaintClock();
+  readonly pipeline = new PainterlyPipeline();
+  scene: Scene | null = null;
+  /** Frames per second over the last second, shown in the preview panel. */
+  fps = 0;
+  private readonly listeners: FrameListener[] = [];
+  private lastFrame = 0;
+  private frames = 0;
+  private framesSince = 0;
+
+  constructor(private readonly host: HTMLElement) {
+    this.renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    // The painting is soft by nature; a pixel ratio above 1 would only multiply the filter's cost.
+    this.renderer.setPixelRatio(1);
+    this.renderer.outputColorSpace = SRGBColorSpace;
+    // Filmic rolls highlights off gently, the way thick paint never reaches pure white.
+    this.renderer.toneMapping = ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
+    host.appendChild(this.renderer.domElement);
+    new ResizeObserver(() => this.resize()).observe(host);
+    this.resize();
+  }
+
+  onFrame(listener: FrameListener): void {
+    this.listeners.push(listener);
+  }
+
+  setQuality(level: QualityLevel): void {
+    this.pipeline.setQuality(QUALITY[level].paint);
+  }
+
+  start(): void {
+    this.lastFrame = performance.now();
+    this.framesSince = this.lastFrame;
+    this.renderer.setAnimationLoop((time) => this.frame(time));
+  }
+
+  /** Advances every listener by `delta` and draws; the capture script calls it while time is held. */
+  draw(delta: number): void {
+    for (const listener of this.listeners) listener(this.clock.now, delta);
+    if (this.scene) this.pipeline.render(this.renderer, this.scene, this.camera);
+  }
+
+  private frame(time: number): void {
+    const delta = this.clock.tick((time - this.lastFrame) / 1000);
+    this.lastFrame = time;
+    if (!this.clock.held) this.draw(delta);
+    this.frames++;
+    if (time - this.framesSince >= 1000) {
+      this.fps = (this.frames * 1000) / (time - this.framesSince);
+      this.frames = 0;
+      this.framesSince = time;
+    }
+  }
+
+  private resize(): void {
+    const width = Math.max(1, this.host.clientWidth);
+    const height = Math.max(1, this.host.clientHeight);
+    this.renderer.setSize(width, height);
+    this.pipeline.setSize(width, height);
+    this.camera.aspect = width / height;
+    // On narrow screens, widen the view so hero and creature still share the frame.
+    this.camera.fov = this.camera.aspect < 1.2 ? 50 : 38;
+    this.camera.updateProjectionMatrix();
+  }
+}
