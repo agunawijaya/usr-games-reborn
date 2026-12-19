@@ -10,3 +10,4 @@ export {
   type SettingsPanelOptions,
   type SettingsValues,
 } from './settings';
+export { SlotsSheet, type SlotsSheetOptions } from './slots-sheet';

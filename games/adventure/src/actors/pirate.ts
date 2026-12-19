@@ -13,6 +13,7 @@ import {
 } from '../paper/cut';
 import { hatchFace, plankFace } from '../paper/prints';
 import type { PaperStock } from '../paper/materials';
+import { blinking, giveIdle, glancing, lid } from './idle';
 import { place, scalloped } from '../scenes/builder';
 
 /**
@@ -239,7 +240,9 @@ export function buildPirate(stock: PaperStock, rng: Rng): Pirate {
       LAYER * 2,
     ),
   );
-  head.add(
+  // His one good eye, on a card of its own so it can roll aside, with a lid to blink.
+  const eye = new Group();
+  eye.add(
     place(
       cut(stock, 'ink', ellipse(0.1, 0.4, 0.035, 0.04, 10), { thickness: FOLIO, shadows: false }),
       0,
@@ -247,6 +250,9 @@ export function buildPirate(stock: PaperStock, rng: Rng): Pirate {
       LAYER * 1.5,
     ),
   );
+  const eyelid = lid(stock, 'skin', { x: 0.1, y: 0.4, rx: 0.035, ry: 0.04 }, LAYER * 1.55);
+  eye.add(eyelid.group);
+  head.add(eye);
   head.add(
     place(
       cut(stock, 'ink', ellipse(-0.11, 0.4, 0.075, 0.065, 14), { thickness: FOLIO }),
@@ -311,6 +317,11 @@ export function buildPirate(stock: PaperStock, rng: Rng): Pirate {
     ),
   );
   root.add(head);
+  giveIdle(
+    root,
+    blinking(rng.split('blink'), [eyelid], [2, 4.5]),
+    glancing(rng.split('glance'), eye, 0.035, head, [1.4, 3.5]),
+  );
 
   // The snatching arm: pinned at the shoulder, an open hand reaching.
   const arm = new Group();

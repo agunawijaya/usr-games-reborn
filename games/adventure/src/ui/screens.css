@@ -35,8 +35,8 @@
   --enter: 280ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
-:root[data-look='dark'] .screen,
-:root[data-look='dark'] .hint-panel {
+.uf-root[data-look='dark'] .screen,
+.uf-root[data-look='dark'] .hint-panel {
   --graphite: #d8d2c4;
   --pencil-faint: rgba(216, 210, 196, 0.35);
   --sheet-shadow: rgba(0, 0, 0, 0.55);
@@ -155,7 +155,7 @@
   color: var(--page);
 }
 
-:root[data-look='dark'] .screen-button.primary {
+.uf-root[data-look='dark'] .screen-button.primary {
   color: #2a1d10;
 }
 
@@ -207,7 +207,7 @@
     radial-gradient(ellipse at 50% 40%, var(--page-edge) 0%, transparent 65%), var(--desk);
 }
 
-:root[data-look='dark'] .title-screen {
+.uf-root[data-look='dark'] .title-screen {
   background:
     radial-gradient(ellipse at 50% 38%, rgba(255, 196, 110, 0.16) 0%, transparent 60%), var(--desk);
 }
@@ -431,7 +431,7 @@
   color: var(--page);
 }
 
-:root[data-look='dark'] .mode-badge {
+.uf-root[data-look='dark'] .mode-badge {
   color: #2a1d10;
 }
 
@@ -551,7 +551,7 @@
   color: var(--page);
 }
 
-:root[data-look='dark'] .map-level[aria-pressed='true'] {
+.uf-root[data-look='dark'] .map-level[aria-pressed='true'] {
   color: #2a1d10;
 }
 
@@ -1275,7 +1275,7 @@
   color: var(--page);
 }
 
-:root[data-look='dark'] .settings-tab input:checked + .settings-tab-text {
+.uf-root[data-look='dark'] .settings-tab input:checked + .settings-tab-text {
   color: #2a1d10;
 }
 
@@ -1329,7 +1329,7 @@
   transform: translate(1.2rem, -50%);
 }
 
-:root[data-look='dark'] .settings-switch input:checked ~ .settings-track::after {
+.uf-root[data-look='dark'] .settings-switch input:checked ~ .settings-track::after {
   background: #2a1d10;
 }
 
@@ -1376,4 +1376,343 @@
     inset: 1%;
     padding: 1rem;
   }
+}
+
+/* The results card: the journey's last page, a colophon leaf laid over the book. */
+
+.results-card {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: radial-gradient(ellipse at 50% 45%, rgba(40, 28, 18, 0.25), rgba(30, 20, 14, 0.62));
+  opacity: 0;
+  transition: opacity var(--enter);
+}
+
+.uf-root[data-look='dark'] .results-card {
+  background: radial-gradient(ellipse at 50% 45%, rgba(8, 8, 18, 0.35), rgba(4, 4, 12, 0.75));
+}
+
+.results-card.shown {
+  opacity: 1;
+}
+
+.results-leaf {
+  position: relative;
+  isolation: isolate;
+  width: min(44rem, 100%);
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  padding: 2.6rem 3.2rem 2.2rem;
+  text-align: center;
+  color: var(--leaf-ink);
+  filter: drop-shadow(0 14px 22px var(--sheet-shadow)) drop-shadow(0 1px 1px var(--sheet-shadow));
+  transform: translateY(18px) rotate(-0.6deg);
+  transition: transform var(--enter);
+}
+
+.results-card.shown .results-leaf {
+  transform: translateY(0) rotate(-0.6deg);
+}
+
+.results-leaf::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 50% 28%, var(--leaf-light), transparent 60%), var(--leaf-fibres),
+    var(--leaf-paper);
+  background-size:
+    auto,
+    240px 240px,
+    auto;
+  clip-path: polygon(
+    0.5% 1%,
+    20% 0.2%,
+    46% 1.1%,
+    72% 0.3%,
+    99.5% 0.8%,
+    99% 30%,
+    100% 62%,
+    99.3% 99.2%,
+    74% 99.8%,
+    49% 99%,
+    23% 99.7%,
+    0.3% 99.1%,
+    1% 64%,
+    0% 33%
+  );
+}
+
+/* A ruled frame, as a printer sets round a colophon. */
+.results-leaf::after {
+  content: '';
+  position: absolute;
+  inset: 0.9rem;
+  z-index: -1;
+  border: 1px solid var(--leaf-edge);
+  outline: 1px solid var(--leaf-edge);
+  outline-offset: 3px;
+  pointer-events: none;
+}
+
+.results-kicker {
+  font: 700 0.78rem/1 var(--ui) !important;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent) !important;
+}
+
+.results-card .results-heading {
+  margin-top: 0.7rem;
+  font-size: 2.1rem;
+  color: var(--leaf-ink);
+}
+
+.results-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.1rem !important;
+  color: var(--leaf-ink) !important;
+}
+
+.results-points {
+  font: 600 4.2rem/1 var(--display);
+}
+
+.results-out-of {
+  font: 500 1.05rem/1 var(--serif);
+  color: var(--ink-soft);
+}
+
+.results-card .results-rank {
+  max-width: 32rem;
+  margin: 0.8rem auto 0;
+  font: italic 1.12rem/1.5 var(--serif);
+  color: var(--leaf-ink);
+}
+
+.results-card .results-next {
+  margin-top: 0.35rem;
+  font: 500 0.85rem/1.4 var(--ui);
+  color: var(--ink-faint);
+}
+
+.results-subheading {
+  margin: 0 0 0.7rem;
+  font: 700 0.78rem/1 var(--ui);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.results-hoard {
+  margin-top: 1.6rem;
+  padding-top: 1.2rem;
+  border-top: 1px dashed var(--leaf-edge);
+}
+
+.results-tokens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.6rem, 1fr));
+  gap: 0.45rem;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.results-token svg {
+  display: block;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.results-token .token-edge {
+  fill: var(--token-edge);
+}
+
+.results-token .token-face {
+  fill: var(--token-face);
+  stroke: var(--token-edge);
+  stroke-width: 0.6;
+}
+
+.results-token .token-detail {
+  fill: none;
+  stroke: var(--token-edge);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Still in the cave: only a pencilled outline, a place kept for it. */
+.results-token.away .token-edge {
+  fill: none;
+}
+
+.results-token.away .token-face {
+  fill: none;
+  stroke: var(--pencil-faint);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.results-token.away .token-detail {
+  stroke: var(--pencil-faint);
+  stroke-width: 0.8;
+}
+
+.results-token.gold {
+  --token-face: #e7b93f;
+  --token-edge: #9a6a1c;
+}
+.results-token.silver {
+  --token-face: #cfd3d8;
+  --token-edge: #6f7680;
+}
+.results-token.gem {
+  --token-face: #bfe4f2;
+  --token-edge: #4f86a0;
+}
+.results-token.green {
+  --token-face: #4fae6e;
+  --token-edge: #22603a;
+}
+.results-token.pearl {
+  --token-face: #f2ece0;
+  --token-edge: #8d8471;
+}
+.results-token.wood {
+  --token-face: #a8703c;
+  --token-edge: #5c3a1c;
+}
+.results-token.rug {
+  --token-face: #a63c2c;
+  --token-edge: #e3b85e;
+}
+.results-token.spice {
+  --token-face: #d0773a;
+  --token-edge: #6e3517;
+}
+
+.results-numbers {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  margin: 1.4rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 1px dashed var(--leaf-edge);
+}
+
+.results-stat dt {
+  font: 700 0.72rem/1 var(--ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.results-stat dd {
+  margin: 0.35rem 0 0;
+  font: 600 1.2rem/1 var(--display);
+  color: var(--leaf-ink);
+}
+
+.results-packages {
+  margin-top: 1.3rem;
+  padding-top: 1.1rem;
+  border-top: 1px dashed var(--leaf-edge);
+}
+
+.results-package-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results-package {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--chip-border);
+  background: var(--chip);
+  font: 600 0.9rem/1 var(--ui);
+  color: var(--chip-ink);
+}
+
+.results-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.8rem;
+}
+
+.results-buttons kbd {
+  margin-left: 0.55rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  font: 600 0.72rem/1 var(--ui);
+  opacity: 0.75;
+}
+
+.results-buttons .screen-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.results-card.still,
+.results-card.still .results-leaf {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .results-card,
+  .results-leaf {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .results-leaf {
+    padding: 2rem 1.3rem 1.6rem;
+  }
+  .results-points {
+    font-size: 3.2rem;
+  }
+}
+
+/* Save slots: the settings sheet's rows, with a name field for renaming. */
+.slot-name-line {
+  margin: 0;
+  font: 700 1.05rem var(--display);
+  color: var(--ink);
+}
+
+.slot-actions {
+  flex-wrap: wrap;
+}
+
+.slot-name {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+  border: 1.5px solid var(--chip-border);
+  border-radius: 0.5rem;
+  background: var(--chip);
+  color: var(--ink);
+  font: 600 0.95rem var(--ui);
 }

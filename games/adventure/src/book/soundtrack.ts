@@ -103,11 +103,13 @@ export function soundState(view: {
   here: readonly { object: number; state: number }[];
   lampLit: boolean;
 }): SoundState {
-  const things = [...view.carried, ...view.here];
+  // A caged bird set down on the page sings with its own beak (actors/bird.ts), so this voice is
+  // only for the one carried out of sight.
+  const carried = view.carried;
   return {
     lampLow: view.lampLit && view.lampTurnsLeft > 0 && view.lampTurnsLeft <= 30,
     birdCaged:
-      things.some((t) => t.object === BIRD && t.state === 1) &&
-      things.some((t) => t.object === CAGE),
+      carried.some((t) => t.object === BIRD && t.state === 1) &&
+      carried.some((t) => t.object === CAGE),
   };
 }

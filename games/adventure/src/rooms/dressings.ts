@@ -11,7 +11,15 @@ import {
   FOLIO,
   type Outline,
 } from '../paper/cut';
-import { hatchFace, repeating, rockFace, rugFace, signFace, waterFace } from '../paper/prints';
+import {
+  flowing,
+  hatchFace,
+  repeating,
+  rockFace,
+  rugFace,
+  signFace,
+  waterFace,
+} from '../paper/prints';
 import { printedFace } from '../paper/textures';
 import type { PaperColour } from '../paper/palette';
 import { lumpy, place, type RoomBuilder } from '../scenes/builder';
@@ -1191,7 +1199,8 @@ const waterfallCavern: Dressing = (ctx) => {
           b.stock,
           i % 2 ? 'streamLight' : 'stream',
           fallingRibbon(rng, x0, x1, height + 0.35, spread * side * 2),
-          repeating(waterFace(`fall-${i}`)),
+          // Falling water slides down its strip; alternate strips fall at different speeds.
+          flowing(repeating(waterFace(`fall-${i}`)), { v: 0.32 + (i % 3) * 0.07 }),
           { thickness: FOLIO, shadows: false },
         ),
         0,

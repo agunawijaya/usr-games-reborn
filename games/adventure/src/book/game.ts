@@ -27,9 +27,11 @@ import { Pages } from '../stage/pages';
 import { Stage } from '../stage/stage';
 import { sentences } from '../story/text';
 import { Bag, Washes } from '../ui/overlays';
+import { lookRoot } from '../ui/look-root';
 import { TextPage } from '../ui/page';
 import { ThingTag } from '../ui/tag';
 import { Director, type Act, type Cue, type Unfolding } from './act';
+import { Idles } from './idles';
 import { defaultPlaces } from './places';
 import {
   AXE,
@@ -43,6 +45,7 @@ import {
   DRAGON,
   dragonDiesAct,
   firstLightAct,
+  STAND_IN_LOOT,
   floorTreasures,
   momentsFor,
   pirateAct,
@@ -116,6 +119,12 @@ export interface GameBookOptions {
   onMoved?(location: number): void;
   /** Every event of every turn, after the book has shown it (for sound and the like). */
   onEvent?(event: GameEvent): void;
+  /** Just before a line is played, with the engine as it stands (to compare with `onTurn`). */
+  onTurnStart?(engine: Adventure): void;
+  /** Offered every typed line first; a reply keeps the line from the engine and is shown instead. */
+  interceptCommand?(line: string): string | null;
+  /** After a played turn, with the engine as it now stands and the turn's events. */
+  onTurn?(engine: Adventure, events: readonly GameEvent[]): void;
   /** A sound the moments want played at the instant they reach it (a rumble, a chime). */
   onCue?(cue: CueName): void;
 }
@@ -176,6 +185,8 @@ export class GameBook implements Scenery, MomentStage {
   readonly washes = new Washes();
   private readonly tag = new ThingTag((line) => this.command(line));
   private readonly things: ThingsLayer;
+  /** The creatures' small loops, flowing water and lava, falling drops: the page's breath. */
+  private readonly idles = new Idles((name) => this.cue(name));
   private readonly worlds: Record<PageKind, Group> = { surface: new Group(), cave: new Group() };
   private readonly scenes = new Map<string, RoomScene>();
   private readonly engine: Adventure;
@@ -269,7 +280,13 @@ export class GameBook implements Scenery, MomentStage {
     const turn = this.engine.begin();
     // The original places the reader at the road only after the question; the road shows meanwhile.
     this.arrive(null, this.engine.view().location || ROAD, '', '');
-    this.text.say(turn.text.trim());
+    // The opening act opens the page on its first frame, which clears it; the question waits
+    // for the act, so it is written on the page the reader sees.
+    const question = turn.text.trim();
+    this.director.play(() => {
+      this.text.say(question);
+      return { length: 0, update() {} };
+    }, this.stage.clock.now);
     this.atWelcome = true;
     this.afterTurn(turn);
   }
@@ -280,6 +297,11 @@ export class GameBook implements Scenery, MomentStage {
     if (line === '') return;
     this.director.skipAll(this.stage.clock.now);
     this.text.say(line, 'echo');
+    const intercepted = this.options.interceptCommand?.(line);
+    if (intercepted !== null && intercepted !== undefined) {
+      this.text.say(intercepted);
+      return;
+    }
     // A question the engine reads raw (a yes or no, or the dragon's "With what? Your bare hands?",
     // which the C reads with getin and compares to "y" and "yes") gets the line as typed.
     if (this.engine.view().awaiting === 'yes-no' || !this.engine.canSave) {
@@ -319,6 +341,7 @@ export class GameBook implements Scenery, MomentStage {
       if (MAGIC.includes(word.slice(0, 5))) this.usedMagicWords.add(word.slice(0, 5));
     this.lastLine = line;
     this.observedBefore = this.observe();
+    this.options.onTurnStart?.(this.engine);
     const turn = this.engine.input(line);
     this.turns++;
     const moved = turn.events.find(
@@ -577,9 +600,22 @@ export class GameBook implements Scenery, MomentStage {
       this.stock,
       createRng(`${this.options.seed}:dwarf:${this.turns}`),
     ).root;
-    dwarf.position.set(2.4, 0, -3.5);
+    dwarf.position.copy(this.dwarfSpot(this.current.scene));
     this.current.scene.group.add(dwarf);
     this.dwarf = dwarf;
+  }
+
+  /**
+   * Where a dwarf stands: on the floor at the back of the room, beside the farthest place things
+   * stand, so it is on the floor however high the room's floor is raised (the Hall of Mists).
+   */
+  private dwarfSpot(scene: RoomScene): Vector3 {
+    scene.group.updateWorldMatrix(true, true);
+    const backmost = Object.entries(scene.places ?? {})
+      .filter(([name]) => isFloorPlace(name))
+      .map(([, place]) => scene.group.worldToLocal(place.getWorldPosition(new Vector3())))
+      .sort((a, b) => a.z - b.z)[0];
+    return backmost ? backmost.add(new Vector3(1.2, 0, 0)) : new Vector3(2.4, 0, -3.5);
   }
 
   /** Lamp on, lamp off, lamp gone: the cave's light follows the engine's idea of darkness. */
@@ -603,6 +639,7 @@ export class GameBook implements Scenery, MomentStage {
     this.playMoments(turn, settled);
     this.refresh();
     for (const event of turn.events) this.options.onEvent?.(event);
+    this.options.onTurn?.(this.engine, turn.events);
     if (turn.awaiting === 'command' && this.engine.canSave) this.options.onSave?.(this.journey());
   }
 
@@ -741,6 +778,11 @@ export class GameBook implements Scenery, MomentStage {
   playMoment(name: string): boolean {
     const room = this.current;
     if (!room) return false;
+    // A dwarf standing in the room as the engine shows one, for the captures of its idle life.
+    if (name === 'dwarf-stands') {
+      this.showDwarf();
+      return true;
+    }
     const now = this.stage.clock.now;
     const reduced = this.options.reducedMotion;
     const fixed = (object: number) => room.scene.fixedObjects?.[object];
@@ -788,11 +830,14 @@ export class GameBook implements Scenery, MomentStage {
     return true;
   }
 
-  /** Stand-in treasures on the floor, if the room has none, so the pirate has something to take. */
+  /**
+   * Stand-in treasures on the floor, if the room has none, so the pirate has something to take:
+   * the nugget, the diamonds and the coins. Never the treasure chest, which is the pirate's own.
+   */
   private lendTreasures(scene: RoomScene): void {
     if (floorTreasures(scene).length > 0) return;
     const floor = Object.entries(scene.places ?? {}).filter(([name]) => isFloorPlace(name));
-    [50, 54, 55].forEach((object, i) => {
+    STAND_IN_LOOT.forEach((object, i) => {
       const place = floor[i % Math.max(1, floor.length)]?.[1];
       const art = thingArt(object, 0, this.stock, createRng(`${this.options.seed}:stand-in`));
       if (!place || !art) return;
@@ -922,7 +967,7 @@ export class GameBook implements Scenery, MomentStage {
 
   setAppearance(appearance: Appearance): void {
     this.appearance = appearance;
-    document.documentElement.dataset.look = appearance;
+    lookRoot(this.stage.renderer.domElement).dataset.look = appearance;
     this.stock.setAppearance(appearance);
     for (const scene of this.scenes.values()) scene.setAppearance?.(appearance);
     this.showPage(this.page);
@@ -997,6 +1042,7 @@ export class GameBook implements Scenery, MomentStage {
       if (drawn.userData.absent) drawn.visible = false;
     }
     if (this.current) this.current.scene.animate?.(now, this.options.reducedMotion);
+    this.idles.run(this.current?.scene.group ?? null, now, this.options.reducedMotion);
     if (!this.director.busy && this.current) this.rig.current = this.restingView(this.current);
     this.rig.apply(now);
     this.lighting.update(now, this.rig.current, this.options.reducedMotion);
@@ -1008,9 +1054,17 @@ export class GameBook implements Scenery, MomentStage {
       if (this.director.busy) this.director.skipAll(this.stage.clock.now);
     });
     // Any key skips the room's unfolding to its finished state; Enter belongs to the command line.
-    window.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && this.director.busy) this.director.skipAll(this.stage.clock.now);
-    });
+    window.addEventListener('keydown', this.skipOnKey);
+  }
+
+  private readonly skipOnKey = (event: KeyboardEvent): void => {
+    if (event.key !== 'Enter' && this.director.busy) this.director.skipAll(this.stage.clock.now);
+  };
+
+  /** Closes the book for good: no more frames, no listeners left on the window. */
+  destroy(): void {
+    window.removeEventListener('keydown', this.skipOnKey);
+    this.stage.dispose();
   }
 
   get busy(): boolean {

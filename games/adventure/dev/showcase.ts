@@ -107,7 +107,8 @@ export class Showcase implements Scenery {
 
   setAppearance(appearance: Appearance): void {
     this.appearance = appearance;
-    document.documentElement.dataset.look = appearance;
+    (document.querySelector<HTMLElement>('.uf-root') ?? document.documentElement).dataset.look =
+      appearance;
     this.stock.setAppearance(appearance);
     for (const room of this.placed) room.scene.setAppearance?.(appearance);
     this.showPage(this.page);

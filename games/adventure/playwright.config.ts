@@ -5,9 +5,10 @@ import { GPU_LAUNCH_ARGS } from '../../packages/bridge/testing/shots';
 const DEV_PORT = 5300;
 
 /**
- * Colossal Cave style preview: a smoke test for the preview hooks and the capture run that
- * writes the review frames and the recording. One worker, because the recording is frame-stepped
- * and slow on a CPU renderer.
+ * Underfold's browser tests on the workbench: the functional journey suite (`@e2e`) and the
+ * capture runs that write the owner's review frames and recordings (`@c4`, `@life`, `@polish` and
+ * the earlier phases' tags). One worker, because the recordings are frame-stepped and slow on a
+ * laptop GPU.
  */
 export default defineConfig({
   testDir: './e2e',

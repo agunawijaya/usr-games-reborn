@@ -14,6 +14,7 @@ import { Stage } from '../stage/stage';
 import { parseCommand, WORKING_COMMANDS, type Command } from '../story/commands';
 import { createWorld, EXITS, type Direction, type RoomId } from '../story/world';
 import { Bag, PreviewPanel, Washes, type PreviewToggles } from '../ui/overlays';
+import { lookRoot } from '../ui/look-root';
 import { TextPage } from '../ui/page';
 import { clamp01, springUp } from '../paper/hinge';
 import { Director, type Cue } from './act';
@@ -343,7 +344,7 @@ export class Book implements Scenery {
 
   private applyAppearance(): void {
     const appearance = this.appearance();
-    document.documentElement.dataset.look = appearance;
+    lookRoot().dataset.look = appearance;
     this.stock.setAppearance(appearance);
     for (const room of Object.values(this.rooms)) room.scene.setAppearance?.(appearance);
     this.showPage(this.page);

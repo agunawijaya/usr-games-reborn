@@ -4,7 +4,7 @@
  * desk at night, the page lit warm by the reading lamp.
  */
 
-:root {
+.uf-root {
   --desk: #e7dcc6;
   --page: #f6efe0;
   --page-edge: #dccdb0;
@@ -29,7 +29,7 @@
   color-scheme: light;
 }
 
-:root[data-look='dark'] {
+.uf-root[data-look='dark'] {
   --desk: #151a2b;
   --page: #252b40;
   --page-edge: #353d58;
@@ -51,26 +51,49 @@
   color-scheme: dark;
 }
 
-* {
+/* Everything is scoped to the book's own root, so inside the Hall nothing leaks out. */
+.uf-root,
+.uf-root * {
   box-sizing: border-box;
 }
 
-html,
-body {
-  margin: 0;
-  height: 100%;
+.uf-root {
   background: var(--desk);
   color: var(--ink);
   font-family: var(--serif);
 }
 
-#app {
+#app,
+.uf-root {
   position: fixed;
   inset: 0;
   display: grid;
   /* minmax(0, …): the stage's canvas must never hold its column wider than the window. */
   grid-template-columns: minmax(0, 1fr) clamp(360px, 29vw, 580px);
   grid-template-rows: 100%;
+}
+
+/* The Hall's attract book and poster: the picture alone, filling its box; no text page. */
+.uf-root.uf-attract {
+  display: block;
+}
+
+.uf-attract .stage {
+  position: absolute;
+  inset: 0;
+}
+
+.uf-attract .page-host,
+.uf-attract .bag,
+.uf-attract .skip-hint {
+  display: none;
+}
+
+/* Inside the Hall the book fills the box the Hall gives it, not the window. */
+.uf-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .page-host {
@@ -108,7 +131,7 @@ body {
   border-left: 1px solid var(--page-edge);
 }
 
-:root[data-look='dark'] .text-page {
+.uf-root[data-look='dark'] .text-page {
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 22px),
     radial-gradient(ellipse at 30% 0%, rgba(255, 190, 110, 0.13), rgba(255, 190, 110, 0) 70%),
@@ -494,7 +517,7 @@ body {
   text-align: center;
 }
 
-:root[data-look='dark'] .bag-count {
+.uf-root[data-look='dark'] .bag-count {
   color: #2a1d10;
 }
 
@@ -547,7 +570,7 @@ body {
   color: #fff8ec;
 }
 
-:root[data-look='dark'] .preview-panel button[aria-pressed='true'] {
+.uf-root[data-look='dark'] .preview-panel button[aria-pressed='true'] {
   color: #2a1d10;
 }
 

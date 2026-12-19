@@ -11,6 +11,7 @@ import {
 import { createRng, type Rng } from '@usr-games/kit';
 import { ARM, buildDwarf } from '../actors/dwarf';
 import { buildPirate, buildPirateChest, openChest } from '../actors/pirate';
+import { stillAll } from '../actors/idle';
 import { TREASURES } from '../actors/treasures';
 import type { CueName } from '../audio/cues';
 import type { GameEvent } from '../engine/events';
@@ -68,6 +69,9 @@ export const BRIDGE = 32;
 export const DRAGON = 31;
 export const PLANTS: readonly number[] = [24, 25];
 export const AXE = 28;
+/** The pirate's treasure chest, and the three treasures the workbench lends him to snatch. */
+export const CHEST = 55;
+export const STAND_IN_LOOT: readonly number[] = [50, 51, 54];
 
 /** What the picture shows of one drawn-in object: is it on the page, and in what state. */
 export interface FixtureLook {
@@ -553,7 +557,11 @@ export function pirateAct(
   if (reducedMotion) return settled();
   const scene = room.scene;
   const staging = stagingFor(scene);
-  const treasures = floorTreasures(scene).map((cutout) => lift(ctx, scene, cutout));
+  // His own treasure chest (if the reader dropped it here) is not flown: one chest in the picture,
+  // the one he holds open, so the snatch reads at a glance. The things layer clears it after.
+  const treasures = floorTreasures(scene)
+    .filter((cutout) => cutout.name !== `thing-${CHEST}`)
+    .map((cutout) => lift(ctx, scene, cutout));
 
   const base = new Group();
   const hinge = new Group();
@@ -790,6 +798,8 @@ export function dragonDiesAct(ctx: MomentStage, drawn: Object3D, reducedMotion: 
   const art = drawn.children[0];
   const dragon = art?.children[art.children.length - 1];
   if (reducedMotion || !dragon) return settled();
+  // It stops breathing as it falls.
+  stillAll(dragon);
   const restore = borrow(drawn);
   const length = 1.0;
   const thumped = once(() => ctx.shake(0.26, 0.35));

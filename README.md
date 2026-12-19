@@ -80,7 +80,7 @@ the days you play, and two quiet days a week are covered automatically.
 | Either Way          | `/usr/games/words`    | the Berkeley random-knowledge quiz (1991)         | shipped     | native |
 | Number Sprint       | `/usr/games/numbers`  | four Unix number tools (1989)                     | shipped     | native |
 | Dits & Daws         | `/usr/games/numbers`  | six Unix tools for codes and signals (1980)       | shipped     | native |
-| Colossal cave       | `/usr/games/stories`  | adventure (1991)                                  | coming soon | native |
+| Underfold           | `/usr/games/stories`  | the Crowther & Woods cave adventure (1991)        | shipped     | native |
 | Dungeon descent     | `/usr/games/stories`  | hack (1982)                                       | coming soon | native |
 | Ringward            | `/usr/games/stories`  | Phantasia (1986)                                  | shipped | native |
 

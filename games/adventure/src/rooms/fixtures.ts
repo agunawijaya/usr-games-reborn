@@ -8,6 +8,7 @@ import {
   buildVendingMachine,
 } from '../actors/curios';
 import { buildDragon, buildRug } from '../actors/dragon';
+import { stillForever } from '../actors/idle';
 import { objectLocations } from '../data/object-locations';
 import type { PaperStock } from '../paper/materials';
 import type { RoomBuilder } from '../scenes/builder';
@@ -65,6 +66,7 @@ const FIXTURES: Readonly<Record<number, Fixture>> = {
       // State 2: "The body of a huge green dead dragon is lying off to one side": slumped back
       // onto the rug, its head hanging and its jaw slack.
       if (state === 2) {
+        stillForever(dragon);
         dragon.rotation.x = -0.95;
         head.rotation.z = -0.75;
         head.position.y -= 1.2;

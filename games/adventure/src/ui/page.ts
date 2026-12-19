@@ -40,6 +40,9 @@ export class TextPage {
   private readonly chips: HTMLElement;
   private readonly hereChips: HTMLElement;
   private readonly input: HTMLInputElement;
+  /** The lines played, oldest first, and where Up/Down is in them (its length: a fresh line). */
+  private readonly history: string[] = [];
+  private recalled = 0;
   private readonly ghost: HTMLElement;
   private lines: HTMLSpanElement[] = [];
   private autocomplete = true;
@@ -87,6 +90,7 @@ export class TextPage {
       const text = this.input.value;
       this.input.value = '';
       this.showSuggestion('');
+      this.remember(text);
       handlers.onCommand(text);
     });
     // Autocomplete: the rest of the best suggestion shows in grey behind what is typed; Tab (or
@@ -98,6 +102,28 @@ export class TextPage {
         .complete(typed)
         .find((line) => line.length > typed.length && line.startsWith(typed.toLowerCase()));
       this.showSuggestion(best ? typed + best.slice(typed.length) : '');
+    });
+    // Escape clears a half-typed line; on an empty line it means "pause". The Hall ignores Escape
+    // typed in a text box, so the page passes it on from itself, outside the box.
+    this.input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || event.repeat) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (this.input.value) {
+        this.input.value = '';
+        this.showSuggestion('');
+        return;
+      }
+      this.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    // Up and Down walk back and forth through the lines already played, as a terminal does.
+    this.input.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      const step = event.key === 'ArrowUp' ? -1 : 1;
+      this.recalled = Math.max(0, Math.min(this.history.length, this.recalled + step));
+      this.input.value = this.history[this.recalled] ?? '';
+      this.showSuggestion('');
     });
     this.input.addEventListener('keydown', (event) => {
       const atEnd = this.input.selectionStart === this.input.value.length;
@@ -114,6 +140,13 @@ export class TextPage {
         if (chip?.dataset.command) handlers.onCommand(chip.dataset.command);
       });
     }
+  }
+
+  private remember(line: string): void {
+    const trimmed = line.trim();
+    if (trimmed && this.history.at(-1) !== trimmed) this.history.push(trimmed);
+    if (this.history.length > 50) this.history.shift();
+    this.recalled = this.history.length;
   }
 
   /** A new room: its heading at once, its sentences waiting to be revealed. */

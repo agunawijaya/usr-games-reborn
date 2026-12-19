@@ -1,3 +1,4 @@
+import { lookRoot } from '../ui/look-root';
 import type { SoundBook } from '../audio/soundbook';
 import type { Appearance } from '../paper/palette';
 import type { SettingsValues } from '../ui/screens';
@@ -26,7 +27,8 @@ export function applySettings(
   values: SettingsValues,
   targets: { book: GameBook | null; sounds: SoundBook; hall: Appearance | null },
 ): void {
-  const root = document.documentElement;
+  // The book's own root, so the Hall's \<<html> (and its own motion setting) is left alone.
+  const root = lookRoot(targets.book?.stage.renderer.domElement);
   root.style.setProperty('--text-scale', TEXT_SCALE[values.textSize]);
   root.dataset.motion = values.reducedMotion ? 'reduce' : 'full';
   const appearance = appearanceFor(values, targets.hall);

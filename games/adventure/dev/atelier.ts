@@ -24,6 +24,8 @@ const appearance = params.get('look') === 'dark' ? 'dark' : 'light';
 const reducedMotion = params.get('motion') === 'reduce';
 
 const app = document.getElementById('app')!;
+// The book's styles are scoped to its root (as inside the Hall).
+app.classList.add('uf-root');
 // `?nowebgl` shows the card a browser without WebGL gets, for its screenshot.
 if (!webglAvailable() || params.has('nowebgl')) {
   showNotice(app, NO_WEBGL);

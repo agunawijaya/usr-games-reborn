@@ -1,4 +1,5 @@
-import { Group, Mesh, Shape, ShapeGeometry, type Vector2 } from 'three';
+import { Group, Mesh, Shape, ShapeGeometry, Vector3, type Vector2 } from 'three';
+import { Beat, giveIdle } from '../actors/idle';
 import {
   clipBetween,
   cut,
@@ -206,7 +207,7 @@ export function dripstone(
   length: number,
   width: number,
   name: string,
-  look: { standing?: boolean; glow?: PaperOptions['glow'] } = {},
+  look: { standing?: boolean; glow?: PaperOptions['glow']; dripping?: boolean } = {},
 ): Group {
   const rng = b.rng.split(name);
   const standing = look.standing ?? false;
@@ -262,7 +263,67 @@ export function dripstone(
   });
   skin.position.z = width * 0.06;
   group.add(skin);
+  if (look.dripping && !standing) {
+    group.add(fallingDrop(b, v(lean, -length * 1.01), width * 0.07, rng.split('drop')));
+  }
   return group;
+}
+
+/**
+ * A drop of water at a dripstone's tip: it swells there, lets go and falls straight down to the
+ * floor (the floor hides it when it gets there), then another begins to gather, on its own time.
+ */
+function fallingDrop(b: RoomBuilder, tip: Vector2, size: number, rng: Rng): Group {
+  const radius = Math.min(0.06, Math.max(0.025, size));
+  const holder = new Group();
+  holder.position.set(tip.x, tip.y, 0.02);
+  const drop = cut(
+    b.stock,
+    'streamLight',
+    [
+      v(0, radius * 1.6),
+      ...Array.from({ length: 9 }, (_, i) => {
+        const a = Math.PI * (1.2 + (i / 8) * 0.6) - Math.PI * 0.5;
+        return v(Math.cos(a) * radius, Math.sin(a) * radius);
+      }),
+    ],
+    { thickness: FOLIO, shadows: false, glow: { colour: 'glint', light: 0.35, dark: 0.6 } },
+  );
+  holder.add(drop);
+  const GATHER = 0.5;
+  const beat = new Beat(rng, [1.5, 6], 1.1);
+  const below = new Vector3();
+  let falling = false;
+  giveIdle(holder, {
+    run({ now }) {
+      const u = beat.at(now);
+      drop.visible = u >= 0;
+      if (u < 0) {
+        falling = false;
+        return;
+      }
+      if (u < GATHER) {
+        drop.position.set(0, 0, 0);
+        drop.scale.setScalar(0.2 + 0.8 * (u / GATHER));
+        return;
+      }
+      if (!falling) {
+        // Straight down in the world, however the arch it hangs from is turned.
+        falling = true;
+        holder.getWorldPosition(below);
+        below.y = 0;
+        holder.worldToLocal(below);
+      }
+      const k = (u - GATHER) / (1 - GATHER);
+      drop.scale.setScalar(1);
+      drop.position.copy(below).multiplyScalar(k * k);
+    },
+    rest() {
+      drop.visible = false;
+    },
+  });
+  drop.visible = false;
+  return holder;
 }
 
 /** A stalagmite: a dripstone standing up from the floor, broad at its foot and blunt at the top. */
@@ -813,7 +874,8 @@ export function hangDripstones(
     const middle = 1 - Math.abs(across) * 1.4;
     const length = Math.max(0.3, mouthHeight * rng.float(0.08, 0.22) * middle);
     const width = length * rng.float(0.3, 0.45);
-    b.hangFrom(arch.ceiling, dripstone(b, colour, length, width, `${name}-${i}`), {
+    const dripping = rng.split(`drip-${i}`).chance(0.45);
+    b.hangFrom(arch.ceiling, dripstone(b, colour, length, width, `${name}-${i}`, { dripping }), {
       x,
       length,
       name: `${name}-${i}`,

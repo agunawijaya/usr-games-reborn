@@ -50,6 +50,7 @@ export class Stage {
   readonly camera = new PerspectiveCamera(34, 16 / 9, 0.1, 260);
   readonly clock = new BookClock();
   private readonly listeners: FrameListener[] = [];
+  private readonly sizing: ResizeObserver;
   private lastFrame = 0;
   private frames = 0;
   private framesSince = 0;
@@ -67,7 +68,8 @@ export class Stage {
     this.scene.background = new Color(0x000000);
     this.scene.fog = new Fog(0x000000, 34, 90);
     host.appendChild(this.renderer.domElement);
-    new ResizeObserver(() => this.resize()).observe(host);
+    this.sizing = new ResizeObserver(() => this.resize());
+    this.sizing.observe(host);
     this.resize();
   }
 
@@ -91,6 +93,20 @@ export class Stage {
     this.lastFrame = performance.now();
     this.framesSince = this.lastFrame;
     this.renderer.setAnimationLoop((time) => this.frame(time));
+  }
+
+  /** Stops drawing until `start` (an attract book scrolled out of sight). */
+  stop(): void {
+    this.renderer.setAnimationLoop(null);
+  }
+
+  /** Stops drawing for good and gives the GPU its memory back, when the book is closed. */
+  dispose(): void {
+    this.renderer.setAnimationLoop(null);
+    this.sizing.disconnect();
+    this.listeners.length = 0;
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
   }
 
   /** Draws one frame at the clock's current time; the capture script uses it while time is held. */

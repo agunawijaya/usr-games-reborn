@@ -23,6 +23,8 @@ const appearance = look === 'dark' || look === 'light' ? look : resolved.appeara
 const reducedMotion = params.get('motion') === 'reduce' || resolved.reducedMotion;
 
 const app = document.getElementById('app')!;
+// The book's styles are scoped to its root (as inside the Hall).
+app.classList.add('uf-root');
 if (!webglAvailable()) {
   showNotice(app, NO_WEBGL);
   throw new Error('WebGL 2 is not available');

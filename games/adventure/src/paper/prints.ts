@@ -156,6 +156,15 @@ export function repeating<T extends Texture>(texture: T): T {
 }
 
 /**
+ * Marks a repeating printed face as running water: it slides along its sheet at this speed
+ * (sheets per second) while the room stands. The book runs it (book/idles.ts).
+ */
+export function flowing<T extends Texture>(texture: T, speed: { u?: number; v?: number }): T {
+  texture.userData.flow = { u: speed.u ?? 0, v: speed.v ?? 0 };
+  return texture;
+}
+
+/**
  * Strata in cave walls: wavering bands of umber and slate. Seamless from side to side, because it
  * is tiled across the panels of an arch and along cliff faces: every wave has a whole number of
  * periods across the sheet, and cracks that run off one edge come back on the other.

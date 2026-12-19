@@ -22,6 +22,9 @@ import type { RoomScene } from './room';
  * All ages: fire and glare, nothing worse.
  */
 
+/** Lava's glow breathes: a fifth stronger and weaker, about every three seconds. */
+const LAVA_HEAT = { depth: 0.22, period: 3.2 };
+
 /** The ledge stands this high above the cavern floor (the page). */
 const LEDGE = 20;
 /** The reader's eye above the ledge, and how far back from its lip they stand. */
@@ -105,6 +108,7 @@ function cavernFloor(b: RoomBuilder): void {
       line: 0,
       core: 0,
       glow: { colour: 'saffron', light: 0.7, dark: 1 },
+      pulse: LAVA_HEAT,
     });
   }
 }
@@ -156,6 +160,7 @@ function riverOfFire(b: RoomBuilder): void {
       line: 1,
       core: 0,
       glow: { colour: 'saffron', light: 0.9, dark: 1.3 },
+      pulse: LAVA_HEAT,
     },
   );
   b.flap(
@@ -167,6 +172,7 @@ function riverOfFire(b: RoomBuilder): void {
       line: 1,
       core: 0,
       glow: { colour: 'gold', light: 1.1, dark: 1.6 },
+      pulse: LAVA_HEAT,
     },
   );
   // The pit it falls into: black, with a glowing lip where the fire goes over.
@@ -268,6 +274,7 @@ function buildVolcano(b: RoomBuilder): Volcano {
         thickness: FOLIO,
         shadows: false,
         glow: { colour: 'saffron', light: 0.8, dark: 1.2 },
+        pulse: LAVA_HEAT,
       }),
       0,
       0,
@@ -318,10 +325,12 @@ function buildVolcano(b: RoomBuilder): Volcano {
     const flow = cut(b.stock, 'spice', flowRibbon(rng, path, top, bottom), {
       thickness: FOLIO,
       glow: { colour: 'saffron', light: 0.9, dark: 1.3 },
+      pulse: LAVA_HEAT,
     });
     const core = cut(b.stock, 'saffron', flowRibbon(rng, path, top * 0.4, bottom * 0.4), {
       thickness: FOLIO,
       glow: { colour: 'gold', light: 1, dark: 1.5 },
+      pulse: LAVA_HEAT,
     });
     group.add(place(flow, 0, 0, 0.18 + i * 0.01), place(core, 0, 0, 0.19 + i * 0.01));
   });
@@ -364,6 +373,7 @@ function buildVolcano(b: RoomBuilder): Volcano {
         thickness: FOLIO,
         shadows: false,
         glow: { colour: 'saffron', light: 0.9, dark: 1.3 },
+        pulse: LAVA_HEAT,
       }),
     );
     const hot: Outline = flame.map((p) => v(p.x * 0.5, p.y * 0.7));
@@ -373,6 +383,7 @@ function buildVolcano(b: RoomBuilder): Volcano {
           thickness: FOLIO,
           shadows: false,
           glow: { colour: 'gold', light: 1.1, dark: 1.6 },
+          pulse: LAVA_HEAT,
         }),
         0,
         0,

@@ -374,3 +374,78 @@ Images and what each proves: `docs/review/2026-12-19-adventure/c3-polish/README.
   files ran green in the UI agent's earlier runs; the six screens are exercised in a real browser
   by `e2e/slice.spec.ts` (`@slice-extras`). The Hall and bridge jsdom tests share the problem
   here. They should run normally on a Linux file system or in CI.
+
+## Phase C: the Hall and release (checkpoint 4, 2026-12-19)
+
+### What was added
+
+- **Hall integration.** `src/index.ts` is the game module (`mount`, `demo`, `poster`, the 12
+  packages); `src/app/app.ts` runs the book through the kit's `GameContext` (saves, appearance,
+  pause items Map, Bag, Slots and Hint, results, navigation, Forget my data). The workbench
+  (`dev/play.html`) mounts the same module through a stand-in context (`dev/game-host.ts`).
+- **Styles stay in the book.** Every rule is scoped to the book's root (`.uf-root`); the look,
+  motion and text size are set on that root (`src/ui/look-root.ts`), never on the Hall's `<html>`.
+  Escape typed in the empty command line is passed on from the page, because the Hall ignores
+  Escape typed in a text box; with a half-typed line it clears the line.
+- **Packages and results.** `src/meta/` holds the packages, the per-turn milestone check
+  (`observeTurn`, from the engine's state before and after a turn) and the results summary. A
+  treasure counts as home the way the original's scoring counts it (in the building, state 0); a
+  broken vase never does. XP: the score's event `min(20, score / 18)` and the treasures' event
+  `min(10, treasures home)`, inside the Hall's own clamps. The results card is
+  `src/ui/screens/results-card.ts`.
+- **Saves.** Three Storybook slots (`src/app/saves.ts`, kit key `slots`, version 1), the autosave
+  with its `savedAt`, and the migration mechanism tested. The welcome-back line appears when a
+  journey is continued within 45 minutes (the original's `latncy = 45`, `wizard.c` line 81), and
+  the wizard's word is the original's default, `dwarf` (`wizard.c` line 80).
+- **Attract and poster** (`src/app/attract.ts`): the book plays a short journey silently (the
+  building, the lamp, xyzzy's riffle, the first light, the bird) and stops drawing out of sight;
+  the poster is the dragon's canyon drawn once off screen at the canvas's own size.
+- **Owner item 26, the breath of life.** `src/actors/idle.ts` gives every puppet two to four
+  hinged loops on seeded, irregular beats (a pose depends on the clock alone, so held captures are
+  stable); `src/book/idles.ts` finds them on the page twice a second and runs them, with flowing
+  water faces (`flowing` in `src/paper/prints.ts`), pulsing lava glows (`PaperOptions.pulse`) and
+  falling drops from about half the dripstone tips (`fallingDrop` in `src/scenes/props.ts`).
+  Reduced motion rests everything. The bird's song cue is started by its own beak, so the
+  soundtrack sings only for a caged bird carried out of sight. The slain dragon is stilled.
+- **Owner item 27.** The pirate's snatch flies only the loot into his chest; his own treasure
+  chest is never flown, and the workbench lends him the nugget, diamonds and coins.
+- **Fixes found on the way.** The opening question ("Would you like instructions?") was wiped by
+  the opening act's lazy page and is now queued after it; a dwarf now stands on the room's real
+  floor (it was hidden under the Hall of Mists' raised floor); `GameBook.destroy()` and
+  `Stage.dispose()` release the window listener and the renderer; Up and Down walk the command
+  history and H asks for a Storybook hint; M, B and H no longer type their letter into the command
+  line when a sheet closes.
+
+### Frame rate with the breath of life (laptop GPU, Windows Chrome via Playwright, 1920×1080)
+
+This run was capped at the display's 60 Hz (earlier runs were uncapped), so these show the target
+met rather than the headroom:
+
+| Room (item 26)        | Light | Dark |
+| --------------------- | ----- | ---- |
+| Bird chamber          | 60    | 58   |
+| Dragon's canyon       | 60    | 60   |
+| Troll bridge          | 60    | 60   |
+| Bear's room           | 60    | 60   |
+| Hall of Mists (dwarf) | 60    | 60   |
+| Waterfall cavern      | 60    | 60   |
+| Breath-taking view    | 60    | 60   |
+
+### Tests
+
+666 unit tests (1 skipped) and 14 functional browser tests (`--grep @e2e`: the Storybook start
+to the snake, a keyboard-only stretch, death and reincarnation, the maze map label, save and
+continue, Classic's opening question both ways, the results card and Play again at two sizes,
+both exits, the slots). Capture runs: `@c4`, `@life`, `@life-recording`, `@life-fps`,
+`@attract`, `@hall` (needs the Hall's dev server on 5173).
+
+### Known gaps
+
+- Clicking scenery or a dark opening in the picture does nothing (things in the picture open
+  their tag); scenery answers come by typing.
+- The `suspend` reply is the original's demonstration line, although the book autosaves.
+- Rooms are cached and never disposed between visits; frame rate held at 60 in every room
+  measured, but memory across a whole journey was not measured.
+- The differential fixtures need a scratch build of the C outside the repository, and its steps
+  are not written down here.
+- Six recipe signature names have no builder of their own (the assembler builds those rooms).

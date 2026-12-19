@@ -14,6 +14,18 @@ import {
 import { furFace, hatchFace } from '../paper/prints';
 import type { PaperStock } from '../paper/materials';
 import { place } from '../scenes/builder';
+import {
+  Beat,
+  blinking,
+  giveIdle,
+  innerBody,
+  lid,
+  outAndBack,
+  swinging,
+  taps,
+  type Idle,
+  type Lid,
+} from './idle';
 
 /**
  * The troll of the bridge: a jointed paper puppet about one and a half dwarfs tall, broad as a
@@ -405,5 +417,39 @@ export function buildTroll(stock: PaperStock, rng: Rng): Troll {
   arm.rotation.z = -0.55;
   root.add(arm);
 
+  const lids = [-1, 1].map((side) =>
+    lid(stock, 'trollSkin', { x: side * 0.22, y: 0.58, rx: 0.075, ry: 0.06 }, LAYER * 1.45),
+  );
+  lids.forEach((one) => head.add(one.group));
+  const stance = innerBody(root);
+  giveIdle(root, ...trollLife(rng.split('life'), { stance, hand, lids }));
   return { root, arm, jaw };
+}
+
+/**
+ * The troll waits for his toll: he blinks his little eyes, shifts his weight from one big foot to
+ * the other, and taps his fingers in his outstretched palm.
+ */
+function trollLife(rng: Rng, parts: { stance: Group; hand: Group; lids: Lid[] }): Idle[] {
+  const { stance, hand, lids } = parts;
+  const shifting = new Beat(rng.split('shift'), [2.5, 5.5], 2.4);
+  let side = 1;
+  let last = -1;
+  const shift: Idle = {
+    run({ now }) {
+      const u = shifting.at(now);
+      if (u >= 0 && last < 0) side = -side;
+      last = u;
+      // Rocking on the outer edge of one foot: the whole troll tips about that foot, and holds.
+      const lean = outAndBack(u, 0.3);
+      stance.rotation.z = side * 0.035 * lean;
+      stance.position.x = -side * 0.06 * lean;
+    },
+    rest() {
+      stance.rotation.z = 0;
+      stance.position.x = 0;
+    },
+  };
+  const tapping = swinging(rng.split('tap'), hand, 'z', 0.28, [2, 5], 1.1, (u) => taps(u, 3));
+  return [blinking(rng.split('blink'), lids, [2, 5]), shift, tapping];
 }

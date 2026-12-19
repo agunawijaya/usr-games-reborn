@@ -3,6 +3,7 @@ import type { Rng } from '@usr-games/kit';
 import { cut, ellipse, handCut, printed, rounded, v, FOLIO, type Outline } from '../paper/cut';
 import { foilFace, furFace } from '../paper/prints';
 import type { PaperStock } from '../paper/materials';
+import { giveIdle, swinging, taps, type Idle } from './idle';
 import { place } from '../scenes/builder';
 
 /**
@@ -18,6 +19,28 @@ export interface Bear {
 }
 
 const LAYER = 0.05;
+const EAR_ROOT = 0.42;
+
+/**
+ * The bear lifts its nose to sniff the air in short snuffles, and twitches one ear, then the
+ * other, each on its own time.
+ */
+function bearLife(rng: Rng, head: Group, ears: Group[]): Idle[] {
+  const sniff = swinging(rng.split('sniff'), head, 'z', 0.07, [2, 5], 0.9, (u) => taps(u, 3));
+  const twitches = ears.map((ear, i) => {
+    const flicks = rng.chance(0.5) ? 2 : 1;
+    return swinging(
+      rng.split(`ear-${i}`),
+      ear,
+      'z',
+      () => rng.float(0.25, 0.45) * (i ? -1 : 1),
+      [1.8, 5],
+      0.3,
+      (u) => taps(u, flicks),
+    );
+  });
+  return [sniff, ...twitches];
+}
 
 export function buildBear(stock: PaperStock, rng: Rng, chained = true): Bear {
   const root = new Group();
@@ -134,29 +157,30 @@ export function buildBear(stock: PaperStock, rng: Rng, chained = true): Bear {
       fur,
     ),
   );
+  // Each ear is pinned at its root on the crown, so it can twitch.
+  const ears: Group[] = [];
   for (const [x, z] of [
     [-0.32, -0.3],
     [-0.05, 0.6],
   ] as const) {
-    head.add(
-      place(
-        cut(stock, z > 0 ? 'fur' : 'furDeep', ellipse(x, 0.55, 0.16, 0.15, 14), {
-          thickness: FOLIO,
-        }),
-        0,
-        0,
-        LAYER * z,
-      ),
+    const ear = new Group();
+    ear.position.set(x, EAR_ROOT, LAYER * z);
+    ear.add(
+      cut(stock, z > 0 ? 'fur' : 'furDeep', ellipse(0, 0.55 - EAR_ROOT, 0.16, 0.15, 14), {
+        thickness: FOLIO,
+      }),
     );
     if (z > 0)
-      head.add(
+      ear.add(
         place(
-          cut(stock, 'muzzle', ellipse(x, 0.55, 0.08, 0.08, 10), { thickness: FOLIO }),
+          cut(stock, 'muzzle', ellipse(0, 0.55 - EAR_ROOT, 0.08, 0.08, 10), { thickness: FOLIO }),
           0,
           0,
-          LAYER * (z + 0.3),
+          LAYER * 0.3,
         ),
       );
+    head.add(ear);
+    ears.push(ear);
   }
   head.add(
     place(
@@ -204,6 +228,7 @@ export function buildBear(stock: PaperStock, rng: Rng, chained = true): Bear {
   jaw.rotation.z = -0.05;
   head.add(jaw);
   root.add(head);
+  giveIdle(root, ...bearLife(rng.split('life'), head, ears));
 
   if (chained) {
     // A golden collar and the first links of its chain, hanging from the neck.

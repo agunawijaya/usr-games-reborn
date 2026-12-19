@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Underfold — attract and poster</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #2b2a2e;
+        color: #eee;
+        font: 14px system-ui;
+      }
+      .row {
+        display: flex;
+        gap: 24px;
+        padding: 24px;
+        align-items: flex-start;
+      }
+      .demo {
+        width: 640px;
+        height: 400px;
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      canvas {
+        width: 480px;
+        height: 300px;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="row" id="demos"></div>
+    <div class="row" id="posters"></div>
+    <script type="module" src="./attract.ts"></script>
+  </body>
+</html>

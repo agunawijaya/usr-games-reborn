@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 
 /**
- * The style preview runs on its own on port 5300: `dev/` mounts the pop-up book. The full build
- * will add `src/index.ts` for the Hall; this preview has no Hall entry yet.
+ * The workbench on port 5300: `dev/play.html` mounts the game through a stand-in for the Hall,
+ * `dev/attract.html` shows the attract book and the poster, and the older preview and atelier
+ * pages stay for the art. The Hall itself loads `src/index.ts`.
  */
 export default defineConfig({
   root: 'dev',

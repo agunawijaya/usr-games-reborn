@@ -14,6 +14,7 @@ import {
 import { hatchFace } from '../paper/prints';
 import type { PaperStock } from '../paper/materials';
 import { place } from '../scenes/builder';
+import { blinking, giveIdle, glancing, lid } from './idle';
 
 /**
  * The dwarf: a jointed paper puppet. Hooded, bearded in layered strips, belted, booted, with a
@@ -170,9 +171,12 @@ export function buildDwarf(stock: PaperStock, rng: Rng): Dwarf {
       layer(3.5),
     ),
   );
+  // The eyes sit on their own card, so they can slide to glance aside.
+  const eyes = new Group();
+  root.add(eyes);
   for (const side of [-1, 1]) {
     // Eyes small and narrowed; brows thick and slanting down to the nose: cross.
-    root.add(
+    eyes.add(
       place(
         cut(stock, 'ink', ellipse(side * 0.12, 1.93, 0.045, 0.03, 10), {
           thickness: FOLIO,
@@ -250,5 +254,15 @@ export function buildDwarf(stock: PaperStock, rng: Rng): Dwarf {
   arm.rotation.z = ARM.rest;
   root.add(arm);
 
+  const lids = [-1, 1].map((side) =>
+    lid(stock, 'skin', { x: side * 0.12, y: 1.93, rx: 0.045, ry: 0.03 }, layer(2.2)),
+  );
+  lids.forEach((one) => eyes.add(one.group));
+  // Cross and watchful: he blinks, and his eyes dart aside and back.
+  giveIdle(
+    root,
+    blinking(rng.split('blink'), lids, [2, 5]),
+    glancing(rng.split('glance'), eyes, 0.045, undefined, [1.5, 4]),
+  );
   return { root, arm, grip };
 }

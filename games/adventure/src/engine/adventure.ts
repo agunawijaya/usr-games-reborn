@@ -166,6 +166,34 @@ export class Adventure {
     };
   }
 
+  /** An object's property value (hdr.h prop[]); -1 is a treasure not yet found. */
+  objectState(object: number): number {
+    return this.world.prop[object] ?? 0;
+  }
+
+  /** Where an object lies (hdr.h place[]): a location, -1 when carried, 0 when gone. */
+  objectPlace(object: number): number {
+    return this.world.place[object] ?? 0;
+  }
+
+  /** Turns taken so far (done.c prints this beside the score). */
+  get turnCount(): number {
+    return this.world.turns;
+  }
+
+  /** Hints taken so far: the oyster hint and the numbered ones, not the instructions (hinted[3]). */
+  get hintsTaken(): number {
+    const w = this.world;
+    let taken = w.hinted[2] ? 1 : 0;
+    for (let hint = 4; hint <= w.hntmax; hint++) if (w.hinted[hint]) taken++;
+    return taken;
+  }
+
+  /** The original's blast bonus (133 to 135) once the repository has been blown up, else 0 or the dwarves' 0. */
+  get blastBonus(): number {
+    return this.world.bonus;
+  }
+
   /**
    * Puts the reader at `location` holding `carried`, with any scalar fields set, without playing
    * the way there. Only the dev page's capture hook calls it: the turn played next prints the

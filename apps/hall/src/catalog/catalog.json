@@ -37,7 +37,7 @@
     { "id": "quiz", "source": "game" },
     { "id": "arithmetic", "source": "game" },
     { "id": "signal", "source": "game" },
-    { "id": "adventure", "source": "placeholder" },
+    { "id": "adventure", "source": "game" },
     { "id": "hack", "source": "placeholder" },
     { "id": "phantasia", "source": "game" }
   ],

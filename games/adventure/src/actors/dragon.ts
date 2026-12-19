@@ -14,6 +14,8 @@ import {
 import { hatchFace, rugFace, scaleFace } from '../paper/prints';
 import type { PaperStock } from '../paper/materials';
 import { place } from '../scenes/builder';
+import { easeOut } from '../paper/hinge';
+import { Beat, breathing, giveIdle, lid, swinging, taps, type Idle, type Lid } from './idle';
 
 /**
  * The dragon: huge, green and sprawled on its rug, head up on a long neck, wings folded, a spade
@@ -30,6 +32,10 @@ export interface Dragon {
 }
 
 const LAYER = 0.06;
+const TAIL_PIN = v(-6.15, 0.88);
+/** The eye and the nostril, on the head's own axes. */
+const EYE = { x: 0.42, y: 0.18, rx: 0.11, ry: 0.08 };
+const NOSTRIL = v(1.28, 0.12);
 
 export function buildDragon(stock: PaperStock, rng: Rng): Dragon {
   const root = new Group();
@@ -75,14 +81,20 @@ export function buildDragon(stock: PaperStock, rng: Rng): Dragon {
     4,
   );
   root.add(printed(stock, 'dragonA', handCut(tail, rng, 0.008, 0.08), scales));
-  root.add(
-    place(
-      cut(stock, 'dragonB', rounded([v(-6.2, 0.9), v(-6.7, 1.3), v(-6.8, 0.85), v(-6.55, 0.6)], 2)),
-      0,
-      0,
-      LAYER * 0.2,
+  // The spade at the tip, pinned where it joins the tail so it can flick.
+  const tip = new Group();
+  tip.position.set(TAIL_PIN.x, TAIL_PIN.y, LAYER * 0.2);
+  tip.add(
+    cut(
+      stock,
+      'dragonB',
+      rounded(
+        [v(-6.2, 0.9), v(-6.7, 1.3), v(-6.8, 0.85), v(-6.55, 0.6)].map((p) => p.sub(TAIL_PIN)),
+        2,
+      ),
     ),
   );
+  root.add(tip);
 
   // The body: a long low barrel with a pale belly.
   const body: Outline = rounded(
@@ -243,7 +255,7 @@ export function buildDragon(stock: PaperStock, rng: Rng): Dragon {
   );
   head.add(
     place(
-      cut(stock, 'dragonEye', ellipse(0.42, 0.18, 0.11, 0.08, 14), { thickness: FOLIO }),
+      cut(stock, 'dragonEye', ellipse(EYE.x, EYE.y, EYE.rx, EYE.ry, 14), { thickness: FOLIO }),
       0,
       0,
       LAYER * 0.3,
@@ -259,7 +271,10 @@ export function buildDragon(stock: PaperStock, rng: Rng): Dragon {
   );
   head.add(
     place(
-      cut(stock, 'ink', ellipse(1.28, 0.12, 0.05, 0.03, 8), { thickness: FOLIO, shadows: false }),
+      cut(stock, 'ink', ellipse(NOSTRIL.x, NOSTRIL.y, 0.05, 0.03, 8), {
+        thickness: FOLIO,
+        shadows: false,
+      }),
       0,
       0,
       LAYER * 0.3,
@@ -362,7 +377,104 @@ export function buildDragon(stock: PaperStock, rng: Rng): Dragon {
     );
   }
   root.add(wing);
+  const eyelid = lid(stock, 'dragonA', EYE, LAYER * 0.6);
+  head.add(eyelid.group);
+  giveIdle(root, ...dragonLife(stock, rng.split('life'), { head, wing, tip, eyelid }));
   return { root, wing, jaw, head };
+}
+
+/**
+ * The dragon dozes on its rug. Its wing rises and falls with slow breaths, a thin thread of smoke
+ * curls from its nostril on each breath out, the spade of its tail twitches now and then, and its
+ * eye, shut when the reader comes in, opens a moment later and stays open, blinking slowly.
+ */
+function dragonLife(
+  stock: PaperStock,
+  rng: Rng,
+  parts: { head: Group; wing: Group; tip: Group; eyelid: Lid },
+): Idle[] {
+  const { head, wing, tip, eyelid } = parts;
+  const wingRest = wing.rotation.z;
+  const headRest = head.rotation.z;
+  const wisps = [0, 1].map((i) => smokeWisp(stock, rng.split(`wisp-${i}`)));
+  wisps.forEach((wisp) => head.add(wisp.group));
+  const BREATH = 4.6;
+  const breath = breathing(rng.split('breath'), BREATH, (amount) => {
+    wing.rotation.z = wingRest + 0.11 * amount;
+    head.rotation.z = headRest + 0.035 * amount;
+  });
+  const phase = rng.float(0, BREATH);
+  const smoke: Idle = {
+    run({ now }) {
+      // Breathing out is the second half of each breath; the second wisp trails the first.
+      const out = ((((now + phase) % BREATH) + BREATH) % BREATH) / BREATH;
+      wisps.forEach((wisp, i) => wisp.set((out - 0.45 - i * 0.12) / 0.55));
+    },
+    rest: () => wisps.forEach((wisp) => wisp.set(-1)),
+  };
+  const flick = swinging(
+    rng.split('flick'),
+    tip,
+    'z',
+    () => rng.float(0.6, 0.9) * (rng.chance(0.5) ? 1 : -1),
+    [2.5, 7],
+    0.7,
+    (u) => taps(u, 2),
+  );
+  // After the page has turned and the room stands, so the reader sees it happen.
+  const opensAt = rng.float(2.8, 3.4);
+  const blinks = new Beat(rng.split('blink'), [5, 11], 0.6);
+  const eye: Idle = {
+    run({ now, since }) {
+      // Shut as the reader arrives; it opens slowly, then blinks seldom and slowly.
+      const waking = Math.min(1, Math.max(0, (since - opensAt) / 0.5));
+      eyelid.set(Math.max(1 - easeOut(waking), taps(blinks.at(now), 1)));
+    },
+    rest: () => eyelid.set(0),
+  };
+  return [breath, smoke, flick, eye];
+}
+
+interface Wisp {
+  group: Group;
+  /** How far through its rise, 0 to 1; outside that it is gone. */
+  set(u: number): void;
+}
+
+/** A thread of smoke cut from tissue: it rises from the nostril, curls, thins and is gone. */
+function smokeWisp(stock: PaperStock, rng: Rng): Wisp {
+  const points = [];
+  const steps = 10;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    points.push(v(0.08 * Math.sin(t * Math.PI * 2.2 + rng.float(0, 1)), t * 0.9));
+  }
+  const width = (t: number) => 0.025 + 0.04 * t;
+  const outline = [
+    ...points.map((p, i) => v(p.x - width(i / steps), p.y)),
+    ...points.map((p, i) => v(p.x + width(i / steps), p.y)).reverse(),
+  ];
+  const material = stock.face('mist', { tissue: { opacity: 0.7 } });
+  const mesh = cut(stock, 'mist', outline, { thickness: FOLIO, shadows: false });
+  mesh.material = material;
+  const group = new Group();
+  group.add(mesh);
+  const drift = rng.float(0.15, 0.3);
+  const set = (u: number) => {
+    group.visible = u > 0 && u < 1;
+    if (!group.visible) {
+      group.position.set(0, 0, 0);
+      group.rotation.z = 0;
+      group.scale.setScalar(1);
+      return;
+    }
+    group.position.set(NOSTRIL.x + 0.05 + drift * u, NOSTRIL.y + 0.35 * u, LAYER * 0.4);
+    group.rotation.z = -0.5 - 0.4 * u;
+    group.scale.setScalar(0.6 + 0.7 * u);
+    material.opacity = 0.7 * Math.sin(Math.PI * Math.min(1, u * 1.4));
+  };
+  set(-1);
+  return { group, set };
 }
 
 /** A folded bat wing: a leading edge rising from the shoulder, scalloped membrane below. */

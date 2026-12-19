@@ -1,20 +1,12 @@
 import type { Object3D } from 'three';
 import { Group, Vector3 } from 'three';
 import type { Rng } from '@usr-games/kit';
-import {
-  cut,
-  ellipse,
-  handCut,
-  printed,
-  rect,
-  v,
-  FOLIO,
-  type Outline,
-} from '../paper/cut';
+import { cut, ellipse, handCut, printed, rect, v, FOLIO, type Outline } from '../paper/cut';
 import {
   flowstoneFace,
   meadowFace,
   pebbleBedFace,
+  flowing,
   repeating,
   rockFace,
   signFace,
@@ -1035,7 +1027,7 @@ function openAirFeature(b: RoomBuilder, recipe: RoomRecipe, feature: Feature): v
         face:
           feature.kind === 'streambed'
             ? pebbleBedFace(`bed-${recipe.location}`)
-            : waterFace(`stream-${recipe.location}`),
+            : flowing(repeating(waterFace(`stream-${recipe.location}`)), { v: 0.06 }),
       });
       return;
     }

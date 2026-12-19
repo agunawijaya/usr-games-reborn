@@ -32,6 +32,11 @@ export interface PaperOptions {
   glow?: { colour: PaperColour; light: number; dark: number };
   /** Paper seen from both sides, such as the turning leaf. */
   twoSided?: boolean;
+  /**
+   * A glow that breathes, as lava's heat does: it swells and sinks by `depth` (a share of its
+   * strength) about every `period` seconds. The book runs it (book/idles.ts).
+   */
+  pulse?: { depth: number; period: number };
 }
 
 export class PaperStock {
@@ -66,6 +71,7 @@ export class PaperStock {
           strength: { light: options.glow.light, dark: options.glow.dark },
         }
       : undefined;
+    if (options.pulse) material.userData.pulse = options.pulse;
     this.register({ material, colour: PAPER[colour], lift: 0, glow });
     if (isPlain) this.plain.set(plainKey, material);
     return material;
@@ -100,6 +106,8 @@ export class PaperStock {
     if (glow) {
       material.emissive.setHex(glow.colour[this.appearance]);
       material.emissiveIntensity = glow.strength[this.appearance];
+      // Kept for glows that pulse (book/idles.ts), which swell about this strength.
+      material.userData.glowStrength = material.emissiveIntensity;
     }
   }
 }
