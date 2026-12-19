@@ -20,6 +20,9 @@
   --panel-ink: #2e2620;
   --bag: #a7764a;
   --bag-dark: #6f4a2c;
+  --brass: #c49a45;
+  --flame: #d9892a;
+  --low: #b23a2a;
   --serif: 'Source Serif 4 Variable', Georgia, serif;
   --display: 'Fraunces Variable', Georgia, serif;
   --ui: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
@@ -42,6 +45,9 @@
   --panel-ink: #efe5cf;
   --bag: #b98a5a;
   --bag-dark: #7c5634;
+  --brass: #c9a052;
+  --flame: #ffc46e;
+  --low: #ff8a70;
   color-scheme: dark;
 }
 
@@ -62,7 +68,8 @@ body {
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-columns: 1fr clamp(360px, 29vw, 580px);
+  /* minmax(0, …): the stage's canvas must never hold its column wider than the window. */
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 29vw, 580px);
   grid-template-rows: 100%;
 }
 
@@ -73,6 +80,8 @@ body {
 
 .page-host > .text-page {
   flex: 1;
+  /* The page takes its column's width; its contents wrap, never push it wider. */
+  min-width: 0;
 }
 
 .stage {
@@ -106,12 +115,105 @@ body {
     var(--page);
 }
 
+/* The strip at the head of the page. It stays left of the top-right corner, where the Hall's
+   pause pill sits during play. */
+.book-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em 1.4em;
+  /* Clear of the window's top-right 220 px, less the page's own right padding. */
+  max-width: calc(100% - 172px);
+  margin: 0 0 1.6em;
+  min-height: 28px;
+}
+
 .running-head {
-  margin: 0 0 1.4em;
+  margin: 0;
   font: 600 0.78rem/1 var(--ui);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.journey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 1em;
+  margin: 0;
+  font: 600 0.78rem/1 var(--ui);
+  color: var(--ink-soft);
+}
+
+.journey div {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.journey dt {
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-faint);
+}
+
+.journey dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.lamp-gauge dd {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.lamp-gauge svg {
+  width: 14px;
+  height: 19px;
+  align-self: center;
+}
+
+.lamp-ring,
+.lamp-cap,
+.lamp-font {
+  stroke: var(--ink-soft);
+  fill: var(--brass);
+}
+
+.lamp-glass {
+  fill: var(--page);
+  stroke: var(--ink-soft);
+  stroke-width: 0.8;
+}
+
+.lamp-flame {
+  fill: var(--flame);
+  opacity: calc(0.3 + var(--lamp, 1) * 0.7);
+}
+
+.lamp-bar {
+  position: relative;
+  width: 46px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--chip);
+  box-shadow: inset 0 0 0 1px var(--chip-border);
+  overflow: hidden;
+}
+
+.lamp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--lamp, 1) * 100%);
+  background: var(--flame);
+}
+
+.lamp-gauge.low .lamp-fill {
+  background: var(--low);
 }
 
 .room-title {
@@ -123,12 +225,64 @@ body {
   color: var(--ink);
 }
 
+.text-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  /* Dusk drawn in from the edges and the gutter; the column of words stays at full contrast. */
+  background:
+    linear-gradient(90deg, rgba(20, 12, 8, 0.38), rgba(20, 12, 8, 0) 34%),
+    radial-gradient(ellipse 80% 70% at 55% 45%, rgba(20, 12, 8, 0) 55%, rgba(20, 12, 8, 0.34));
+  transition: opacity 1.6s ease-in;
+}
+
+.text-page.closing::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-page::after {
+    transition: none;
+  }
+}
+
 .story {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  font-size: clamp(1.06rem, 1.12vw, 1.3rem);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--chip-border) transparent;
+  /* Room under the last line, so a scrolled-to-the-end column never ends flush on the rule. */
+  padding-bottom: 0.6em;
+  /* --text-scale is the reader's text size setting: 1, 1.15 or 1.3. */
+  font-size: calc(clamp(1.06rem, 1.12vw, 1.3rem) * var(--text-scale, 1));
   line-height: 1.62;
+}
+
+.story.more-below {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 3.2em), transparent);
+}
+
+.story.more-above {
+  mask-image: linear-gradient(to bottom, transparent, #000 2.4em);
+}
+
+.story.more-above.more-below {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 2.4em,
+    #000 calc(100% - 3.2em),
+    transparent
+  );
+}
+
+/* Only the story gives up height to a long room; the strip and the heading keep theirs. */
+.text-page > :not(.story) {
+  flex-shrink: 0;
 }
 
 .room-text {
@@ -183,6 +337,13 @@ body {
   color: var(--ink-faint);
 }
 
+.command-line {
+  flex: none;
+  margin-top: 0.5em;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--page-edge);
+}
+
 .command-line .prompt {
   display: block;
   margin-bottom: 0.4em;
@@ -231,6 +392,27 @@ body {
   margin-top: 0.9em;
 }
 
+.chips.here {
+  margin-top: 0.55em;
+}
+
+/* Things in the room are marked with a small paper tag, so they read apart from verbs. */
+.chip.thing {
+  background: var(--page);
+  border-style: dashed;
+}
+
+.chip.thing::before {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.1em;
+}
+
 .chip,
 .preview-panel button {
   padding: 0.42em 0.8em;
@@ -259,12 +441,21 @@ body {
 /* The bag: a little leather satchel drawn in the stage's corner. */
 .bag {
   position: absolute;
-  left: 22px;
+  right: 22px;
   bottom: 22px;
   width: 78px;
   height: 78px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
-  pointer-events: none;
+}
+
+.bag:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 12px;
 }
 
 .bag svg {
@@ -438,4 +629,127 @@ body {
     transition: none;
     animation: none;
   }
+}
+
+/* Shown in place of the book while it opens, and if it cannot: never a blank page. */
+.book-notice {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.6em;
+  padding: 2rem;
+  text-align: center;
+  background: var(--desk);
+  color: var(--ink);
+}
+
+.book-notice h1 {
+  margin: 0;
+  font: 600 clamp(1.6rem, 2.4vw, 2.4rem) / 1.1 var(--display);
+}
+
+.book-notice p {
+  max-width: 34rem;
+  margin: 0 auto;
+  font: 1.05rem/1.55 var(--serif);
+  color: var(--ink-soft);
+}
+
+/* The tag that opens on a thing clicked in the picture: a little luggage label of paper. */
+.thing-tag {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  max-width: 220px;
+  padding: 0.55em 0.7em 0.7em;
+  transform: translate(-50%, calc(-100% - 14px));
+  border: 1px solid var(--page-edge);
+  border-radius: 4px 14px 14px 4px;
+  background: var(--page);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  color: var(--ink);
+}
+
+.thing-tag[hidden] {
+  display: none;
+}
+
+.thing-tag-name {
+  flex-basis: 100%;
+  margin: 0;
+  font: 600 1rem/1.2 var(--display);
+}
+
+/* Autocomplete: the best suggestion in grey, set in the input's own type exactly behind it, so
+   the typed letters cover their own part and the rest shows. */
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.field .ghost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+  color: var(--ink-faint);
+  font: 1.15rem/1.3 var(--serif);
+}
+
+.field input {
+  position: relative;
+  padding: 0;
+}
+
+.field .ghost {
+  padding: 0;
+}
+
+.chips[hidden] {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The settings button on the strip: a small paper disc with a cog, beside the hint lamp. */
+.strip-settings {
+  width: 40px;
+  height: 40px;
+  margin-left: 0.5rem;
+  padding: 8px;
+  border: 1.5px solid var(--chip-border);
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.strip-settings svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.strip-settings:hover {
+  color: var(--ink);
+}
+
+.strip-settings:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }

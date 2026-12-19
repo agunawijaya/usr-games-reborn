@@ -21,6 +21,20 @@ import type { Framing } from './camera';
 const LAMP_WARM = 0xffc27e;
 /** Where the lamp is held, relative to the eye: right, a little above, slightly ahead. */
 const LAMP_HELD = new Vector3(2.6, 1.6, -1.2);
+/** How far ahead the lamp's pool falls at most. */
+const LAMP_REACH = 12;
+/** How the lamp's light falls off with distance, as a real flame's nearly does. */
+const LAMP_DECAY = 1.55;
+/**
+ * In a low room everything is near the flame, and that steep falloff burns the closest rock white.
+ * There the light falls off more gently, scaled so the pool a reader's distance ahead is as
+ * bright as anywhere else.
+ */
+const LOW_ROOM_DECAY = 0.7;
+const POOL_DISTANCE = 8;
+const LOW_ROOM_BRIGHTNESS = POOL_DISTANCE ** (LOW_ROOM_DECAY - LAMP_DECAY);
+/** The beam's angle at the instant the lamp first lights: a point of light on the rock. */
+const PINPOINT = 0.03;
 
 interface LampBeam {
   angle: number;
@@ -33,20 +47,26 @@ interface LampBeam {
  */
 const BEAM: Record<Appearance, Record<'full' | 'low', LampBeam>> = {
   light: { full: { angle: 0.62, intensity: 1 }, low: { angle: 0.3, intensity: 0.42 } },
-  dark: { full: { angle: 0.44, intensity: 1 }, low: { angle: 0.24, intensity: 0.45 } },
+  dark: { full: { angle: 0.42, intensity: 1 }, low: { angle: 0.24, intensity: 0.45 } },
 };
 
 /** How strong each light is, per page and appearance: designed for each, not scaled from one. */
 const LEVELS = {
   surface: {
-    light: { sun: 3.1, sky: 1.35, ambient: 0.25, moon: 0, reading: 0, lamp: 0 },
-    dark: { sun: 0, sky: 0.9, ambient: 0.28, moon: 2.4, reading: 260, lamp: 0 },
+    light: { sun: 3.1, sky: 1.35, ambient: 0.25, moon: 0, reading: 0, lamp: 0, bounce: 0 },
+    dark: { sun: 0, sky: 0.9, ambient: 0.28, moon: 2.4, reading: 260, lamp: 0, bounce: 0 },
   },
   cave: {
-    light: { sun: 0, sky: 1.1, ambient: 0.7, moon: 0, reading: 0, lamp: 360 },
-    dark: { sun: 0, sky: 0.03, ambient: 0.02, moon: 0, reading: 0, lamp: 380 },
+    // By day the cave keeps a generous cool fill: mid-tone paper under a warm lamp, never black.
+    light: { sun: 0, sky: 2.1, ambient: 1.3, moon: 0, reading: 0, lamp: 340, bounce: 9 },
+    // The night cave: the lamp, the warm light it throws back off the lit rock, and a faint
+    // cool fill so unlit paper keeps its colour instead of going black.
+    dark: { sun: 0, sky: 1.25, ambient: 0.3, moon: 0, reading: 0, lamp: 380, bounce: 12 },
   },
 } as const;
+
+/** The lamp's light thrown back off the rock it lights: warm, soft, close to the floor. */
+const BOUNCE_LIFT = new Vector3(0, 1.4, 2.2);
 
 function shadowed<T extends DirectionalLight | SpotLight>(light: T, size: number): T {
   light.castShadow = true;
@@ -64,19 +84,52 @@ export class Lighting {
   private readonly ambient = new AmbientLight(0xffffff, 1);
   /** A desk lamp off to the right of the book at night, so dusk pages are not flat. */
   private readonly reading = new PointLight(0xffb469, 1, 0, 1.6);
-  private readonly lamp = shadowed(new SpotLight(LAMP_WARM, 1, 0, 0.6, 0.85, 1.55), 2048);
+  private readonly lamp = shadowed(new SpotLight(LAMP_WARM, 1, 0, 0.6, 0.85, LAMP_DECAY), 2048);
+  private readonly bounce = new PointLight(0xffb878, 1, 20, 1.5);
   private readonly lampAim = new Object3D();
+  /** A low room, where the lamp's light falls off more gently (see LOW_ROOM_DECAY). */
+  private lowRoom = false;
   private page: PageKind = 'surface';
   private appearance: Appearance = 'light';
   private beam: LampBeam = BEAM.light.full;
   private low = false;
+  /** How far the first light of the lamp has grown, 0 a pinpoint to 1 full; null once it has. */
+  private firstLight: number | null = null;
+  /** Everything dimmed at once, for a shadow passing over the page. */
+  private dimmed = 1;
+  /** Scales the lamp and its bounce; the atelier's diagnostics turn it off to see the fill. */
+  lampScale = 1;
+  /**
+   * No light at all in the cave: the lamp is out or not here. The fill drops to almost nothing in
+   * either appearance, so the room the reader cannot see stays unseen.
+   */
+  private pitchDark = false;
+
+  setPitchDark(dark: boolean): void {
+    this.pitchDark = dark;
+    this.apply();
+  }
+
+  private roomFill: RoomFill | undefined;
+
+  /** A cave room's own fill (a giant hall lifts it), or the cave's usual fill with undefined. */
+  /** Softens the lamp's falloff, for a room so low its rock would glare beside the flame. */
+  setLowRoom(on: boolean): void {
+    this.lowRoom = on;
+    this.lamp.decay = on ? LOW_ROOM_DECAY : LAMP_DECAY;
+  }
+
+  setRoomFill(fill: RoomFill | undefined): void {
+    this.roomFill = fill;
+    this.apply();
+  }
   /** The room the outdoor lights follow, so their shadow box always covers it. */
   private readonly focus = new Vector3();
 
   constructor(scene: Scene) {
     const rig = new Group();
     rig.add(this.sun, this.sun.target, this.moon, this.moon.target, this.sky, this.ambient);
-    rig.add(this.reading, this.lamp, this.lampAim);
+    rig.add(this.reading, this.lamp, this.lampAim, this.bounce);
     this.lamp.target = this.lampAim;
     for (const light of [this.sun, this.moon]) {
       const box = light.shadow.camera;
@@ -102,13 +155,32 @@ export class Lighting {
     this.low = low;
   }
 
+  /** The lamp's very first lighting in the cave: the beam grows from a pinpoint to its full circle. */
+  setFirstLight(grown: number | null): void {
+    this.firstLight = grown;
+  }
+
+  /** How dim the light is now: 1 is the usual light. */
+  get dim(): number {
+    return this.dimmed;
+  }
+
+  /** A passing shadow, or the cave closing: 1 is the usual light, less is dimmer. */
+  setDim(level: number): void {
+    this.dimmed = level;
+    this.apply();
+  }
+
   private get beamTarget(): LampBeam {
     return BEAM[this.appearance][this.low ? 'low' : 'full'];
   }
 
-  follow(room: Vector3): void {
+  /** `sunTurn` swings the sun round the room (radians), for pages drawn at another hour. */
+  follow(room: Vector3, sunTurn = 0): void {
     this.focus.copy(room);
-    this.sun.position.copy(room).add(new Vector3(-14, 26, 16));
+    this.sun.position
+      .copy(room)
+      .add(new Vector3(-14, 26, 16).applyAxisAngle(new Vector3(0, 1, 0), sunTurn));
     this.sun.target.position.copy(room);
     // High on the right and a little in front, so the faces the reader sees catch the moonlight.
     this.moon.position.copy(room).add(new Vector3(15, 24, 10));
@@ -128,30 +200,52 @@ export class Lighting {
       .addScaledVector(right, LAMP_HELD.x)
       .add(new Vector3(0, LAMP_HELD.y, 0))
       .addScaledVector(toLook, -LAMP_HELD.z);
-    this.lampAim.position.copy(view.look);
-    this.lamp.angle = this.beam.angle;
+    // The lamp lights a pool at a reader's distance, not the far wall of a giant hall.
+    const reach = Math.min(view.eye.distanceTo(view.look), LAMP_REACH);
+    this.lampAim.position.copy(view.eye).addScaledVector(toLook, reach);
+    const grown = this.firstLight;
+    this.lamp.angle =
+      grown === null ? this.beam.angle : PINPOINT + (this.beam.angle - PINPOINT) * grown;
+    const flame = flicker(now, reducedMotion);
+    const kindled = grown === null ? 1 : 0.15 + 0.85 * grown;
+    const strength = this.beam.intensity * kindled * this.dimmed;
     this.lamp.intensity =
-      LEVELS[this.page][this.appearance].lamp * this.beam.intensity * flicker(now, reducedMotion);
+      LEVELS[this.page][this.appearance].lamp *
+      strength *
+      flame *
+      this.lampScale *
+      (this.lowRoom ? LOW_ROOM_BRIGHTNESS : 1);
+    this.bounce.position.copy(this.lampAim.position).add(BOUNCE_LIFT);
+    this.bounce.intensity =
+      LEVELS[this.page][this.appearance].bounce * strength ** 1.5 * flame * this.lampScale;
   }
 
   private apply(): void {
     const level = LEVELS[this.page][this.appearance];
-    this.sun.intensity = level.sun;
+    this.sun.intensity = level.sun * this.dimmed;
     this.sun.visible = level.sun > 0;
-    this.moon.intensity = level.moon;
+    this.moon.intensity = level.moon * this.dimmed;
     this.moon.visible = level.moon > 0;
-    this.reading.intensity = level.reading;
+    this.reading.intensity = level.reading * this.dimmed;
     this.reading.visible = level.reading > 0;
     this.lamp.visible = level.lamp > 0;
-    this.sky.intensity = level.sky;
-    this.ambient.intensity = level.ambient;
+    this.bounce.visible = level.bounce > 0;
+    const blind = this.pitchDark && this.page === 'cave';
+    const lift = this.page === 'cave' ? (this.roomFill?.scale ?? 1) : 1;
+    this.sky.intensity = blind ? 0.05 : level.sky * lift * this.dimmed;
+    this.ambient.intensity = blind ? 0.02 : level.ambient * lift * this.dimmed;
+    if (blind) this.lamp.visible = this.bounce.visible = false;
     if (this.page === 'cave') {
       // In light the cave keeps a cool slate fill so its far arches stay readable; in dark there
       // is almost nothing but the lamp.
-      this.sky.color.setHex(this.appearance === 'light' ? 0xb0b4c0 : 0x2a3348);
-      this.sky.groundColor.setHex(this.appearance === 'light' ? 0x7a6a5a : 0x1a1410);
-      this.ambient.color.setHex(this.appearance === 'light' ? 0xa8aab4 : 0x8d96aa);
-      this.lamp.color.setHex(this.appearance === 'light' ? 0xffd6a0 : LAMP_WARM);
+      this.sky.color.setHex(this.appearance === 'light' ? 0xbcc3d4 : 0x6878b8);
+      this.sky.groundColor.setHex(this.appearance === 'light' ? 0x8a7866 : 0x403028);
+      this.ambient.color.setHex(
+        this.roomFill?.colour[this.appearance] ??
+          (this.appearance === 'light' ? 0xb4b6c0 : 0x6c76a0),
+      );
+      if (this.roomFill) this.sky.color.setHex(this.roomFill.colour[this.appearance]);
+      this.lamp.color.setHex(this.appearance === 'light' ? 0xffd6a0 : 0xffd09c);
     } else if (this.appearance === 'light') {
       this.sky.color.setHex(0xf6f1e4);
       this.sky.groundColor.setHex(0xbba98a);
@@ -162,6 +256,15 @@ export class Lighting {
       this.ambient.color.setHex(0x8090c8);
     }
   }
+}
+
+/**
+ * A room's own cave fill: how much to lift the usual fill and what colour to make it. A hall too
+ * big for the lamp would otherwise sink into blue darkness beyond the lamp's pool.
+ */
+export interface RoomFill {
+  scale: number;
+  colour: Record<Appearance, number>;
 }
 
 /** A slow, gentle flame: two unhurried sines and a faint quick shiver. Steady when motion is reduced. */

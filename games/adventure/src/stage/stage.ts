@@ -80,6 +80,13 @@ export class Stage {
     (this.scene.fog as Fog).color.setHex(fog);
   }
 
+  /** How far paper fades into the air: near where the fade starts, far where it is complete. */
+  setHaze(near: number, far: number): void {
+    const fog = this.scene.fog as Fog;
+    fog.near = near;
+    fog.far = far;
+  }
+
   start(): void {
     this.lastFrame = performance.now();
     this.framesSince = this.lastFrame;

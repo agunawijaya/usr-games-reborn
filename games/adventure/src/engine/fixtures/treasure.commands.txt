@@ -1,0 +1,28 @@
+n
+in
+get lamp
+get keys
+lamp on
+plugh
+e
+u
+s
+get gold
+n
+y2
+y2
+plugh
+drop gold
+plugh
+s
+get silver
+n
+plugh
+drop silver
+plugh
+s
+d
+score
+n
+quit
+y

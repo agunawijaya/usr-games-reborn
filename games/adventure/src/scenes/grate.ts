@@ -93,7 +93,7 @@ export function buildGrate(stock: PaperStock, rng: Rng): RoomScene {
   b.stand(sky.right, { at: [0, -9.4], yaw: -0.2, delay: 0.05, duration: 0.55, line: 0 });
 
   buildRimRocks(b);
-  buildGrateAndLock(b);
+  const grate = buildGrateAndLock(b);
 
   const trees: { at: PlanPoint; kind: 'broad' | 'pine'; height: number; yaw?: number }[] = [
     { at: [-8.6, -6.4], kind: 'broad', height: 6.6 },
@@ -126,6 +126,7 @@ export function buildGrate(stock: PaperStock, rng: Rng): RoomScene {
     popup: b.popup,
     framing: framing(new Vector3(0.6, 12.6, 16.8), new Vector3(0.4, 1.0, -1.6)),
     spots: { 'by-the-grate': { at: new Vector3(-2.6, 0, 1.6), yaw: 0.3 } },
+    fixedObjects: { 3: grate },
     setAppearance: sky.setAppearance,
   };
 }
@@ -162,7 +163,8 @@ function buildRimRocks(b: RoomBuilder): void {
   });
 }
 
-function buildGrateAndLock(b: RoomBuilder): void {
+/** Builds the grate in its slab and the padlock; returns the grate, the original's object 3. */
+function buildGrateAndLock(b: RoomBuilder): Group {
   const width = 3.0;
   const depth = 2.2;
   const grate = new Group();
@@ -318,4 +320,5 @@ function buildGrateAndLock(b: RoomBuilder): void {
     line: 1,
     to: -0.15,
   });
+  return grate;
 }

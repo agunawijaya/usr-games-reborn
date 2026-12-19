@@ -7,7 +7,7 @@ import type { PaperColour } from '../paper/palette';
 import { framing } from '../stage/camera';
 import { buildSnake } from '../actors/snake';
 import { lumpy, RoomBuilder, type PlanPoint } from './builder';
-import { arch, dripstone, rock } from './props';
+import { caveArch, hangDripstones, rock } from './props';
 import type { RoomScene } from './room';
 
 /**
@@ -105,7 +105,11 @@ export function buildHall(stock: PaperStock, rng: Rng): RoomScene {
   ARCHES.forEach((plan, i) => {
     const width = plan.mouthWidth + 16;
     const piece = new Group();
-    piece.add(arch(b, plan.colour, { ...plan, width }, `hall-arch-${i}`));
+    const sheet = caveArch(b, plan.colour, { ...plan, width }, `hall-arch-${i}`, {
+      board: 0.16,
+      fold: 0.3,
+    });
+    piece.add(sheet.group);
     if (i === 0) {
       // Behind the far way out: deeper dark, so the snake's coils stand against black.
       const beyond = cut(
@@ -125,7 +129,7 @@ export function buildHall(stock: PaperStock, rng: Rng): RoomScene {
       line: i < 2 ? 0 : 1,
       crease: width,
     });
-    hangHighDrips(b, plan, `hall-drips-${i}`);
+    if (i > 0) hangDripstones(b, sheet, 5, `hall-drips-${i}`, { delay: plan.delay + 0.5, line: 1 });
   });
 
   [
@@ -161,6 +165,7 @@ export function buildHall(stock: PaperStock, rng: Rng): RoomScene {
     ],
     group: b.group,
     popup: b.popup,
+    anchors: b.anchors,
     framing: framing(new Vector3(0, 5.0, 17), new Vector3(0.2, 2.4, -6)),
     rising: framing(new Vector3(0, 3.4, 18), new Vector3(0.3, 6.6, -6)),
     // Inside the nearer arches, where the tilted-up view still sees the floor.
@@ -169,23 +174,4 @@ export function buildHall(stock: PaperStock, rng: Rng): RoomScene {
       snake.animate(now, reducedMotion);
     },
   };
-}
-
-/** Dripstones high in the vault: long and few, only seen once the camera looks up. */
-function hangHighDrips(b: RoomBuilder, plan: HallArch, name: string): void {
-  const rng = b.rng.split(name);
-  const count = 5;
-  for (let i = 0; i < count; i++) {
-    const across = (i + 0.5) / count - 0.5;
-    const x = (plan.offset ?? 0) + across * plan.mouthWidth * 0.8;
-    const roof =
-      Math.sin(Math.acos(Math.min(1, Math.abs(across) * 2 * 0.8))) * plan.mouthHeight - 0.1;
-    b.hang(dripstone(b, 'dripstone', rng.float(1.2, 3.2), rng.float(0.5, 0.9), `${name}-${i}`), {
-      at: [x, plan.z + 0.06],
-      lift: roof,
-      delay: plan.delay + 0.3 + i * 0.03,
-      duration: 0.4,
-      line: 1,
-    });
-  }
 }

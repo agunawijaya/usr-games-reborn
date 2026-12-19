@@ -1,0 +1,1379 @@
+/*
+ * The screens around the pop-up book: title, tour, map, hints, death page and bag drawer.
+ * Everything is a sheet of paper. The sheet's hand-cut edge is a clipped ::before, so the drop
+ * shadow (a filter on the panel itself) is not cut away with it.
+ */
+
+.screen,
+.hint-panel {
+  --graphite: #4a4540;
+  --pencil-faint: rgba(74, 69, 64, 0.35);
+  --sheet-shadow: rgba(60, 40, 20, 0.28);
+  --fog: rgba(120, 118, 114, 0.22);
+  --fog-ink: #4f4a44;
+  --smoke-1: #f0a24a;
+  --smoke-2: #e58a35;
+  --smoke-3: #d4702a;
+  --smoke-4: #f5b868;
+  --smoke-rim: #8c4418;
+  /* The death page's leaf: book paper, a shade warmer than the words page. */
+  --leaf-paper: #f4ead6;
+  /* Paper grain: an SVG turbulence filter, drawn by the browser (vector, no image file). */
+  --leaf-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.35' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.33 0 0 0 0 0.2 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+  --leaf-edge: #e2d2b2;
+  --leaf-ink: #3a2d22;
+  --leaf-light: rgba(255, 236, 200, 0);
+  --cover: #7a3b2e;
+  --cover-dark: #5a2a21;
+  --cover-line: #c9a05a;
+  --ribbon: #2f5d50;
+  --window-deep: #2c2433;
+  --window-far: #5b4a52;
+  --window-mid: #7d6158;
+  --window-near: #a07a5c;
+  --window-glow: #f2b45c;
+  --enter: 280ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+:root[data-look='dark'] .screen,
+:root[data-look='dark'] .hint-panel {
+  --graphite: #d8d2c4;
+  --pencil-faint: rgba(216, 210, 196, 0.35);
+  --sheet-shadow: rgba(0, 0, 0, 0.55);
+  --fog: rgba(190, 195, 215, 0.14);
+  --fog-ink: #c4c0b6;
+  --smoke-1: #d98a3f;
+  --smoke-2: #c5742f;
+  --smoke-3: #a85c26;
+  --smoke-4: #e4a458;
+  --smoke-rim: #5e2c10;
+  /* By lamplight the leaf is dusk paper, clearly lighter than the night around it, warm where
+     the lamp falls on it. */
+  --leaf-paper: #3f4664;
+  --leaf-fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.35' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.85 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+  --leaf-edge: #59607f;
+  --leaf-ink: #f2e6cc;
+  --leaf-light: rgba(255, 190, 110, 0.22);
+  --cover: #5a2e3a;
+  --cover-dark: #3d1f29;
+  --cover-line: #d8b46a;
+  --ribbon: #3f7a68;
+  --window-deep: #110e17;
+  --window-far: #2e2733;
+  --window-mid: #45363b;
+  --window-near: #5e4638;
+  --window-glow: #e59c45;
+}
+
+.screen[hidden],
+.screen [hidden] {
+  display: none !important;
+}
+
+.screen h1,
+.screen h2 {
+  font-family: var(--display);
+  color: var(--ink);
+  margin: 0;
+}
+
+.screen p {
+  font-family: var(--serif);
+  color: var(--ink);
+  margin: 0;
+}
+
+.map-card .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Paper sheets */
+
+.bag-drawer,
+.hint-note,
+.tour-note,
+.map-page,
+.mode-card {
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(0 6px 10px var(--sheet-shadow)) drop-shadow(0 1px 1px var(--sheet-shadow));
+}
+
+.bag-drawer::before,
+.hint-note::before,
+.tour-note::before,
+.map-page::before,
+.mode-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--page);
+  clip-path: polygon(
+    0.6% 1.5%,
+    18% 0.4%,
+    41% 1.6%,
+    63% 0.2%,
+    84% 1.4%,
+    99.4% 0.6%,
+    99% 24%,
+    100% 52%,
+    99.2% 78%,
+    99.6% 98.8%,
+    80% 99.6%,
+    58% 98.4%,
+    34% 99.8%,
+    12% 98.6%,
+    0.4% 99.4%,
+    1% 76%,
+    0% 50%,
+    0.8% 22%
+  );
+}
+
+/* Buttons: the chip pill, with an accent pill for the main action */
+
+.screen-button {
+  font: 600 1rem/1 var(--ui);
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--chip-border);
+  background: var(--chip);
+  color: var(--chip-ink);
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+}
+
+.screen-button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page);
+}
+
+:root[data-look='dark'] .screen-button.primary {
+  color: #2a1d10;
+}
+
+.screen-button.small {
+  font-size: 0.9rem;
+  padding: 0.5rem 1rem;
+}
+
+.screen-button:hover {
+  transform: translateY(-1px);
+}
+
+.screen-link {
+  font: 500 0.95rem/1 var(--ui);
+  padding: 0.5rem 0.75rem;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.screen-link:hover {
+  color: var(--ink);
+}
+
+.screen button:focus-visible,
+.screen input:focus-visible,
+.screen [tabindex]:focus-visible,
+.hint-lamp:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Title screen */
+
+.title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background:
+    radial-gradient(ellipse at 50% 40%, var(--page-edge) 0%, transparent 65%), var(--desk);
+}
+
+:root[data-look='dark'] .title-screen {
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(255, 196, 110, 0.16) 0%, transparent 60%), var(--desk);
+}
+
+.title-back {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+}
+
+.title-book-wrap {
+  width: min(420px, 60vw);
+}
+
+.title-book {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.book-shadow {
+  fill: var(--sheet-shadow);
+}
+
+.book-pages {
+  fill: var(--page);
+  stroke: var(--page-edge);
+  stroke-width: 1.5;
+}
+
+.book-page-lines {
+  fill: none;
+  stroke: var(--page-edge);
+  stroke-width: 1;
+}
+
+.book-ribbon {
+  fill: var(--ribbon);
+}
+
+.cover-board {
+  fill: var(--cover);
+}
+
+.cover-cloth {
+  fill: url(#title-cloth);
+  stroke: var(--cover-dark);
+  stroke-width: 2;
+}
+
+.cloth-weave {
+  fill: none;
+  stroke: var(--cover-dark);
+  stroke-width: 0.6;
+  opacity: 0.35;
+}
+
+.cover-spine {
+  fill: var(--cover-dark);
+}
+
+.spine-bands,
+.cover-hinge {
+  fill: none;
+  stroke: var(--cover-line);
+  stroke-width: 1.4;
+  opacity: 0.75;
+}
+
+.cover-hinge {
+  stroke: var(--cover-dark);
+  stroke-width: 2.5;
+  opacity: 0.6;
+}
+
+.spine-title {
+  font: 700 12px var(--ui);
+  letter-spacing: 3px;
+  fill: var(--cover-line);
+}
+
+.cover-frame,
+.cover-corners path,
+.window-gilt {
+  fill: none;
+  stroke: var(--cover-line);
+  stroke-width: 1.3;
+}
+
+.window-gilt {
+  stroke-width: 1.8;
+}
+
+.cover-fleuron {
+  fill: var(--cover-line);
+}
+
+.window-rim {
+  fill: none;
+  stroke: var(--cover-dark);
+  stroke-width: 4;
+}
+
+.window-deep {
+  fill: var(--window-deep);
+}
+
+.glow-core {
+  stop-color: var(--window-glow);
+  stop-opacity: 0.9;
+}
+
+.glow-edge {
+  stop-color: var(--window-glow);
+  stop-opacity: 0;
+}
+
+.window-layer.far path {
+  fill: var(--window-far);
+}
+
+.window-layer.mid path {
+  fill: var(--window-mid);
+}
+
+.window-layer.near path {
+  fill: var(--window-near);
+}
+
+.window-floor {
+  fill: var(--window-near);
+}
+
+.lamp-halo {
+  fill: var(--window-glow);
+  opacity: 0.45;
+}
+
+.lamp-body {
+  fill: var(--window-near);
+  stroke: var(--window-deep);
+  stroke-width: 0.6;
+}
+
+.lamp-flame {
+  fill: #fff1c4;
+}
+
+.title-screen.open .title-book {
+  animation: paper-settle 520ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* The layers of the paper cave drift a little against each other, like a tunnel book in the hand. */
+.title-screen.open .window-layer.near {
+  animation: layer-drift 7s ease-in-out infinite alternate;
+}
+
+.title-screen.open .window-layer.mid {
+  animation: layer-drift 7s ease-in-out infinite alternate-reverse;
+}
+
+.title-screen.open .lamp-halo {
+  animation: lamp-breathe 3.2s ease-in-out infinite;
+  transform-origin: 199px 166px;
+}
+
+.title-heading {
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: 0.02em;
+}
+
+.title-tagline {
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.title-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  min-width: 14rem;
+  margin-top: 0.75rem;
+}
+
+.title-choice {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 15rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+}
+
+.mode-card:hover {
+  transform: translateY(-3px) rotate(-0.4deg);
+}
+
+.mode-name {
+  font: 700 1.3rem var(--display);
+  color: var(--ink);
+}
+
+.mode-badge {
+  align-self: flex-start;
+  font: 600 0.75rem var(--ui);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--page);
+}
+
+:root[data-look='dark'] .mode-badge {
+  color: #2a1d10;
+}
+
+.mode-blurb {
+  font: 400 0.95rem/1.4 var(--serif);
+  color: var(--ink-soft);
+}
+
+/* Onboarding tour */
+
+.onboarding {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.tour-arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.arrow-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tour-note {
+  position: absolute;
+  width: 300px;
+  min-height: 150px;
+  box-sizing: border-box;
+  padding: 1.1rem 1.4rem;
+  pointer-events: auto;
+  transform: rotate(-0.8deg);
+}
+
+.tour-note.settle {
+  animation: paper-settle 280ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.tour-counter {
+  font: 600 0.8rem var(--ui);
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tour-text {
+  font-size: 1.05rem;
+  line-height: 1.45;
+  margin: 0.4rem 0 0.9rem;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.tour-actions .screen-link {
+  margin-right: auto;
+}
+
+/* Map */
+
+/* The map is a loose sheet laid over the picture; the words page beside it stays readable. */
+.map-page {
+  position: absolute;
+  inset: 4%;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 2rem;
+  box-sizing: border-box;
+}
+
+.map-page.shown {
+  animation: sheet-slide 300ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.map-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.map-heading {
+  font-size: 1.6rem;
+  margin-right: auto;
+}
+
+.map-tabs {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.map-level {
+  font: 600 0.9rem var(--ui);
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--chip-border);
+  background: var(--chip);
+  color: var(--chip-ink);
+  cursor: pointer;
+}
+
+.map-level[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page);
+}
+
+:root[data-look='dark'] .map-level[aria-pressed='true'] {
+  color: #2a1d10;
+}
+
+.map-scroll {
+  flex: 1;
+  display: flex;
+  overflow: auto;
+  margin: 1rem 0 0.5rem;
+}
+
+/* Auto margins centre a small map and still let a large one scroll from its top-left corner. */
+.map-board {
+  position: relative;
+  flex: none;
+  margin: auto;
+}
+
+.map-lines {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+/* Pencil: every stroke drawn twice, the second pass fainter and a hair off the first. */
+.pencil-line,
+.sketch-line {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pencil-line {
+  stroke-width: 1.3;
+  opacity: 0.85;
+}
+
+.sketch-line.light {
+  stroke-width: 1.05;
+  opacity: 0.75;
+}
+
+.second-pass {
+  stroke-width: 0.8;
+  opacity: 0.4;
+}
+
+.sketch-hatch path {
+  stroke: var(--graphite);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.sketch-dot {
+  fill: var(--graphite);
+  opacity: 0.6;
+}
+
+.room-sketch ellipse {
+  fill: none;
+}
+
+.room-sketch.fog .sketch-line {
+  stroke: var(--pencil-faint);
+}
+
+.stub-label {
+  font: italic 500 11px var(--serif);
+  fill: var(--graphite);
+  opacity: 0.85;
+}
+
+.map-card {
+  position: absolute;
+  width: 140px;
+  height: 104px;
+  box-sizing: border-box;
+}
+
+.card-sketch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+/* The reader's own mark: red pencil, a little heavier than the graphite. */
+.current-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.current-ring .second-pass {
+  opacity: 0.55;
+}
+
+.map-tab {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 66px;
+  font: italic 500 0.86rem/1.15 var(--serif);
+  text-align: center;
+  color: var(--graphite);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.map-card.current .map-tab {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.map-compass {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.6rem;
+  overflow: visible;
+}
+
+.compass-n {
+  font: 600 12px var(--serif);
+  fill: var(--graphite);
+}
+
+.maze-label {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 64px;
+  box-sizing: border-box;
+  font: italic 500 0.85rem var(--serif);
+  color: var(--fog-ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px dashed var(--pencil-faint);
+  padding: 0.25rem;
+  text-align: center;
+}
+
+.maze-label::placeholder {
+  color: var(--ink-faint);
+}
+
+.map-note,
+.map-empty {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+/* Hints */
+
+.hint-panel {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.hint-lamp {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1.5px solid var(--chip-border);
+  border-radius: 50%;
+  background: var(--chip);
+  cursor: pointer;
+}
+
+.hint-lamp svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lamp-glow {
+  fill: var(--flame);
+  opacity: 0;
+}
+
+.lamp-flame {
+  fill: var(--flame);
+  stroke: var(--brass);
+  stroke-width: 1;
+}
+
+.lamp-body,
+.lamp-foot {
+  fill: var(--brass);
+  stroke: var(--chip-ink);
+  stroke-width: 1.2;
+}
+
+.lamp-handle {
+  stroke: var(--chip-ink);
+}
+
+.hint-lamp.glow .lamp-glow {
+  opacity: 0.55;
+  animation: lamp-breathe 2.4s ease-in-out infinite;
+}
+
+.hint-note {
+  width: 300px;
+  box-sizing: border-box;
+  padding: 1rem 1.3rem 1.2rem;
+}
+
+.hint-note.shown {
+  animation: paper-slide 220ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.hint-line {
+  font-size: 1rem;
+  line-height: 1.45;
+  margin-bottom: 0.6rem;
+}
+
+.hint-line + .hint-line {
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--chip-border);
+}
+
+/* Death page */
+
+/*
+ * The death page is a leaf of the book, hinged at the spine (the picture's right edge). It turns
+ * over from the words page and lies on the picture; the room underneath shows while it turns.
+ */
+.death-page {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  perspective: 2600px;
+}
+
+.death-leaf {
+  position: absolute;
+  inset: 0 29% 0 0;
+  pointer-events: auto;
+  transform-origin: right center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+}
+
+.leaf-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  /* Paper: fine crossing fibres, the lamp's warm pool and the sheet's own colour. */
+  background:
+    radial-gradient(ellipse at 30% 35%, var(--leaf-light), transparent 62%), var(--leaf-fibres),
+    var(--leaf-paper);
+  background-size:
+    auto,
+    240px 240px,
+    auto;
+  color: var(--leaf-ink);
+  /* A deckled outer edge; the spine side (right) stays straight. */
+  clip-path: polygon(
+    0.6% 0.9%,
+    22% 0.3%,
+    47% 1%,
+    71% 0.2%,
+    100% 0,
+    100% 100%,
+    76% 99.6%,
+    51% 99%,
+    27% 99.8%,
+    0.5% 99.2%,
+    0.9% 74%,
+    0.2% 49%,
+    1% 24%
+  );
+}
+
+/* The fore-edge: the stacked edges of the pages beneath, a few hairlines down the outer side. */
+.leaf-front::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to right,
+    var(--leaf-edge) 0 1px,
+    var(--leaf-paper) 1px 3px
+  );
+  opacity: 0.9;
+}
+
+/* The gutter: paper darkens as it curves into the spine. */
+.leaf-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to left, var(--sheet-shadow), transparent 9%);
+}
+
+.leaf-back {
+  transform: rotateY(180deg);
+}
+
+.leaf-back::after {
+  background: linear-gradient(to right, var(--sheet-shadow), transparent 9%);
+}
+
+.leaf-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 2rem;
+  box-sizing: border-box;
+  outline: 1px solid var(--leaf-edge);
+  outline-offset: -26px;
+}
+
+.death-page.turning .death-leaf {
+  animation: leaf-turn 900ms cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+
+.death-page.turning-back .death-leaf {
+  animation: leaf-turn 900ms cubic-bezier(0.45, 0.05, 0.25, 1) reverse both;
+}
+
+.death-page.still .death-leaf {
+  animation: none;
+}
+
+@keyframes leaf-turn {
+  from {
+    transform: rotateY(180deg);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}
+
+.smoke {
+  width: min(380px, 60vw);
+  height: auto;
+  overflow: visible;
+}
+
+.puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(var(--dx), var(--dy));
+}
+
+.puff-rim {
+  fill: var(--smoke-rim);
+}
+
+.puff.tone-1 .puff-body {
+  fill: var(--smoke-3);
+}
+
+.puff.tone-2 .puff-body {
+  fill: var(--smoke-2);
+}
+
+.puff.tone-3 .puff-body {
+  fill: var(--smoke-1);
+}
+
+.puff.tone-4 .puff-body {
+  fill: var(--smoke-4);
+}
+
+.puff-curl {
+  fill: none;
+  stroke: var(--smoke-4);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.puff.tone-4 .puff-curl {
+  stroke: var(--smoke-1);
+}
+
+.death-page.turning .puff {
+  animation: puff-billow 1500ms cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--delay) + 600ms) both;
+}
+
+.death-page .death-text {
+  max-width: 34rem;
+  padding: 0 1.5rem;
+  text-align: center;
+  font-size: 1.3rem;
+  line-height: 1.5;
+  color: var(--leaf-ink);
+}
+
+.death-buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Bag drawer */
+
+.bag-drawer {
+  position: absolute;
+  right: 16px;
+  bottom: 84px;
+  z-index: 30;
+  width: 260px;
+  max-height: 60%;
+  box-sizing: border-box;
+  padding: 1rem 1.2rem 1.2rem;
+  overflow: auto;
+}
+
+.bag-drawer.shown {
+  animation: paper-rise 280ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawer-title {
+  font-size: 1.2rem;
+}
+
+.bag-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.bag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed var(--chip-border);
+  font: 400 1rem var(--serif);
+  color: var(--ink);
+}
+
+.bag-empty {
+  margin-top: 0.75rem;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* Motion */
+
+@keyframes layer-drift {
+  from {
+    transform: translateX(-1.5px);
+  }
+  to {
+    transform: translateX(1.5px);
+  }
+}
+
+/* A sheet slid across the desk stays solid paper the whole way. */
+@keyframes sheet-slide {
+  from {
+    transform: translateY(18px) rotate(0.4deg);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes paper-settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(1.6deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(-0.8deg);
+  }
+}
+
+@keyframes paper-slide {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes paper-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes puff-billow {
+  from {
+    opacity: 0;
+    transform: translate(0, 40px) scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) scale(1);
+  }
+}
+
+@keyframes lamp-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.screen.still *,
+.screen.still,
+.hint-panel.still *,
+.hint-panel.still {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen *,
+  .screen,
+  .hint-panel * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .title-choice {
+    flex-direction: column;
+  }
+
+  .map-page {
+    inset: 1%;
+    padding: 1rem;
+  }
+}
+
+/* Settings */
+
+/* A loose sheet laid over the picture, like the map but narrower so the story stays in view. */
+.settings-panel {
+  position: absolute;
+  inset: 4% 12%;
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  padding: 1.5rem 2rem;
+  box-sizing: border-box;
+  filter: drop-shadow(0 6px 10px var(--sheet-shadow)) drop-shadow(0 1px 1px var(--sheet-shadow));
+}
+
+.settings-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--page);
+  clip-path: polygon(
+    0.6% 1.5%,
+    18% 0.4%,
+    41% 1.6%,
+    63% 0.2%,
+    84% 1.4%,
+    99.4% 0.6%,
+    99% 24%,
+    100% 52%,
+    99.2% 78%,
+    99.6% 98.8%,
+    80% 99.6%,
+    58% 98.4%,
+    34% 99.8%,
+    12% 98.6%,
+    0.4% 99.4%,
+    1% 76%,
+    0% 50%,
+    0.8% 22%
+  );
+}
+
+.settings-panel.shown {
+  animation: sheet-slide 300ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.settings-heading {
+  font-size: 1.6rem;
+}
+
+.settings-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+  padding: 0.25rem 0.5rem 0.5rem 0.25rem;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.75rem 0 0;
+  min-width: 0;
+  border: 0;
+  border-top: 1.5px dashed var(--pencil-faint);
+}
+
+.settings-group-title {
+  padding: 0 0.5rem 0 0;
+  font: 700 1.05rem var(--display);
+  color: var(--ink);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.settings-label {
+  flex: 1 1 11rem;
+  font: 600 0.95rem var(--ui);
+  color: var(--ink);
+}
+
+.settings-hint,
+.settings-note {
+  font: 400 0.88rem/1.4 var(--serif);
+  color: var(--ink-soft);
+}
+
+.settings-panel p.settings-note {
+  color: var(--ink-soft);
+}
+
+.settings-switch-words {
+  display: flex;
+  flex: 1 1 11rem;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+/* Inside the stacked words a label takes its own height, not the row's flex basis. */
+.settings-switch-words .settings-label {
+  flex: none;
+}
+
+.settings-tabs {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.settings-tab {
+  position: relative;
+  cursor: pointer;
+}
+
+.settings-tab input,
+.settings-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  margin: 0;
+}
+
+.settings-tab-text {
+  display: block;
+  padding: 0.5rem 1rem;
+  font: 600 0.9rem var(--ui);
+  border-radius: 999px;
+  border: 1.5px solid var(--chip-border);
+  background: var(--chip);
+  color: var(--chip-ink);
+}
+
+.settings-tab input:checked + .settings-tab-text {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--page);
+}
+
+:root[data-look='dark'] .settings-tab input:checked + .settings-tab-text {
+  color: #2a1d10;
+}
+
+.settings-tab:hover .settings-tab-text {
+  border-color: var(--accent);
+}
+
+.settings-tab:has(input:focus-visible) .settings-tab-text,
+.settings-switch:has(input:focus-visible) .settings-track,
+.settings-slider input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.settings-switch {
+  position: relative;
+  cursor: pointer;
+}
+
+.settings-track {
+  position: relative;
+  flex: none;
+  width: 2.8rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--chip-border);
+  background: var(--chip);
+  transition: background 150ms ease-out;
+}
+
+.settings-track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.2rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  transform: translateY(-50%);
+  transition: transform 150ms ease-out;
+}
+
+.settings-switch input:checked ~ .settings-track {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.settings-switch input:checked ~ .settings-track::after {
+  background: var(--page);
+  transform: translate(1.2rem, -50%);
+}
+
+:root[data-look='dark'] .settings-switch input:checked ~ .settings-track::after {
+  background: #2a1d10;
+}
+
+.settings-slider input {
+  flex: 1 1 10rem;
+  min-width: 8rem;
+  accent-color: var(--accent);
+}
+
+.settings-readout {
+  min-width: 3rem;
+  font: 600 0.9rem var(--ui);
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.settings-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--chip-border);
+  border-radius: 0.75rem;
+  background: var(--chip);
+}
+
+.settings-confirm-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.settings-group > .screen-button {
+  align-self: flex-start;
+}
+
+.settings-panel.still *,
+.settings-panel.still {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (max-width: 720px) {
+  .settings-panel {
+    inset: 1%;
+    padding: 1rem;
+  }
+}

@@ -1,0 +1,22 @@
+y
+in
+get lamp
+out
+s
+s
+s
+look
+look
+look
+look
+n
+look
+look
+look
+look
+y
+y
+look
+look
+quit
+y

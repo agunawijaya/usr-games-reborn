@@ -2,6 +2,7 @@ import '../src/ui/styles.css';
 import './fonts';
 import { browserPreferences, browserStorage, createSettingsStore } from '@usr-games/kit';
 import { Book } from '../src/book/book';
+import { BROKEN_START, NO_WEBGL, showNotice, webglAvailable } from '../src/stage/support';
 import type { PreviewToggles } from '../src/ui/overlays';
 
 /**
@@ -22,6 +23,14 @@ const appearance = look === 'dark' || look === 'light' ? look : resolved.appeara
 const reducedMotion = params.get('motion') === 'reduce' || resolved.reducedMotion;
 
 const app = document.getElementById('app')!;
+if (!webglAvailable()) {
+  showNotice(app, NO_WEBGL);
+  throw new Error('WebGL 2 is not available');
+}
+window.addEventListener('error', () => {
+  if (!(window as { __ready?: boolean }).__ready) showNotice(app, BROKEN_START);
+});
+app.replaceChildren();
 const stageHost = document.createElement('main');
 stageHost.className = 'stage';
 stageHost.setAttribute('aria-label', 'The pop-up book');

@@ -2,6 +2,7 @@ import {
   CatmullRomCurve3,
   ExtrudeGeometry,
   Group,
+  Matrix4,
   Mesh,
   Shape,
   Vector3,
@@ -21,6 +22,9 @@ import { place } from '../scenes/builder';
  */
 
 const RIB_SPACING = 0.2;
+const LOOK = new Matrix4();
+const ORIGIN = new Vector3();
+const UP = new Vector3(0, 1, 0);
 const COIL_TURNS = 1.7;
 const BODY_RADIUS = 0.56;
 const RIB_THICKNESS = 0.035;
@@ -266,7 +270,8 @@ export function buildSnake(
     const facing = neck.getTangentAt(1);
     facing.y *= 0.3;
     head.position.copy(tip);
-    head.lookAt(tip.clone().add(facing));
+    // Turned in the snake's own frame (Object3D.lookAt would read the target as a world point).
+    head.quaternion.setFromRotationMatrix(LOOK.lookAt(facing, ORIGIN, UP));
     head.rotateX(0.12);
   };
 

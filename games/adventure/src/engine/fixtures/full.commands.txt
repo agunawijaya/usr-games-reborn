@@ -1,0 +1,321 @@
+n
+in
+get lamp
+plugh
+lamp on
+plover
+ne
+get pyramid
+s
+plover
+e
+u
+u
+e
+e
+e
+get rod
+e
+get cage
+w
+w
+w
+drop rod
+get bird
+get rod
+w
+d
+w
+wave rod
+w
+get diamonds
+drop rod
+e
+e
+d
+drop bird
+drop cage
+s
+get jewelry
+n
+w
+get coins
+e
+u
+s
+get gold
+n
+y2
+y2
+s
+get silver
+n
+plugh
+drop pyramid
+drop diamonds
+drop jewelry
+drop coins
+drop gold
+drop silver
+get bottle
+plugh
+s
+d
+bedqu
+w
+w
+w
+d
+water plant
+u
+e
+e
+orient
+n
+drop lamp
+drop bottle
+w
+e
+get emerald
+w
+nw
+get lamp
+get bottle
+get axe
+s
+get vase
+se
+e
+get pillow
+w
+ne
+e
+u
+e
+u
+n
+plugh
+drop emerald
+drop pillow
+drop vase
+fill bottle
+plugh
+s
+d
+bedqu
+w
+w
+w
+throw axe
+get axe
+d
+water plant
+u
+e
+d
+fill bottle
+u
+w
+throw axe
+get axe
+d
+climb
+w
+get eggs
+n
+oil door
+n
+get trident
+w
+d
+bedqu
+e
+n
+open clam
+d
+d
+get pearl
+u
+u
+s
+u
+e
+u
+n
+plugh
+drop trident
+drop pearl
+drop bottle
+get keys
+get food
+plugh
+s
+d
+bedqu
+w
+orient
+w
+sw
+u
+throw eggs
+over
+fee
+fie
+foe
+foo
+ne
+e
+ne
+e
+get spices
+w
+s
+se
+s
+e
+feed bear
+unlock chain
+get chain
+get bear
+w
+w
+n
+w
+w
+over
+drop bear
+over
+sw
+d
+bedqu
+e
+u
+e
+u
+n
+plugh
+plugh
+e
+u
+w
+w
+w
+s
+e
+s
+s
+s
+n
+e
+e
+nw
+get chest
+get spices
+get chain
+se
+n
+w
+w
+w
+e
+e
+w
+u
+e
+over
+e
+y2
+y2
+plugh
+drop chest
+drop spices
+drop chain
+plugh
+s
+d
+bedqu
+w
+w
+w
+d
+climb
+w
+get eggs
+s
+d
+u
+e
+e
+ne
+e
+u
+e
+u
+n
+plugh
+drop eggs
+plugh
+e
+u
+d
+secre
+w
+kill dragon
+yes
+get rug
+e
+e
+u
+y2
+y2
+plugh
+drop rug
+plugh
+s
+d
+bedqu
+e
+e
+get magazine
+e
+drop magazine
+e
+e
+e
+e
+e
+e
+w
+e
+u
+e
+u
+d
+u
+d
+u
+d
+u
+n
+plugh
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+look
+sw
+get rod
+ne
+drop rod
+sw
+blast

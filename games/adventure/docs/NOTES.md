@@ -92,3 +92,285 @@ Use that only for screenshots, never for timing.
 - The snake is a sliceform of about 150 card ribs; a merged or instanced mesh would be cheaper if
   many creatures share a room.
 - Sound was skipped (optional in the prompt).
+
+## Full build, phase A1: hero frames (prompt 21, 2026-12-11)
+
+The atelier (`dev/atelier.html`, `dev/showcase.ts`, `dev/plates.ts`) shows one live plate on the
+full game screen: `?plate=road|mists|king|troll|cast|hoard|turn-down`, `?look=light|dark`,
+`?lamp=low|off`, `?at=<seconds>` (stop the clock that far into the act), `?view=door` (another
+named viewpoint), `?nowebgl` (the card a browser without WebGL gets). The review frames come
+from `npx playwright test -c . --grep @hero` into `docs/review/2026-12-11-adventure/`.
+
+### The nine fixes from the preview review, and how each is proved
+
+1. **Openings show what is behind them.** The well house is a real box now: brick outside and
+   plaster inside on all four walls, flagstone floor, a slate roof of two slopes, the door
+   standing open outwards, the window without glass. Inside: the spring welling up in a ring of
+   dressed stones with its channel to the culvert, and the shelf on the back wall straight through
+   the door from the path, with the lamp, the food and the bottle on it and the keys on a nail.
+   By night a warm light inside makes the door and window glow. Frames 01 and 02.
+2. **The stream reads as water, the path as a footpath.** The stream is a muddy gully whose banks
+   wander independently of the water, shallows printed with broken ripple marks, deeper water in
+   separate pools (never one channel: a continuous darker line is what read as a road's centre
+   line), stones on the banks and in the water, grass hanging over the edges, and lens-shaped
+   glints that drift downstream and wink out. The path is trodden earth worn pale in the middle,
+   printed with boot prints coming and going, ragged at the edges with grass tufts. Frame 01.
+3. **Stalactites are anchored and proportional.** `RoomBuilder.hangFrom` glues every hanging piece
+   to a ceiling piece's front face at the roof directly above it (`roofAbove` walks the cut
+   outline), parents it to that piece so it moves with it, and records it. Dripstones are sized
+   from the opening they hang in (8 to 22 per cent of its height). `src/scenes/anchoring.test.ts`
+   builds every hero room in Node, stands it up and checks that each root lies inside its ceiling's
+   cut outline, glued to its face, and no longer than 30 per cent of the height it hangs in: 211
+   pieces over six rooms. The arches also carry teeth cut into the mouth itself, the paper-cut way.
+4. **The cave fills the frame.** The nearest ring of rock is large and its wings fold towards the
+   reader; mouths nest like a tunnel book. The atelier's `report().coverage` casts a ray through
+   100 points round the screen's border and counts those that land on rock: every cave plate
+   scores 100 of 100 (the check found two gaps on the way, at the troll bridge and the treasure
+   alcove; both were fixed by lowering the mouths).
+5. **Light-mode caves show paper.** `caveArch` is heavy board with a pale cut core, its two wings
+   scored and folded at creases so each panel takes the lamp differently, a second sheet of umber
+   glued behind so a thin band of it shows round the mouth, and strata printed seamlessly across
+   the creases. Layers sit visibly apart and cast shadows on one another.
+6. **Dark-mode caves are not black.** Night cave paper is charcoal (raised from near-black), the
+   lamp is a calmer warm (0xffd09c) with a narrower beam (0.42 rad), a bounce light sits over the
+   pool the lamp lights, and an indigo-and-umber fill (hemisphere 1.25, ambient 0.3) keeps unlit
+   paper a deep readable colour. Rooms can set a haze colour paler than the cave's air, so far
+   arches fade into receding layers (aerial perspective) instead of into nothing.
+7. **Giant rooms feel giant.** The Hall of the Mountain King: six rings, 44 units (16 dwarfs)
+   high, mouths up to 31 high, receding into haze; the camera starts low and tilts up as the
+   arches rise; stalagmites taller than the dwarf; passages cut into the walls where they show;
+   and one dwarf standing at a far doorway as the measure of the whole hall. Frame 04.
+8. **The page turn shows cave paper.** The turning leaf has two faces: cream paper on top and the
+   cave page's own printed paper (`cavePageFace`: strata, pale flecks, faint fold lines) on its
+   back; the bed it turns onto is the same printed paper. Frame 08.
+9. **The blank page from Windows.** Measured in headless Windows Chrome on the laptop GPU against
+   the WSL dev server: the page loads and draws (69 to 96 fps) with no errors but a missing
+   favicon, also at 1536×864 with 125 per cent scaling. What it does do is sit silent: on a cold
+   server the first load took **10.1 s** before anything was drawn, and the page had no content
+   until all its JavaScript had run, which is the most likely blank page the owner saw (or the
+   server had already stopped, since the preview's server ran only while its capture did). Now the
+   HTML shows "Opening the book…" at once; a browser without WebGL 2 gets a plain card saying so
+   and how to fix it (frame 10); an error during start-up replaces the opening card with one that
+   suggests reloading.
+
+### Frame rate (laptop GPU, Intel UHD, headless Windows Chrome over CDP, 1920×1080)
+
+Vsync is uncapped in headless mode, so these are headroom numbers, measured on the finished plate
+with its living motions running (mist, water, the snake, the troll's hand):
+
+| Plate                       | Light | Dark |
+| --------------------------- | ----- | ---- |
+| End of the road             | 89    | 85   |
+| The fissure (Hall of Mists) | 74    | 79   |
+| Hall of the Mountain King   | 83    | 87   |
+| Troll bridge                | 76    | 80   |
+| Cast line-up                | 80    | 73   |
+| Fifteen treasures           | 93    | 96   |
+
+### Things learned
+
+- **Tunnel-book nesting decides whether a cave reads.** Each ring's mouth must be a little smaller
+  on screen than the one in front of it, or it hides entirely behind it; the first pass had wider
+  inner mouths and read as one big cardboard arch.
+- **Light-mode fill must be generous.** With the lamp off, the old fill left the nearest arches
+  navy-black, which is the flat silhouette look the owner disliked. The fill now carries the
+  colour; the lamp adds warmth and shadow.
+- **Mist is vellum, not fog.** Soft-masked blobs read as smeared fog; tall sheets read as ghostly
+  hills. What reads as paper is wide, low bands with a gently rolling cut top, densest under the
+  edge and fading to the foot, layered at staggered depths, with no cut edge drawn.
+- **Prints tiled across creases must be seamless.** The strata print is drawn with whole periods
+  across the sheet and wrapped cracks, or every crease and cliff shows a seam.
+- **`Object3D.lookAt` takes a world point.** The preview's snake head was turned with a local
+  point; it only looked right while the snake stood unrotated. It is now oriented in its own frame.
+- **The road on the page is the original's road.** Location 1 says "end of a road"; the owner asked
+  that it read as a footpath, so it is drawn as trodden earth and the text keeps its word.
+
+### From the extractor (glorkz, verified by the data tests)
+
+140 long descriptions (location 31's is empty: its entry is only the end marker), 65 short ones,
+741 travel entries, 299 vocabulary words, 53 objects with the 15 treasures as objects 50 to 64,
+199 messages, 9 class ranks (limits 35, 100, 130, 200, 250, 300, 330, 349, 9999), 8 hints, 32
+magic messages. Words are stored cut to five letters, because the original matches only the first
+five (`plover` is `plove`). 143 lines in glorkz have their tab expanded to spaces; read literally,
+`rnum` in io.c would misparse them, so the extractor cuts at column 8 as the file intends; the
+differential test in A2 will show whether the original build saw the same text. The licence in
+`setup.c` and `io.c` has three clauses, matching `LICENSES/BSD-3-Clause-UCB.txt`.
+
+**One word left out.** The original's vocabulary recognises a single swear word, only so that
+special reply 79 ("Watch it!") can answer it. Underfold is all ages (CLAUDE.md rule 11), so the
+extractor drops that entry by its code (3079), and the word never appears in our sources: 298 words
+instead of 299. To list for CHANGES-FROM-ORIGINAL.
+
+## Phase A2: engine and vertical slice (checkpoint 2, 2026-12-11)
+
+### How the game is put together now
+
+```mermaid
+flowchart LR
+  input[command line, chips, scene clicks] --> parser[src/parser: natural phrases to two words]
+  parser -->|engine line| engine[src/engine: the 1977 rules]
+  parser -->|scenery| scenery[src/rooms/scenery: answers in our words]
+  engine -->|Turn: text, events| book[src/book/game: GameBook]
+  book --> acts[travel, page turn, nudge, fold]
+  book --> things[src/book/things: objects on places]
+  book --> page[src/ui/page: the original's words]
+  recipes[src/rooms/recipes: 140 rooms] --> scenes[src/rooms/scenes: signature or assembled]
+  scenes --> book
+```
+
+- **The engine** (`src/engine/`) is a port of `main.c`, `subr.c`, `vocab.c`, `done.c` and
+  `init.c`. It is resumable (a question such as the reincarnation offer returns `awaiting:
+'yes-no'`), takes an injected `ran()`, and reports what happened as events the book draws.
+  `CLASSIC` and `STORYBOOK` are its two rule books (see the table below).
+- **The differential test** replays five scripts (`src/engine/fixtures/`) through both the original C
+  program (built outside the repo with `ran()` logged) and the engine, and compares every
+  character printed: lamp, deaths, hints, dwarves and pirate, treasure. All five match. The full
+  350-point game is not scripted yet; see "Open".
+- **Rooms:** every one of the 140 locations has a recipe (drafts reviewed per region in pictures).
+  Signature rooms (end of road, well house, grate, Hall of Mists, fissure, Hall of the Mountain
+  King, troll bridge) are hand-built; the rest are assembled from the parts kit by shape, size and
+  region paper. The forest rooms that loop (4, 5, 6) have three seeded variants each: the trees
+  stand differently and the sun stands at another hour (`sunTurn`).
+- **The well house is one model for two pictures.** Location 1 sees it closed with its door open;
+  location 3 is the same model with the front cut away like a doll's house. Object places are
+  anchors inside the model, and the engine's `objectsAt` drives both, so the glimpse through the
+  door from the road always shows what is still inside.
+
+- **Creatures drawn into a room** (the snake, the troll) are listed on the scene by the original's
+  object number and shown only while the engine has them there: `release bird` at the Mountain
+  King prints the original's line and the snake is gone from the picture. After every turn the
+  room is restocked from `objectsAt`, so nothing the engine moved lingers.
+- **Around the book:** a title page (a closed book with a tunnel window die-cut through the cover),
+  a four-step tour for a first Storybook journey, a pencil map laid over the picture as a loose
+  sheet (only visited rooms; maze rooms are foggy cards for the reader to name), the hint lamp
+  (nudge, clue, answer), the bag (a button: click it or press B) and the death page (smoke, then
+  the original's question). All are HTML over the canvas, in both appearances.
+
+### Frame rate in play (laptop GPU, Intel UHD, headless Windows Chrome over CDP, 1920×1080)
+
+| Played to                          | Look  | fps |
+| ---------------------------------- | ----- | --- |
+| The end of the road (location 1)   | light | 90  |
+| The bird chamber (13)              | dark  | 126 |
+| The Hall of Mists (15)             | light | 81  |
+| The Hall of the Mountain King (19) | dark  | 90  |
+
+### Owner fixes for checkpoint 2
+
+4. **The doorway reaches the ground.** It is cut up from the foot of the wall (a notch, like the
+   cave arches) instead of as a hole, so no courses of brick run under it; a stone threshold runs
+   through the wall's thickness, level with the path.
+5. **The stream comes out of the building.** A round-headed outlet framed by wedge stones and a
+   keystone sits at the foot of the right-hand wall, half way back; water slides over its stone
+   sill, and the stream outside runs straight out from the wall before it bends down the gully. The
+   house is turned a little more towards the reader so that wall reads. Inside, a stone-lined
+   channel runs from the spring to the outlet.
+6. **Location 3 is a signature room.** The spring, the shelf with the lamp, food and bottle and the
+   keys on their nail, all clickable (a click opens a paper tag with the sensible verbs).
+7. **Every travel destination has a room** (`src/rooms/recipes.test.ts`), the special motions'
+   outcomes included. **A way that leads nowhere** prints the original's message and nudges the eye
+   towards it and back, with no page turn and no change of room (`src/book/travel.test.ts`).
+
+### Re-check after checkpoint 2 (owner fixes 8 to 14)
+
+Images and what each proves: `docs/review/2026-12-11-adventure/a2-recheck/README.md`.
+
+- **The picture follows the engine's state, not only its places.** The things layer takes each
+  object's number and state (`ThingView`): the lamp lit or not, the bottle full, empty or oily,
+  the bird free or in the cage (then it sits on the cage's perch). Objects that start in the well
+  house have a home (`HOMES` in `src/book/things.ts`): the keys on the floor inside the door, the
+  lamp at the table's end, the food and bottle on the table. An object uses its home only until it
+  first leaves it; the book remembers that in the journey (`moved`), and afterwards it lands on the
+  floor like anything else. Non-floor places are homes only; nothing else is ever put on them.
+- **Objects a room draws itself** are declared on its scene as `fixedObjects` (the grate, the steps
+  and the staircase, the snake, the troll). The book shows each only while the engine has it there
+  in a state the original describes, so `release bird` takes the snake out of the picture.
+- **The object check** (`src/book/placement.test.ts`) builds every room that has objects at the
+  start, stands it up, and requires each described object to be drawn by the room or hung on a
+  place inside the reader's view, and anything "on the ground" to be on a floor place. Rooms
+  beyond the slice whose objects come in phase B are listed in `DRAWN_IN_PHASE_B`; the list must
+  be empty at the end of phase B.
+- **The assembler's caves** close the back wall when nothing leads ahead (a shrunken mouth there
+  read as a passage), cut side ways as short side walls with a tunnel behind them, hang flowstone
+  draperies and print walls with vertical flowstone in "orange stone" rooms, and scatter stones,
+  cracks and (in flowstone rooms) rimstone pools over every floor. Doorways everywhere are short
+  tunnels (a rock collar, a deeper arch, then dark), never a flat black card.
+- **A room can lift its own fill** (`fill` on the scene, `Lighting.setRoomFill`): the Hall of the
+  Mountain King is far bigger than the lamp's pool, so its fill is raised and warmed.
+- **The map** is drawn in pencil (`src/ui/screens/map-sketch.ts`): a small sketch per room chosen
+  from its recipe, double-struck lines, a red-pencil loop for "you are here". Connections are
+  tried shortest first; one that would cross a drawn line or pass over a room becomes two
+  labelled stubs instead.
+- **The death page** is a leaf of the book hinged at the spine; it turns over from the words page
+  onto the picture and back again when the question is answered.
+- **The 350-point game** is a sixth differential script (`full`, 321 commands, seed 1); the engine
+  printed exactly what the original printed on the first run.
+
+### Rule books (from the engine report, verified against the C)
+
+| Rule             | Classic                                                                         | Storybook                              |
+| ---------------- | ------------------------------------------------------------------------------- | -------------------------------------- |
+| Lamp             | 330 turns, 1000 if the player asked for instructions (`init.c` `startup()`)     | 1000 always                            |
+| Dwarf knife hits | `ran(1000) < 95 × (dflag − 2)` (`subr.c` `fdwarf`)                              | `ran(1000) < 48 × (dflag − 2)`         |
+| Reincarnation    | up to `maxdie` (`init.c`)                                                       | unlimited                              |
+| Each death       | −10 in `score()`                                                                | −10                                    |
+| Hints            | offered and charged as `checkhints` does (costs 2, 2, 2, 4, 5, 3 for hints 4–9) | a free ladder at the same stuck points |
+
+Batteries add 2500 turns (`main.c`, label 12000). Asking for the instructions costs 5 points
+(`hinted[3]`). Only the first five letters of a word count (`weq`, `strncmp(…, 5)`). The original
+deletes a save file once it is restored (`main.c`, `unlink(argv[1])`); the book's autosave replaces
+that.
+
+### Polish round after checkpoint 3 (owner fixes 19 to 25, 2026-12-19)
+
+Images and what each proves: `docs/review/2026-12-19-adventure/c3-polish/README.md`
+(`e2e/polish.spec.ts`, `--grep @polish`).
+
+- **Late rooms are captured in play.** `Adventure.arrange` (a dev hook, `__game.arrange` on the
+  play page) sets the reader down with things in hand, object states and scalar fields, then the
+  spec plays one real turn, so every frame carries the original's words.
+- **The fissure is the page torn in two** (`src/scenes/fissure.ts`). The hall floor is a page on a
+  stack of leaves (`BANK`). The two halves follow one tear line, and the gap's cliffs are printed
+  with `pageStackFace`. The eye looks down at three quarters from above.
+- **The Hall of Mists has a stairwell** (`src/scenes/hall-of-mists.ts`). The hall's floor is raised
+  by `FLOOR` with a hole cut in it (`planHoles` on a flap). Steps go down across the view to an
+  arched passage. The hall's floor spot sits beyond the well, so nothing is set down over it.
+- **One tunnel for every opening** (`passageMouth`, `src/scenes/props.ts`). It is used by arch
+  doors, the assembler's back mouths and side passages, and the dressings' wall tunnels.
+- **A recipe can widen its floor** (`widen` in `RoomRecipe`). The dragon's canyons (119, 120, 121)
+  use 2.3 so the dragon can be drawn huge. The dragon fixture is also drawn at 120 (`alsoAt`),
+  where the original lays the body after the kill.
+- **Killing the dragon**: the original prints the congratulations and moves the reader to 120 in
+  the same turn. The book plays the fall on 119's page with that line first, then turns the page
+  (`dragonFalls` in `src/book/game.ts`). A travel act now opens its page when it starts, not when
+  it is queued (`lineRevealer`).
+- **Two real bugs found by playing it through.** "With what? Your bare hands?" is read with getin,
+  not yes(), so the engine waits for a command while not at the command prompt. The book tried to
+  autosave there and threw, and its parser rejected "yes". Now `Adventure.canSave` gates the
+  autosave, and a line typed then goes to the engine as typed.
+- **The beanstalk unfolds in stages** (`buildPlant` in `src/actors/curios.ts`, `beanstalkAct`).
+  Pit fixtures may now grow to 2.2× the mouth height, so the gigantic plant climbs out of the
+  picture.
+- **The closing dims the book** (`closingAct`, `CLOSING_DIM` 0.4, `TextPage.setClosing`). The light
+  stays low until the cave closes, and it is restored with a saved journey.
+
+### Open
+
+- **Message 130** prints without an indent in the original but the extracted data carries three
+  leading spaces (a glorkz line whose tab was expanded to spaces). The engine corrects it today;
+  the extractor should drop that indent instead.
+- **Two guard findings need shared files** (not ours to edit in this phase): the provenance guard
+  matches one room description in `src/data/long-descriptions.ts` against a fortune that quotes
+  the 1977 game ("maze of little twisting passages, all different"); the line is the original's
+  own text, so the extracted data needs an allow-list entry in `scripts/guards.config.json` and an
+  ADR. The words guard flags "scrabble" in `src/engine/fixtures/all-text.expected.txt`, which is
+  the original's message as printed (a verb, "you scrabble around"); the fixtures need an
+  exclusion.
+- **The screens' unit tests rarely start on this laptop.** In the one run where jsdom loaded in
+  time, five map tests failed because their hand-made recipes had no `features` or `page` for the
+  new room sketches; the fixtures were completed, but the file has not started since to prove it. jsdom takes about 90 seconds to load
+  from `/mnt/e` (measured twice: 88 s and 95 s, almost all of it waiting on the disk), and vitest
+  5 gives a worker a fixed 60 seconds to start (`START_TIMEOUT` in its pool runner). The six
+  files ran green in the UI agent's earlier runs; the six screens are exercised in a real browser
+  by `e2e/slice.spec.ts` (`@slice-extras`). The Hall and bridge jsdom tests share the problem
+  here. They should run normally on a Linux file system or in CI.

@@ -1,37 +1,25 @@
 import { Group, Vector3 } from 'three';
 import type { Rng } from '@usr-games/kit';
-import {
-  cut,
-  ellipse,
-  handCut,
-  printed,
-  rect,
-  rounded,
-  v,
-  FOLIO,
-  type Outline,
-} from '../paper/cut';
-import { brickFace, leafFace, meadowFace, plankFace, roadFace, slateFace } from '../paper/prints';
+import { cut, printed, rounded, v, FOLIO } from '../paper/cut';
+import { earthFace, leafFace, meadowFace, waterFace } from '../paper/prints';
 import type { PaperStock } from '../paper/materials';
+import { buildWellHouse, DOOR, HOUSE, OUTLET, type WellHouse } from './well-house';
 import { framing } from '../stage/camera';
 import { lumpy, place, RoomBuilder, scalloped, type PlanPoint } from './builder';
-import { backdrop, tree } from './props';
+import { backdrop, grassTuft, pebble, rock, tree } from './props';
+import { roomSentences } from '../story/text';
 import type { RoomScene } from './room';
 
 /**
- * Scene 1: where the road ends at a little brick house. The first spread of the book, in daylight
- * paper. The meadow opens like the book itself, from the middle outwards; then the road, the sky,
- * the house, the stream and the forest rise in step with the three lines of text.
+ * The end of the road, location 1: a small brick well house in the forest, its door open on the
+ * spring inside, a stream running out from under its wall and down a gully, and the trodden path
+ * that brought the reader here. The first spread of the book, in daylight paper.
  */
 
-const HOUSE_X = -2.9;
-const HOUSE_Z = -2.4;
-const HOUSE_WIDTH = 5.4;
-const WALL_HEIGHT = 3.3;
-const HOUSE_DEPTH = 3.4;
-const RIDGE_RISE = 1.7;
+const HOUSE_X = -3.2;
+const HOUSE_Z = -2.6;
 /** The house is turned a little to the left so the reader sees its side wall and gable. */
-const HOUSE_YAW = -0.35;
+const HOUSE_YAW = -0.42;
 
 /** A point given in the house's own frame (x along the front, z towards the reader) on the page. */
 function onHouse(x: number, z: number): PlanPoint {
@@ -39,17 +27,6 @@ function onHouse(x: number, z: number): PlanPoint {
   const s = Math.sin(HOUSE_YAW);
   return [HOUSE_X + x * c + z * s, HOUSE_Z - x * s + z * c];
 }
-
-/** The stream's course across the page, from under the house to the front edge. */
-const STREAM: PlanPoint[] = [
-  [0.1, -3.7],
-  [1.5, -2.7],
-  [3.0, -1.7],
-  [4.2, 0.0],
-  [4.9, 2.2],
-  [5.3, 4.6],
-  [6.1, 7.8],
-];
 
 export function buildRoad(stock: PaperStock, rng: Rng): RoomScene {
   const b = new RoomBuilder(stock, rng.split('road'));
@@ -67,21 +44,12 @@ export function buildRoad(stock: PaperStock, rng: Rng): RoomScene {
     layer: 0.5,
   });
 
-  const road: PlanPoint[] = [
-    onHouse(-1.75, 0.5),
-    onHouse(-0.45, 0.5),
-    [-0.6, 3],
-    [1.4, 8.6],
-    [-1.8, 8.6],
-    [-2.6, 3],
-  ];
-  b.flap('road', road, { delay: 0.14, line: 0, layer: 1, face: roadFace('road') });
-
-  const sky = backdrop(b, 14, 8.5, 'road-sky');
+  const sky = backdrop(b, 15, 10.5, 'road-sky', -1);
   b.stand(sky.left, { at: [0, -9], yaw: 0.22, delay: 0.1, duration: 0.55, line: 0, crease: 0.1 });
   b.stand(sky.right, { at: [0, -9], yaw: -0.22, delay: 0.1, duration: 0.55, line: 0 });
 
-  buildHouse(b);
+  buildPath(b);
+  const house = standWellHouse(b);
   const flow = buildStream(b);
   buildForest(b);
   const smoke = buildSmoke(b);
@@ -89,22 +57,29 @@ export function buildRoad(stock: PaperStock, rng: Rng): RoomScene {
   return {
     id: 'road',
     page: 'surface',
-    title: 'Where the Road Ends',
-    lines: [
-      'The road gives out here, at the door of a small brick house with smoke at its chimney.',
-      'A stream slips out from under the wall and away between the trees.',
-      'Forest stands close on every side.',
-    ],
+    title: 'The End of the Road',
+    lines: roomSentences(1),
     group: b.group,
     popup: b.popup,
-    framing: framing(new Vector3(0.6, 13.6, 19.2), new Vector3(0.2, 1.8, -1.8)),
-    spots: { doorstep: { at: new Vector3(...spotOnPage(onHouse(0.6, 1.6))), yaw: 0.2 } },
+    framing: framing(new Vector3(1.6, 7.4, 15.2), new Vector3(-1.6, 2.0, -2.6)),
+    spots: { doorstep: { at: new Vector3(...spotOnPage(onHouse(-0.4, 1.4))), yaw: 0.2 } },
+    views: {
+      // Up the path to the open door: the spring, the shelf and what waits on it.
+      door: framing(
+        new Vector3(...spotOnPage(onHouse(DOOR.x + 0.9, 6.2))).add(new Vector3(0, 3.6, 0)),
+        new Vector3(...spotOnPage(onHouse(DOOR.x - 0.3, -2.2))).add(new Vector3(0, 1.2, 0)),
+      ),
+    },
     animate(now, reducedMotion) {
       if (reducedMotion) return;
       flow(now);
       smoke(now);
     },
-    setAppearance: sky.setAppearance,
+    glimpses: [{ location: 3, places: house.places }],
+    setAppearance(appearance) {
+      sky.setAppearance(appearance);
+      house.setAppearance(appearance);
+    },
   };
 }
 
@@ -116,7 +91,7 @@ function meadowHalf(side: 1 | -1): PlanPoint[] {
   const outer: PlanPoint[] = [];
   for (let i = 0; i <= 8; i++) {
     const z = -9 + (i / 8) * 17.5;
-    outer.push([side * (11.6 + Math.sin(i * 1.7) * 0.5 - (i === 8 ? 1.2 : 0)), z]);
+    outer.push([side * (14.5 + Math.sin(i * 1.7) * 0.5 - (i === 8 ? 1.2 : 0)), z]);
   }
   const gutter = side === 1 ? -0.15 : 0.15;
   const back: PlanPoint = [gutter, -9.2];
@@ -126,238 +101,333 @@ function meadowHalf(side: 1 | -1): PlanPoint[] {
 
 const spotOnPage = ([x, z]: PlanPoint): [number, number, number] => [x, 0, z];
 
-function buildHouse(b: RoomBuilder): void {
-  const doorX = -1.1;
-  const doorWidth = 1.15;
-  const doorHeight = 2.05;
-  const windowX = 1.0;
-  const door = rect(doorX - doorWidth / 2, 0, doorWidth, doorHeight);
-  const doorArch: Outline = [
-    ...door.slice(0, 2),
-    ...Array.from({ length: 9 }, (_, i) => {
-      const a = (i / 8) * Math.PI;
-      return v(doorX + (Math.cos(a) * doorWidth) / 2, doorHeight + Math.sin(a) * 0.32);
-    }),
-  ];
-  const window = rect(windowX - 0.6, 1.25, 1.2, 1.15);
-  const facadeOutline = rect(-HOUSE_WIDTH / 2, 0, HOUSE_WIDTH, WALL_HEIGHT);
-  const facade = new Group();
-  facade.add(
-    printed(b.stock, 'brick', handCut(facadeOutline, b.rng, 0.01), brickFace('facade', 11, 16), {
-      holes: [doorArch, window],
-    }),
-  );
-
-  // Behind the openings: the door standing ajar, and the window's glass and cross bars.
-  const doorLeaf = new Group();
-  doorLeaf.add(
-    printed(
-      b.stock,
-      'door',
-      handCut(
-        doorArch.map((p) => v(p.x - (doorX - doorWidth / 2), p.y)),
-        b.rng,
-        0.008,
-      ),
-      plankFace('door', 4),
-    ),
-  );
-  doorLeaf.add(
-    place(
-      cut(b.stock, 'brass', ellipse(doorWidth - 0.22, 1.05, 0.07, 0.07, 12), { thickness: FOLIO }),
-      0,
-      0,
-      0.035,
-    ),
-  );
-  doorLeaf.position.set(doorX - doorWidth / 2, 0, -0.12);
-  doorLeaf.rotation.y = -0.5;
-  facade.add(doorLeaf);
-  facade.add(
-    place(
-      cut(b.stock, 'windowPane', rect(windowX - 0.65, 1.2, 1.3, 1.25), {
-        glow: { colour: 'windowPane', light: 0.05, dark: 1.3 },
-      }),
-      0,
-      0,
-      -0.14,
-    ),
-  );
-  const bars: Outline = rect(windowX - 0.66, 1.2, 1.32, 1.27);
-  const panes = [
-    rect(windowX - 0.56, 1.3, 0.5, 0.48),
-    rect(windowX + 0.06, 1.3, 0.5, 0.48),
-    rect(windowX - 0.56, 1.86, 0.5, 0.48),
-    rect(windowX + 0.06, 1.86, 0.5, 0.48),
-  ];
-  facade.add(place(cut(b.stock, 'frame', bars, { holes: panes, thickness: FOLIO }), 0, 0, 0.04));
-  // A stone lintel and sill, the small things that make it a house rather than a box.
-  facade.add(
-    place(
-      cut(b.stock, 'stoneOut', rect(windowX - 0.78, 2.42, 1.56, 0.2), { thickness: FOLIO }),
-      0,
-      0,
-      0.05,
-    ),
-  );
-  facade.add(
-    place(
-      cut(b.stock, 'stoneOut', rect(windowX - 0.8, 1.06, 1.6, 0.16), { thickness: FOLIO }),
-      0,
-      0,
-      0.06,
-    ),
-  );
-  facade.add(
-    place(
-      cut(
-        b.stock,
-        'stoneOut',
-        rect(-HOUSE_WIDTH / 2 - 0.1, WALL_HEIGHT - 0.22, HOUSE_WIDTH + 0.2, 0.24),
-        { thickness: FOLIO },
-      ),
-      0,
-      0,
-      0.05,
-    ),
-  );
-
-  // The roof: the front slope hinged at the top of the wall and leaning back to the ridge.
-  const slope = Math.hypot(HOUSE_DEPTH / 2, RIDGE_RISE) + 0.3;
-  const roof = new Group();
-  roof.add(
-    printed(
-      b.stock,
-      'roof',
-      handCut(rect(-HOUSE_WIDTH / 2 - 0.35, 0, HOUSE_WIDTH + 0.7, slope), b.rng, 0.015),
-      slateFace('roof'),
-    ),
-  );
-  // The chimney stands on the slope, so it is turned back upright against the roof's lean.
-  const chimney = new Group();
-  chimney.add(
-    printed(
-      b.stock,
-      'brickShade',
-      handCut(rect(-0.38, 0, 0.76, 1.9), b.rng, 0.01),
-      brickFace('chimney', 3, 9),
-    ),
-  );
-  chimney.add(
-    place(
-      cut(b.stock, 'stoneOut', rect(-0.48, 1.82, 0.96, 0.22), { thickness: FOLIO }),
-      0,
-      0,
-      0.03,
-    ),
-  );
-  const lean = Math.atan2(HOUSE_DEPTH / 2, RIDGE_RISE);
-  chimney.position.set(1.3, slope * 0.45, 0);
-  chimney.rotation.x = lean;
-  roof.add(chimney);
-  roof.position.set(0, WALL_HEIGHT - 0.02, 0);
-  roof.rotation.x = -lean;
-  facade.add(roof);
-  b.stand(facade, {
+/**
+ * The well house, standing where the road ends, its door open on the room inside. Its places
+ * are glimpses of location 3: what is still in the building shows on its shelf and floor.
+ */
+function standWellHouse(b: RoomBuilder): WellHouse {
+  const house = buildWellHouse(b.stock, b.rng.split('well-house'));
+  b.stand(house.group, {
     at: [HOUSE_X, HOUSE_Z],
     yaw: HOUSE_YAW,
     delay: 0.22,
-    duration: 0.5,
+    duration: 0.55,
     line: 0,
-    crease: HOUSE_WIDTH,
+    crease: HOUSE.width,
   });
-
-  // The side wall runs back from the right corner. Its gable stops just under the roof line, so
-  // its cut edge never shows through the slates.
-  const under = 0.14;
-  const gable: Outline = [
-    v(0, 0),
-    v(HOUSE_DEPTH, 0),
-    v(HOUSE_DEPTH, WALL_HEIGHT - under),
-    v(HOUSE_DEPTH / 2, WALL_HEIGHT + RIDGE_RISE - under * 1.4),
-    v(0, WALL_HEIGHT - under),
-  ];
-  const side = new Group();
-  const culvert = rounded(lumpy(b.rng, HOUSE_DEPTH * 0.62, 0.2, 0.55, 0.42, 8, 0.05)).filter(
-    (p) => p.y >= 0.02,
-  );
-  side.add(
-    printed(b.stock, 'brickShade', handCut(gable, b.rng, 0.01), brickFace('side', 7, 22), {
-      holes: [culvert],
-    }),
-  );
-  side.add(
-    place(
-      cut(b.stock, 'stoneOut', rect(-0.1, WALL_HEIGHT - 0.22, HOUSE_DEPTH + 0.2, 0.24), {
-        thickness: FOLIO,
-      }),
-      0,
-      0,
-      0.04,
-    ),
-  );
-  b.stand(side, {
-    at: onHouse(HOUSE_WIDTH / 2, 0),
-    yaw: HOUSE_YAW + Math.PI / 2,
-    delay: 0.3,
-    duration: 0.45,
-    line: 0,
-  });
-
-  // A doorstep slab where the road meets the door.
+  // The doorstep where the path meets the threshold.
   b.flap(
     'stoneOut',
-    [onHouse(-1.9, 0.02), onHouse(-0.3, 0.02), onHouse(-0.2, 0.6), onHouse(-2.0, 0.62)],
+    [
+      onHouse(DOOR.x - 1.0, 0.18),
+      onHouse(DOOR.x + 1.0, 0.18),
+      onHouse(DOOR.x + 1.1, 0.8),
+      onHouse(DOOR.x - 1.1, 0.82),
+    ],
     { delay: 0.36, layer: 3, line: 0 },
   );
+  return house;
 }
 
-/** The stream as three layers of paper strip; the light ripples slide to and fro along it. */
+/**
+ * The path to the door: trodden earth worn pale down the middle, printed with boot prints coming
+ * and going, its edges ragged where the grass grows over them.
+ */
+function buildPath(b: RoomBuilder): void {
+  const rng = b.rng.split('path');
+  const course: PlanPoint[] = [
+    onHouse(DOOR.x, 0.6),
+    [-3.5, 1.2],
+    [-3.3, 2.6],
+    [-2.6, 4.0],
+    [-2.3, 5.4],
+    [-2.6, 6.9],
+    [-2.1, 8.4],
+    [-1.8, 9.6],
+  ];
+  const left: PlanPoint[] = [];
+  const right: PlanPoint[] = [];
+  course.forEach(([x, z], i) => {
+    const [nx, nz] = course[Math.min(i + 1, course.length - 1)]!;
+    const [px, pz] = course[Math.max(i - 1, 0)]!;
+    const dx = nx - px;
+    const dz = nz - pz;
+    const length = Math.hypot(dx, dz) || 1;
+    const half = 0.62 + i * 0.07;
+    // Several ragged points per span, so the edge reads as grass worn back, not as a kerb.
+    for (const [list, sign] of [
+      [left, 1],
+      [right, -1],
+    ] as const) {
+      list.push([
+        x + sign * (-dz / length) * half * rng.float(0.82, 1.18),
+        z + sign * (dx / length) * half * rng.float(0.82, 1.18),
+      ]);
+    }
+  });
+  const outline = [...left, ...right.reverse()];
+  b.flap('earth', outline, { delay: 0.14, line: 0, layer: 1, face: earthFace('path'), core: 0 });
+  // Grass tufts leaning over both edges, and a few stones kicked to the side.
+  const edge = (points: PlanPoint[], t: number): PlanPoint => {
+    const at = t * (points.length - 1);
+    const index = Math.min(points.length - 2, Math.floor(at));
+    const f = at - index;
+    const [ax, az] = points[index]!;
+    const [bx, bz] = points[index + 1]!;
+    return [ax + (bx - ax) * f, az + (bz - az) * f];
+  };
+  for (const side of [left, right]) {
+    for (let i = 0; i < 16; i++) {
+      const [x, z] = edge(side, (i + rng.float(0.1, 0.9)) / 16);
+      b.stand(
+        grassTuft(
+          b,
+          rng.float(0.3, 0.6),
+          rng.float(0.2, 0.4),
+          `path-tuft-${side === left ? 'l' : 'r'}-${i}`,
+        ),
+        {
+          at: [x + rng.float(-0.1, 0.1), z],
+          yaw: rng.float(-0.6, 0.6),
+          delay: 0.5 + i * 0.01,
+          duration: 0.3,
+          line: 0,
+        },
+      );
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    const t = rng.float(0.15, 0.95);
+    const index = Math.min(course.length - 2, Math.floor(t * (course.length - 1)));
+    const [ax, az] = course[index]!;
+    const [bx, bz] = course[index + 1]!;
+    const f = t * (course.length - 1) - index;
+    b.stand(pebble(b, rng.float(0.06, 0.13), i % 2 ? 'pebble' : 'stoneOut', `path-stone-${i}`), {
+      at: [ax + (bx - ax) * f + rng.float(-0.9, 0.9), az + (bz - az) * f],
+      delay: 0.3,
+      duration: 0.2,
+      line: 0,
+      to: 0,
+      from: -0.01,
+    });
+  }
+}
+
+/**
+ * The stream: out of the culvert and down its gully. Each layer is its own cut: the wet earth of
+ * the banks, the shallows, a darker channel that wanders inside them, stones along both banks and
+ * in the water with a little white water behind each, and scattered glints that slide downstream
+ * and wink out. Nothing runs down the middle in a line.
+ */
 function buildStream(b: RoomBuilder): (now: number) => void {
-  const ribbon = (halfWidth: number, from: number, to: number): PlanPoint[] => {
+  const rng = b.rng.split('stream');
+  // Out of the outlet and straight away from the wall before it bends down the gully.
+  const course: PlanPoint[] = [
+    onHouse(HOUSE.width / 2 + 0.75, OUTLET.z),
+    onHouse(HOUSE.width / 2 + 1.9, OUTLET.z + 0.1),
+    [1.6, -1.6],
+    [3.2, 0.2],
+    [3.8, 2.4],
+    [4.6, 4.8],
+    [5.8, 8.6],
+  ];
+  // Finer points along the course, so the banks can wander independently of the water.
+  const fine: PlanPoint[] = [];
+  for (let i = 0; i < course.length - 1; i++) {
+    const [ax, az] = course[i]!;
+    const [bx, bz] = course[i + 1]!;
+    for (let k = 0; k < 3; k++) fine.push([ax + ((bx - ax) * k) / 3, az + ((bz - az) * k) / 3]);
+  }
+  fine.push(course[course.length - 1]!);
+  const ribbon = (half: (i: number) => number, wobble: number, shift = 0): PlanPoint[] => {
     const left: PlanPoint[] = [];
     const right: PlanPoint[] = [];
-    const course = STREAM.slice(from, to);
-    course.forEach(([x, z], i) => {
-      const [nx, nz] = course[Math.min(i + 1, course.length - 1)]!;
-      const [px, pz] = course[Math.max(i - 1, 0)]!;
+    fine.forEach(([x, z], i) => {
+      const [nx, nz] = fine[Math.min(i + 1, fine.length - 1)]!;
+      const [px, pz] = fine[Math.max(i - 1, 0)]!;
       const dx = nx - px;
       const dz = nz - pz;
       const length = Math.hypot(dx, dz) || 1;
-      const widen = halfWidth * (0.8 + i * 0.09);
-      left.push([x - (dz / length) * widen, z + (dx / length) * widen]);
-      right.push([x + (dz / length) * widen, z - (dx / length) * widen]);
+      const w = half(i / 3);
+      const nxn = -dz / length;
+      const nzn = dx / length;
+      const sx = x + nxn * shift * w;
+      const sz = z + nzn * shift * w;
+      left.push([
+        sx + nxn * w * (1 + rng.float(-wobble, wobble)),
+        sz + nzn * w * (1 + rng.float(-wobble, wobble)),
+      ]);
+      right.push([
+        sx - nxn * w * (1 + rng.float(-wobble, wobble)),
+        sz - nzn * w * (1 + rng.float(-wobble, wobble)),
+      ]);
     });
-    return [...left, ...right.reverse()];
+    return rounded(
+      [...left, ...right.reverse()].map(([x, z]) => v(x, z)),
+      3,
+    ).map((p) => [p.x, p.y] as PlanPoint);
   };
-  b.flap('stream', ribbon(0.65, 0, STREAM.length), {
-    delay: 0.42,
-    line: 1,
-    layer: 2,
-    duration: 0.45,
-  });
-  const ripples: { hinge: Group; phase: number; along: [number, number] }[] = [];
-  for (let i = 0; i < 6; i++) {
-    const start = i % (STREAM.length - 2);
-    const hinge = b.flap('streamLight', ribbon(0.13, start, start + 2), {
-      delay: 0.5 + i * 0.025,
-      line: 1,
+  const width = (i: number) => 0.5 + i * 0.09;
+  // The banks wander: wide shelves of mud and pebbles in one place, a steep cut in the next.
+  b.flap(
+    'bankMud',
+    ribbon((i) => width(i) + 0.22 + 0.3 * Math.abs(Math.sin(i * 2.3 + 1)), 0.2),
+    {
+      delay: 0.38,
+      line: 2,
+      layer: 2,
+      duration: 0.45,
+      core: 0,
+    },
+  );
+  b.flap(
+    'stream',
+    ribbon((i) => width(i) * (0.85 + 0.25 * Math.sin(i * 1.7)), 0.16),
+    {
+      delay: 0.42,
+      line: 2,
       layer: 3,
-      duration: 0.35,
+      duration: 0.45,
+      face: waterFace('stream'),
+      core: 0,
+    },
+  );
+  // The deeper water lies in pools along the bed, not in one channel: a line would read as a road.
+  for (let i = 0; i < course.length - 1; i++) {
+    const [ax, az] = course[i]!;
+    const [bx, bz] = course[i + 1]!;
+    const f = rng.float(0.3, 0.7);
+    const cx = ax + (bx - ax) * f;
+    const cz = az + (bz - az) * f;
+    const angle = Math.atan2(bz - az, bx - ax);
+    const along = Math.hypot(bx - ax, bz - az) * rng.float(0.25, 0.45);
+    const across = width(i) * rng.float(0.35, 0.6);
+    const pool = rounded(lumpy(rng, 0, 0, along, across, 9, 0.25)).map((p) => {
+      const x = p.x * Math.cos(angle) - p.y * Math.sin(angle);
+      const z = p.x * Math.sin(angle) + p.y * Math.cos(angle);
+      return [cx + x + rng.float(-0.05, 0.05), cz + z] as PlanPoint;
     });
-    const [ax, az] = STREAM[start]!;
-    const [bx, bz] = STREAM[start + 1]!;
-    const length = Math.hypot(bx - ax, bz - az);
-    ripples.push({
-      hinge: hinge.leaf,
-      phase: i * 1.7,
-      along: [(bx - ax) / length, (bz - az) / length],
+    b.flap('waterDeep', pool, {
+      delay: 0.46 + i * 0.02,
+      line: 2,
+      layer: 4,
+      duration: 0.4,
+      core: 0,
     });
   }
+
+  // Grass hanging over the banks, so the water runs in a cut, not along a kerb.
+  for (let i = 0; i < 26; i++) {
+    const segment = rng.int(0, course.length - 2);
+    const [ax, az] = course[segment]!;
+    const [bx, bz] = course[segment + 1]!;
+    const f = rng.float(0, 1);
+    const dx = bx - ax;
+    const dz = bz - az;
+    const length = Math.hypot(dx, dz);
+    const reach = (width(segment) + 0.38) * (rng.chance(0.5) ? 1 : -1) * rng.float(0.95, 1.15);
+    b.stand(grassTuft(b, rng.float(0.3, 0.55), rng.float(0.2, 0.36), `bank-tuft-${i}`), {
+      at: [ax + dx * f + (-dz / length) * reach, az + dz * f + (dx / length) * reach],
+      yaw: rng.float(-0.7, 0.7),
+      delay: 0.56 + i * 0.008,
+      duration: 0.3,
+      line: 2,
+    });
+  }
+  // Stones on the banks and a few in the water.
+  for (let i = 0; i < 22; i++) {
+    const segment = rng.int(0, course.length - 2);
+    const [ax, az] = course[segment]!;
+    const [bx, bz] = course[segment + 1]!;
+    const f = rng.float(0, 1);
+    const dx = bx - ax;
+    const dz = bz - az;
+    const length = Math.hypot(dx, dz);
+    const inWater = i < 6;
+    const across = inWater
+      ? rng.float(-0.5, 0.5)
+      : (rng.chance(0.5) ? 1 : -1) * rng.float(1.0, 1.35);
+    const reach = width(segment) * across;
+    const at: PlanPoint = [
+      ax + dx * f + (-dz / length) * reach,
+      az + dz * f + (dx / length) * reach,
+    ];
+    if (inWater || i % 3 === 0) {
+      b.stand(
+        rock(
+          b,
+          'stoneOut',
+          'pebble',
+          rng.float(0.3, 0.55),
+          rng.float(0.16, 0.3),
+          `stream-rock-${i}`,
+        ),
+        {
+          at,
+          yaw: rng.float(-0.8, 0.8),
+          delay: 0.52 + i * 0.012,
+          duration: 0.3,
+          line: 2,
+        },
+      );
+    } else {
+      b.stand(
+        pebble(b, rng.float(0.1, 0.2), i % 2 ? 'pebble' : 'stoneOutDeep', `stream-pebble-${i}`),
+        {
+          at,
+          delay: 0.5,
+          duration: 0.2,
+          line: 2,
+          from: -0.01,
+          to: 0,
+        },
+      );
+    }
+  }
+
+  // Glints: thin lens-shaped slivers of light lying on the water, each its own size and angle.
+  const glints: { leaf: Group; phase: number; along: [number, number]; speed: number }[] = [];
+  for (let i = 0; i < 22; i++) {
+    const segment = rng.int(0, course.length - 2);
+    const [ax, az] = course[segment]!;
+    const [bx, bz] = course[segment + 1]!;
+    const f = rng.float(0, 1);
+    const dx = bx - ax;
+    const dz = bz - az;
+    const length = Math.hypot(dx, dz);
+    const along: [number, number] = [dx / length, dz / length];
+    const reach = width(segment) * rng.float(-0.7, 0.7);
+    const cx = ax + dx * f + -along[1] * reach;
+    const cz = az + dz * f + along[0] * reach;
+    const size = rng.float(0.12, 0.34);
+    // A lens across the flow: long side square to the current, the way light lies on a ripple.
+    const ax2 = -along[1] * size;
+    const az2 = along[0] * size;
+    const bulge = size * rng.float(0.1, 0.22);
+    const lens: PlanPoint[] = [
+      [cx - ax2, cz - az2],
+      [cx + along[0] * bulge, cz + along[1] * bulge],
+      [cx + ax2, cz + az2],
+      [cx - along[0] * bulge * 0.3, cz - along[1] * bulge * 0.3],
+    ];
+    const hinge = b.flap('glint', lens, {
+      delay: 0.6 + i * 0.01,
+      line: 2,
+      layer: 5,
+      duration: 0.25,
+      shadows: false,
+      core: 0,
+    });
+    glints.push({ leaf: hinge.leaf, phase: rng.float(0, 10), along, speed: rng.float(0.15, 0.3) });
+  }
   return (now) => {
-    for (const { hinge, phase, along } of ripples) {
-      const slide = Math.sin(now * 0.9 + phase) * 0.18;
-      hinge.position.set(along[0] * slide, 0, along[1] * slide);
+    for (const glint of glints) {
+      // Each glint drifts a short way downstream, shrinks to nothing and starts again.
+      const cycle = (now * glint.speed + glint.phase) % 1;
+      const drift = cycle * 0.45;
+      glint.leaf.position.set(glint.along[0] * drift, 0, glint.along[1] * drift);
+      const life = Math.sin(cycle * Math.PI);
+      glint.leaf.scale.setScalar(Math.max(0.001, life));
     }
   };
 }
@@ -389,8 +459,8 @@ function buildForest(b: RoomBuilder): void {
     [2.8, 0.6],
     [6.9, -1.6],
     [-5.6, 1.4],
-    [3.2, 4.6],
-    [-3.4, 4.8],
+    [7.6, 4.2],
+    [-5.2, 5.4],
   ].forEach(([x, z], i) => {
     b.stand(bush(b, `bush-${i}`), {
       at: [x!, z!],

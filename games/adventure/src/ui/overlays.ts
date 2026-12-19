@@ -17,9 +17,12 @@ export class Bag {
   private readonly count: HTMLElement;
 
   constructor() {
-    this.element = document.createElement('div');
+    // A real button, so the bag opens from the mouse and the keyboard alike (B also opens it).
+    const bag = document.createElement('button');
+    bag.type = 'button';
+    bag.title = 'Bag (B)';
+    this.element = bag;
     this.element.className = 'bag';
-    this.element.setAttribute('role', 'status');
     this.element.innerHTML = `${BAG_ART}<span class="bag-count">0</span>`;
     this.count = this.element.querySelector('.bag-count')!;
     this.set(0);

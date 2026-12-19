@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { clamp01, easeInOut, PopUp } from '../paper/hinge';
+import { clamp01, easeInOut, easeOut, PopUp, springUp } from '../paper/hinge';
 import type { PageKind } from '../paper/palette';
 import type { RoomScene } from '../scenes/room';
 import { blendFraming, framing, type CameraRig, type Framing } from '../stage/camera';
@@ -55,13 +55,26 @@ const TURN_RISE = 0.8;
 const TURN_ARC = new Vector3(-9, 22, 3);
 
 /** Reveals each sentence of the arriving room as its first piece lifts. */
-function lineRevealer(scenery: Scenery, to: PlacedRoom, riseAt: number): (t: number) => void {
+export function lineRevealer(
+  scenery: Scenery,
+  to: PlacedRoom,
+  riseAt: number,
+): (t: number) => void {
   const times = to.scene.popup.lineTimes(to.scene.lines.length).map((time) => riseAt + time);
   const extras = scenery.extraLines(to);
-  scenery.text.openRoom(to.scene.title, [...to.scene.lines, ...extras.map((extra) => extra.text)]);
   extras.forEach((extra) => times.push(riseAt + extra.at));
   const shown = new Set<number>();
+  // The page opens when the act starts, not when it is queued: an act still playing before it
+  // (the dragon falling) keeps its own page until it is done.
+  let opened = false;
   return (t) => {
+    if (!opened) {
+      opened = true;
+      scenery.text.openRoom(to.scene.title, [
+        ...to.scene.lines,
+        ...extras.map((extra) => extra.text),
+      ]);
+    }
     times.forEach((time, i) => {
       if (t >= time && !shown.has(i)) {
         shown.add(i);
@@ -72,7 +85,7 @@ function lineRevealer(scenery: Scenery, to: PlacedRoom, riseAt: number): (t: num
 }
 
 /** The camera's path for a turn of the page: it rises to watch the leaf go over, then dives in. */
-function arcedFraming(from: Framing, to: Framing, u: number): Framing {
+export function arcedFraming(from: Framing, to: Framing, u: number): Framing {
   const view = blendFraming(from, to, easeInOut(u));
   view.eye.addScaledVector(TURN_ARC, Math.sin(Math.PI * Math.min(1, u * 1.15)));
   return view;
@@ -193,6 +206,73 @@ export function crossfadeAct(
     finish() {
       if (!swapped) swap();
       scenery.fade(0);
+    },
+  };
+}
+
+/** Which way a motion word points on the page: +x east, -z north, +y up. */
+const HEADINGS: Record<string, [number, number, number]> = {
+  north: [0, 0, -1],
+  south: [0, 0, 1],
+  east: [1, 0, 0],
+  west: [-1, 0, 0],
+  ne: [0.7, 0, -0.7],
+  nw: [-0.7, 0, -0.7],
+  se: [0.7, 0, 0.7],
+  sw: [-0.7, 0, 0.7],
+  up: [0, 1, 0],
+  down: [0, -1, 0],
+};
+
+/** The original's short forms of the compass, the way the engine reports them. */
+const SHORT: Record<string, string> = {
+  n: 'north',
+  s: 'south',
+  e: 'east',
+  w: 'west',
+  u: 'up',
+  d: 'down',
+  upwar: 'up',
+  downw: 'down',
+};
+
+/** How far the eye leans towards a blocked way before it bounces back. */
+const NUDGE_DISTANCE = 0.55;
+const NUDGE_LENGTH = 0.5;
+
+/** Where a motion word points, or straight ahead for words with no compass sense (crawl, in). */
+export function heading(word: string): Vector3 {
+  const named = HEADINGS[SHORT[word] ?? word];
+  return named ? new Vector3(...named) : new Vector3(0, 0, -1);
+}
+
+/**
+ * A way that does not go anywhere: the original prints its message, and the eye leans a little
+ * towards the way the reader tried, meets nothing, and springs back. The page does not turn and
+ * the room does not change. Under reduced motion the eye stays still: the message is enough.
+ */
+export function nudgeAct(
+  scenery: { rig: CameraRig },
+  room: PlacedRoom,
+  word: string,
+  reducedMotion: boolean,
+): Act {
+  const rest = restingFraming(room);
+  const push = heading(word).multiplyScalar(reducedMotion ? 0 : NUDGE_DISTANCE);
+  return {
+    length: reducedMotion ? 0 : NUDGE_LENGTH,
+    update(t) {
+      const u = clamp01(t / NUDGE_LENGTH);
+      // Out quickly, back with a small overshoot, like a hand pressed on a page that will not turn.
+      const lean = u < 0.4 ? easeOut(u / 0.4) : 1 - springUp((u - 0.4) / 0.6);
+      const offset = push.clone().multiplyScalar(lean);
+      scenery.rig.current = framing(
+        rest.eye.clone().add(offset),
+        rest.look.clone().add(offset.multiplyScalar(0.6)),
+      );
+    },
+    finish() {
+      scenery.rig.current = rest;
     },
   };
 }

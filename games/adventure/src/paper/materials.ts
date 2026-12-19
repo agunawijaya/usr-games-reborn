@@ -21,6 +21,13 @@ interface Registered {
 export interface PaperOptions {
   /** A printed face (bricks, bark, a face) instead of the plain grain. */
   face?: Texture;
+  /**
+   * Tissue paper, for mist: see-through, lit on both sides, never hiding what is behind it from
+   * the depth test. `alpha` is a soft-edged mask painted for the sheet.
+   */
+  tissue?: { opacity: number; alpha?: Texture };
+  /** Foil stamping, for treasure: a metallic sheen that catches the lamp. */
+  foil?: boolean;
   /** Light the paper gives off itself, such as a lit window at night. */
   glow?: { colour: PaperColour; light: number; dark: number };
   /** Paper seen from both sides, such as the turning leaf. */
@@ -34,18 +41,25 @@ export class PaperStock {
 
   /** The face of a piece. Plain papers of one colour share a material. */
   face(colour: PaperColour, options: PaperOptions = {}): MeshStandardMaterial {
-    const plainKey = `${colour}:${options.twoSided ? 2 : 1}`;
-    const isPlain = !options.face && !options.glow;
+    const plainKey = `${colour}:${options.twoSided ? 2 : 1}:${options.foil ? 'foil' : ''}`;
+    const isPlain = !options.face && !options.glow && !options.tissue;
     if (isPlain && this.plain.has(plainKey)) return this.plain.get(plainKey)!;
     const grain = paperGrain();
     const material = new MeshStandardMaterial({
       map: options.face ?? grain.map,
       bumpMap: grain.bump,
       bumpScale: options.face ? BUMP_SCALE * 0.5 : BUMP_SCALE,
-      roughness: 0.93,
-      metalness: 0,
-      side: options.twoSided ? DoubleSide : FrontSide,
+      // Foil is not a mirror here: there is no world to reflect, so a moderate sheen reads best.
+      roughness: options.foil ? 0.38 : 0.93,
+      metalness: options.foil ? 0.55 : 0,
+      side: options.twoSided || options.tissue ? DoubleSide : FrontSide,
     });
+    if (options.tissue) {
+      material.transparent = true;
+      material.opacity = options.tissue.opacity;
+      material.depthWrite = false;
+      material.alphaMap = options.tissue.alpha ?? null;
+    }
     const glow = options.glow
       ? {
           colour: PAPER[options.glow.colour],
@@ -57,12 +71,15 @@ export class PaperStock {
     return material;
   }
 
-  /** The cut edge of a piece: the same paper with its lighter core. */
-  edge(colour: PaperColour): MeshStandardMaterial {
-    const key = `${colour}:edge`;
+  /**
+   * The cut edge of a piece: the same paper with its lighter core. Heavy board (cave arches) can
+   * show a stronger core, so its thickness reads from across the room.
+   */
+  edge(colour: PaperColour, lift = EDGE_LIFT): MeshStandardMaterial {
+    const key = `${colour}:edge:${lift}`;
     if (this.plain.has(key)) return this.plain.get(key)!;
     const material = new MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
-    this.register({ material, colour: PAPER[colour], lift: EDGE_LIFT });
+    this.register({ material, colour: PAPER[colour], lift });
     this.plain.set(key, material);
     return material;
   }

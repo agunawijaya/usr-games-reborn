@@ -83,7 +83,7 @@ export interface AmbushContext {
 }
 
 /** Torn bits of card thrown off the arch where the axe bites. */
-function paperBurst(
+export function paperBurst(
   stock: PaperStock,
   scene: Scene,
   at: Vector3,

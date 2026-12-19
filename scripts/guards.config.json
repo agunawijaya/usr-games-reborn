@@ -139,6 +139,11 @@
         "path": "games/battlestar/app/**",
         "match": "Klingon",
         "reason": "Temporary exception: a rank title in the adopted starship adventure’s upstream text (docs/KNOWN-ISSUES.md); shipped by the owner’s decision until its modification prompt (docs/KNOWN-ISSUES.md #16)."
+      },
+      {
+        "path": "games/adventure/src/engine/fixtures/**",
+        "match": "scrabble desperately",
+        "reason": "The verb in the 1977 adventure's bridge-collapse line, kept in the differential test's expected output; not the board game."
       }
     ],
     "contentAllow": [
@@ -174,6 +179,16 @@
       {
         "path": "games/hunt/app/scripts/oracle/harness.c",
         "reason": "A developer harness compiled against the BSD hunt sources to capture reference traces; it sits in the workbench the build leaves out and never ships (ADR 0011)."
+      },
+      {
+        "path": "games/adventure/src/data/**",
+        "match": "maze of little twisting passages",
+        "reason": "Underfold plays the 1977 adventure's own room text, derived under the Regents' BSD licence with Crowther and Woods credited (CREDITS.md). The match is a fortune file quoting that adventure line, not fortune text reused."
+      },
+      {
+        "path": "games/adventure/src/engine/fixtures/**",
+        "match": "maze of little twisting passages",
+        "reason": "Underfold plays the 1977 adventure's own room text, derived under the Regents' BSD licence with Crowther and Woods credited (CREDITS.md). The match is a fortune file quoting that adventure line, not fortune text reused."
       }
     ]
   }

@@ -95,6 +95,13 @@ export interface CutOptions extends PaperOptions {
   holes?: readonly Outline[];
   /** Pieces nobody looks at closely skip the shadow pass to keep the frame rate up. */
   shadows?: boolean;
+  /** How much paler the cut edge is than the face (heavy board shows more core). */
+  core?: number;
+  /**
+   * Tile a printed face at this many units per repeat instead of stretching it over the piece,
+   * so neighbouring panels of one sheet (an arch and its folded wings) share one continuous print.
+   */
+  faceTile?: number;
 }
 
 function outlineToShape(points: Outline, holes: readonly Outline[] = []): Shape {
@@ -122,6 +129,39 @@ function fitFace(geometry: ExtrudeGeometry, points: Outline): void {
   uv.needsUpdate = true;
 }
 
+function tileFace(geometry: ExtrudeGeometry, tile: number): void {
+  const uv = geometry.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / tile, uv.getY(i) / tile);
+  uv.needsUpdate = true;
+}
+
+/**
+ * Cuts an outline down to the band between two vertical lines (Sutherland–Hodgman against each
+ * side in turn). Used to split one sheet into panels along its creases.
+ */
+export function clipBetween(points: Outline, left: number, right: number): Vector2[] {
+  const clip = (input: Vector2[], keep: (p: Vector2) => boolean, edge: number): Vector2[] => {
+    const output: Vector2[] = [];
+    for (let i = 0; i < input.length; i++) {
+      const current = input[i]!;
+      const previous = input[(i + input.length - 1) % input.length]!;
+      const crossing = (): Vector2 => {
+        const t = (edge - previous.x) / (current.x - previous.x);
+        return v(edge, previous.y + t * (current.y - previous.y));
+      };
+      if (keep(current)) {
+        if (!keep(previous)) output.push(crossing());
+        output.push(current.clone());
+      } else if (keep(previous)) {
+        output.push(crossing());
+      }
+    }
+    return output;
+  };
+  const leftCut = Number.isFinite(left) ? clip([...points], (p) => p.x >= left, left) : [...points];
+  return Number.isFinite(right) ? clip(leftCut, (p) => p.x <= right, right) : leftCut;
+}
+
 /** Cuts one piece of card. Its middle sits on z = 0, so it hinges cleanly from its base. */
 export function cut(
   stock: PaperStock,
@@ -136,11 +176,12 @@ export function cut(
     curveSegments: 4,
   });
   geometry.translate(0, 0, -thickness / 2);
-  if (options.face) fitFace(geometry, points);
-  const mesh = new Mesh(geometry, [stock.face(colour, options), stock.edge(colour)]);
-  const shadows = options.shadows ?? true;
+  if (options.face && options.faceTile) tileFace(geometry, options.faceTile);
+  else if (options.face) fitFace(geometry, points);
+  const mesh = new Mesh(geometry, [stock.face(colour, options), stock.edge(colour, options.core)]);
+  const shadows = (options.shadows ?? true) && !options.tissue;
   mesh.castShadow = shadows;
-  mesh.receiveShadow = true;
+  mesh.receiveShadow = !options.tissue;
   return mesh;
 }
 

@@ -20,14 +20,30 @@ export type Cue = Act | (() => Act);
 
 const ready = (cue: Cue): Act => (typeof cue === 'function' ? cue() : cue);
 
+/** How fast the book unfolds (a setting): as drawn, twice as fast, or straight to the end. */
+export type Unfolding = 'full' | 'quick' | 'off';
+
+const PACE: Record<Unfolding, number> = { full: 1, quick: 2, off: Infinity };
+
 export class Director {
   private playing: { act: Act; start: number } | null = null;
   private readonly waiting: Cue[] = [];
+  private pace = 1;
 
-  /** Plays `cue` after whatever is already queued. */
+  setUnfolding(unfolding: Unfolding): void {
+    this.pace = PACE[unfolding];
+  }
+
+  /** How many seconds of act pass in one second of the clock (1 as drawn, 2 when quick). */
+  get speed(): number {
+    return this.pace;
+  }
+
+  /** Plays `cue` after whatever is already queued. With unfolding off, it ends at once. */
   play(cue: Cue, now: number): void {
     if (this.playing) this.waiting.push(cue);
     else this.playing = { act: ready(cue), start: now };
+    if (this.pace === Infinity) this.skipAll(now);
   }
 
   get busy(): boolean {
@@ -44,7 +60,7 @@ export class Director {
 
   frame(now: number): void {
     if (!this.playing) return;
-    const t = now - this.playing.start;
+    const t = (now - this.playing.start) * this.pace;
     if (t < this.playing.act.length) {
       this.playing.act.update(Math.max(0, t));
       return;

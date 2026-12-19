@@ -1,6 +1,7 @@
+import type { Vector2 } from 'three';
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type Object3D } from 'three';
 import type { Rng } from '@usr-games/kit';
-import { Hinge, PopUp, FOLDED_OVER, FLAT_UP, type HingeOptions } from '../paper/hinge';
+import { Hinge, PopUp, FOLDED_OVER, type HingeOptions } from '../paper/hinge';
 import type { PaperStock } from '../paper/materials';
 import { cut, handCut, rounded, v, type CutOptions, type Outline } from '../paper/cut';
 import type { PaperColour } from '../paper/palette';
@@ -50,19 +51,59 @@ export interface StandOptions extends Omit<HingeOptions, 'at'> {
   lift?: number;
 }
 
+/**
+ * A piece other pieces may hang from: an arch's roof, a ledge, a beam. `outline` is the piece's
+ * own cut outline in its XY plane, so a hanging piece can find the roof directly above it.
+ */
+export interface Ceiling {
+  piece: Object3D;
+  outline: Outline;
+  /** Half the board's thickness: hung pieces are glued to its front face. */
+  halfThickness: number;
+}
+
+/** A record of one hung piece, for the anchoring test: its root must lie on its ceiling. */
+export interface Anchor {
+  name: string;
+  /** The hanging piece; its local origin is the root where it meets the ceiling. */
+  piece: Object3D;
+  ceiling: Ceiling;
+  /** Length of the piece below its root, for the proportion check. */
+  length: number;
+}
+
+/** How far a hung piece's root sits inside the solid card above the opening. */
+const ROOT_INSET = 0.07;
+
+export interface HangOptions {
+  /** Across the ceiling piece, in its own coordinates. */
+  x: number;
+  delay: number;
+  duration?: number;
+  line?: number;
+  /** The piece's length below its root, recorded for the proportion check. */
+  length: number;
+  name: string;
+}
+
 export interface FlapOptions extends CutOptions {
   delay: number;
+  /** Height of the surface the flap lies on: a raised ledge or platform. */
+  lift?: number;
   line?: number;
   duration?: number;
   /** Which layer of flat paper: higher layers lie on top of lower ones. */
   layer?: number;
   /** Which edge the flap folds from: it opens from that side towards the opposite one. */
   from?: 'back' | 'left' | 'right';
+  /** Holes cut through the flap, given on the page like its outline: a stairwell, a pit. */
+  planHoles?: readonly (readonly PlanPoint[])[];
 }
 
 export class RoomBuilder {
   readonly group = new Group();
   readonly popup = new PopUp();
+  readonly anchors: Anchor[] = [];
 
   constructor(
     readonly stock: PaperStock,
@@ -78,9 +119,24 @@ export class RoomBuilder {
     return this.popup.add(hinge);
   }
 
-  /** A piece hanging from above (a dripstone from an arch), swung down from the roof. */
-  hang(content: Object3D, options: StandOptions): Hinge {
-    return this.stand(content, { from: FLAT_UP, ...options });
+  /**
+   * A piece hanging from a ceiling piece (a dripstone from an arch's roof). It is glued to the
+   * ceiling's front face at the roof directly above `x`, so it moves with the ceiling as that
+   * rises, and it swings down from flat against the roof once the ceiling stands.
+   */
+  hangFrom(ceiling: Ceiling, content: Object3D, options: HangOptions): Hinge {
+    const roof = roofAbove(ceiling.outline, options.x);
+    const hinge = new Hinge(content, {
+      at: new Vector3(options.x, roof + ROOT_INSET * 0.4, ceiling.halfThickness + 0.012),
+      // Folded up towards the reader along the roof, it swings down like a flap let go.
+      from: -Math.PI * 0.48,
+      delay: options.delay,
+      duration: options.duration ?? 0.34,
+      line: options.line,
+    });
+    ceiling.piece.add(hinge.base);
+    this.anchors.push({ name: options.name, piece: content, ceiling, length: options.length });
+    return this.popup.add(hinge);
   }
 
   /**
@@ -101,24 +157,32 @@ export class RoomBuilder {
     const hingeZ = side === 'back' ? Math.min(...zs) : (Math.min(...zs) + Math.max(...zs)) / 2;
     // The flap is cut in its hinge's frame: local +z runs away from the hinge across the flap.
     const yaw = side === 'back' ? 0 : side === 'left' ? Math.PI / 2 : -Math.PI / 2;
-    const local = points.map((p) => {
-      const dx = p.x - hingeX;
-      const dz = p.y - hingeZ;
+    const toHinge = ([x, z]: PlanPoint) => {
+      const dx = x - hingeX;
+      const dz = z - hingeZ;
       // Rotating the page by -yaw brings each point into the hinge's frame.
       const lx = dx * Math.cos(yaw) - dz * Math.sin(yaw);
       const lz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
       return v(lx, -lz);
-    });
+    };
+    const local = outline.map(toHinge);
+    const holes = (options.planHoles ?? []).map((hole) => hole.map(toHinge));
     const piece = cut(this.stock, colour, handCut(local, this.rng, 0.03, 0.35), {
-      thickness: 0.02,
+      // Ground flaps are thin: a thick edge lying on the floor catches the lamp as a bright rim.
+      thickness: 0.008,
       shadows: false,
       ...options,
+      ...(holes.length ? { holes } : {}),
     });
     const lying = new Group();
     lying.rotation.x = -Math.PI / 2;
     lying.add(piece);
     const hinge = new Hinge(lying, {
-      at: new Vector3(hingeX, (options.layer ?? 0) * LAYER_STEP + 0.012, hingeZ),
+      at: new Vector3(
+        hingeX,
+        (options.lift ?? 0) + (options.layer ?? 0) * LAYER_STEP + 0.012,
+        hingeZ,
+      ),
       yaw,
       from: FOLDED_OVER,
       to: 0,
@@ -187,4 +251,39 @@ export function scalloped(
     points.push(v(cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r));
   }
   return rounded(points, 3);
+}
+
+/**
+ * The underside of the solid card directly above `x`: walking down the vertical line at `x` from
+ * the top of the piece, the first point where it leaves the card. A hung piece's root sits just
+ * above it, inside the card.
+ */
+export function roofAbove(outline: Outline, x: number): number {
+  const crossings: number[] = [];
+  for (let i = 0; i < outline.length; i++) {
+    const a = outline[i]!;
+    const b = outline[(i + 1) % outline.length]!;
+    if ((a.x <= x && b.x > x) || (b.x <= x && a.x > x)) {
+      crossings.push(a.y + ((x - a.x) / (b.x - a.x)) * (b.y - a.y));
+    }
+  }
+  crossings.sort((p, q) => q - p);
+  // Crossings come in pairs, top first: [top of card, underside of card, top of next card, ...].
+  const roof = crossings[1];
+  if (roof === undefined || roof < 0.05) throw new Error(`no roof to hang from at x = ${x}`);
+  return roof;
+}
+
+/** Whether a point lies inside an outline (even-odd rule). */
+export function insideOutline(outline: Outline, point: Vector2): boolean {
+  let inside = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const a = outline[i]!;
+    const b = outline[j]!;
+    if (a.y > point.y !== b.y > point.y) {
+      const crossX = a.x + ((point.y - a.y) / (b.y - a.y)) * (b.x - a.x);
+      if (point.x < crossX) inside = !inside;
+    }
+  }
+  return inside;
 }

@@ -1,0 +1,2559 @@
+== long 1 ==
+
+You are standing at the end of a road before a small brick building.
+Around you is a forest.  A small stream flows out of the building and
+down a gully.
+== long 2 ==
+
+You have walked up a hill, still in the forest.  The road slopes back
+down the other side of the hill.  There is a building in the distance.
+== long 3 ==
+
+You are inside a building, a well house for a large spring.
+== long 4 ==
+
+You are in a valley in the forest beside a stream tumbling along a
+rocky bed.
+== long 5 ==
+
+You are in open forest, with a deep valley to one side.
+== long 6 ==
+
+You are in open forest near both a valley and a road.
+== long 7 ==
+
+At your feet all the water of the stream splashes into a 2-inch slit
+in the rock.  Downstream the streambed is bare rock.
+== long 8 ==
+
+You are in a 20-foot depression floored with bare dirt.  Set into the
+dirt is a strong steel grate mounted in concrete.  A dry streambed
+leads into the depression.
+== long 9 ==
+
+You are in a small chamber beneath a 3x3 steel grate to the surface.
+A low crawl over cobbles leads inward to the west.
+== long 10 ==
+
+You are crawling over cobbles in a low passage.  There is a dim light
+at the east end of the passage.
+== long 11 ==
+
+You are in a debris room filled with stuff washed in from the surface.
+A low wide passage with cobbles becomes plugged with mud and debris
+here, but an awkward canyon leads upward and west.  A note on the wall
+says "Magic word XYZZY".
+== long 12 ==
+
+You are in an awkward sloping east/west canyon.
+== long 13 ==
+
+You are in a splendid chamber thirty feet high.  The walls are frozen
+rivers of orange stone.  An awkward canyon and a good passage exit
+from east and west sides of the chamber.
+== long 14 ==
+
+At your feet is a small pit breathing traces of white mist.  An east
+passage ends here except for a small crack leading on.
+== long 15 ==
+
+You are at one end of a vast hall stretching forward out of sight to
+the west.  There are openings to either side.  Nearby, a wide stone
+staircase leads downward.  The hall is filled with wisps of white mist
+swaying to and fro almost as if alive.  A cold wind blows up the
+staircase.  There is a passage at the top of a dome behind you.
+== long 16 ==
+
+The crack is far too small for you to follow.
+== long 17 ==
+
+You are on the east bank of a fissure slicing clear across the hall.
+The mist is quite thick here, and the fissure is too wide to jump.
+== long 18 ==
+
+This is a low room with a crude note on the wall.  The note says,
+"You won't get it up the steps".
+== long 19 ==
+
+You are in the Hall of the Mountain King, with passages off in all
+directions.
+== long 20 ==
+
+You are at the bottom of the pit with a broken neck.
+== long 21 ==
+
+You didn't make it.
+== long 22 ==
+
+The dome is unclimbable.
+== long 23 ==
+
+You are at the west end of the Twopit Room.  There is a large hole in
+the wall above the pit at this end of the room.
+== long 24 ==
+
+You are at the bottom of the eastern pit in the Twopit Room.  There is
+a small pool of oil in one corner of the pit.
+== long 25 ==
+
+You are at the bottom of the western pit in the Twopit Room.  There is
+a large hole in the wall about 25 feet above you.
+== long 26 ==
+
+You clamber up the plant and scurry through the hole at the top.
+== long 27 ==
+
+You are on the west side of the fissure in the Hall of Mists.
+== long 28 ==
+
+You are in a low N/S passage at a hole in the floor.  The hole goes
+down to an E/W passage.
+== long 29 ==
+
+You are in the south side chamber.
+== long 30 ==
+
+You are in the west side chamber of the Hall of the Mountain King.
+A passage continues west and up here.
+== long 31 ==
+== long 32 ==
+
+You can't get by the snake.
+== long 33 ==
+
+You are in a large room, with a passage to the south, a passage to the
+west, and a wall of broken rock to the east.  There is a large "Y2" on
+a rock in the room's center.
+== long 34 ==
+
+You are in a jumble of rock, with cracks everywhere.
+== long 35 ==
+
+You're at a low window overlooking a huge pit, which extends up out of
+sight.  A floor is indistinctly visible over 50 feet below.  Traces of
+white mist cover the floor of the pit, becoming thicker to the right.
+Marks in the dust around the window would seem to indicate that
+someone has been here recently.  Directly across the pit from you and
+25 feet away there is a similar window looking into a lighted room.  A
+shadowy figure can be seen there peering back at you.
+== long 36 ==
+
+You are in a dirty broken passage.  To the east is a crawl.  To the
+west is a large passage.  Above you is a hole to another passage.
+== long 37 ==
+
+You are on the brink of a small clean climbable pit.  A crawl leads
+west.
+== long 38 ==
+
+You are in the bottom of a small pit with a little stream, which
+enters and exits through tiny slits.
+== long 39 ==
+
+You are in a large room full of dusty rocks.  There is a big hole in
+the floor.  There are cracks everywhere, and a passage leading east.
+== long 40 ==
+
+You have crawled through a very low wide passage parallel to and north
+of the Hall of Mists.
+== long 41 ==
+
+You are at the west end of Hall of Mists.  A low wide crawl continues
+west and another goes north.  To the south is a little passage 6 feet
+off the floor.
+== long 42 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 43 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 44 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 45 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 46 ==
+
+Dead end
+== long 47 ==
+
+Dead end
+== long 48 ==
+
+Dead end
+== long 49 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 50 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 51 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 52 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 53 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 54 ==
+
+Dead end
+== long 55 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 56 ==
+
+Dead end
+== long 57 ==
+
+You are on the brink of a thirty foot pit with a massive orange column
+down one wall.  You could climb down here but you could not get back
+up.  The maze continues at this level.
+== long 58 ==
+
+Dead end
+== long 59 ==
+
+You have crawled through a very low wide passage parallel to and north
+of the Hall of Mists.
+== long 60 ==
+
+You are at the east end of a very long hall apparently without side
+chambers.  To the east a low wide crawl slants up.  To the north a
+round two foot hole slants down.
+== long 61 ==
+
+You are at the west end of a very long featureless hall.  The hall
+joins up with a narrow north/south passage.
+== long 62 ==
+
+You are at a crossover of a high N/S passage and a low E/W one.
+== long 63 ==
+
+Dead end
+== long 64 ==
+
+You are at a complex junction.  A low hands and knees passage from the
+north joins a higher crawl from the east to make a walking passage
+going west.  There is also a large room above.  The air is damp here.
+== long 65 ==
+
+You are in Bedquilt, a long east/west passage with holes everywhere.
+To explore at random select north, south, up, or down.
+== long 66 ==
+
+You are in a room whose walls resemble Swiss cheese.  Obvious passages
+go west, east, NE, and NW.  Part of the room is occupied by a large
+bedrock block.
+== long 67 ==
+
+You are at the east end of the Twopit Room.  The floor here is
+littered with thin rock slabs, which make it easy to descend the pits.
+There is a path here bypassing the pits to connect passages from east
+and west.  There are holes all over, but the only big one is on the
+wall directly over the west pit where you can't get to it.
+== long 68 ==
+
+You are in a large low circular chamber whose floor is an immense slab
+fallen from the ceiling (Slab Room).  East and west there once were
+large passages, but they are now filled with boulders.  Low small
+passages go north and south, and the south one quickly bends west
+around the boulders.
+== long 69 ==
+
+You are in a secret N/S canyon above a large room.
+== long 70 ==
+
+You are in a secret N/S canyon above a sizable passage.
+== long 71 ==
+
+You are in a secret canyon at a junction of three canyons, bearing
+north, south, and SE.  The north one is as tall as the other two
+combined.
+== long 72 ==
+
+You are in a large low room.  Crawls lead north, SE, and SW.
+== long 73 ==
+
+Dead end crawl.
+== long 74 ==
+
+You are in a secret canyon which here runs E/W.  It crosses over a
+very tight canyon 15 feet below.  If you go down you may not be able
+to get back up.
+== long 75 ==
+
+You are at a wide place in a very tight N/S canyon.
+== long 76 ==
+
+The canyon here becomes too tight to go further south.
+== long 77 ==
+
+You are in a tall E/W canyon.  A low tight crawl goes 3 feet north and
+seems to open up.
+== long 78 ==
+
+The canyon runs into a mass of boulders -- dead end.
+== long 79 ==
+
+The stream flows out through a pair of 1 foot diameter sewer pipes.
+It would be advisable to use the exit.
+== long 80 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 81 ==
+
+Dead end
+== long 82 ==
+
+Dead end
+== long 83 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 84 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 85 ==
+
+Dead end
+== long 86 ==
+
+Dead end
+== long 87 ==
+
+You are in a maze of twisty little passages, all alike.
+== long 88 ==
+
+You are in a long, narrow corridor stretching out of sight to the
+west.  At the eastern end is a hole through which you can see a
+profusion of leaves.
+== long 89 ==
+
+There is nothing here to climb.  Use "up" or "out" to leave the pit.
+== long 90 ==
+
+You have climbed up the plant and out of the pit.
+== long 91 ==
+
+You are at the top of a steep incline above a large room.  You could
+climb down here, but you would not be able to climb up.  There is a
+passage leading back to the north.
+== long 92 ==
+
+You are in the Giant Room.  The ceiling here is too high up for your
+lamp to show it.  Cavernous passages lead east, north, and south.  On
+the west wall is scrawled the inscription, "Fee fie foe foo" [sic].
+== long 93 ==
+
+The passage here is blocked by a recent cave-in.
+== long 94 ==
+
+You are at one end of an immense north/south passage.
+== long 95 ==
+
+You are in a magnificent cavern with a rushing stream, which cascades
+over a sparkling waterfall into a roaring whirlpool which disappears
+through a hole in the floor.  Passages exit to the south and west.
+== long 96 ==
+
+You are in the Soft Room.  The walls are covered with heavy curtains,
+the floor with a thick pile carpet.  Moss covers the ceiling.
+== long 97 ==
+
+This is the Oriental Room.  Ancient oriental cave drawings cover the
+walls.  A gently sloping passage leads upward to the north, another
+passage leads SE, and a hands and knees crawl leads west.
+== long 98 ==
+
+You are following a wide path around the outer edge of a large cavern.
+Far below, through a heavy white mist, strange splashing noises can be
+heard.  The mist rises up through a fissure in the ceiling.  The path
+exits to the south and west.
+== long 99 ==
+
+You are in an alcove.  A small NW path seems to widen after a short
+distance.  An extremely tight tunnel leads east.  It looks like a very
+tight squeeze.  An eerie light can be seen at the other end.
+== long 100 ==
+
+You're in a small chamber lit by an eerie green light.  An extremely
+narrow tunnel exits to the west.  A dark corridor leads NE.
+== long 101 ==
+
+You're in the Dark-Room.  A corridor leading south is the only exit.
+== long 102 ==
+
+You are in an arched hall.  A coral passage once continued up and east
+from here, but is now blocked by debris.  The air smells of sea water.
+== long 103 ==
+
+You're in a large room carved out of sedimentary rock.  The floor and
+walls are littered with bits of shells embedded in the stone.  A
+shallow passage proceeds downward, and a somewhat steeper one leads
+up.  A low hands and knees passage enters from the south.
+== long 104 ==
+
+You are in a long sloping corridor with ragged sharp walls.
+== long 105 ==
+
+You are in a cul-de-sac about eight feet across.
+== long 106 ==
+
+You are in an anteroom leading to a large passage to the east.  Small
+passages go west and up.  The remnants of recent digging are evident.
+A sign in midair here says "Cave under construction beyond this point.
+Proceed at own risk.  [Witt construction company]"
+== long 107 ==
+
+You are in a maze of twisty little passages, all different.
+== long 108 ==
+
+You are at Witt's End.  Passages lead off in *all* directions.
+== long 109 ==
+
+You are in a north/south canyon about 25 feet across.  The floor is
+covered by white mist seeping in from the north.  The walls extend
+upward for well over 100 feet.  Suspended from some unseen point far
+above you, an enormous two-sided mirror is hanging parallel to and
+midway between the canyon walls.  (The mirror is obviously provided
+for the use of the dwarves, who as you know, are extremely vain.)  A
+small window can be seen in either wall, some fifty feet up.
+== long 110 ==
+
+You're at a low window overlooking a huge pit, which extends up out of
+sight.  A floor is indistinctly visible over 50 feet below.  Traces of
+white mist cover the floor of the pit, becoming thicker to the left.
+Marks in the dust around the window would seem to indicate that
+someone has been here recently.  Directly across the pit from you and
+25 feet away there is a similar window looking into a lighted room.  A
+shadowy figure can be seen there peering back at you.
+== long 111 ==
+
+A large stalactite extends from the roof and almost reaches the floor
+below.  You could climb down it, and jump from it to the floor, but
+having done so you would be unable to reach it to climb back up.
+== long 112 ==
+
+You are in a little maze of twisting passages, all different.
+== long 113 ==
+
+You are at the edge of a large underground reservoir.  An opaque cloud
+of white mist fills the room and rises rapidly upward.  The lake is
+fed by a stream, which tumbles out of a hole in the wall about 10 feet
+overhead and splashes noisily into the water somewhere within the
+mist.  The only passage goes back toward the south.
+== long 114 ==
+
+Dead end
+== long 115 ==
+
+You are at the northeast end of an immense room, even larger than the
+Giant Room.  It appears to be a repository for the "Adventure"
+program.  Massive torches far overhead bathe the room with smoky
+yellow light.  Scattered about you can be seen a pile of bottles (all
+of them empty), a nursery of young beanstalks murmuring quietly, a bed
+of oysters, a bundle of black rods with rusty stars on their ends, and
+a collection of brass lanterns.  Off to one side a great many dwarves
+are sleeping on the floor, snoring loudly.  A sign nearby reads: "Do
+not disturb the dwarves!"  An immense mirror is hanging against one
+wall, and stretches to the other end of the room, where various other
+sundry objects can be glimpsed dimly in the distance.
+== long 116 ==
+
+You are at the southwest end of the Repository.  To one side is a pit
+full of fierce green snakes.  On the other side is a row of small
+wicker cages, each of which contains a little sulking bird.  In one
+corner is a bundle of black rods with rusty marks on their ends.  A
+large number of velvet pillows are scattered about on the floor.  A
+vast mirror stretches off to the northeast.  At your feet is a large
+steel grate, next to which is a sign which reads, "Treasure Vault.
+Keys in Main Office."
+== long 117 ==
+
+You are on one side of a large, deep chasm.  A heavy white mist rising
+up from below obscures all view of the far side.  A SW path leads away
+from the chasm into a winding corridor.
+== long 118 ==
+
+You are in a long winding corridor sloping out of sight in both
+directions.
+== long 119 ==
+
+You are in a secret canyon which exits to the north and east.
+== long 120 ==
+
+You are in a secret canyon which exits to the north and east.
+== long 121 ==
+
+You are in a secret canyon which exits to the north and east.
+== long 122 ==
+
+You are on the far side of the chasm.  A NE path leads away from the
+chasm on this side.
+== long 123 ==
+
+You're in a long east/west corridor.  A faint rumbling noise can be
+heard in the distance.
+== long 124 ==
+
+The path forks here.  The left fork leads northeast.  A dull rumbling
+seems to get louder in that direction.  The right fork leads southeast
+down a gentle slope.  The main corridor enters from the west.
+== long 125 ==
+
+The walls are quite warm here.  From the north can be heard a steady
+roar, so loud that the entire cave seems to be trembling.  Another
+passage leads south, and a low crawl goes east.
+== long 126 ==
+
+You are on the edge of a breath-taking view.  Far below you is an
+active volcano, from which great gouts of molten lava come surging
+out, cascading back down into the depths.  The glowing rock fills the
+farthest reaches of the cavern with a blood-red glare, giving every-
+thing an eerie, macabre appearance.  The air is filled with flickering
+sparks of ash and a heavy smell of brimstone.  The walls are hot to
+the touch, and the thundering of the volcano drowns out all other
+sounds.  Embedded in the jagged roof far overhead are myriad twisted
+formations composed of pure white alabaster, which scatter the murky
+light into sinister apparitions upon the walls.  To one side is a deep
+gorge, filled with a bizarre chaos of tortured rock which seems to
+have been crafted by the devil himself.  An immense river of fire
+crashes out from the depths of the volcano, burns its way through the
+gorge, and plummets into a bottomless pit far off to your left.  To
+the right, an immense geyser of blistering steam erupts continuously
+from a barren island in the center of a sulfurous lake, which bubbles
+ominously.  The far right wall is aflame with an incandescence of its
+own, which lends an additional infernal splendor to the already
+hellish scene.  A dark, foreboding passage exits to the south.
+== long 127 ==
+
+You are in a small chamber filled with large boulders.  The walls are
+very warm, causing the air in the room to be almost stifling from the
+heat.  The only exit is a crawl heading west, through which is coming
+a low rumbling.
+== long 128 ==
+
+You are walking along a gently sloping north/south passage lined with
+oddly shaped limestone formations.
+== long 129 ==
+
+You are standing at the entrance to a large, barren room.  A sign
+posted above the entrance reads:  "Caution!  Bear in room!"
+== long 130 ==
+
+You are inside a barren room.  The center of the room is completely
+empty except for some dust.  Marks in the dust lead away toward the
+far end of the room.  The only exit is the way you came in.
+== long 131 ==
+
+You are in a maze of twisting little passages, all different.
+== long 132 ==
+
+You are in a little maze of twisty passages, all different.
+== long 133 ==
+
+You are in a twisting maze of little passages, all different.
+== long 134 ==
+
+You are in a twisting little maze of passages, all different.
+== long 135 ==
+
+You are in a twisty little maze of passages, all different.
+== long 136 ==
+
+You are in a twisty maze of little passages, all different.
+== long 137 ==
+
+You are in a little twisty maze of passages, all different.
+== long 138 ==
+
+You are in a maze of little twisting passages, all different.
+== long 139 ==
+
+You are in a maze of little twisty passages, all different.
+== long 140 ==
+
+Dead end
+== short 1 ==
+
+You're at end of road again.
+== short 2 ==
+
+You're at hill in road.
+== short 3 ==
+
+You're inside building.
+== short 4 ==
+
+You're in valley.
+== short 5 ==
+
+You're in forest.
+== short 6 ==
+
+You're in forest.
+== short 7 ==
+
+You're at slit in streambed.
+== short 8 ==
+
+You're outside grate.
+== short 9 ==
+
+You're below the grate.
+== short 10 ==
+
+You're in Cobble Crawl.
+== short 11 ==
+
+You're in Debris Room.
+== short 12 ==
+== short 13 ==
+
+You're in Bird Chamber.
+== short 14 ==
+
+You're at top of small pit.
+== short 15 ==
+
+You're in Hall of Mists.
+== short 16 ==
+== short 17 ==
+
+You're on east bank of fissure.
+== short 18 ==
+
+You're in Nugget of Gold Room.
+== short 19 ==
+
+You're in Hall of Mt King.
+== short 20 ==
+== short 21 ==
+== short 22 ==
+== short 23 ==
+
+You're at west end of Twopit Room.
+== short 24 ==
+
+You're in east pit.
+== short 25 ==
+
+You're in west pit.
+== short 26 ==
+== short 27 ==
+== short 28 ==
+== short 29 ==
+== short 30 ==
+== short 31 ==
+== short 32 ==
+== short 33 ==
+
+You're at "Y2".
+== short 34 ==
+== short 35 ==
+
+You're at window on pit.
+== short 36 ==
+
+You're in dirty passage.
+== short 37 ==
+== short 38 ==
+== short 39 ==
+
+You're in Dusty Rock room.
+== short 40 ==
+== short 41 ==
+
+You're at west end of Hall of Mists.
+== short 42 ==
+== short 43 ==
+== short 44 ==
+== short 45 ==
+== short 46 ==
+== short 47 ==
+== short 48 ==
+== short 49 ==
+== short 50 ==
+== short 51 ==
+== short 52 ==
+== short 53 ==
+== short 54 ==
+== short 55 ==
+== short 56 ==
+== short 57 ==
+
+You're at brink of pit.
+== short 58 ==
+== short 59 ==
+== short 60 ==
+
+You're at east end of Long Hall.
+== short 61 ==
+
+You're at west end of Long Hall.
+== short 62 ==
+== short 63 ==
+== short 64 ==
+
+You're at Complex Junction.
+== short 65 ==
+== short 66 ==
+
+You're in Swiss Cheese room.
+== short 67 ==
+
+You're at east end of Twopit Room.
+== short 68 ==
+
+You're in Slab Room.
+== short 69 ==
+== short 70 ==
+== short 71 ==
+
+You're at junction of three secret canyons.
+== short 72 ==
+== short 73 ==
+== short 74 ==
+
+You're in secret E/W canyon above tight canyon.
+== short 75 ==
+== short 76 ==
+== short 77 ==
+== short 78 ==
+== short 79 ==
+== short 80 ==
+== short 81 ==
+== short 82 ==
+== short 83 ==
+== short 84 ==
+== short 85 ==
+== short 86 ==
+== short 87 ==
+== short 88 ==
+
+You're in narrow corridor.
+== short 89 ==
+== short 90 ==
+== short 91 ==
+
+You're at steep incline above large room.
+== short 92 ==
+
+You're in Giant Room.
+== short 93 ==
+== short 94 ==
+== short 95 ==
+
+You're in cavern with waterfall.
+== short 96 ==
+
+You're in Soft Room.
+== short 97 ==
+
+You're in Oriental Room.
+== short 98 ==
+
+You're in Misty Cavern.
+== short 99 ==
+
+You're in Alcove.
+== short 100 ==
+
+You're in Plover Room.
+== short 101 ==
+
+You're in Dark-Room.
+== short 102 ==
+
+You're in Arched Hall.
+== short 103 ==
+
+You're in Shell Room.
+== short 104 ==
+== short 105 ==
+== short 106 ==
+
+You're in Anteroom.
+== short 107 ==
+== short 108 ==
+
+You're at Witt's End.
+== short 109 ==
+
+You're in Mirror Canyon.
+== short 110 ==
+
+You're at window on pit.
+== short 111 ==
+
+You're at top of stalactite.
+== short 112 ==
+== short 113 ==
+
+You're at Reservoir.
+== short 114 ==
+== short 115 ==
+
+You're at NE end.
+== short 116 ==
+
+You're at SW end.
+== short 117 ==
+
+You're on SW side of chasm.
+== short 118 ==
+
+You're in sloping corridor.
+== short 119 ==
+== short 120 ==
+== short 121 ==
+== short 122 ==
+
+You're on NE side of chasm.
+== short 123 ==
+
+You're in corridor.
+== short 124 ==
+
+You're at fork in path.
+== short 125 ==
+
+You're at junction with warm walls.
+== short 126 ==
+
+You're at Breath-taking View.
+== short 127 ==
+
+You're in Chamber of Boulders.
+== short 128 ==
+
+You're in limestone passage.
+== short 129 ==
+
+You're in front of barren room.
+== short 130 ==
+
+You're in Barren Room.
+== short 131 ==
+== short 132 ==
+== short 133 ==
+== short 134 ==
+== short 135 ==
+== short 136 ==
+== short 137 ==
+== short 138 ==
+== short 139 ==
+== short 140 ==
+== message 1 ==
+
+Somewhere nearby is Colossal Cave, where others have found fortunes in
+treasure and gold, though it is rumored that some who enter are never
+seen again.  Magic is said to work in the cave.  I will be your eyes
+and hands.  Direct me with commands of 1 or 2 words.  I should warn
+you that I look at only the first five letters of each word, so you'll
+have to enter "northeast" as "ne" to distinguish it from "north".
+(Should you get stuck, type "help" for some general hints.  For
+information on how to end your adventure, etc., type "info".)
+			      - - -
+This program was originally developed by Will Crowther.  Most of the
+features of the current program were added by Don Woods.  Address
+complaints about the UNIX version to Jim Gillogly (jim@rand.org).
+== message 2 ==
+
+A little dwarf with a big knife blocks your way.
+== message 3 ==
+
+A little dwarf just walked around a corner, saw you, threw a little
+axe at you (which missed), cursed, and ran away.
+== message 4 ==
+
+There is a threatening little dwarf in the room with you!
+== message 5 ==
+
+One sharp nasty knife is thrown at you!
+== message 6 ==
+
+None of them hit you!
+== message 7 ==
+
+One of them gets you!
+== message 8 ==
+
+A hollow voice says "Plugh".
+== message 9 ==
+
+There is no way to go that direction.
+== message 10 ==
+
+I am unsure how you are facing.  Use compass points or nearby objects.
+== message 11 ==
+
+I don't know in from out here.  Use compass points or name something
+in the general direction you want to go.
+== message 12 ==
+
+I don't know how to apply that word here.
+== message 13 ==
+
+I don't understand that!
+== message 14 ==
+
+I'm game.  Would you care to explain how?
+== message 15 ==
+
+Sorry, but I am not allowed to give more detail.  I will repeat the
+long description of your location.
+== message 16 ==
+
+It is now pitch dark.  If you proceed you will likely fall into a pit.
+== message 17 ==
+
+If you prefer, simply type w rather than west.
+== message 18 ==
+
+Are you trying to catch the bird?
+== message 19 ==
+
+The bird is frightened right now and you cannot catch it no matter
+what you try.  Perhaps you might try later.
+== message 20 ==
+
+Are you trying to somehow deal with the snake?
+== message 21 ==
+
+You can't kill the snake, or drive it away, or avoid it, or anything
+like that.  There is a way to get by, but you don't have the necessary
+resources right now.
+== message 22 ==
+
+Do you really want to quit now?
+== message 23 ==
+
+You fell into a pit and broke every bone in your body!
+== message 24 ==
+
+You are already carrying it!
+== message 25 ==
+
+You can't be serious!
+== message 26 ==
+
+The bird was unafraid when you entered, but as you approach it becomes
+disturbed and you cannot catch it.
+== message 27 ==
+
+You can catch the bird, but you cannot carry it.
+== message 28 ==
+
+There is nothing here with a lock!
+== message 29 ==
+
+You aren't carrying it!
+== message 30 ==
+
+The little bird attacks the green snake, and in an astounding flurry
+drives the snake away.
+== message 31 ==
+
+You have no keys!
+== message 32 ==
+
+It has no lock.
+== message 33 ==
+
+I don't know how to lock or unlock such a thing.
+== message 34 ==
+
+It was already locked.
+== message 35 ==
+
+The grate is now locked.
+== message 36 ==
+
+The grate is now unlocked.
+== message 37 ==
+
+It was already unlocked.
+== message 38 ==
+
+You have no source of light.
+== message 39 ==
+
+Your lamp is now on.
+== message 40 ==
+
+Your lamp is now off.
+== message 41 ==
+
+There is no way to get past the bear to unlock the chain, which is
+probably just as well.
+== message 42 ==
+
+Nothing happens.
+== message 43 ==
+
+Where?
+== message 44 ==
+
+There is nothing here to attack.
+== message 45 ==
+
+The little bird is now dead.  Its body disappears.
+== message 46 ==
+
+Attacking the snake both doesn't work and is very dangerous.
+== message 47 ==
+
+You killed a little dwarf.
+== message 48 ==
+
+You attack a little dwarf, but he dodges out of the way.
+== message 49 ==
+
+With what?  Your bare hands?
+== message 50 ==
+
+Good try, but that is an old worn-out magic word.
+== message 51 ==
+
+I know of places, actions, and things.  Most of my vocabulary
+describes places and is used to move you there.  To move, try words
+like forest, building, downstream, enter, east, west, north, south,
+up, or down.  I know about a few special objects, like a black rod
+hidden in the cave.  These objects can be manipulated using some of
+the action words that I know.  Usually you will need to give both the
+object and action words (in either order), but sometimes I can infer
+the object from the verb alone.  Some objects also imply verbs; in
+particular, "inventory" implies "take inventory", which causes me to
+give you a list of what you're carrying.  The objects have side
+effects; for instance, the rod scares the bird.  Usually people having
+trouble moving just need to try a few more words.  Usually people
+trying unsuccessfully to manipulate an object are attempting something
+beyond their (or my!) capabilities and should try a completely
+different tack.  To speed the game you can sometimes move long
+distances with a single word.  For example, "building" usually gets
+you to the building from anywhere above ground except when lost in the
+forest.  Also, note that cave passages turn a lot, and that leaving a
+room to the north does not guarantee entering the next from the south.
+Good luck!
+== message 52 ==
+
+It misses!
+== message 53 ==
+
+It gets you!
+== message 54 ==
+
+OK
+== message 55 ==
+
+You can't unlock the keys.
+== message 56 ==
+
+You have crawled around in some little holes and wound up back in the
+main passage.
+== message 57 ==
+
+I don't know where the cave is, but hereabouts no stream can run on
+the surface for long.  I would try the stream.
+== message 58 ==
+
+I need more detailed instructions to do that.
+== message 59 ==
+
+I can only tell you what you see as you move about and manipulate
+things.  I cannot tell you where remote things are.
+== message 60 ==
+
+I don't know that word.
+== message 61 ==
+
+What?
+== message 62 ==
+
+Are you trying to get into the cave?
+== message 63 ==
+
+The grate is very solid and has a hardened steel lock.  You cannot
+enter without a key, and there are no keys nearby.  I would recommend
+looking elsewhere for the keys.
+== message 64 ==
+
+The trees of the forest are large hardwood oak and maple, with an
+occasional grove of pine or spruce.  There is quite a bit of under-
+growth, largely birch and ash saplings plus nondescript bushes of
+various sorts.  This time of year visibility is quite restricted by
+all the leaves, but travel is quite easy if you detour around the
+spruce and berry bushes.
+== message 65 ==
+
+Welcome to Adventure!!  Would you like instructions?
+== message 66 ==
+
+Digging without a shovel is quite impractical.  Even with a shovel
+progress is unlikely.
+== message 67 ==
+
+Blasting requires dynamite.
+== message 68 ==
+
+I'm as confused as you are.
+== message 69 ==
+
+Mist is a white vapor, usually water, seen from time to time in
+caverns.  It can be found anywhere but is frequently a sign of a deep
+pit leading down to water.
+== message 70 ==
+
+Your feet are now wet.
+== message 71 ==
+
+I think I just lost my appetite.
+== message 72 ==
+
+Thank you, it was delicious!
+== message 73 ==
+
+You have taken a drink from the stream.  The water tastes strongly of
+minerals, but is not unpleasant.  It is extremely cold.
+== message 74 ==
+
+The bottle of water is now empty.
+== message 75 ==
+
+Rubbing the electric lamp is not particularly rewarding.  Anyway,
+nothing exciting happens.
+== message 76 ==
+
+Peculiar.  Nothing unexpected happens.
+== message 77 ==
+
+Your bottle is empty and the ground is wet.
+== message 78 ==
+
+You can't pour that.
+== message 79 ==
+
+Watch it!
+== message 80 ==
+
+Which way?
+== message 81 ==
+
+Oh dear, you seem to have gotten yourself killed.  I might be able to
+help you out, but I've never really done this before.  Do you want me
+to try to reincarnate you?
+== message 82 ==
+
+All right.  But don't blame me if something goes wr......
+                    --- Poof!! ---
+You are engulfed in a cloud of orange smoke.  Coughing and gasping,
+you emerge from the smoke and find....
+== message 83 ==
+
+You clumsy oaf, you've done it again!  I don't know how long I can
+keep this up.  Do you want me to try reincarnating you again?
+== message 84 ==
+
+Okay, now where did I put my orange smoke?....  >poof!<
+Everything disappears in a dense cloud of orange smoke.
+== message 85 ==
+
+Now you've really done it!  I'm out of orange smoke!  You don't expect
+me to do a decent reincarnation without any orange smoke, do you?
+== message 86 ==
+
+Okay, if you're so smart, do it yourself!  I'm leaving!
+== message 87 ==
+== message 88 ==
+== message 89 ==
+== message 90 ==
+
+>>> Messages 81 thru 90 are reserved for "obituaries". <<<
+== message 91 ==
+
+Sorry, but I no longer seem to remember how it was you got here.
+== message 92 ==
+
+You can't carry anything more.  You'll have to drop something first.
+== message 93 ==
+
+You can't go through a locked steel grate!
+== message 94 ==
+
+I believe what you want is right here with you.
+== message 95 ==
+
+You don't fit through a two-inch slit!
+== message 96 ==
+
+I respectfully suggest you go across the bridge instead of jumping.
+== message 97 ==
+
+There is no way across the fissure.
+== message 98 ==
+
+You're not carrying anything.
+== message 99 ==
+
+You are currently holding the following:
+== message 100 ==
+
+It's not hungry (it's merely pinin' for the fjords).  Besides, you
+have no bird seed.
+== message 101 ==
+
+The snake has now devoured your bird.
+== message 102 ==
+
+There's nothing here it wants to eat (except perhaps you).
+== message 103 ==
+
+You fool, dwarves eat only coal!  Now you've made him *really* mad!!
+== message 104 ==
+
+You have nothing in which to carry it.
+== message 105 ==
+
+Your bottle is already full.
+== message 106 ==
+
+There is nothing here with which to fill the bottle.
+== message 107 ==
+
+Your bottle is now full of water.
+== message 108 ==
+
+Your bottle is now full of oil.
+== message 109 ==
+
+You can't fill that.
+== message 110 ==
+
+Don't be ridiculous!
+== message 111 ==
+
+The door is extremely rusty and refuses to open.
+== message 112 ==
+
+The plant indignantly shakes the oil off its leaves and asks, "water?"
+== message 113 ==
+
+The hinges are quite thoroughly rusted now and won't budge.
+== message 114 ==
+
+The oil has freed up the hinges so that the door will now move,
+although it requires some effort.
+== message 115 ==
+
+The plant has exceptionally deep roots and cannot be pulled free.
+== message 116 ==
+
+The dwarves' knives vanish as they strike the walls of the cave.
+== message 117 ==
+
+Something you're carrying won't fit through the tunnel with you.
+You'd best take inventory and drop something.
+== message 118 ==
+
+You can't fit this five-foot clam through that little passage!
+== message 119 ==
+
+You can't fit this five-foot oyster through that little passage!
+== message 120 ==
+
+I advise you to put down the clam before opening it.  >strain!<
+== message 121 ==
+
+I advise you to put down the oyster before opening it.  >wrench!<
+== message 122 ==
+
+You don't have anything strong enough to open the clam.
+== message 123 ==
+
+You don't have anything strong enough to open the oyster.
+== message 124 ==
+
+A glistening pearl falls out of the clam and rolls away.  Goodness,
+this must really be an oyster.  (I never was very good at identifying
+bivalves.)  Whatever it is, it has now snapped shut again.
+== message 125 ==
+
+The oyster creaks open, revealing nothing but oyster inside.  It
+promptly snaps shut again.
+== message 126 ==
+
+You have crawled around in some little holes and found your way
+blocked by a recent cave-in.  You are now back in the main passage.
+== message 127 ==
+
+There are faint rustling noises from the darkness behind you.
+== message 128 ==
+
+Out from the shadows behind you pounces a bearded pirate!  "Har, har,"
+he chortles, "I'll just take all this booty and hide it away with me
+chest deep in the maze!"  He snatches your treasure and vanishes into
+the gloom.
+== message 129 ==
+
+A sepulchral voice reverberating through the cave, says, "Cave closing
+soon.  All adventurers exit immediately through Main Office."
+== message 130 ==
+
+A mysterious recorded voice groans into life and announces:
+"This exit is closed.  Please leave via Main Office."
+== message 131 ==
+
+It looks as though you're dead.  Well, seeing as how it's so close to
+closing time anyway, I think we'll just call it a day.
+== message 132 ==
+
+The sepulchral voice intones, "The cave is now closed."  As the echoes
+fade, there is a blinding flash of light (and a small puff of orange
+smoke). . . .    As your eyes refocus, you look around and find...
+== message 133 ==
+
+There is a loud explosion, and a twenty-foot hole appears in the far
+wall, burying the dwarves in the rubble.  You march through the hole
+and find yourself in the Main Office, where a cheering band of
+friendly elves carry the conquering adventurer off into the sunset.
+== message 134 ==
+
+There is a loud explosion, and a twenty-foot hole appears in the far
+wall, burying the snakes in the rubble.  A river of molten lava pours
+in through the hole, destroying everything in its path, including you!
+== message 135 ==
+
+There is a loud explosion, and you are suddenly splashed across the
+walls of the room.
+== message 136 ==
+
+The resulting ruckus has awakened the dwarves.  There are now several
+threatening little dwarves in the room with you!  Most of them throw
+knives at you!  All of them get you!
+== message 137 ==
+
+Oh, leave the poor unhappy bird alone.
+== message 138 ==
+
+I dare say whatever you want is around here somewhere.
+== message 139 ==
+
+I don't know the word "stop".  Use "quit" if you want to give up.
+== message 140 ==
+
+You can't get there from here.
+== message 141 ==
+
+You are being followed by a very large, tame bear.
+== message 142 ==
+
+If you want to end your adventure early, say "quit".  To suspend your
+adventure such that you can continue later, say "suspend" (or "pause"
+or "save").  To see what hours the cave is normally open, say "hours".
+To see how well you're doing, say "score".  To get full credit for a
+treasure, you must have left it safely in the building, though you get
+partial credit just for locating it.  You lose points for getting
+killed, or for quitting, though the former costs you more.  There are
+also points based on how much (if any) of the cave you've managed to
+explore; in particular, there is a large bonus just for getting in (to
+distinguish the beginners from the rest of the pack), and there are
+other ways to determine whether you've been through some of the more
+harrowing sections.  If you think you've found all the treasures, just
+keep exploring for a while.  If nothing interesting happens, you
+haven't found them all yet.  If something interesting *does* happen,
+it means you're getting a bonus and have an opportunity to garner many
+more points in the Master's Section.  I may occasionally offer hints
+if you seem to be having trouble.  If I do, I'll warn you in advance
+how much it will affect your score to accept the hints.  Finally, to
+save paper, you may specify "brief", which tells me never to repeat
+the full description of a place unless you explicitly ask me to.
+== message 143 ==
+
+Do you indeed wish to quit now?
+== message 144 ==
+
+There is nothing here with which to fill the vase.
+== message 145 ==
+
+The sudden change in temperature has delicately shattered the vase.
+== message 146 ==
+
+It is beyond your power to do that.
+== message 147 ==
+
+I don't know how.
+== message 148 ==
+
+It is too far up for you to reach.
+== message 149 ==
+
+You killed a little dwarf.  The body vanishes in a cloud of greasy
+black smoke.
+== message 150 ==
+
+The shell is very strong and is impervious to attack.
+== message 151 ==
+
+What's the matter, can't you read?  Now you'd best start over.
+== message 152 ==
+
+The axe bounces harmlessly off the dragon's thick scales.
+== message 153 ==
+
+The dragon looks rather nasty.  You'd best not try to get by.
+== message 154 ==
+
+The little bird attacks the green dragon, and in an astounding flurry
+gets burnt to a cinder.  The ashes blow away.
+== message 155 ==
+
+On what?
+== message 156 ==
+
+Okay, from now on I'll only describe a place in full the first time
+you come to it.  To get the full description, say "look".
+== message 157 ==
+
+Trolls are close relatives with the rocks and have skin as tough as
+that of a rhinoceros.  The troll fends off your blows effortlessly.
+== message 158 ==
+
+The troll deftly catches the axe, examines it carefully, and tosses it
+back, declaring, "Good workmanship, but it's not valuable enough."
+== message 159 ==
+
+The troll catches your treasure and scurries away out of sight.
+== message 160 ==
+
+The troll refuses to let you cross.
+== message 161 ==
+
+There is no longer any way across the chasm.
+== message 162 ==
+
+Just as you reach the other side, the bridge buckles beneath the
+weight of the bear, which was still following you around.  You
+scrabble desperately for support, but as the bridge collapses you
+stumble back and fall into the chasm.
+== message 163 ==
+
+The bear lumbers toward the troll, who lets out a startled shriek and
+scurries away.  The bear soon gives up the pursuit and wanders back.
+== message 164 ==
+
+The axe misses and lands near the bear where you can't get at it.
+== message 165 ==
+
+With what?  Your bare hands?  Against *his* bear hands??
+== message 166 ==
+
+The bear is confused; he only wants to be your friend.
+== message 167 ==
+
+For crying out loud, the poor thing is already dead!
+== message 168 ==
+
+The bear eagerly wolfs down your food, after which he seems to calm
+down considerably and even becomes rather friendly.
+== message 169 ==
+
+The bear is still chained to the wall.
+== message 170 ==
+
+The chain is still locked.
+== message 171 ==
+
+The chain is now unlocked.
+== message 172 ==
+
+The chain is now locked.
+== message 173 ==
+
+There is nothing here to which the chain can be locked.
+== message 174 ==
+
+There is nothing here to eat.
+== message 175 ==
+
+Do you want the hint?
+== message 176 ==
+
+Do you need help getting out of the maze?
+== message 177 ==
+
+You can make the passages look less alike by dropping things.
+== message 178 ==
+
+Are you trying to explore beyond the Plover Room?
+== message 179 ==
+
+There is a way to explore that region without having to worry about
+falling into a pit.  None of the objects available is immediately
+useful in discovering the secret.
+== message 180 ==
+
+Do you need help getting out of here?
+== message 181 ==
+
+Don't go west.
+== message 182 ==
+
+Gluttony is not one of the troll's vices.  Avarice, however, is.
+== message 183 ==
+
+Your lamp is getting dim.  You'd best start wrapping this up, unless
+You can find some fresh batteries.  I seem to recall there's a vending
+machine in the maze.  Bring some coins with you.
+== message 184 ==
+
+Your lamp has run out of power.
+== message 185 ==
+
+There's not much point in wandering around out here, and you can't
+explore the cave without a lamp.  So let's just call it a day.
+== message 186 ==
+
+There are faint rustling noises from the darkness behind you.  As you
+turn toward them, the beam of your lamp falls across a bearded pirate.
+He is carrying a large chest.  "Shiver me timbers!" he cries, "I've
+been spotted!  I'd best hie meself off to the maze to hide me chest!"
+With that, he vanishes into the gloom.
+== message 187 ==
+
+Your lamp is getting dim.  You'd best go back for those batteries.
+== message 188 ==
+
+Your lamp is getting dim.  I'm taking the liberty of replacing the
+batteries.
+== message 189 ==
+
+Your lamp is getting dim, and you're out of spare batteries.  You'd
+best start wrapping this up.
+== message 190 ==
+
+I'm afraid the magazine is written in Dwarvish.
+== message 191 ==
+
+"This is not the maze where the pirate leaves his treasure chest."
+== message 192 ==
+
+Hmmm, this looks like a clue, which means it'll cost you 10 points to
+read it.  Should I go ahead and read it anyway?
+== message 193 ==
+
+It says, "there is something strange about this place, such that one
+of the words I've always known now has a new effect."
+== message 194 ==
+
+It says the same thing it did before.
+== message 195 ==
+
+I'm afraid I don't understand.
+== message 196 ==
+
+"Congratulations on bringing light into the Dark-Room!"
+== message 197 ==
+
+You strike the mirror a resounding blow, whereupon it shatters into a
+myriad tiny fragments.
+== message 198 ==
+
+You have taken the vase and hurled it delicately to the ground.
+== message 199 ==
+
+You prod the nearest dwarf, who wakes up grumpily, takes one look at
+you, curses, and grabs for his axe.
+== message 200 ==
+
+Is this acceptable?
+== message 201 ==
+
+There's no point in suspending a demonstration game.
+== message 202 ==
+
+You awaken only to discover your bits have been dissolving while you
+slept.  You disappear in a cloud of greasy black smoke.
+== message 203 ==
+== message 204 ==
+== magic 1 ==
+
+A large cloud of green smoke appears in front of you.  It clears away
+to reveal a tall wizard, clothed in grey.  He fixes you with a steely
+glare and declares, "This adventure has lasted too long."  With that
+he makes a single pass over you with his hands, and everything around
+you fades away into a grey nothingness.
+== magic 2 ==
+
+Even wizards have to wait longer than that!
+== magic 3 ==
+
+I'm terribly sorry, but Colossal Cave is closed.  Our hours are:
+== magic 4 ==
+
+Only wizards are permitted within the cave right now.
+== magic 5 ==
+
+We do allow visitors to make short explorations during our off hours.
+Would you like to do that?
+== magic 6 ==
+
+Colossal Cave is open to regular adventurers at the following hours:
+== magic 7 ==
+
+Very well.
+== magic 8 ==
+
+Only a wizard may continue an adventure this soon.
+== magic 9 ==
+
+I suggest you resume your adventure at a later time.
+== magic 10 ==
+
+Do you wish to see the hours?
+== magic 11 ==
+
+Do you wish to change the hours?
+== magic 12 ==
+
+New magic word (null to leave unchanged):
+== magic 13 ==
+
+New magic number (null to leave unchanged):
+== magic 14 ==
+
+Do you wish to change the message of the day?
+== magic 15 ==
+
+Okay.  You can save this version now.
+== magic 16 ==
+
+Are you a wizard?
+== magic 17 ==
+
+Prove it!  Say the magic word!
+== magic 18 ==
+
+That is not what I thought it was.  Do you know what I thought it was?
+== magic 19 ==
+
+Oh dear, you really *are* a wizard!  Sorry to have bothered you . . .
+== magic 20 ==
+
+Foo, you are nothing but a charlatan!
+== magic 21 ==
+
+New hours specified by defining "prime time".  Give only the hour
+(E.g. 14, not 14:00 or 2pm).  Enter a negative number after last pair.
+== magic 22 ==
+
+New hours for Colossal Cave:
+== magic 23 ==
+
+Limit lines to 70 chars.  End with null line.
+== magic 24 ==
+
+Line too long, retype:
+== magic 25 ==
+
+Not enough room for another line.  Ending message here.
+== magic 26 ==
+
+Do you wish to (re)schedule the next holiday?
+== magic 27 ==
+
+To begin how many days from today?
+== magic 28 ==
+
+To last how many days (zero if no holiday)?
+== magic 29 ==
+
+To be called what (up to 20 characters)?
+== magic 30 ==
+
+Too small!  Assuming minimum value (45 minutes).
+== magic 31 ==
+
+Break out of this and save your core-image.
+== magic 32 ==
+
+Be sure to save your core-image...
+== magic 33 ==
+== magic 34 ==
+== class 1 ==
+
+You are obviously a rank amateur.  Better luck next time.
+== class 2 ==
+
+Your score qualifies you as a Novice class Adventurer.
+== class 3 ==
+
+You have achieved the rating: "Experienced Adventurer".
+== class 4 ==
+
+You may now consider yourself a "Seasoned Adventurer".
+== class 5 ==
+
+You have reached "Junior Master" status.
+== class 6 ==
+
+Your score puts you in Master Adventurer Class C.
+== class 7 ==
+
+Your score puts you in Master Adventurer Class B.
+== class 8 ==
+
+Your score puts you in Master Adventurer Class A.
+== class 9 ==
+
+All of Adventuredom gives tribute to you, Adventurer Grandmaster!
+== object 1 name ==
+
+Set of keys
+== object 1 state 0 ==
+
+There are some keys on the ground here.
+== object 1 state 1 ==
+== object 1 state 2 ==
+== object 1 state 3 ==
+== object 1 state 4 ==
+== object 1 state 5 ==
+== object 1 state 6 ==
+== object 1 state 7 ==
+== object 1 state 8 ==
+== object 1 state 9 ==
+== object 2 name ==
+
+Brass lantern
+== object 2 state 0 ==
+
+There is a shiny brass lamp nearby.
+== object 2 state 1 ==
+
+There is a lamp shining nearby.
+== object 2 state 2 ==
+== object 2 state 3 ==
+== object 2 state 4 ==
+== object 2 state 5 ==
+== object 2 state 6 ==
+== object 2 state 7 ==
+== object 2 state 8 ==
+== object 2 state 9 ==
+== object 3 name ==
+
+*Grate
+== object 3 state 0 ==
+
+The grate is locked.
+== object 3 state 1 ==
+
+The grate is open.
+== object 3 state 2 ==
+== object 3 state 3 ==
+== object 3 state 4 ==
+== object 3 state 5 ==
+== object 3 state 6 ==
+== object 3 state 7 ==
+== object 3 state 8 ==
+== object 3 state 9 ==
+== object 4 name ==
+
+Wicker cage
+== object 4 state 0 ==
+
+There is a small wicker cage discarded nearby.
+== object 4 state 1 ==
+== object 4 state 2 ==
+== object 4 state 3 ==
+== object 4 state 4 ==
+== object 4 state 5 ==
+== object 4 state 6 ==
+== object 4 state 7 ==
+== object 4 state 8 ==
+== object 4 state 9 ==
+== object 5 name ==
+
+Black rod
+== object 5 state 0 ==
+
+A three foot black rod with a rusty star on an end lies nearby.
+== object 5 state 1 ==
+== object 5 state 2 ==
+== object 5 state 3 ==
+== object 5 state 4 ==
+== object 5 state 5 ==
+== object 5 state 6 ==
+== object 5 state 7 ==
+== object 5 state 8 ==
+== object 5 state 9 ==
+== object 6 name ==
+
+Black rod
+== object 6 state 0 ==
+
+A three foot black rod with a rusty mark on an end lies nearby.
+== object 6 state 1 ==
+== object 6 state 2 ==
+== object 6 state 3 ==
+== object 6 state 4 ==
+== object 6 state 5 ==
+== object 6 state 6 ==
+== object 6 state 7 ==
+== object 6 state 8 ==
+== object 6 state 9 ==
+== object 7 name ==
+
+*Steps
+== object 7 state 0 ==
+
+Rough stone steps lead down the pit.
+== object 7 state 1 ==
+
+Rough stone steps lead up the dome.
+== object 7 state 2 ==
+== object 7 state 3 ==
+== object 7 state 4 ==
+== object 7 state 5 ==
+== object 7 state 6 ==
+== object 7 state 7 ==
+== object 7 state 8 ==
+== object 7 state 9 ==
+== object 8 name ==
+
+Little bird in cage
+== object 8 state 0 ==
+
+A cheerful little bird is sitting here singing.
+== object 8 state 1 ==
+
+There is a little bird in the cage.
+== object 8 state 2 ==
+== object 8 state 3 ==
+== object 8 state 4 ==
+== object 8 state 5 ==
+== object 8 state 6 ==
+== object 8 state 7 ==
+== object 8 state 8 ==
+== object 8 state 9 ==
+== object 9 name ==
+
+*Rusty door
+== object 9 state 0 ==
+
+The way north is barred by a massive, rusty, iron door.
+== object 9 state 1 ==
+
+The way north leads through a massive, rusty, iron door.
+== object 9 state 2 ==
+== object 9 state 3 ==
+== object 9 state 4 ==
+== object 9 state 5 ==
+== object 9 state 6 ==
+== object 9 state 7 ==
+== object 9 state 8 ==
+== object 9 state 9 ==
+== object 10 name ==
+
+Velvet pillow
+== object 10 state 0 ==
+
+A small velvet pillow lies on the floor.
+== object 10 state 1 ==
+== object 10 state 2 ==
+== object 10 state 3 ==
+== object 10 state 4 ==
+== object 10 state 5 ==
+== object 10 state 6 ==
+== object 10 state 7 ==
+== object 10 state 8 ==
+== object 10 state 9 ==
+== object 11 name ==
+
+*Snake
+== object 11 state 0 ==
+
+A huge green fierce snake bars the way!
+== object 11 state 1 ==
+== object 11 state 2 ==
+== object 11 state 3 ==
+== object 11 state 4 ==
+== object 11 state 5 ==
+== object 11 state 6 ==
+== object 11 state 7 ==
+== object 11 state 8 ==
+== object 11 state 9 ==
+== object 12 name ==
+
+*Fissure
+== object 12 state 0 ==
+== object 12 state 1 ==
+
+A crystal bridge now spans the fissure.
+== object 12 state 2 ==
+
+The crystal bridge has vanished!
+== object 12 state 3 ==
+== object 12 state 4 ==
+== object 12 state 5 ==
+== object 12 state 6 ==
+== object 12 state 7 ==
+== object 12 state 8 ==
+== object 12 state 9 ==
+== object 13 name ==
+
+*Stone tablet
+== object 13 state 0 ==
+
+A massive stone tablet embedded in the wall reads:
+"Congratulations on bringing light into the Dark-Room!"
+== object 13 state 1 ==
+== object 13 state 2 ==
+== object 13 state 3 ==
+== object 13 state 4 ==
+== object 13 state 5 ==
+== object 13 state 6 ==
+== object 13 state 7 ==
+== object 13 state 8 ==
+== object 13 state 9 ==
+== object 14 name ==
+
+Giant clam  >grunt!<
+== object 14 state 0 ==
+
+There is an enormous clam here with its shell tightly closed.
+== object 14 state 1 ==
+== object 14 state 2 ==
+== object 14 state 3 ==
+== object 14 state 4 ==
+== object 14 state 5 ==
+== object 14 state 6 ==
+== object 14 state 7 ==
+== object 14 state 8 ==
+== object 14 state 9 ==
+== object 15 name ==
+
+Giant oyster  >groan!<
+== object 15 state 0 ==
+
+There is an enormous oyster here with its shell tightly closed.
+== object 15 state 1 ==
+
+Interesting.  There seems to be something written on the underside of
+The oyster.
+== object 15 state 2 ==
+== object 15 state 3 ==
+== object 15 state 4 ==
+== object 15 state 5 ==
+== object 15 state 6 ==
+== object 15 state 7 ==
+== object 15 state 8 ==
+== object 15 state 9 ==
+== object 16 name ==
+
+"Spelunker Today"
+== object 16 state 0 ==
+
+There are a few recent issues of "Spelunker Today" magazine here.
+== object 16 state 1 ==
+== object 16 state 2 ==
+== object 16 state 3 ==
+== object 16 state 4 ==
+== object 16 state 5 ==
+== object 16 state 6 ==
+== object 16 state 7 ==
+== object 16 state 8 ==
+== object 16 state 9 ==
+== object 19 name ==
+
+Tasty food
+== object 19 state 0 ==
+
+There is food here.
+== object 19 state 1 ==
+== object 19 state 2 ==
+== object 19 state 3 ==
+== object 19 state 4 ==
+== object 19 state 5 ==
+== object 19 state 6 ==
+== object 19 state 7 ==
+== object 19 state 8 ==
+== object 19 state 9 ==
+== object 20 name ==
+
+Small bottle
+== object 20 state 0 ==
+
+There is a bottle of water here.
+== object 20 state 1 ==
+
+There is an empty bottle here.
+== object 20 state 2 ==
+
+There is a bottle of oil here.
+== object 20 state 3 ==
+== object 20 state 4 ==
+== object 20 state 5 ==
+== object 20 state 6 ==
+== object 20 state 7 ==
+== object 20 state 8 ==
+== object 20 state 9 ==
+== object 21 name ==
+
+Water in the bottle
+== object 21 state 0 ==
+== object 21 state 1 ==
+== object 21 state 2 ==
+== object 21 state 3 ==
+== object 21 state 4 ==
+== object 21 state 5 ==
+== object 21 state 6 ==
+== object 21 state 7 ==
+== object 21 state 8 ==
+== object 21 state 9 ==
+== object 22 name ==
+
+Oil in the bottle
+== object 22 state 0 ==
+== object 22 state 1 ==
+== object 22 state 2 ==
+== object 22 state 3 ==
+== object 22 state 4 ==
+== object 22 state 5 ==
+== object 22 state 6 ==
+== object 22 state 7 ==
+== object 22 state 8 ==
+== object 22 state 9 ==
+== object 23 name ==
+
+*Mirror
+== object 23 state 0 ==
+== object 23 state 1 ==
+== object 23 state 2 ==
+== object 23 state 3 ==
+== object 23 state 4 ==
+== object 23 state 5 ==
+== object 23 state 6 ==
+== object 23 state 7 ==
+== object 23 state 8 ==
+== object 23 state 9 ==
+== object 24 name ==
+
+*Plant
+== object 24 state 0 ==
+
+There is a tiny little plant in the pit, murmuring "Water, water, ..."
+== object 24 state 1 ==
+
+The plant spurts into furious growth for a few seconds.
+== object 24 state 2 ==
+
+There is a 12-foot-tall beanstalk stretching up out of the pit,
+bellowing "WATER!! WATER!!"
+== object 24 state 3 ==
+
+The plant grows explosively, almost filling the bottom of the pit.
+== object 24 state 4 ==
+
+There is a gigantic beanstalk stretching all the way up to the hole.
+== object 24 state 5 ==
+
+You've over-watered the plant!  It's shriveling up!  It's, it's...
+== object 24 state 6 ==
+== object 24 state 7 ==
+== object 24 state 8 ==
+== object 24 state 9 ==
+== object 25 name ==
+
+*Phony plant (seen in twopit room only when tall enough)
+== object 25 state 0 ==
+== object 25 state 1 ==
+
+The top of a 12-foot-tall beanstalk is poking out of the west pit.
+== object 25 state 2 ==
+
+There is a huge beanstalk growing out of the west pit up to the hole.
+== object 25 state 3 ==
+== object 25 state 4 ==
+== object 25 state 5 ==
+== object 25 state 6 ==
+== object 25 state 7 ==
+== object 25 state 8 ==
+== object 25 state 9 ==
+== object 26 name ==
+
+*Stalactite
+== object 26 state 0 ==
+== object 26 state 1 ==
+== object 26 state 2 ==
+== object 26 state 3 ==
+== object 26 state 4 ==
+== object 26 state 5 ==
+== object 26 state 6 ==
+== object 26 state 7 ==
+== object 26 state 8 ==
+== object 26 state 9 ==
+== object 27 name ==
+
+*Shadowy figure
+== object 27 state 0 ==
+
+The shadowy figure seems to be trying to attract your attention.
+== object 27 state 1 ==
+== object 27 state 2 ==
+== object 27 state 3 ==
+== object 27 state 4 ==
+== object 27 state 5 ==
+== object 27 state 6 ==
+== object 27 state 7 ==
+== object 27 state 8 ==
+== object 27 state 9 ==
+== object 28 name ==
+
+Dwarf's axe
+== object 28 state 0 ==
+
+There is a little axe here.
+== object 28 state 1 ==
+
+There is a little axe lying beside the bear.
+== object 28 state 2 ==
+== object 28 state 3 ==
+== object 28 state 4 ==
+== object 28 state 5 ==
+== object 28 state 6 ==
+== object 28 state 7 ==
+== object 28 state 8 ==
+== object 28 state 9 ==
+== object 29 name ==
+
+*Cave drawings
+== object 29 state 0 ==
+== object 29 state 1 ==
+== object 29 state 2 ==
+== object 29 state 3 ==
+== object 29 state 4 ==
+== object 29 state 5 ==
+== object 29 state 6 ==
+== object 29 state 7 ==
+== object 29 state 8 ==
+== object 29 state 9 ==
+== object 30 name ==
+
+*Pirate
+== object 30 state 0 ==
+== object 30 state 1 ==
+== object 30 state 2 ==
+== object 30 state 3 ==
+== object 30 state 4 ==
+== object 30 state 5 ==
+== object 30 state 6 ==
+== object 30 state 7 ==
+== object 30 state 8 ==
+== object 30 state 9 ==
+== object 31 name ==
+
+*Dragon
+== object 31 state 0 ==
+
+A huge green fierce dragon bars the way!
+== object 31 state 1 ==
+
+Congratulations!  You have just vanquished a dragon with your bare
+hands!  (Unbelievable, isn't it?)
+== object 31 state 2 ==
+
+The body of a huge green dead dragon is lying off to one side.
+== object 31 state 3 ==
+== object 31 state 4 ==
+== object 31 state 5 ==
+== object 31 state 6 ==
+== object 31 state 7 ==
+== object 31 state 8 ==
+== object 31 state 9 ==
+== object 32 name ==
+
+*Chasm
+== object 32 state 0 ==
+
+A rickety wooden bridge extends across the chasm, vanishing into the
+mist.  A sign posted on the bridge reads, "Stop! Pay troll!"
+== object 32 state 1 ==
+
+The wreckage of a bridge (and a dead bear) can be seen at the bottom
+of the chasm.
+== object 32 state 2 ==
+== object 32 state 3 ==
+== object 32 state 4 ==
+== object 32 state 5 ==
+== object 32 state 6 ==
+== object 32 state 7 ==
+== object 32 state 8 ==
+== object 32 state 9 ==
+== object 33 name ==
+
+*Troll
+== object 33 state 0 ==
+
+A burly troll stands by the bridge and insists you throw him a
+treasure before you may cross.
+== object 33 state 1 ==
+
+The troll steps out from beneath the bridge and blocks your way.
+== object 33 state 2 ==
+== object 33 state 3 ==
+== object 33 state 4 ==
+== object 33 state 5 ==
+== object 33 state 6 ==
+== object 33 state 7 ==
+== object 33 state 8 ==
+== object 33 state 9 ==
+== object 34 name ==
+
+*Phony troll
+== object 34 state 0 ==
+
+The troll is nowhere to be seen.
+== object 34 state 1 ==
+== object 34 state 2 ==
+== object 34 state 3 ==
+== object 34 state 4 ==
+== object 34 state 5 ==
+== object 34 state 6 ==
+== object 34 state 7 ==
+== object 34 state 8 ==
+== object 34 state 9 ==
+== object 35 name ==
+== object 35 state 0 ==
+
+There is a ferocious cave bear eying you from the far end of the room!
+== object 35 state 1 ==
+
+There is a gentle cave bear sitting placidly in one corner.
+== object 35 state 2 ==
+
+There is a contented-looking bear wandering about nearby.
+== object 35 state 3 ==
+== object 35 state 4 ==
+== object 35 state 5 ==
+== object 35 state 6 ==
+== object 35 state 7 ==
+== object 35 state 8 ==
+== object 35 state 9 ==
+== object 36 name ==
+
+*Message in second maze
+== object 36 state 0 ==
+
+There is a message scrawled in the dust in a flowery script, reading:
+"This is not the maze where the pirate leaves his treasure chest."
+== object 36 state 1 ==
+== object 36 state 2 ==
+== object 36 state 3 ==
+== object 36 state 4 ==
+== object 36 state 5 ==
+== object 36 state 6 ==
+== object 36 state 7 ==
+== object 36 state 8 ==
+== object 36 state 9 ==
+== object 37 name ==
+
+*Volcano and/or geyser
+== object 37 state 0 ==
+== object 37 state 1 ==
+== object 37 state 2 ==
+== object 37 state 3 ==
+== object 37 state 4 ==
+== object 37 state 5 ==
+== object 37 state 6 ==
+== object 37 state 7 ==
+== object 37 state 8 ==
+== object 37 state 9 ==
+== object 38 name ==
+
+*Vending machine
+== object 38 state 0 ==
+
+There is a massive vending machine here.  The instructions on it read:
+"Drop coins here to receive fresh batteries."
+== object 38 state 1 ==
+== object 38 state 2 ==
+== object 38 state 3 ==
+== object 38 state 4 ==
+== object 38 state 5 ==
+== object 38 state 6 ==
+== object 38 state 7 ==
+== object 38 state 8 ==
+== object 38 state 9 ==
+== object 39 name ==
+
+Batteries
+== object 39 state 0 ==
+
+There are fresh batteries here.
+== object 39 state 1 ==
+
+Some worn-out batteries have been discarded nearby.
+== object 39 state 2 ==
+== object 39 state 3 ==
+== object 39 state 4 ==
+== object 39 state 5 ==
+== object 39 state 6 ==
+== object 39 state 7 ==
+== object 39 state 8 ==
+== object 39 state 9 ==
+== object 40 name ==
+
+*Carpet and/or moss
+== object 40 state 0 ==
+== object 40 state 1 ==
+== object 40 state 2 ==
+== object 40 state 3 ==
+== object 40 state 4 ==
+== object 40 state 5 ==
+== object 40 state 6 ==
+== object 40 state 7 ==
+== object 40 state 8 ==
+== object 40 state 9 ==
+== object 50 name ==
+
+Large gold nugget
+== object 50 state 0 ==
+
+There is a large sparkling nugget of gold here!
+== object 50 state 1 ==
+== object 50 state 2 ==
+== object 50 state 3 ==
+== object 50 state 4 ==
+== object 50 state 5 ==
+== object 50 state 6 ==
+== object 50 state 7 ==
+== object 50 state 8 ==
+== object 50 state 9 ==
+== object 51 name ==
+
+Several diamonds
+== object 51 state 0 ==
+
+There are diamonds here!
+== object 51 state 1 ==
+== object 51 state 2 ==
+== object 51 state 3 ==
+== object 51 state 4 ==
+== object 51 state 5 ==
+== object 51 state 6 ==
+== object 51 state 7 ==
+== object 51 state 8 ==
+== object 51 state 9 ==
+== object 52 name ==
+
+Bars of silver
+== object 52 state 0 ==
+
+There are bars of silver here!
+== object 52 state 1 ==
+== object 52 state 2 ==
+== object 52 state 3 ==
+== object 52 state 4 ==
+== object 52 state 5 ==
+== object 52 state 6 ==
+== object 52 state 7 ==
+== object 52 state 8 ==
+== object 52 state 9 ==
+== object 53 name ==
+
+Precious jewelry
+== object 53 state 0 ==
+
+There is precious jewelry here!
+== object 53 state 1 ==
+== object 53 state 2 ==
+== object 53 state 3 ==
+== object 53 state 4 ==
+== object 53 state 5 ==
+== object 53 state 6 ==
+== object 53 state 7 ==
+== object 53 state 8 ==
+== object 53 state 9 ==
+== object 54 name ==
+
+Rare coins
+== object 54 state 0 ==
+
+There are many coins here!
+== object 54 state 1 ==
+== object 54 state 2 ==
+== object 54 state 3 ==
+== object 54 state 4 ==
+== object 54 state 5 ==
+== object 54 state 6 ==
+== object 54 state 7 ==
+== object 54 state 8 ==
+== object 54 state 9 ==
+== object 55 name ==
+
+Treasure chest
+== object 55 state 0 ==
+
+The pirate's treasure chest is here!
+== object 55 state 1 ==
+== object 55 state 2 ==
+== object 55 state 3 ==
+== object 55 state 4 ==
+== object 55 state 5 ==
+== object 55 state 6 ==
+== object 55 state 7 ==
+== object 55 state 8 ==
+== object 55 state 9 ==
+== object 56 name ==
+
+Golden eggs
+== object 56 state 0 ==
+
+There is a large nest here, full of golden eggs!
+== object 56 state 1 ==
+
+The nest of golden eggs has vanished!
+== object 56 state 2 ==
+
+Done!
+== object 56 state 3 ==
+== object 56 state 4 ==
+== object 56 state 5 ==
+== object 56 state 6 ==
+== object 56 state 7 ==
+== object 56 state 8 ==
+== object 56 state 9 ==
+== object 57 name ==
+
+Jeweled trident
+== object 57 state 0 ==
+
+There is a jewel-encrusted trident here!
+== object 57 state 1 ==
+== object 57 state 2 ==
+== object 57 state 3 ==
+== object 57 state 4 ==
+== object 57 state 5 ==
+== object 57 state 6 ==
+== object 57 state 7 ==
+== object 57 state 8 ==
+== object 57 state 9 ==
+== object 58 name ==
+
+Ming vase
+== object 58 state 0 ==
+
+There is a delicate, precious, Ming vase here!
+== object 58 state 1 ==
+
+The vase is now resting, delicately, on a velvet pillow.
+== object 58 state 2 ==
+
+The floor is littered with worthless shards of pottery.
+== object 58 state 3 ==
+
+The Ming vase drops with a delicate crash.
+== object 58 state 4 ==
+== object 58 state 5 ==
+== object 58 state 6 ==
+== object 58 state 7 ==
+== object 58 state 8 ==
+== object 58 state 9 ==
+== object 59 name ==
+
+Egg-sized emerald
+== object 59 state 0 ==
+
+There is an emerald here the size of a plover's egg!
+== object 59 state 1 ==
+== object 59 state 2 ==
+== object 59 state 3 ==
+== object 59 state 4 ==
+== object 59 state 5 ==
+== object 59 state 6 ==
+== object 59 state 7 ==
+== object 59 state 8 ==
+== object 59 state 9 ==
+== object 60 name ==
+
+Platinum pyramid
+== object 60 state 0 ==
+
+There is a platinum pyramid here, 8 inches on a side!
+== object 60 state 1 ==
+== object 60 state 2 ==
+== object 60 state 3 ==
+== object 60 state 4 ==
+== object 60 state 5 ==
+== object 60 state 6 ==
+== object 60 state 7 ==
+== object 60 state 8 ==
+== object 60 state 9 ==
+== object 61 name ==
+
+Glistening pearl
+== object 61 state 0 ==
+
+Off to one side lies a glistening pearl!
+== object 61 state 1 ==
+== object 61 state 2 ==
+== object 61 state 3 ==
+== object 61 state 4 ==
+== object 61 state 5 ==
+== object 61 state 6 ==
+== object 61 state 7 ==
+== object 61 state 8 ==
+== object 61 state 9 ==
+== object 62 name ==
+
+Persian rug
+== object 62 state 0 ==
+
+There is a Persian rug spread out on the floor!
+== object 62 state 1 ==
+
+The dragon is sprawled out on a Persian rug!!
+== object 62 state 2 ==
+== object 62 state 3 ==
+== object 62 state 4 ==
+== object 62 state 5 ==
+== object 62 state 6 ==
+== object 62 state 7 ==
+== object 62 state 8 ==
+== object 62 state 9 ==
+== object 63 name ==
+
+Rare spices
+== object 63 state 0 ==
+
+There are rare spices here!
+== object 63 state 1 ==
+== object 63 state 2 ==
+== object 63 state 3 ==
+== object 63 state 4 ==
+== object 63 state 5 ==
+== object 63 state 6 ==
+== object 63 state 7 ==
+== object 63 state 8 ==
+== object 63 state 9 ==
+== object 64 name ==
+
+Golden chain
+== object 64 state 0 ==
+
+There is a golden chain lying in a heap on the floor!
+== object 64 state 1 ==
+
+The bear is locked to the wall with a golden chain!
+== object 64 state 2 ==
+
+There is a golden chain locked to the wall!
+== object 64 state 3 ==
+== object 64 state 4 ==
+== object 64 state 5 ==
+== object 64 state 6 ==
+== object 64 state 7 ==
+== object 64 state 8 ==
+== object 64 state 9 ==
