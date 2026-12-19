@@ -183,6 +183,7 @@
   .recent { list-style: none; padding: 0; margin: 0; font-size: 13px; }
   .recent li { display: grid; grid-template-columns: 50px 50px 90px 1fr; gap: 6px; }
   .record { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .record-passed { margin: 2px 0 0; font-style: italic; color: var(--ok); font-weight: 700; }
   .record-title { font-size: 26px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }
   .record-bar { height: 9px; margin: 8px 0 4px; background: #7d6a4c; border-radius: 2px; overflow: hidden; }
   .record-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brass-3), var(--brass-1)); }
@@ -225,6 +226,91 @@
   .counsel-cmds code { font-family: var(--mono); background: rgba(0,0,0,.08); padding: 0 4px; border-radius: 2px; margin-right: 2px; }
   body.cinematic #strip, body.cinematic #counsel, body.nobattle #strip, body.nobattle #counsel { display: none; }
 
+
+  /* ---- the Midshipman's School (src/school/) ---- */
+  .school-card { grid-column: 1 / -1; background: rgba(255,248,226,.55); border-color: #7a5a22; }
+  .school-card b { color: var(--accent); }
+  .school-intro { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; margin: -2px 0 12px; }
+  .school-intro p { margin: 0; font-size: 15px; line-height: 1.45; }
+  .school-portrait svg { width: 96px; height: 115px; display: block; }
+  .lesson-row { grid-template-columns: 24px 1fr auto; }
+  .lesson-row.passed .row-no { color: var(--ok); font-weight: 700; }
+  .row-anchors span { color: #b8a782; margin-left: 1px; font-family: 'Segoe UI Symbol', var(--serif); }
+  .row-anchors span.got { color: var(--brass-2); text-shadow: 0 0 3px rgba(243,217,139,.9); }
+
+  #gauge { display: none; right: 10px; bottom: 8px; width: 400px; z-index: 6; font-size: 13px; }
+  body.show-gauge #gauge { display: block; }
+  body.cinematic #gauge, body.nobattle #gauge { display: none; }
+  .g-side { border: 1px solid #b89c62; background: rgba(255,255,255,.3); padding: 6px 8px; margin-top: 6px; }
+  .g-side.off { opacity: .8; padding: 4px 8px; }
+  .g-side.ordered { box-shadow: 0 0 0 2px var(--brass-2) inset; }
+  .g-head { display: flex; gap: 8px; align-items: baseline; }
+  .g-head b { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+  .g-head span { color: var(--ink-soft); }
+  .g-why { margin: 2px 0 0; color: var(--ink-soft); font-style: italic; }
+  .g-friend { margin: 3px 0; color: var(--accent); font-weight: 700; }
+  .g-verdict { display: flex; gap: 10px; align-items: baseline; margin: 4px 0 2px; }
+  .g-word { font-size: 22px; font-weight: 700; letter-spacing: .02em; text-transform: capitalize; }
+  .g-word.w-falls-short { color: var(--accent); }
+  .g-word.w-glancing { color: #7a5a22; }
+  .g-word.w-solid { color: #3d5a2a; }
+  .g-word.w-heavy, .g-word.w-crushing { color: var(--ok); }
+  .g-lands { font-size: 14px; }
+  .g-num { margin-left: auto; font-family: var(--mono); color: var(--ink-soft); }
+  .g-scale { position: relative; height: 10px; margin: 4px 0 10px; border-radius: 3px; background: linear-gradient(90deg, #c7b48a, #6f9a5e); }
+  .g-scale .g-short { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, rgba(143,42,28,.55) 0 4px, rgba(143,42,28,.3) 4px 8px); border-radius: 3px 0 0 3px; }
+  .g-scale .g-needle { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; background: var(--ink); border-radius: 2px; box-shadow: 0 0 0 1px #fff8e6; }
+  .g-scale span { position: absolute; top: 10px; transform: translateX(-50%); font-size: 10px; color: var(--ink-soft); }
+  .g-chips { display: flex; flex-wrap: wrap; gap: 3px 4px; }
+  .g-chip { font-size: 12px; padding: 0 6px; border-radius: 9px; border: 1px solid #b89c62; background: rgba(255,255,255,.5); }
+  .g-chip.minus { color: var(--accent); border-color: rgba(143,42,28,.5); }
+  .g-chip.plus { color: #2d5a32; }
+  .g-label { margin: 6px 0 2px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .g-damage { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .g-dmg { position: relative; font-size: 12px; padding: 1px 4px; border: 1px solid #cdb98f; overflow: hidden; }
+  .g-dmg i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(143,42,28,.2); }
+  .g-dmg.none { color: #8c7b60; }
+
+  .coach { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
+  .coach[data-mode="off"], .coach[data-mode="hidden"] .coach-dim, .coach[data-mode="task"] .coach-dim { display: none; }
+  .coach-dim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto; }
+  .coach[data-mode="final"] .coach-dim { display: block; }
+  .coach-ring { position: absolute; border: 3px solid #f3d98b; border-radius: 10px; box-shadow: 0 0 0 3px rgba(109,79,22,.65), 0 0 22px 4px rgba(243,217,139,.75); animation: coach-pulse 1.6s ease-in-out infinite; }
+  .coach[data-mode="final"] .coach-ring { display: none; }
+  @keyframes coach-pulse { 50% { box-shadow: 0 0 0 3px rgba(109,79,22,.65), 0 0 34px 10px rgba(243,217,139,.95); } }
+  .coach.reduce .coach-ring { animation: none; }
+  .coach-card { position: absolute; width: min(600px, calc(100vw - 24px)); display: grid; grid-template-columns: 128px 1fr; gap: 14px; padding: 12px 16px 12px 12px; pointer-events: auto; z-index: 2; }
+  .coach[data-mode="task"] .coach-card { left: 50% !important; top: 60px !important; transform: translateX(-50%); width: min(720px, calc(100vw - 560px)); min-width: 520px; grid-template-columns: 96px 1fr; }
+  .coach[data-mode="final"] .coach-card { width: min(640px, calc(100vw - 24px)); grid-template-columns: 150px 1fr; }
+  .coach-portrait svg { width: 100%; height: auto; display: block; }
+  .coach-name { margin: 0 0 4px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  .coach-step { color: var(--ink-soft); font-weight: 400; letter-spacing: .06em; }
+  .coach-say { margin: 0 0 8px; font-size: 16.5px; line-height: 1.45; }
+  .coach-how { display: grid; gap: 3px; margin: 0 0 8px; font-size: 14px; }
+  .how-way b { display: inline-block; min-width: 54px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+  .how-way code { font-family: var(--mono); background: rgba(0,0,0,.08); padding: 0 5px; border-radius: 2px; }
+  .coach-note { margin: 0 0 8px; padding: 5px 9px; font-size: 15px; border-left: 4px solid var(--brass-2); background: rgba(255,240,200,.6); }
+  .coach-note.worried { border-left-color: var(--accent); background: rgba(143,42,28,.1); }
+  .coach-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .coach-ask { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); pointer-events: auto; }
+  body.school #strip, body.school #counsel { display: none !important; }
+  /* in lessons the log sits a little lower, so a highlight ring round the wind rose clears it */
+  body.school #log { top: 284px; }
+  /* the wind rose as the subject: popped out from its corner, above the dimming, the log moved
+     clear of it */
+  #vane { transform-origin: top right; transition: transform .35s ease, box-shadow .35s; }
+  body.coach-zoom-vane #vane { transform: scale(1.55); z-index: 16; box-shadow: 0 14px 40px rgba(0,0,0,.6); }
+  body.coach-zoom-vane #log { top: 478px; max-height: calc(100vh - 790px); min-height: 80px; }
+  :root[data-reduced-motion] #vane, .reduce-motion #vane { transition: none; }
+  @media (prefers-reduced-motion: reduce) { #vane { transition: none; } }
+  .deck-orders .mark, .coach-ask { font-family: 'Segoe UI Symbol', var(--serif); }
+  @media (max-width: 1500px) {
+    #gauge { top: 262px; bottom: auto; width: 330px; }
+    /* the gauge takes the log's place under the rose; the log keeps the corner below it */
+    body.show-gauge #log { top: auto; bottom: 8px; max-height: calc(100vh - 600px); min-height: 0; }
+    .coach[data-mode="task"] .coach-card { width: min(640px, calc(100vw - 600px)); min-width: 440px; grid-template-columns: 72px 1fr; }
+    .coach-say { font-size: 15px; }
+  }
   @media (max-width: 1100px) {
     #log { display: none; }
     #roster { display: none; }
@@ -236,6 +322,59 @@
   /* the same when the Hall asks for reduced motion (src/hall.js) */
   :root[data-reduced-motion] #cine { transition: none; }
   :root[data-reduced-motion] * { scroll-behavior: auto !important; }
+
+  /* ---- the practice range (src/school/practice-panel.js) ---- */
+  .practice-row { margin-top: 8px; }
+  body.practice #log { top: 300px; max-height: calc(100vh - 620px); }
+  /* the range's panel takes the Fleet's place in the left column (two ships need no fleet list),
+     so the middle of the screen stays open for the ships */
+  #practice { top: 308px; left: 10px; width: 300px; max-height: calc(100vh - 318px); overflow-y: auto; box-sizing: border-box; z-index: 5; font-size: 13px; }
+  body.practice #roster { display: none; }
+  #practice[hidden] { display: none; }
+  body.nobattle #practice { display: none; }
+  body.cinematic #practice { opacity: 0; pointer-events: none; }
+  #practice { transition: opacity .5s; }
+  .pr-note { margin: 0 0 4px; color: var(--ink-soft); font-size: 12.5px; }
+  #practice fieldset { border: 1px solid #b89c62; border-radius: 3px; padding: 0 6px 3px; margin: 0 0 4px; }
+  #practice legend { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); padding: 0 3px; }
+  .pr-word { text-transform: none; letter-spacing: 0; font-size: 12px; }
+  .pr-row { display: flex; flex-wrap: wrap; gap: 3px; }
+  .pr-opt { position: relative; }
+  .pr-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .pr-opt span { display: block; min-width: 26px; text-align: center; padding: 1px 7px; border: 1px solid #7a5a22; border-radius: 3px; cursor: pointer;
+    background: linear-gradient(180deg, #f6e7bd, #d4b673); box-shadow: inset 0 1px 0 #fff6d6, 0 1px 2px rgba(0,0,0,.3); }
+  .pr-opt input:checked + span { background: linear-gradient(180deg, #c89b43, #9c7327); color: #fff8e6; }
+  .pr-opt input:focus-visible + span { outline: 3px solid #ffd97a; outline-offset: 2px; }
+  .pr-tally { width: 100%; border-collapse: collapse; margin: 4px 0 6px; font-size: 12.5px; }
+  .pr-tally caption { text-align: left; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+  .pr-tally th, .pr-tally td { padding: 1px 6px; border-bottom: 1px solid #cdb98f; text-align: right; font-weight: 400; }
+  .pr-tally th:first-child { text-align: left; }
+  .pr-tally td { font-family: var(--mono); }
+  .pr-tally thead th { font-size: 11px; color: var(--ink-soft); }
+  .pr-tally tr.all th, .pr-tally tr.all td { font-weight: 700; }
+  .pr-actions { display: flex; gap: 8px; justify-content: space-between; }
+  .pr-actions .kbd { opacity: .85; font-size: 11px; }
+
+  /* The Ship's Manual: the page, and the single line beside a value */
+  #manualTip { position: fixed; z-index: 40; max-width: 340px; padding: 9px 12px; border-radius: 6px;
+    background: #f6ecd2; color: #2a1d10; border: 1px solid #8a6a3a; box-shadow: 0 6px 18px rgba(0,0,0,.45);
+    font-size: 13.5px; line-height: 1.4; pointer-events: none; }
+  #manualTip p { margin: 0; }
+  #manualTip p + p { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #b49a6a; }
+  .tip-lesson { display: block; margin-top: 3px; font-style: italic; font-size: 12px; color: #5f4a2c; }
+  .manual .tag { margin-bottom: 10px; }
+  .manual { display: flex; flex-direction: column; max-height: calc(100vh - 48px); box-sizing: border-box; }
+  .manual-groups { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 0 28px; align-items: start; padding-right: 6px; }
+  .manual-group { margin-bottom: 12px; }
+  .manual-group h3 { margin: 4px 0 6px; }
+  .manual-entry { break-inside: avoid; margin: 0 0 8px; }
+  .manual-entry dt { font-weight: 700; }
+  .manual-entry dd { margin: 1px 0 0 0; line-height: 1.4; }
+  .manual-foot { display: flex; gap: 8px; justify-content: flex-end; margin: 10px 0 0; }
+  #helpTitle:focus { outline: none; }
+  #helpTitle:focus-visible { outline: 2px solid var(--focus, #c9962e); outline-offset: 3px; }
+  [data-manual][tabindex="0"]:focus-visible { outline: 2px solid #c9962e; outline-offset: 2px; border-radius: 3px; }
+  .finale-title { margin: 4px 0 8px; font: 700 22px/1.2 var(--serif, Georgia, serif); letter-spacing: .04em; color: #6b3d12; }
 </style>
 <script type="importmap">{ "imports": { "three": "./src/vendor/three.module.js" } }</script>
 </head>
@@ -249,6 +388,7 @@
   <button class="btn" id="btnView" aria-pressed="false" title="Toggle tactical chart (T)">Chart</button>
   <button class="btn" id="btnQuality" title="Rendering quality (Q)">High</button>
   <button class="btn" id="btnSound" aria-pressed="false" title="Sound (M)">Sound</button>
+  <button class="btn" id="btnAid" aria-pressed="false" title="Gunnery aid: the hit-chance gauge in battle (G)">Aid</button>
   <button class="btn" id="btnHelp" title="Help (?)">?</button>
 </header>
 
@@ -260,6 +400,8 @@
 <section id="orders" class="panel rivets" aria-label="Orders for this turn"></section>
 <section id="strip" class="panel" aria-label="This battle's commendations" hidden></section>
 <aside id="counsel" class="panel rivets" aria-label="First lieutenant's counsel" hidden></aside>
+<section id="gauge" class="panel rivets" aria-label="Gunnery gauge" aria-live="polite"></section>
+<section id="practice" class="panel rivets" aria-label="Practice range" hidden></section>
 
 <div id="cine" aria-hidden="true"><div id="caption"></div><div id="skiphint">Space — skip</div></div>
 <div id="status" class="sr-only" aria-live="assertive"></div>

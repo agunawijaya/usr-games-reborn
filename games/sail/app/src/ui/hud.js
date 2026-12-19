@@ -114,11 +114,21 @@ export function logLine(text, cls = '') {
 
 // --- orders panel -------------------------------------------------------------------
 
+function pendingSails(st, me, sails) {
+  if (sails !== 'full' && sails !== 'battle') return me;
+  const gale = st.windspeed === 6 || (st.windspeed === 5 && me.specs.class > 4);
+  if (!me.specs.crew3 || !me.specs.rig1 || gale) return me;
+  return { ...me, FS: sails === 'full' ? 1 : 0 };
+}
+
 export function renderOrders(st, me, orders, h) {
   const el = $('orders');
-  const p = movePrompt(st, me);
+  // Sails change before the ships move, so a sail order given this turn sets the helm's allowance
+  // (the same test as the engine's 'c' order in turn.js).
+  const sailing = pendingSails(st, me, orders.sails);
+  const p = movePrompt(st, sailing);
   const helm = orders.move ?? '';
-  const v = helm ? validateMove(st, me, helm) : null;
+  const v = helm ? validateMove(st, sailing, helm) : null;
   const fo = [fireOptions(st, me, 0), fireOptions(st, me, 1)];
   const sideName = ['Port', 'Starboard'];
   const sideKey = ['L', 'R'];

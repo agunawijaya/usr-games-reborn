@@ -9,7 +9,9 @@ in `app/src/vendor/` and mapped to `three` by an import map in `index.html`. It 
 (system serif and monospace stacks) and synthesises every sound. The rules are a pure engine ported
 from the C, about 2,700 lines with the generated data tables; everything else shows what the engine
 decided. The game menu and its career (`app/src/career/`, added on 2026-10-02) wrap the engine in
-the Sea Service, the Daily Engagement and a service record without changing a rule. The upstream
+the Sea Service, the Daily Engagement and a service record without changing a rule. The Midshipman’s School (`app/src/school/`, added
+2026-12-19) is a set of lessons and tools around the same engine, and it changes no rule either (see
+[The Midshipman’s School](#the-midshipmans-school) below). The upstream
 design notes are kept in
 [`../app/docs/architecture.md`](../app/docs/architecture.md) and its decisions in [`adr/`](adr/).
 
@@ -29,6 +31,9 @@ flowchart LR
   hall --> bridge
   main --> career["src/career/<br/>game menu, counsel, Sea Service,<br/>Daily Engagement, report"]
   career --> engine
+  main --> school["src/school/<br/>lessons, Lieutenant, gauge, Manual,<br/>practice range, progress"]
+  school --> engine
+  school --> career
 ```
 
 | Path                             | Responsibility                                                                                                                                                                                                                                                                                                    |
@@ -43,6 +48,13 @@ flowchart LR
 | `app/src/career/`                | The game menu and its pages (`deck.js`), the first lieutenant's counsel (`counsel.js`) and its autopilot, the Sea Service (`service.js`), the Daily Engagement (`daily.js`), commendations, the logbook, ranks, plans, settling and saving progress, and the strip, counsel panel and battle report (`report.js`) |
 | `app/lab.html`, `app/src/lab.js` | A developer’s visual bench of isolated sea and ship scenes; the site build leaves `lab.html` out (`isAdoptedWorkbench` in `scripts/lib/hosted.ts`, ADR 0011), and nothing on the game page loads `lab.js`                                                                                                         |
 | `app/scripts/`                   | Developer tools: static server, screenshot and browser-flow scripts, the raster check, the data extractor                                                                                                                                                                                                         |
+
+The School's modules live in `app/src/school/`, and only the controller and the hall glue call them:
+`lessons.js` (the thirteen lessons, one file each in `lessons/`), `harness.js` (the scripted start,
+the hulks and the facts of each turn), `coach.js` and `lieutenant.js` (Lieutenant Ashby, his
+portrait and his modes), `gauge.js` and `aid.js` (the gunnery gauge and its switch), `manual.js` and
+`manual-entries.js` (the Ship’s Manual), `practice.js` and `practice-panel.js` (the practice range),
+`progress.js` (the School’s saved progress), and `page.js` (the School page on the game menu).
 
 ## State machine
 
@@ -66,6 +78,14 @@ stateDiagram-v2
   Report --> Orders: N next action, R fight it again
   Report --> Menu: M or Esc
   Report --> Aftermath: L, Look around
+  Menu --> School: M, or the School card
+  School --> Lesson: Begin the lesson
+  School --> Range: Practice range (after lesson 8)
+  Lesson --> Orders: a lesson turn
+  Range --> Orders: a range turn
+  Lesson --> School: Leave the lesson, or Back to the School
+  Range --> School: Esc or Leave the range
+  School --> Menu: Esc or Game menu
 ```
 
 The game menu's first page (`career/deck.js`, marked `data-deck="menu"`) is the title screen: while
@@ -253,11 +273,123 @@ bridge 1.1 it follows the Hall’s sound, motion and pause:
 
 Opened on its own, the bridge script is missing and `hall.js` does nothing.
 
+## The Midshipman's School
+
+The School (`app/src/school/`, added 2026-12-19) teaches the game inside the game. Each lesson is an
+ordinary battle of the engine, started from a scripted sea, with Lieutenant Ashby on top. The engine
+changes once, and only in shape: `table()` in `src/engine/combat.js` now calls a pure
+`hitsFor(hittable, roll, rig, shot, fullSails)`, so the gauge can read the same numbers without
+throwing a die. The golden logs in `app/tests/golden.test.js` (156 battles, each pinned by SHA-256)
+show that no battle moved.
+
+### The start of a lesson
+
+`lessons.js` lists the thirteen lessons in their suggested order. Each lesson file gives a `setup`
+(scenario, seed, ship positions, wind, starting loads and hulks), the Lieutenant's `tour`, its
+`tasks` in order (each with its button way and typed way) and its three `anchors`. `harness.js` builds
+the start with the engine's own `createGame()`, sets the wind and holds it (`windchange` is pushed out
+of reach), and places the ships. A **hulk** is a second captain of the engine that gives no orders
+(`schoolOrders` returns an empty order for her), so she never fires or steers. Any other ship is a
+**sparring** ship: the engine's own computer captain sails and fights her, as in any battle.
+
+### One lesson turn
+
+```mermaid
+flowchart TD
+  buttons["Orders buttons in hud.js<br/>via: button"] --> orders["main.js orders"]
+  typed["Command line<br/>via: typed"] --> orders
+  enter["Enter on an empty line<br/>via.commit: enter"] --> commit["commit()"]
+  orders --> commit
+  commit --> resolve["E.resolveTurn(before, my orders<br/>plus schoolOrders, the hulks give none)"]
+  resolve --> note["noteLessonTurn(lesson, run, turn)"]
+  note --> facts["factsOf: helm, squares sailed,<br/>broadsides fired, loads, odds, won"]
+  facts --> tasks{"Task check passes?"}
+  tasks -- yes --> advance["Task done, the next task is up<br/>(one turn may finish several)"]
+  tasks -- no --> hold["Stay on this task"]
+  facts --> anchors["Anchor checks; atPass anchors<br/>once the run has passed"]
+  advance --> pending["school.pending"]
+  hold --> pending
+  anchors --> pending
+  pending --> playback["Playback ends: onTurnShown"]
+  playback --> after["lessonAfterTurn"]
+  after --> passed{"run.passed?"}
+  passed -- no --> coachTask["coach.task and coach.say<br/>praise and new anchors"]
+  passed -- yes --> record["recordLesson, reportLesson,<br/>the finale card"]
+```
+
+`via` records how each order was given as the player makes it: the buttons in `hud.js` mark
+`button`, the command line marks `typed`, and a commit is `enter` or `button`. `noteTurn` computes
+`factsOf` once for the turn and then ticks the tasks in order; a task that is not met leaves the
+lesson where it is. Anchors are checked every turn, and an `atPass` anchor, such as "no shot fell
+short over the drill", is judged once when the run passes.
+
+The Lieutenant (`coach.js`) has four modes. In the **tour** the screen dims except a soft cut-out
+round the element he is talking about, and Enter or → goes on, ← goes back, Skip the tour jumps to
+the drill. In a **task** nothing dims: a ring marks the control and his card is docked under the top
+bar with the task and both ways of giving it. **Hidden** leaves only the Ask button (? brings him
+back, and Esc hides him during a task). **Final** is the card in the middle with the result of a
+passed lesson, a lesson he was not able to finish, or the graduation. He points only at live
+elements: `spot` is a selector, measured every frame, and the wind rose pops out while it is the
+subject. His portrait (`lieutenant.js`) is SVG, drawn in code with four expressions (calm,
+explaining, worried, proud), and it is repainted only when the expression changes.
+
+Results go to `progress.js`, which keeps the School under `school` in Broadside's own store
+(`career/store.js`): per lesson, whether it was passed and which anchors were earned, and whether
+the player has graduated. `recordLesson` writes it when a lesson passes, or when the player leaves
+after trying one. `reportLesson` in `hall.js` then installs the School's four packages and reports
+its XP as a result that is not a battle (a first pass 6 XP, 2 per new anchor, 10 for graduation,
+and at most 20 per lesson).
+
+### The gauge and the Gunnery aid
+
+`gauge.js` draws, for each side, what `broadsideOdds(st, me, r, aim)` says for the aim in the
+orders: the target and range, the load, a word for how hard the broadside lands (falls short,
+glancing, solid, heavy, crushing), "lands N times in 6", the factors behind the number as chips, and
+the likely damage to hull, guns, crew and rigging. Nothing is estimated, and nothing it shows
+changes a battle. `aid.js` decides whether the gauge shows (`aidFor`): in a lesson only where its
+tour points at `#gauge`; always in the practice range; never in the Daily Engagement; and otherwise
+the player's own switch (`broadside.aid` in `localStorage`), on by default until graduation. The
+Aid button (`#btnAid`, key G) is hidden in lessons and in the range.
+
+### The Ship's Manual hints
+
+The Manual marks the live screen rather than the HUD knowing about it. `startManualHints()` runs a
+`MutationObserver` on the slate, the wind rose, the fleet list, the orders and the gauge. Every time
+those panels are rebuilt, `markAll` sets `data-manual` on each value that has an entry (and a
+`tabindex` on the plain ones, so Tab reaches them). A pointer over a marked value, or its focus,
+shows one line from `manual-entries.js` beside it, with the lesson that teaches it. The ? button
+opens the whole Manual in the help overlay (`openManual`), where “Every typed order” leads to the
+full grammar.
+
+### The practice range
+
+`practice.js` runs an ordinary battle against one hulk, moored where she started, after lesson 8. Between
+turns `afterTurn` does four things: if the hulk has struck, sunk or been blown up (`hulkSpent`), a
+fresh hulk is brought up (`freshHulk`); she is put back on her anchor (`anchorHulk`), which is the
+range's one liberty with the rules, since a hulk that gives no orders would otherwise drift out of
+the range; the chosen wind is held (`setWeather`); and each of the player's empty or differently loaded
+sides is reloaded with the chosen shot (`refill`). Before a turn, `previewShots` reads the engine's
+odds for each side that will fire; after it, `noteShots` files each shot under the overall line and
+under every factor that stood behind it. The range makes no Hall report and writes no progress.
+
+```mermaid
+flowchart LR
+  aid["aid.js aidFor(plan)<br/>decides if the gauge shows"] --> gauge["gauge.js renderGauge<br/>broadsideOdds for each side"]
+  state["State and this turn's orders"] --> gauge
+  state --> preview["practice previewShots<br/>odds before the turn"]
+  resolved["resolveTurn events"] --> tally["practice noteShots<br/>the tally"]
+  resolved --> range["practice afterTurn<br/>fresh hulk, anchor, weather, refill"]
+  gauge --> panel["The gauge panel beside the orders"]
+  panel --> observer["MutationObserver<br/>sets data-manual"]
+  observer --> tip["Hover or Tab:<br/>one line from MANUAL"]
+  observer --> whole["?: the whole Manual"]
+```
+
 ## Tests
 
 | Test             | Command                                           | What it proves                                                                                                                                                                                                                                                                                                                                                                      |
 | ---------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit tests (56)  | `pnpm run test:hosted` (or `pnpm test` in `app/`) | `node:test`: the 44 upstream tests (geometry truth tables, the canonical scenarios at engine level, determinism and save/continue, every scenario ending under computer play) and `career.test.js`: every action and a month of engagements won by the counsel, the counsel never refused by the engine, numbering, commendations, the logbook, ranks, saving, the report's buttons |
+| Unit tests (137) | `pnpm run test:hosted` (or `pnpm test` in `app/`) | `node:test`: the 44 upstream tests (geometry truth tables, the canonical scenarios at engine level, determinism and save/continue, every scenario ending under computer play) and `career.test.js`: every action and a month of engagements won by the counsel, the counsel never refused by the engine, numbering, commendations, the logbook, ranks, saving, the report’s buttons; and the School’s suites (golden logs, gauge calibration, every lesson’s solution and wrong answers, the Practice range, the aid and the Manual) |
 | In the Hall (10) | `pnpm exec playwright test -c games/sail`         | Opens on the game menu with no outside requests; its pages keep Escape; Escape closes the help over it; giving up command reports the battle (a quit); an action ends on a report with its commendations; Game menu during a battle returns to the game menu; Back to the Hall; Game menu; browser Back; Escape on the title screen                                                 |
 | Screenshots      | `SHOTS=1 pnpm exec playwright test -c games/sail` | `docs/media/` (title, the Sea Service, play, signature, a battered ship, a report) at 1280×720, staged with the game’s own `?scenario`, `?ship`, `?seed`, `?stage`, `?mission`, `?auto`, `?autoorders` and `?readyAt` parameters                                                                                                                                                    |
 
@@ -267,6 +399,20 @@ when the Hall’s usual port (5173) is taken. On its own, `pnpm --dir games/sail
 Broadside at `http://localhost:5205/`. The upstream browser scripts (`scripts/ui-smoke.mjs`,
 `scripts/ui-flows.mjs`) and the raster check (`pnpm run check:raster` in `app/`) came with the game
 and are kept as its own tools.
+
+### Midshipman's School tests
+
+| Test file | What it proves |
+| --- | --- |
+| `app/tests/golden.test.js` | 156 battles replay byte for byte (hashes in `tests/golden-battles.json`), so the engine's rules did not move |
+| `app/tests/school-lessons-a.test.js`, `school-lessons-b.test.js` | Each lesson's tasks pass on the right answers and fail on the wrong ones; its anchors and warnings; setups use only what the owner allowed; every typed command a task teaches is accepted by the command line; the Lieutenant points only at elements on the real screen; no trademark or message string of the original reaches a player |
+| `app/tests/school.test.js` | A lesson's ships keep their own specifications and careful first loads |
+| `app/tests/gauge.test.js` | The gauge's to-hit number and factors equal the fired broadside's over every bearing, load, aim, side and range combination; over 600 seeded shots the landed share matches the chance |
+| `app/tests/practice.test.js` | The range's logic: the moored hulk, the refill, the fresh hulk and the tally |
+| `app/tests/aid-manual.test.js` | The gunnery aid's defaults and choices, and the Manual's entries and marks |
+
+Run the unit tests with `pnpm run test:hosted` (or `pnpm test` in `app/`). The School's browser suite
+is in `games/sail/e2e/school/`, run with `node_modules/.bin/playwright test -c games/sail/e2e/school/local.config.ts`.
 
 ## Kit candidates
 

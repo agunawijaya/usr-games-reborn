@@ -137,6 +137,37 @@ function installCareerPackages(plan, summary, won) {
   if (summary.serviceWon) install('sea-service');
 }
 
+// The Midshipman's School. A finished lesson earns its packages and a little XP: a pass and each
+// new anchor, capped per lesson like the Sea Service's ships taken.
+const XP_PER_LESSON = 6;
+const XP_PER_ANCHOR = 2;
+const XP_GRADUATION = 10;
+const XP_LESSON_CAP = 20;
+
+/**
+ * @param {{ id: string, number: number }} lesson
+ * @param {{ passed: boolean, anchors: boolean[] }} run
+ * @param {{ firstPass: boolean, newAnchors: boolean[], graduatedNow: boolean, allAnchors: boolean, gunneryFull: boolean }} result
+ */
+export function reportLesson(lesson, run, result) {
+  if (!hall) return;
+  if (lesson.number === 1 && run.passed) install('school-bell');
+  if (result.gunneryFull) install('gunnery-officer');
+  if (result.graduatedNow) install('passed-midshipman');
+  if (result.allAnchors) install('top-of-the-class');
+  const newAnchors = result.newAnchors.filter(Boolean).length;
+  const xp = Math.min(XP_LESSON_CAP, (result.firstPass ? XP_PER_LESSON : 0) + newAnchors * XP_PER_ANCHOR + (result.graduatedNow ? XP_GRADUATION : 0));
+  hall.result({
+    outcome: run.passed ? 'complete' : 'quit',
+    score: 0,
+    stats: { lessonsPassed: run.passed ? 1 : 0, anchors: run.anchors.filter(Boolean).length },
+    xpEvents: xp > 0 ? [{ id: 'school', xp }] : [],
+    daily: false,
+    durationSeconds: Math.round(battleMs() / 1000),
+  });
+  battle = null;
+}
+
 /** The end of a battle. `plan` is what was fought, `summary` what settling it saved. */
 export function reportBattle(st, me, plan, summary) {
   if (!hall || !battle) return;

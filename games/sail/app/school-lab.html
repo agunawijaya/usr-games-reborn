@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Broadside — School lab</title>
+<style>
+  body { margin: 0; padding: 24px; background: #0b141b; color: #efe3c6; font-family: Georgia, serif; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  figure { margin: 0; text-align: center; }
+  figure svg { width: 220px; height: 264px; }
+  figure.big svg { width: 420px; height: 504px; }
+</style>
+</head>
+<body>
+<p>Dev lab: Lieutenant Ashby's four expressions (the School's portrait, drawn in code).</p>
+<div class="row" id="faces"></div>
+<script type="module">
+  import { portrait, EXPRESSIONS } from './src/school/lieutenant.js';
+  const big = new URLSearchParams(location.search).get('big');
+  document.getElementById('faces').innerHTML = (big ? [big] : EXPRESSIONS)
+    .map((f) => `<figure class="${big ? 'big' : ''}">${portrait(f)}<figcaption>${f}</figcaption></figure>`).join('');
+</script>
+</body>
+</html>

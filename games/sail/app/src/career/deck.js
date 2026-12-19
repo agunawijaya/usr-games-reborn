@@ -12,10 +12,13 @@ import { dailyNumber, engagementCommendations, engagementFor, localDateKey, week
 import { RANKS, nextRank, rankFor, serviceStars } from './ranks.js';
 import { planAction, planDaily } from './plans.js';
 import { loadEngagements, loadRecord, loadService } from './store.js';
+import { schoolCard, schoolPage, lessonBriefing } from '../school/page.js';
+import { loadSchool } from '../school/progress.js';
+import { lessonById } from '../school/lessons.js';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const MENU_KEYS = { s: 'service', d: 'daily', h: 'historic', r: 'record' };
+const MENU_KEYS = { s: 'service', d: 'daily', h: 'historic', r: 'record', m: 'school' };
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const starsText = (stars) => stars.map((earned) => (earned ? '★' : '☆')).join('');
@@ -74,6 +77,7 @@ function menuPage(v) {
       ${card('D', 'daily', `Daily Engagement #${dailyNumber(v.dateKey)}`, today ? `Fought today · ${starsText(today.stars)}${today.won ? ` · ${today.rating.toLocaleString('en')}` : ''}` : `Standing order: ${esc(describeCommendation(engagementCommendations(v.dateKey)[1]).toLowerCase())}`)}
       ${card('H', 'historic', 'Historical Actions', 'Twenty-two staged actions · any ship, any side · the top ten')}
       ${card('R', 'record', 'Service Record', v.record.battles ? `${v.record.battles} battles · ${v.record.victories} won · ${v.record.prizes} prizes` : 'Rank, stars and engagements')}
+      ${schoolCard()}
     </div>
     <p class="deck-foot"><button class="btn" data-act="top" data-nav>Top ten sailors</button> <button class="btn" data-act="help" data-nav>How to command</button>${v.hosted ? ' <button class="btn" data-act="hall" data-nav>← Back to the Hall</button>' : ''}</p>
   </div>`;
@@ -146,6 +150,7 @@ function recordPage(v) {
     <div class="record">
       <div>
         <div class="record-title">${esc(rank.title)}</div>
+        ${loadSchool().graduated ? '<p class="record-passed">Passed Midshipman · Midshipman’s School</p>' : ''}
         <div class="record-bar" role="img" aria-label="${stars} of ${SERVICE_STARS} stars"><i style="width:${toNext}%"></i></div>
         <p class="dim">★ ${stars} / ${SERVICE_STARS} · ${next ? `${next.stars - stars} more stars for ${esc(next.title)}` : 'every rank reached'}</p>
         <ol class="rank-ladder">${ladder}</ol>
@@ -158,13 +163,14 @@ function recordPage(v) {
         ${cell(v.record.broadsides, 'broadsides fired')}
         ${cell(v.record.engagements, 'daily engagements')}
         ${cell(best, 'best engagement rating')}
+        ${cell(v.record.aidBattles ?? 0, 'battles with the gunnery aid')}
       </div>
     </div>
     <p class="tag">Stars come from the Sea Service’s commendations, and a rank once reached is yours for good.</p>
   </div>`;
 }
 
-const PAGES = { menu: menuPage, service: servicePage, daily: dailyPage, record: recordPage };
+const PAGES = { menu: menuPage, service: servicePage, daily: dailyPage, record: recordPage, school: (v) => schoolPage(v.lesson) };
 
 /**
  * @param {{ host: HTMLElement, hosted: boolean, onLaunch: (plan: object) => void,
@@ -176,6 +182,7 @@ export function createDeck(options) {
   const dateKey = options.dateKey ?? (() => localDateKey());
   let page = 'menu';
   let selected = ACTIONS[0];
+  let lesson = null; // the School's selected lesson id
 
   function view() {
     return {
@@ -185,6 +192,7 @@ export function createDeck(options) {
       dateKey: dateKey(),
       hosted: options.hosted,
       selected,
+      lesson,
     };
   }
 
@@ -199,6 +207,7 @@ export function createDeck(options) {
     const target = (focus && host.querySelector(focus))
       || (page === 'menu' && from !== 'menu' && host.querySelector(`[data-page="${from}"]`))
       || (page === 'service' && host.querySelector('.action-row.selected'))
+      || (page === 'school' && host.querySelector('.lesson-row.selected'))
       || host.querySelector('.btn.primary, .deck-card')
       || targets()[0];
     setTimeout(() => target?.focus({ preventScroll: true }), 30);
@@ -243,6 +252,22 @@ export function createDeck(options) {
       case 'hall':
         options.onLeave();
         break;
+      case 'lesson-select': {
+        lesson = button.dataset.id;
+        for (const row of host.querySelectorAll('.lesson-row')) {
+          const on = row.dataset.id === lesson;
+          row.classList.toggle('selected', on);
+          row.setAttribute('aria-pressed', String(on));
+        }
+        host.querySelector('.briefing').innerHTML = lessonBriefing(loadSchool(), lessonById(lesson));
+        break;
+      }
+      case 'lesson-begin':
+        options.onLesson(button.dataset.id);
+        break;
+      case 'practice-begin':
+        if (button.getAttribute('aria-disabled') !== 'true') options.onPractice();
+        break;
     }
   }
 
@@ -252,7 +277,8 @@ export function createDeck(options) {
   });
   host.addEventListener('focusin', (event) => {
     const row = event.target.closest('.action-row');
-    if (row) select(row.dataset.id);
+    if (row && row.classList.contains('lesson-row')) act(row);
+    else if (row) select(row.dataset.id);
   });
 
   function moveFocus(step) {

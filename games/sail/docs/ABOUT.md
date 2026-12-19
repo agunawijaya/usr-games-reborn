@@ -52,6 +52,13 @@ thirty-two scenarios.
 - Sound made in code: wind and sea that rise with the weather, and cannon that boom a moment after
   the flash when the firing ship is far away.
 
+A new Midshipman’s School teaches the sea before you fight it. Lieutenant Ashby, drawn in code,
+takes you through thirteen short lessons, each a small sea of its own fought with the real rules:
+making way, the wind, the helm, sails, the guns, the rake, damage and boarding, and the weather. A
+gunnery gauge tells you how hard a broadside will land before you fire it, the Ship’s Manual
+explains every number on the screen, and a practice range lets you shoot at a moored hulk for as
+long as you like. The last lesson is a full duel; win it and you pass out as a Passed Midshipman.
+
 ## At a glance
 
 |                 |                               |

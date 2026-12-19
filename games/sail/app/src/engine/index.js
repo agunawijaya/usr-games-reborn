@@ -15,7 +15,7 @@ export {
   maxturns, maxmove, validateMove, movePrompt, tracePath, pointOfSail, closeon,
 } from './movement.js';
 export {
-  closestenemy, computeHit, fireOptions, rakeInfo, highSeasPenalty, lowerPortsClosed,
+  closestenemy, computeHit, fireOptions, rakeInfo, highSeasPenalty, lowerPortsClosed, hitsFor, broadsideOdds,
 } from './combat.js';
 export { boardableTargets, isToughmelee } from './boarding.js';
 export { resolveTurn, checkEnd, autopilot } from './turn.js';

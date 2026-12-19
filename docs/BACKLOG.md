@@ -5,7 +5,7 @@ the owner says "go". Nothing here is scheduled yet.
 
 | ID | Game | Item | Size | Status |
 |---|---|---|---|---|
-| BL-001 | Broadside (`sail`) | Midshipman's School — a full tutorial campaign | L | backlog (owner, 2026-10-05) |
+| BL-001 | Broadside (`sail`) | Midshipman's School — a full tutorial campaign | L | done 2026-12-19 (prompt 24) |
 | BL-002 | Escape the Gallows (`hangman-classic`) | Rising panic: the crowd's fear grows with the water (Pirate's) and the sand (Pharaoh) | M | done 2026-10-15, uncommitted; frames await the owner's checkpoint |
 | BL-003 | Before the Tide (`hangman`) and Escape the Gallows (`hangman-classic`) | Answer words drawn only from SCOWL ∩ ENABLE, like Chain Letter | M | done 2026-10-15, uncommitted; ADR 0013 proposed |
 

@@ -215,3 +215,133 @@ sail modification prompt.
   scenario list counts as the title screen only while the help is closed, and Escape is marked as
   handled while the help is open. The in-Hall suite covers it.
 - The ten fanciful scenarios (22 to 31) are listed but locked until they get their own staging.
+
+## Midshipman's School (prompt 24, BL-001)
+
+### The battle is unchanged: golden logs
+`app/tests/golden.test.js` plays 156 battles to the end — all 32 original scenarios × seeds 1–4,
+computer against computer, plus 28 scripted human duels that fire every load (round, double,
+chain, grape) at hull and rigging across the range bands, with careful first loads, bow and stern
+rakes, repairs and full sails — and pins each battle's complete event log by SHA-256
+(`tests/golden-battles.json`). The hashes were recorded **before** any engine change and replay
+byte for byte after it.
+
+### The one engine change: a pure split, for the gauge
+`table()` in `app/src/engine/combat.js` used to look up a roll's hits and apply them in one step.
+The lookup is now `hitsFor(hittable, roll, rig, shot, fullSails)` (pure), which `table()` calls;
+`broadsideOdds(st, sp, r, aim)` reads the same `fireOptions()` → `computeHit()` → `hitsFor()` for all
+six rolls without throwing a die. Nothing else in the engine moved (golden logs above).
+
+`app/tests/gauge.test.js` checks the gauge against the engine over every bearing combination of
+sea (3, 5, 6), load, aim, careful first load, side and range (several hundred cases): the to-hit
+number and factor list equal the fired broadside's exactly; for the roll actually thrown the gauge
+says rightly whether anything lands; and over 600 seeded shots the landed share matches the chance.
+
+| Situation (Chesapeake, mundane crew) | Gauge | Observed (600 shots) |
+| --- | --- | --- |
+| round, careful first load, range 2, sea 3 | 100 % | 100 % |
+| round, reloaded, range 3, sea 3 | 33.3 % | 32.2 % |
+| round, careful first load, range 4, sea 3 | 33.3 % | 32.2 % |
+| chain, reloaded, range 3, full gale | 33.3 % | 32.2 % |
+| round, reloaded, range 1, full gale | 66.7 % | 65.0 % |
+| grape, careful first load, range 1 | 100 % | 100 % |
+
+What "lands" means here: a negative to-hit number "falls short" (`combat.js`, `broadside()`); otherwise
+a d6 picks a row of the hull or rigging table, and a roll lands when that row does any damage.
+Because a ship of the line lands nearly every broadside, the gauge shows the weight of the hit
+(the to-hit number in words: glancing 0–1, solid 2–3, heavy 4–6, crushing 7+) and the likely damage,
+not only the chance.
+
+### Facts the slice's lessons rest on (checked against the engine)
+- Allowance by point of sail, frigate, fresh breeze (`movement.js` `maxmove`): in irons 0,
+  close-hauled 1 (2 under full sails), beam 3 (5), quarter 4 (6), running 3 (5).
+- In irons a ship may turn one point a turn but cannot sail in the same turn (`validateMove`); each
+  turn costs one square; two turns in a row are refused ("can't turn that fast").
+- Turning on the spot is not sailing: after two such turns the drift count passes 1, the move
+  prompt shows its `'`, and she must sail ahead before turning again (`maxturns`, `af`).
+- A still ship drifts one square downwind a turn once her drift count passes 2 (every other turn
+  for ships of the line); two still frigates drift together, so the range between them holds.
+- Your broadsides fire before any ship moves, then all move, then the computer captains fire, then
+  loading finishes (`turn.js` `resolveTurn`).
+- The Chesapeake's round shot reaches 4 squares with a careful first load and 3 after (to-hit ≥ 0),
+  bites hardest at 1–2; double reaches 1, chain 3, grape 1 (`RANGE_OF_SHOT`); a careful first load
+  adds 1 or 2 (`computeHit`); in a full gale a two-decker's penalty shuts her lower ports
+  (`highSeasPenalty`, `lowerPortsClosed`).
+- A broadside fires at the closest ship it bears on, friend or foe (`closestenemy(…, anyship)`).
+
+### How the harness stays inside the rules
+A lesson is `createGame()` for a two-ship scenario with the player and the "hulk" as the engine's
+own two captains (canonical test T-23), the lesson's positions and wind set, and `windchange`
+pushed out of reach. The hulk's captain gives no orders, so she never fires or steers; she drifts as
+any still ship does. A `0` helm order to hold her was tried and the engine turns it into a drift
+order, so it was not used. `tests/school.test.js` checks that a lesson's ships keep their own
+specifications and careful first loads.
+
+### Owner checkpoint 2026-12-19
+
+The owner approved the slice with four changes, all made:
+
+- A stray white helm ghost beside the ship in the 3D view. `render/tactical.js` now fills the ghost
+  hull only in chart mode, and a turn on the spot draws no ghost in the 3D view.
+- The Wind & Helm rose pops out while it is the subject of a lesson, and the log moves clear of it.
+- Lessons log their own heading line, "Lesson N · heading", instead of the scenario's flavour lines.
+- The Lieutenant's portrait is painted with side light, soft shading and a canvas texture, all still
+  in SVG, and cached per expression for speed.
+
+### The rest of the lessons
+
+Each lesson with its scenario and setup, and the facts it rests on, as the lesson files' comments
+cite them (checked against the engine).
+
+- **2 · Making way.** Scenario 13, the Chesapeake with the wind over her quarter, so her allowance is
+  Move (4, 3); the school hulk far off to the north-east drifts out of the way. Rests on the allowance
+  by point of sail and on a helm order over the allowance being refused.
+- **3 · The helm.** The Chesapeake with the wind dead astern, so a turn either way brings it onto her
+  quarter; the hulk drifts away to the north. Rests on turning on the spot not being sailing, on two
+  turns in a row being refused, and on a still ship drifting once her drift count passes two.
+- **4 · The wind.** Scenario 13, the Chesapeake pointing north into a wind blowing from the north, so
+  she is in irons; the school hulk far off to the north-east. Rests on the points of sail, on what
+  in irons allows, and on the helm cutting short a turn into the wind.
+- **5 · Sails.** The Chesapeake on the wind's quarter, Move (4, 3) under battle sails and (6, 3) under
+  full sails; the hulk well clear to the south-east. Rests on sails changing before the ships move
+  and on full sails doubling the damage to the rigging.
+- **6 · Your broadsides.** The Chesapeake heading north with the hulk seven squares ahead and nearly
+  dead ahead, so nothing bears until her bow swings; the wind blows west and the hulk drifts across
+  her path. Rests on a broadside firing at the closest ship it bears on.
+- **7 · Shot and loading.** The Chesapeake and the target hulk both heading north, the hulk four
+  squares off her starboard beam; after two idle turns they drift north side by side. Rests on the
+  four shots, double taking two turns to load, and the careful first load.
+- **8 · Gunnery: making shots count.** The Chesapeake heading north with the hulk ahead on her
+  starboard bow; the wind blows north. Rests on the gauge's own numbers: range, the careful first
+  load, heavy seas and the crews.
+- **9 · The rake.** Scenario 11, two frigates head to head on a beam reach ten squares apart; the
+  Macedonian is a sparring ship that sails at the player and fires back. Rests on a rake from ahead
+  or astern doing extra damage.
+- **10 · Damage and repair.** Scenario 21, the Lydia and the Natividad side by side three squares
+  apart with the wind on the quarter; the Natividad is a sparring ship with a heavy broadside. Rests
+  on repairs needing all hands, and on three turns of work bringing back up to two points.
+- **11 · Close action.** Scenario 20, the President running east with the Endymion, a school hulk,
+  drifting off ahead; the two other British ships are hulks far to the south, so taking the Endymion
+  does not end the action. Rests on grappling within one square and on prisoners rising to retake a
+  prize at six to one.
+- **12 · Weather and endings.** Scenario 13 on a quarter reach, with the real weather running
+  (`freezeWind: false`); the Shannon a school hulk far to the east. With nobody firing, nothing else
+  rolls the dice, so the sea's weather is the same on every attempt: on the seventh turn the wind
+  swings a quarter of the compass. Rests on the weather rules and nightfall at turn 200.
+- **13 · Graduation.** Scenario 12, the Constitution and the Java ten squares apart with the wind on
+  the beam and the weather held steady, so the duel is the player's to win or lose. No hulks. Passing
+  is a win; the anchors are more than half the hull left, a win within twelve turns, and a rake landed.
+
+### Decisions and deviations
+
+- The aid's "Settings": Broadside has no settings page, so the aid's switch is the top bar's Aid
+  button (`#btnAid`), with the G key. HOW-TO-PLAY lists it in its Settings table.
+- The Practice range moors its hulk by putting her back on her anchor after each turn, and refills
+  the player's empty sides. This is its one liberty with the rules; it scores nothing, so nothing
+  it does can count.
+- The helm preview now honours a sail order given in the same turn (`ui/hud.js`, `pendingSails`): a
+  `c full` with a `6` in the same turn shows Move (6, 3), since the sails change before the ships
+  move, as the engine does.
+- Lesson 6 teaches the friendly-fire rule in words only; scenario 13 has no friend to show it with.
+- Lesson 11 explains prisoners rising and repelling only; hulks never board.
+- Lesson 5 explains doubled rigging damage and refused full sails in a gale without a drill.

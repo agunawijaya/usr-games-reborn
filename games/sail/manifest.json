@@ -149,6 +149,30 @@
       "title": "Flag officer’s pennant",
       "description": "Win all ten actions of the Sea Service.",
       "tier": "rare"
+    },
+    {
+      "id": "school-bell",
+      "title": "School bell",
+      "description": "Finish the first lesson of the Midshipman’s School.",
+      "tier": "core"
+    },
+    {
+      "id": "gunnery-officer",
+      "title": "Gunnery officer",
+      "description": "Earn all three anchors in the gunnery lesson.",
+      "tier": "extra"
+    },
+    {
+      "id": "passed-midshipman",
+      "title": "Passed Midshipman",
+      "description": "Win the School’s graduation duel.",
+      "tier": "core"
+    },
+    {
+      "id": "top-of-the-class",
+      "title": "Top of the class",
+      "description": "Earn all 39 anchors of the Midshipman’s School.",
+      "tier": "rare"
     }
   ]
 }

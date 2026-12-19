@@ -129,6 +129,21 @@ const ROLL6_HULL = {
   6: 'shot holes below the water line',
 };
 
+// What one roll of one broadside lands, before it is spread over the target's sections
+// (sail/assorted.c:58-80): hits on hull (H), guns (G), crew (C) and rigging (R), and the rigging
+// hits after a target under full sails doubles them. Grape is all crew, and as many as the to-hit
+// number; chain never touches hull or guns. Pure, so the hit-chance gauge reads exactly this.
+export function hitsFor(hittable, roll, rig, shot, fullSails) {
+  if (shot === L_GRAPE) return { H: 0, G: 0, C: hittable, R: 0, rigging: 0 };
+  const h = Math.max(0, Math.min(10, hittable));
+  let [H, G, C, R] = (rig ? RigTable : HullTable)[h][roll - 1];
+  if (shot === L_CHAIN) {
+    G = 0;
+    H = 0;
+  }
+  return { H, G, C, R, rigging: fullSails ? R * 2 : R };
+}
+
 // Apply one broadside's hits to `on` (sail/assorted.c:47-237).
 // Returns a damage record for the event stream.
 export function table(ctx, from, on, rig, shot, hittable, roll) {
@@ -141,21 +156,12 @@ export function table(ctx, from, on, rig, shot, hittable, roll) {
   const crew = [s.crew1, s.crew2, s.crew3];
   const rigg = [s.rig1, s.rig2, s.rig3, s.rig4];
   const before = { hull: s.hull, crew: [...crew], rig: [...rigg], gunL: s.gunL, gunR: s.gunR, carL: s.carL, carR: s.carR, pcrew: on.pcrew };
-  if (shot === L_GRAPE) {
-    Chit = chits = hittable;
-  } else {
-    const h = Math.max(0, Math.min(10, hittable));
-    const [H, G, C, R] = (rig ? RigTable : HullTable)[h][roll - 1];
-    Chit = chits = C;
-    Rhit = rhits = R;
-    Hhit = hhits = H;
-    Ghit = ghits = G;
-    if (on.FS) rhits *= 2;
-    if (shot === L_CHAIN) {
-      Ghit = ghits = 0;
-      Hhit = hhits = 0;
-    }
-  }
+  const hits = hitsFor(hittable, roll, rig, shot, on.FS);
+  Chit = chits = hits.C;
+  Rhit = hits.R;
+  rhits = hits.rigging;
+  Hhit = hhits = hits.H;
+  Ghit = ghits = hits.G;
   if (on.captured >= 0) {
     pc -= Math.trunc((chits + 1) / 2);
     chits = Math.trunc(chits / 2);
@@ -326,6 +332,42 @@ export function fireOptions(st, sp, r) {
     ok: true, target: target.index, range: tr, canAim, hit: h.hit, parts: h.parts,
     rake: h.rakehim, sternrake: h.sternrake,
     friendly: capship(st, target).nationality === capship(st, sp).nationality,
+  };
+}
+
+// The hit-chance gauge's answer for one of the human's broadsides, from the same code the battle
+// runs: fireOptions() and computeHit() give the to-hit number and every factor behind it, and
+// hitsFor() says what each of the six rolls of the die would land. No dice are thrown and nothing
+// changes. A negative to-hit number falls short; otherwise a roll "hits" when it lands anything.
+export function broadsideOdds(st, sp, r, aim = 'hull') {
+  const opt = fireOptions(st, sp, r);
+  if (!opt.ok) return { ok: false, why: opt.why };
+  const load = r ? sp.loadR : sp.loadL;
+  const target = st.ships[opt.target];
+  const rig = opt.canAim && aim === 'hull' ? HULL : RIGGING;
+  const hittable = load === L_GRAPE ? opt.hit : Math.min(10, opt.hit);
+  const rolls = [];
+  for (let roll = 1; roll <= 6; roll++) {
+    const h = opt.hit < 0 ? null : hitsFor(hittable, roll, rig, load, target.FS);
+    rolls.push(h && h.H + h.G + h.C + h.R > 0 ? h : null);
+  }
+  const landing = rolls.filter(Boolean);
+  const mean = (k) => landing.reduce((a, h) => a + h[k], 0) / 6;
+  return {
+    ok: true,
+    target: opt.target,
+    range: opt.range,
+    load,
+    aim: rig === HULL ? 'hull' : 'rigging',
+    canAim: opt.canAim,
+    hit: opt.hit,
+    parts: opt.parts,
+    rake: opt.rake,
+    sternrake: opt.sternrake,
+    friendly: opt.friendly,
+    rolls,
+    chance: landing.length / 6,
+    expected: { hull: mean('H'), guns: mean('G'), crew: mean('C'), rigging: mean('rigging') },
   };
 }
 

@@ -41,7 +41,7 @@ above it: both edit the same orders. Keys are the game’s own and cannot be rem
 | Zoom                                        | + / −                                                                        | The wheel                                                |
 | Look at another ship, or your own           | 1–9, 0                                                                       | Click the ship                                           |
 | Give up your command                        | Type `Q` or `quit` on the command line                                       | —                                                        |
-| Open a page of the game menu                | S Sea Service, D Daily Engagement, H Historical Actions, R Service Record    | The four cards                                           |
+| Open a page of the game menu                | S Sea Service, D Daily Engagement, H Historical Actions, R Service Record, M Midshipman’s School | The five cards                                           |
 | Move between the menu’s buttons             | Arrow keys (Tab works too), then Enter                                       | —                                                        |
 | Back to the game menu from one of its pages | Esc                                                                          | ← Game menu                                              |
 | On the battle report                        | N next action, R fight it again, M (or Esc) game menu, H Hall, L look around | The report’s buttons                                     |
@@ -55,6 +55,12 @@ place of the letter means the ship has struck, is sinking, or is on fire. You ca
 by the start of its name. Mind the difference between the keys: Q on its own switches the quality
 and reloads the page (your battle is kept), while `Q` typed on the command line gives up your
 command.
+
+The ? button in the top bar opens the Ship’s Manual: every number and mark on the battle screen in
+plain words. Rest the pointer on a value, or reach it with Tab, and its line appears beside it; the
+Manual’s “Every typed order” button opens the full order grammar. The Aid button, or G, switches on
+the gunnery gauge, which reads each broadside’s chance from the engine before you fire it (see
+Settings).
 
 ## Rules
 
@@ -153,7 +159,7 @@ list.
 
 ## Modes
 
-The title screen is the game menu. It shows your rank and stars and offers four cards.
+The title screen is the game menu. It shows your rank and stars and offers five cards.
 
 ```mermaid
 flowchart LR
@@ -161,6 +167,9 @@ flowchart LR
   menu --> daily["Daily Engagement #N"]
   menu --> historic["Historical Actions<br/>any scenario, any ship"]
   menu --> record["Service Record"]
+  menu --> school["Midshipman’s School<br/>thirteen lessons"]
+  school --> lesson["A lesson with<br/>Lieutenant Ashby"] --> battle
+  school --> range["Practice range<br/>after lesson 8"] --> battle
   service --> brief["An action's briefing<br/>and its commendations"] --> battle["The battle"]
   daily --> battle
   historic --> ship["Choose a ship,<br/>name, first broadsides"] --> battle
@@ -240,6 +249,63 @@ be played yet.
 Your rank and stars, the ladder of ranks, and your lifetime numbers on this device: battles fought,
 victories, prizes, rakes, broadsides, daily engagements and the best engagement rating.
 
+### Midshipman’s School
+
+Open it from the game menu’s fifth card, or press M on the game menu. It is for anyone new to the
+sea, and for anyone who wants the rules shown at a slower pace. Lieutenant Ashby explains each
+lesson on the real screen before you take the helm: he points at the live dials, buttons and ships
+he is talking about, never at a picture of them.
+
+Lessons open in any order. Each one shows, for every order it asks for, the button way and the typed
+way, so you can learn both. The Graduation duel waits until lessons 1 to 12 are passed.
+
+Every lesson has three anchors, the School’s stars: small things done well, such as sailing a whole
+allowance from the command line or landing a rake from four squares. There are 39 anchors in all,
+and an anchor, once earned, stays earned.
+
+While a lesson runs, the Lieutenant’s card is docked under the top bar with the task, the button way
+and the typed way:
+
+- **Esc** hides him, and a small Ask the Lieutenant button stays; **?** calls him back.
+- **Hear the explanation again** replays his tour from the start.
+- **Ship’s Manual** opens the Manual, and **Leave the lesson** takes you back to the School page.
+- When a lesson is passed, the Lieutenant offers the next lesson (**N**), taking this one again (**R**),
+  staying at sea (**K**) or the School (**S**).
+
+| No. | Lesson                  | What it teaches                                                                             |
+| --- | ----------------------- | ------------------------------------------------------------------------------------------- |
+| 1   | The quarterdeck         | Reading the screen, and giving an order two ways                                            |
+| 2   | Making way              | Sailing ahead, the movement allowance, one helm order a turn                                |
+| 3   | The helm                | Turning 45°, combining turns and moves, drifting on purpose                                 |
+| 4   | The wind                | Points of sail, in irons, turning, and drifting                                             |
+| 5   | Sails                   | Battle sails and full sails: speed against damage, and gales                                |
+| 6   | Your broadsides         | Port and starboard, what “bears on” means, the closest ship, hull or rigging                |
+| 7   | Shot and loading        | Round, double, chain and grape; loading takes time; the ! and the *                         |
+| 8   | Gunnery: making shots count | Range, careful loads, shot, seas and crews, and the gauge that adds them up              |
+| 9   | The rake                | Crossing a bow or stern, and why a rake hits harder                                         |
+| 10  | Damage and repair       | Hull, guns, crew, rigging; striking, sinking, fire; repairs need all hands                  |
+| 11  | Close action            | Grappling, fouling, boarding, repelling, prizes and prisoners                               |
+| 12  | Weather and endings     | Wind changes, gales and hurricanes, nightfall, how the computer captains fight              |
+| 13  | Graduation              | A full duel: pass it to become a Passed Midshipman                                          |
+
+### Practice range
+
+After you pass lesson 8, Gunnery, the Practice range opens at the foot of the School page. It is a
+battle against one hulk, moored where she started, with unlimited shots. Before you fire you choose:
+
+- the wind, blowing toward one of eight points, and its strength from calm (0) up to a full gale
+  (6); a hurricane is not offered here;
+- the shot for both batteries: round, double, chain or grape. Your guns are loaded again as soon as
+  they empty, so they never run dry.
+
+The hulk is put back on her anchor after every turn, so each shot is taken from the same range and
+angle. If she strikes or sinks, a fresh hulk takes her place. The gunnery gauge is always on here.
+
+The tally, Hits by factor, counts each broadside on an overall line and again under every factor
+that stood behind it (its range, a careful first load, heavy seas and so on), with the shots, the
+hits and the damage. Reset tally clears it; Leave the range, or Esc, takes you back to the School.
+Nothing in the range is scored, saved or rewarded.
+
 ## Settings
 
 | Setting            | Options                                 | Default                                                                            |
@@ -249,6 +315,7 @@ victories, prizes, rakes, broadsides, daily engagements and the best engagement 
 | Sound              | On · off (M)                            | On, from your first key or click; remembered (in the Hall, as the Hall’s sound is) |
 | Captain’s name     | Any name up to 19 characters            | The last name you used                                                             |
 | Opening broadsides | Round, double, chain or grape, per side | Round                                                                              |
+| Gunnery aid        | On · off (G, or the Aid button in the top bar) | On until you graduate from the Midshipman’s School, then off; always off in the Daily Engagement; remembered |
 
 Broadside follows the Hall’s reduced-motion setting as soon as you change it (on its own, your
 system’s): no opening sweep over the fleet, a quicker playback, the camera blends instead of
@@ -300,6 +367,10 @@ takes a big one ranks high. The Hall records your points (never below zero) as t
 | `promoted`          | Earn enough commendations to make lieutenant.                            |
 | `full-marks`        | Earn all three commendations in one battle.                              |
 | `sea-service`       | Win all ten actions of the Sea Service.                                  |
+| `school-bell`       | Finish the first lesson of the Midshipman’s School.                      |
+| `gunnery-officer`   | Earn all three anchors in the gunnery lesson.                            |
+| `passed-midshipman` | Win the School’s graduation duel.                                        |
+| `top-of-the-class`  | Earn all 39 anchors of the Midshipman’s School.                          |
 
 ## XP
 
@@ -310,6 +381,10 @@ take earns 8 XP, up to 25 in one battle, and every commendation earned 3 XP; the
 battle’s extras at 30, and packages earn 30 (core), 60 (extra) or 120 (rare). A daily engagement
 counts as the day’s daily challenge in the Hall. Weekly goals can ask you to take a number of enemy
 ships (2 to 5), fire a number of broadsides (20 to 60) or earn a number of commendations (3 to 9).
+
+A lesson of the Midshipman’s School reports to the Hall too, but it is not a battle: it is no win, no
+loss and no daily challenge, and it touches no stars or rank. A first pass earns 6 XP, each anchor
+newly earned 2 XP, and graduation 10 XP more; no lesson earns more than 20 XP in one go.
 
 ## Tips
 

@@ -105,6 +105,7 @@ export function createTactical(scene) {
     return m;
   }
 
+  let chartMode = false;
   const api = {
     root,
     visible: true,
@@ -117,6 +118,10 @@ export function createTactical(scene) {
       // would read as sheets lying on the waves. The ghost path stays.
       arcs.visible = tacticalMode;
       rings.visible = tacticalMode;
+      // likewise the ghost hull's fill: on the chart it marks where she ends; in the 3D view it is a
+      // flat pale sheet on the water, so there only the dashed path and the outline are drawn
+      chartMode = tacticalMode;
+      for (const g of ghost.children) if (g.userData.fill) g.visible = chartMode;
     },
 
     // chart pieces follow the ships' animated positions
@@ -186,6 +191,10 @@ export function createTactical(scene) {
     helm(poses, me) {
       ghost.clear();
       if (!poses || poses.length < 2) return;
+      // a turn on the spot has no path to show; in the 3D view its ghost would only lie beside the
+      // ship at the new heading's half-square offset, so it is drawn on the chart alone
+      const sails = poses.some((p) => p.row !== poses[0].row || p.col !== poses[0].col);
+      if (!sails && !chartMode) return;
       const pts = poses.map((p) => new THREE.Vector3((p.col + DC[p.dir] * 0.5) * CELL, Y + 0.3, (p.row + DR[p.dir] * 0.5) * CELL));
       const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat('#fff4d6', 0.9, true));
       line.computeLineDistances();
@@ -211,6 +220,8 @@ export function createTactical(scene) {
       holder.position.copy(outline.position);
       holder.rotation.y = outline.rotation.y;
       holder.renderOrder = 31;
+      holder.userData.fill = true;
+      holder.visible = chartMode;
       ghost.add(holder);
       void me;
     },

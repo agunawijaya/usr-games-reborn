@@ -43,6 +43,8 @@ export function settleBattle(plan, st, me, log) {
   record.prizes += log.struckToGuns + log.boardedPrizes;
   record.broadsides += log.broadsides;
   record.rakes += log.rakes;
+  // the Gunnery aid changes nothing that is scored; the record only notes how often it was on
+  if (log.aid) record.aidBattles = (record.aidBattles ?? 0) + 1;
 
   const action = actionOfPlan(plan);
   if (plan.mode === 'service' && action) {
@@ -51,6 +53,7 @@ export function settleBattle(plan, st, me, log) {
     if (won && !entry.won) summary.opened = actionAfter(action);
     entry.won = entry.won || won;
     entry.stars = entry.stars.map((had, i) => had || earned[i]);
+    entry.aid = !!log.aid; // whether the last time it was fought, the gunnery aid was on
     service.actions[action.id] = entry;
     saveService(service);
     summary.rankAfter = rankFor(serviceStars(service)).title;
@@ -69,6 +72,7 @@ export function settleBattle(plan, st, me, log) {
         rating: summary.rating,
         stars: earned,
         turns: st.turn,
+        aid: false,
       };
       saveEngagements(engagements);
     }
