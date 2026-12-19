@@ -75,7 +75,8 @@ function flowerGeometry(): BufferGeometry {
   const stem = bladeGeometry(3);
   const positions = [...(stem.attributes.position!.array as Float32Array)];
   const uvs = [...(stem.attributes.uv!.array as Float32Array)];
-  const colours = [...(stem.attributes.color!.array as Float32Array)].map((c) => c * 0.35);
+  // A stem a shade darker than the grass round it, never a black spike under the head.
+  const colours = [...(stem.attributes.color!.array as Float32Array)].map((c) => c * 0.75);
   const normals = [...(stem.attributes.normal!.array as Float32Array)];
   const index = [...(stem.index!.array as Uint16Array)];
   const centre = positions.length / 3;

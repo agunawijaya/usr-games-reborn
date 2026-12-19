@@ -924,7 +924,7 @@ export function answerWits(fight: CombatFight, hero: Adventurer, option: number)
   if (solved) {
     const damage = Math.max(0, fight.foe.energy);
     fight.foe.energy = 0;
-    heroSays(round, 'wits', damage, `Solved! ${foeName(round)} blinks, laughs and yields.`);
+    heroSays(round, 'wits', damage, `Solved! ${capitalised(foeName(round))} blinks, laughs and yields.`);
   } else {
     const line =
       option < 0

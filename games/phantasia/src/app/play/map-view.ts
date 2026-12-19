@@ -4,6 +4,7 @@ import { sceneContents } from '../../engine/scenes';
 import type { Cell, SagaState } from '../../engine/types';
 import { journeyRisk } from '../../engine/saga';
 import { cellOf, RINGS, ringOf } from '../../engine/world';
+import { questMarks } from '../../engine/quest-settle';
 import type { GroundPoint } from '../../input/ground-cursor';
 import { MAP_RINGS, PaintedMap } from '../../map/painted-map';
 import { hex, type Appearance } from '../../rings/ring';
@@ -26,6 +27,9 @@ const RING_REACH = RINGS.map((ring) =>
 );
 
 /** A world point on the map: each ring keeps its band, so the inner rings are not lost in small. */
+/** Where each ring's name sits, as a turn from the map's near side: alternating, widening outward. */
+const RING_NAME_BEARINGS = [3.0, -0.5, 0.45, -0.85, 0.8, -1.15, 1.1, -0.2];
+
 export function toMap(x: number, y: number): GroundPoint {
   const distance = Math.hypot(x, y);
   const index = Math.max(
@@ -284,6 +288,12 @@ export class MapView {
       hero,
     ]);
     this.nameRings();
+    // A quest's own marks: only what its words have already told the hero.
+    for (const mark of questMarks(state)) {
+      const at = toMap(mark.x, mark.y);
+      map.addPin(at, hex(0xe0a832), 3.6, false);
+      this.label(`${GLYPHS.crown}<span>${mark.label}</span>`, new Vector3(at.x, 6, at.z), 'place');
+    }
     if (this.target) {
       const { x, y } = cellCentre(`${this.target.cell.cx},${this.target.cell.cy}`);
       const end = toMap(x, y);
@@ -295,17 +305,18 @@ export class MapView {
   }
 
   /**
-   * Each walked ring named on its band, and the next one under its cloud, along the near side of
-   * the map where the eye starts, so the rings are read before the list beside them.
+   * Each walked ring named on its own band, and the next one under its cloud. The names fan out
+   * across the near half of the map, each at its own bearing, so they never stack into a column
+   * and each sits plainly on the colour it names.
    */
   private nameRings(): void {
-    const along = new Vector3(-0.42, 0, 0.9).normalize();
+    const near = Math.atan2(-0.42, 0.9);
     MAP_RINGS.slice(0, this.mapExplored + 1).forEach((ring, index) => {
       const inner = index === 0 ? 0 : MAP_RINGS[index - 1]!.outer;
-      const middle = index === 0 ? ring.outer * 0.62 : (inner + ring.outer) / 2;
+      const middle = index === 0 ? ring.outer * 0.55 : (inner + ring.outer) / 2;
       const walked = index < this.mapExplored;
-      const at = along.clone().multiplyScalar(middle).setY(2.5);
-      at.x += index * 2.5;
+      const bearing = near + RING_NAME_BEARINGS[index]!;
+      const at = new Vector3(Math.sin(bearing) * middle, 2.5, Math.cos(bearing) * middle);
       this.label(
         walked ? ring.name : `${ring.name}<small>under cloud</small>`,
         at,

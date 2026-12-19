@@ -37,6 +37,8 @@ import { placeOf, RINGS } from '../../engine/world';
 import { figureActor } from '../creatures';
 import { RivalsInScene } from './rivals-view';
 import { RivalPanel } from './rival-panel';
+import { questDaysLeft, questProgress, questTitle } from '../../engine/quest';
+import type { QuestView } from '../../ui/play-hud';
 import { CircleWelcome } from './circle-welcome';
 import { Coronation } from './coronation';
 import { ThroneHill } from '../../rings/throne-hill';
@@ -75,6 +77,8 @@ export interface PlaySettings {
   reducedMotion: boolean;
   quality: QualityLevel;
   witsTimer: 'normal' | 'relaxed' | 'off';
+  /** The day's number when this run is the Daily Quest. */
+  dailyNumber?: number | null;
 }
 
 export interface PlayEvents {
@@ -87,6 +91,8 @@ export interface PlayEvents {
 }
 
 const WALK_SPEED = 3.4;
+/** How long a new ring's first scene holds on the hero's face before the camera walks behind. */
+const RING_GREETING_SECONDS = 3.2;
 const EDGE = SCENE_SPAN / 2 - 0.6;
 const WALKING: Framing = { yaw: 0.22, pitch: 0.3, distance: 11.5, lookHeight: 1.6 };
 const COMPASS: Record<string, 'north' | 'south' | 'east' | 'west'> = {
@@ -334,8 +340,25 @@ export class PlayController {
     this.worn = null;
     this.crownTheHero();
     this.placeGrail();
+    this.greetRing(previous?.contents.ring ?? null);
     this.rig.snap();
     this.clearProposal();
+  }
+
+  /**
+   * The first scene of a ring opens on the hero's face, three-quarter on, and then the camera
+   * swings round to walk behind: a new land is met by a person, not by the back of a cloak.
+   */
+  private greetRing(from: RingId | null): void {
+    const ring = this.scene.contents.ring;
+    if (from === ring || this.settings.reducedMotion) return;
+    // Well round to the side: the face and, past it, the land the hero has come to.
+    this.rig.setGoal({ ...WALKING, yaw: this.hero.facing + 1.15, pitch: 0.2, distance: 8.5, lookHeight: 1.5 });
+    this.rig.snap();
+    const greeted = this.scene;
+    this.timeline.at(RING_GREETING_SECONDS, () => {
+      if (this.scene === greeted && !this.dialogFocus && !this.state.fight && !this.sageWelcome) this.rig.setGoal(WALKING);
+    });
   }
 
   private applyLight(): void {
@@ -1053,6 +1076,7 @@ export class PlayController {
     if (!state.fight) this.closeSpellHand();
     this.hud.status(statusView(state));
     this.hud.clock({ day: state.clock.day, hour: state.clock.hour });
+    this.hud.quest(questView(state, this.settings.dailyNumber ?? null));
     this.scene.ring.setHour(state.clock.hour);
     const fight = state.fight;
     const offering = !!state.pending;
@@ -1440,7 +1464,7 @@ export class PlayController {
     if (event.key === 'Enter') return this.onEnter(event);
   }
 
-  /** The original's compass moves: H J K L, and N E S W with Shift (W and S walk the cursor). */
+  /** The original's compass moves: H J K L, n and e, and N E S W with Shift (unshifted w and s are WASD and walk the cursor). */
   private compassFor(event: KeyboardEvent): 'north' | 'south' | 'east' | 'west' | null {
     if (event.ctrlKey || event.metaKey || event.altKey) return null;
     if (event.shiftKey && 'NESW'.includes(event.key)) return COMPASS[event.key]!;
@@ -1629,4 +1653,17 @@ export class PlayController {
 
 function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
+}
+
+/** The quest line's words for the HUD, or none outside a Quest. */
+function questView(state: SagaState, daily: number | null): QuestView | null {
+  if (state.mode !== 'quest' || !state.quest) return null;
+  const progress = questProgress(state);
+  return {
+    goal: questTitle(state),
+    progress: progress.progressWords,
+    share: progress.progressShare,
+    daysLeft: questDaysLeft(state),
+    daily,
+  };
 }

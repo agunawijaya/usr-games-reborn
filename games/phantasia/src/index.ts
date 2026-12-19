@@ -3,11 +3,11 @@ import './ui/screens.css';
 import type { GameContext, GameInstance, GameModule } from '@usr-games/kit';
 import { RingwardApp, type DevOptions } from './app/app';
 import { PACKAGES } from './app/packages';
-import { demo } from './app/showpiece';
+import { demo, poster } from './app/showpiece';
 
 /**
- * Ringward for the Hall. The Hall loads the shared fonts; nothing here fetches anything.
- * The full attract mode, the poster and the rest of the packages arrive in Phase C.
+ * Ringward for the Hall: the game, its attract mode and poster (the edge of the Ember Wood), and
+ * its packages. The Hall loads the shared fonts; nothing here fetches anything.
  */
 declare global {
   interface Window {
@@ -27,6 +27,6 @@ function mount(host: HTMLElement, context: GameContext): GameInstance {
   };
 }
 
-const game: GameModule = { mount, demo, achievements: PACKAGES };
+const game: GameModule = { mount, demo, poster, achievements: PACKAGES };
 
 export default game;

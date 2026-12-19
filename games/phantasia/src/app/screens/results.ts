@@ -14,6 +14,15 @@ export interface ResultsHandlers {
   hall(): void;
 }
 
+/** A Quest's own lines on the card: the goal, how it ended, and (for the Daily) what to share. */
+export interface QuestResult {
+  goal: string;
+  won: boolean;
+  /** The Daily Quest's share line, or null for a Quest of the player's own. */
+  shareLine: string | null;
+  share(): void;
+}
+
 const TITLE_WORDS = {
   none: 'Wayfarer',
   ruler: 'Ruler',
@@ -34,6 +43,7 @@ export class ResultsScreen {
     state: SagaState,
     portrait: HTMLCanvasElement | null,
     private readonly handlers: ResultsHandlers,
+    quest: QuestResult | null = null,
   ) {
     const hero = state.hero;
     const farthest =
@@ -51,10 +61,12 @@ export class ResultsScreen {
         <div class="rw-results__portrait" style="--cloak:#${hero.look.cloak.toString(16).padStart(6, '0')}">
           <span class="rw-results__badge" aria-hidden="true">${EMBLEMS[hero.classId]}</span>
         </div>
-        <span class="rw-kicker">${GLYPHS.crown} The tale of</span>
+        <span class="rw-kicker">${GLYPHS.crown} ${quest ? (quest.won ? 'Quest complete' : 'The quest ends') : 'The tale of'}</span>
         <h1 id="rw-results-name">${hero.name}</h1>
         <p class="rw-results__line">${CLASS_LABELS[hero.classId]} · ${levelWord(hero.level)} · ${TITLE_WORDS[hero.title]}</p>
+        ${quest ? `<p class="rw-results__goal">${quest.goal}</p>` : ''}
         <p class="rw-results__cause">${state.ended?.cause ?? ''}</p>
+        ${quest?.shareLine ? `<div class="rw-results__share"><code>${quest.shareLine}</code><button class="rw-button" data-share>Share</button></div>` : ''}
         <dl class="rw-sheet">
           ${fact('Days on the road', days)}
           ${fact('Farthest ring', farthest)}
@@ -64,7 +76,7 @@ export class ResultsScreen {
           ${fact('Shadow', shadow)}
         </dl>
         <nav class="rw-results__actions">
-          <button class="rw-button rw-button--go" data-again>New saga <kbd>R</kbd></button>
+          <button class="rw-button rw-button--go" data-again>${quest ? 'Another quest' : 'New saga'} <kbd>R</kbd></button>
           <button class="rw-button" data-menu>Game menu</button>
           <button class="rw-button" data-hall>Back to the Hall <kbd>H</kbd></button>
         </nav>
@@ -79,6 +91,7 @@ export class ResultsScreen {
     this.root.querySelector('[data-again]')!.addEventListener('click', () => handlers.again());
     this.root.querySelector('[data-menu]')!.addEventListener('click', () => handlers.menu());
     this.root.querySelector('[data-hall]')!.addEventListener('click', () => handlers.hall());
+    this.root.querySelector('[data-share]')?.addEventListener('click', () => quest?.share());
     this.root.querySelector<HTMLButtonElement>('[data-again]')!.focus();
     window.addEventListener('keydown', this.onKey);
   }

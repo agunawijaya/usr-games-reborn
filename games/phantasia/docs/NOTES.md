@@ -1516,3 +1516,102 @@ Tests at the end of Phase B: typecheck and ESLint clean; `vitest --project phant
 4. The Grail's dawn line crosses the ring names on the map while it runs.
 5. The kneeling dwarf reads more as crouched than kneeling from the front, because its tunic hides the
    raised knee. From the coronation's camera it reads well.
+
+---
+
+# Ringward, prompt 23 Phase C (2026-12-19)
+
+Checkpoint 2 approved (`prompts/23-phantasia-checkpoint2-feedback.md`). **Lightbearer at about 13
+hours is accepted**: the target now reads "12 to 16 hours, about a quarter of steady sagas", locked
+by `balance.test.ts` (long mode). The Grail's reach stays the original's.
+
+## C0: the checkpoint 2 fixes
+
+Frames: `docs/review/2026-12-19-phantasia/phase-c0/` (every phase-b frame again, light and dark,
+lossless).
+
+| # | Asked | Done |
+| --- | --- | --- |
+| 1 | The painting must hold in every ring | The brush is the same everywhere (checked: same radius and grade structure in every ring); what was missing was detail at the brush's scale. `Terrain.paintSurface` paints per pixel from world position, finer than any vertex grid, and can emit light. **Frostwall:** spruces rebuilt bough by bough (single sagging sprays, snow on every upper face, a dark core so no trunk shows, a pointed leader; a lighter version for the far woods), sastrugi carved across the wind, spindrift blown along the ground (`GlowMotes` gained a wind drift), footprints behind the hero (`world/footprints.ts`), a frozen stream in about half the scenes. **Cinder Barrens:** the tiled plate seams are gone; cracks are a branching web of warped-noise contours, wide and hair-thin, hotter where the crust is fresh and by a vent, glowing by night; slag heaps, smoke from each vent, embers drifting on the wind. **Stonefold:** tussocks, heather in flower, lichen flecks. **Saltreach:** tide ripple marks, wet ground, pools holding the sky. Heat shimmer was not done (a screen distortion pass; left for a later pass). |
+| 2 | Foreground spikes | Grass, flowers and leaf cards are double-sided with normals up; three.js turned a back face's normal over, lighting it as if it faced the soil, so a low camera saw half a field near-black. Both faces now keep the one normal (`applySway`), in every ring. Flower stems were a third of the grass's colour; now three quarters. |
+| 3 | Coronation | The gilt ring behind the crown is gone: a sunburst is carved into the throne's own stone, and a soft glow gathers there as the cloud breaks (on `asGlow`; it showed as a white square until the throne got a `sunbreak` getter, the setter alone read back `undefined`). The queen sits calm (no grin), her eyes on the kneelers. Packs are set down while kneeling, so no bedroll fills the frame and every kneeler's head shows. |
+| 4 | Grail dawn map | The dawn is a sheet laid on the map's own relief, cut at the rim, drawn with the land: a gold front with the crossed land lifted toward dawn light in each ring's own colour. Each ring's name sits on its own ring at its own bearing. |
+| 5 | Beyond the Mist | The new opening camera (7) frames the start scene's creature whole. |
+| 6 | Kneeling dwarf | Tunics and skirts are slit at the front from a third of the way down, so each side follows its own thigh and the cloth parts over a raised knee (robes stay closed). |
+| 7 | Hero from behind | A ring's first scene opens three-quarter on the hero's face, well round to the side so the land shows past them, and settles behind after 3.2 s (`greetRing`; not with reduced motion). |
+
+Also found and fixed: a solved battle of wits was never counted (`stats.witsWon`), which the
+results card, the Hall of Heroes and the Sharp wits package all read; found by the new browser suite.
+
+## Quest and the Daily Quest
+
+Built by a Sonnet engineer to my brief (`engine/quest*.ts`, `sim/quest.ts`), reviewed by me. Five
+goals; the Daily picks one from the kit's day seed, so everyone gets the same realm, goal, hero
+dice and rivals. A quest keeps its own save slot, so it never touches a Saga. In-game days are
+short: a 30-minute run covers 3 to 13 days, so deadlines are 5 to 14 days and the share line reads
+"in 6 days", not the brief's example of 23.
+
+| Goal | Words | Start level | Completed in 30 min | Won-run median |
+| --- | --- | --- | --- | --- |
+| `throne` | Take the throne within N days | 11–12 | 60 % | 14.0 min |
+| `ring-and-back` | Walk to the Stonefold / Saltreach and come back to the Throne Hill | 12 / 19 | 62 % | 23.4 min |
+| `allies` | Make 4 rivals your friends, one of them in the Ember Wood | 6–8 | 52 % | 15.8 min |
+| `champion` | Beat a named rival (six levels above you) in a duel | 9–11 | 44 % | 9.8 min |
+| `lost-crown` | Find the lost crown in the Stonefold before a rival does, then carry it to the Throne Hill | 12 | 47 % | 20.8 min |
+
+`../../node_modules/.bin/tsx src/sim/run.ts --quest --sagas 100` (about 1.5 minutes); locked in
+`sim/quest.test.ts` (each 33 to 77 % on 30 runs; won-run medians of at least 12 minutes for three
+goals). **`champion` stays short** (about 10 minutes): strong classes are ready at once and weak
+ones never in 30 minutes; making it longer would tie the Daily to the hero's class.
+
+The HUD carries a quest line under the day clock (goal, honest progress, days left); the map pins
+only what the words have told (`questMarks`). The results card names the goal, and for the Daily
+shows the share line with a Share button.
+
+## Packages, XP and the cron hook
+
+- All twelve packages are wired (`app/package-watch.ts`, pure, tested through the app). A small
+  memory across sagas keeps the classes begun, the boundary stones stood at and the day the mist
+  was crossed.
+- A Saga sitting is a session: leaving play reports `complete` with its length (sittings under 90
+  seconds report nothing); a Quest reports `win` or `loss`, `daily` for the Daily. XP events:
+  level-up 4, crowned 15, Circle 20, Lightbearer 25, quest won 20; the Hall clamps and caps them.
+- Stats for the cron goals: `fightsWon`, `dailyQuestsWon`, `dailyQuestsAsRuler` (the manifest's
+  three goals), plus levels gained, quests won and the usual counters.
+
+## Hall of Heroes, demo, poster, Hall integration
+
+- Hall of Heroes: past Saga heroes as cards, and a Bestiary of creatures met (only those met);
+  built by a Sonnet engineer to my brief.
+- `demo`: the Ember Wood's path, the hero walking out and back, a rival crossing among the far
+  trunks who stops to watch; the Throne Hill on the skyline. `poster`: the hero in near profile on
+  the path, the hill through the sunbeams. The night poster is dark (open below).
+- `games/phantasia/manifest.json` (title Ringward, category stories, daily, emblem of nine standing
+  stones round a crown, three cron goals, twelve packages); the catalog now reads it; PROGRESS row;
+  README regenerated. `LICENSES/phantasia-COPYRIGHT` and `phantasia-README` are the original files,
+  unchanged. ADR 0001 (rendering) written.
+
+## Tests at checkpoint 3
+
+`e2e/play.spec.ts` (`@play`, 9 tests, about a minute): new character by mouse, a keyboard-only
+fight with a battle of wits, the map and a journey, a trading post, a rival meeting, a Daily Quest
+to its results and share, the Hall of Heroes, both exits and the pause handshake. Written by a
+Sonnet engineer; staged with debug hooks only where the UI path is impractical.
+
+## Checkpoint 3 numbers
+
+- Typecheck and ESLint clean; `vitest --project phantasia`: 39 files, 668 passed, 2 skipped;
+  `e2e/play.spec.ts`: 9 passed (51 s).
+- Frame rates after C0 and Phase C: every ring 60 fps on Balanced and on High (headless Chrome caps
+  at 60, so the target is met; headroom unmeasured).
+- Repository guards for Ringward: catalog, zero-raster, network, provenance and Mermaid pass. The
+  words guard fails only in `games/sail` (another session's copy).
+- The forbidden-names test (`content.test.ts`) passes: no name from the §3.9 list in any shipped string.
+
+## Open at checkpoint 3
+
+1. `champion` quests are short (won-run median about 10 minutes).
+2. The night poster is dark; the light one is the stronger image.
+3. Heat shimmer in the Cinder Barrens was not done.
+4. The coronation's glow is faint by day against pale stone (the carved rays carry it).
+5. Headroom above 60 fps is unmeasured (the capped browser).

@@ -39,7 +39,7 @@
     { "id": "signal", "source": "game" },
     { "id": "adventure", "source": "placeholder" },
     { "id": "hack", "source": "placeholder" },
-    { "id": "phantasia", "source": "placeholder" }
+    { "id": "phantasia", "source": "game" }
   ],
   "fixtures": [
     { "id": "fixture", "manifest": "packages/bridge/fixture/manifest.json" },

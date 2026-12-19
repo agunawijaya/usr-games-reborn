@@ -1,9 +1,9 @@
-import { Vector3, type Group, type PerspectiveCamera } from 'three';
+import { Color, Sprite, SpriteMaterial, Vector3, type Group, type PerspectiveCamera } from 'three';
 import type { AdventurerFigure } from '../../actors/adventurer/figure';
 import * as gear from '../../actors/adventurer/gear';
 import type { RivalHere } from '../../engine/rivals';
 import { THRONE_AT, type ThroneHill } from '../../rings/throne-hill';
-import { onDetailLayer } from '../../stage/layers';
+import { asGlow, onDetailLayer, softDiscTexture } from '../../stage/layers';
 import { GLYPHS } from '../../ui/glyphs';
 import { THRONE_SEAT_HEIGHT } from '../../world/throne';
 
@@ -35,6 +35,11 @@ const KNEELERS = new Set(['warm', 'friendly', 'devoted']);
 
 export class Coronation {
   readonly crown: Group;
+  /** The light gathering behind the crowned head as the cloud breaks: soft, never a disc. */
+  private readonly glow: Sprite;
+  private readonly glowMaterial: SpriteMaterial;
+  /** Where the queen or king looks: at whoever kneels, or down the hill if nobody does. */
+  private readonly gaze = new Vector3();
   private readonly started: number;
   private readonly card: HTMLElement;
   private readonly leavers: AdventurerFigure[] = [];
@@ -54,7 +59,8 @@ export class Coronation {
     hero.speed = 0;
     hero.setArmed(false);
     hero.setStance('seated');
-    hero.setMood('win');
+    // Calm and proud: eyes open on the people below, not the grin of a won fight.
+    hero.setMood('neutral');
     this.crown = onDetailLayer(gear.crown(hero.design.proportions.headSize));
     ring.scene.add(this.crown);
 
@@ -73,6 +79,15 @@ export class Coronation {
         leaving.push(rival.name);
       }
     }
+    const kneelAt = KNEEL_SPOTS.slice(0, Math.max(1, spot));
+    this.gaze.set(0, 0, 0);
+    for (const at of kneelAt) this.gaze.add(at);
+    this.gaze.divideScalar(kneelAt.length).setY(ring.top + 1.0);
+    this.glowMaterial = asGlow(new SpriteMaterial({ map: softDiscTexture(), color: new Color(1, 0.9, 0.66), opacity: 0 }));
+    this.glow = onDetailLayer(new Sprite(this.glowMaterial));
+    this.glow.scale.setScalar(2.4);
+    ring.scene.add(this.glow);
+
     this.card = document.createElement('section');
     this.card.className = 'rw-crowned rw-panel';
     this.card.setAttribute('aria-live', 'polite');
@@ -101,8 +116,12 @@ export class Coronation {
     // Light breaks through over the first two seconds; the wind rises with the crown.
     ring.sunbreak = reducedMotion ? 1 : Math.min(1, t / 2);
     ring.coronationWind = reducedMotion ? 0.6 : Math.max(0, Math.min(1, (t - 0.8) / 1.2)) * (1 - Math.max(0, t - 7) / 3);
+    hero.lookAt(t > 2.4 || reducedMotion ? this.gaze : null);
     hero.update(now, delta);
     hero.headTop(this.headAt);
+    // Behind the head and a little above it, against the carved sunburst.
+    this.glow.position.copy(this.headAt).add(new Vector3(0, -0.05, -0.16));
+    this.glowMaterial.opacity = 0.7 * ring.sunbreak;
     // The crown comes down from above the head and settles at two seconds.
     const settle = reducedMotion ? 1 : Math.min(1, Math.max(0, (t - 0.6) / 1.4));
     const eased = 1 - Math.pow(1 - settle, 3);
@@ -138,6 +157,8 @@ export class Coronation {
       this.finished = true;
       ring.sunbreak = 0.4;
       ring.coronationWind = 0.2;
+      this.glow.removeFromParent();
+      this.cast.hero.lookAt(null);
       setTimeout(() => this.card.remove(), 5000);
       return false;
     }

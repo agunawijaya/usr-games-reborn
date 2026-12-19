@@ -143,6 +143,23 @@ function boat(builder: MeshBuilder, at: Vector3, turn: number): void {
   }
 }
 
+/**
+ * The marsh flats painted per pixel: ripple marks left by the tide, darker wet ground where the
+ * water has only just gone, and shallow pools holding the sky.
+ */
+const SALT_MUD = /* glsl */ `
+  float tide = phFbm(p * 0.09 + 2.0);
+  // Ripple marks left by the tide, crossing the flats in soft bands.
+  float ripple = sin(dot(p, vec2(0.7, 0.4)) * 3.2 + phFbm(p * 0.2) * 5.0) * 0.5 + 0.5;
+  float wet = smoothstep(0.45, 0.62, tide);
+  float pools = smoothstep(0.7, 0.78, phFbm(p * 0.22 + 8.0));
+  vec3 mud = colour * (0.94 + ripple * 0.1 * (1.0 - wet));
+  mud = mix(mud, mud * vec3(0.74, 0.78, 0.84), wet * 0.6);
+  mud = mix(mud, uSky, pools * 0.35);
+  float grain = phNoise(p * 6.0) * 0.06 - 0.03;
+  return mud + grain;
+`;
+
 export class Saltreach extends Ring {
   readonly id = 'saltreach' as const;
   readonly title = 'The Saltreach';
@@ -154,6 +171,8 @@ export class Saltreach extends Ring {
     facing: 0.2,
     framing: { yaw: 0.25, pitch: 0.26, distance: 10, lookHeight: 1.8 },
   };
+  /** The sky the pools on the flats hold, kept in step with the appearance. */
+  private readonly mudSky = { uSky: { value: new Color(0xc0d0dc) } };
   readonly terrain: Terrain;
   readonly land: SaltreachLand;
   private readonly sea: Sea;
@@ -172,6 +191,7 @@ export class Saltreach extends Ring {
     this.land = new SaltreachLand(layout);
     const height = this.land.height;
     this.terrain = new Terrain(landShape(this.land), 280, 200);
+    this.terrain.paintSurface(SALT_MUD, this.mudSky);
     this.scene.add(this.terrain.mesh);
     this.installSky();
     this.points = layout.boat ? [{ id: 'boat', name: 'The boat', at: { x: layout.boat.x + 2, z: layout.boat.z + 2 } }] : [];
@@ -408,6 +428,7 @@ export class Saltreach extends Ring {
       (u.uSky!.value as Color).copy(water.sky);
       (u.uGlint!.value as Color).copy(water.glint);
     }
+    this.mudSky.uSky.value.copy(water.sky);
     this.fog.repaint(night ? hex(0x8a9ab8) : hex(0xe8ecf0), night ? 0.5 : 0.36);
     this.lights.strength = night ? 1 : 0;
     wind.uCloudShadow.value = night ? 0 : 0.22;

@@ -1,4 +1,5 @@
 import { applySway } from './wind';
+import { GLSL_NOISE } from './noise';
 import {
   BufferAttribute,
   Color,
@@ -40,6 +41,47 @@ export class Terrain {
     this.mesh = new Mesh(geometry, material);
     this.mesh.receiveShadow = true;
     this.repaint(shape);
+  }
+
+  /**
+   * Paints detail finer than the vertex grid, per pixel, from the world position: wind-carved
+   * snow, crazed lava, wet sand. `glsl` is the body of a function that receives `vec3 colour`
+   * and `vec2 p` (world x, z) with the noise helpers in scope, and returns the new colour; it may
+   * also set `surfaceEmit` for light the ground gives off itself.
+   * `uniforms` are declared and bound for it (floats and colours only).
+   */
+  paintSurface(glsl: string, uniforms: Record<string, { value: number | Color }> = {}): void {
+    const material = this.mesh.material;
+    const sway = material.onBeforeCompile.bind(material);
+    const declare = Object.entries(uniforms)
+      .map(
+        ([name, { value }]) => `uniform ${typeof value === 'number' ? 'float' : 'vec3'} ${name};`,
+      )
+      .join('\n');
+    material.onBeforeCompile = (shader, renderer) => {
+      sway(shader, renderer);
+      Object.assign(shader.uniforms, uniforms);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vSurface;')
+        .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSurface = phWorld.xz;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>\nvarying vec2 vSurface;\nvec3 surfaceEmit = vec3(0.0);\n${declare}\n${GLSL_NOISE}\nvec3 surfaceDetail(vec3 colour, vec2 p) {\n${glsl}\n}`,
+        )
+        .replace(
+          '#include <color_fragment>',
+          '#include <color_fragment>\ndiffuseColor.rgb = surfaceDetail(diffuseColor.rgb, vSurface);',
+        )
+        // A detail may also give off light (glowing cracks), seen by night as well as by day.
+        .replace(
+          '#include <emissivemap_fragment>',
+          '#include <emissivemap_fragment>\ntotalEmissiveRadiance += surfaceEmit;',
+        );
+    };
+    const key = material.customProgramCacheKey.bind(material);
+    material.customProgramCacheKey = () => `${key()}-surface-${glsl.length}-${glsl.slice(0, 40)}`;
+    material.needsUpdate = true;
   }
 
   heightAt(x: number, z: number): number {

@@ -150,14 +150,19 @@ function postCell(n: number, quadrant: number): Cell {
   return { cx: sx * half, cy: sy * half };
 }
 
-export function createSteady(seed: string): Steady {
+export interface SteadyOptions {
+  /** The circle it hunts in at the start, for a hero who begins well past level 0. */
+  startTarget?: number;
+}
+
+export function createSteady(seed: string, options: SteadyOptions = {}): Steady {
   const rng = createRng(`${seed}:steady`);
   const decided = new Set<string>();
   const bands = new Map<number, ThreatBand>();
   const bearing = Math.floor(rng.next() * 4);
   const throneCell: Cell = { cx: 0, cy: 0 };
 
-  let target = 1;
+  let target = options.startTarget ?? 1;
   const recent: number[] = [];
   let lastFights = 0;
   let hitsFight = -1;

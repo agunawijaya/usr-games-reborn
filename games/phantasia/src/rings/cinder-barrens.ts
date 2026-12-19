@@ -3,7 +3,6 @@ import { createRng } from '@usr-games/kit';
 import type { GroundPoint, PointOfInterest, WalkableArea } from '../input/ground-cursor';
 import { MeshBuilder } from '../actors/rig/mesh-builder';
 import { ShapeBuilder } from '../world/builder';
-import { Quilt } from '../world/countryside';
 import { FieldNoise } from '../world/noise';
 import { GlowMotes } from '../world/particles';
 import { addBoulder, stoneMesh, type StonePaint } from '../world/props';
@@ -42,6 +41,13 @@ const ASH = hex(0x8e8882);
 const RUST = hex(0x5a3a2a);
 const EMBER = hex(0xff7a2a);
 
+const SLAG: StonePaint = {
+  stone: hex(0x2a2628),
+  stoneDark: hex(0x0e0c0e),
+  lichen: hex(0x5a3a2a),
+  moss: hex(0x3a2a26),
+};
+
 const STONE: StonePaint = {
   stone: hex(0x3a383a),
   stoneDark: hex(0x161416),
@@ -60,12 +66,8 @@ const SNAG: TreePaint = {
 class CinderLand {
   readonly noise: FieldNoise;
   readonly footpath: SampledCurve;
-  /** Cooled lava breaks into plates; the seams between them still glow. */
-  private readonly plates: Quilt;
-
   constructor(readonly layout: CinderLayout) {
     this.noise = new FieldNoise(layout.seed);
-    this.plates = new Quilt(`${layout.seed}-plates`, 3.2);
     this.footpath = new SampledCurve(new CatmullRomCurve3(layout.footpath), 100);
   }
 
@@ -77,13 +79,12 @@ class CinderLand {
     return lobes + cones;
   };
 
-  /** How much the ground still glows here: the cracks, strongest near the vents. */
+  /**
+   * How hot the ground is here: high by a vent, falling away over a dozen metres. The cracks
+   * themselves are painted per pixel (`CRACKS`); this is the warmth they burn brighter in.
+   */
   glow(x: number, z: number): number {
-    const seam = this.plates.sample(x, z).edge;
-    const near = this.layout.vents.reduce((best, [vx, vz]) => Math.max(best, 1 - rise(Math.hypot(x - vx, z - vz), 1.5, 12)), 0);
-    // Thin seams everywhere, a few glowing faintly; near a vent they burn bright.
-    const lit = this.noise.at(x * 0.05 + 3, z * 0.05) > 0.45 ? 0.45 : 0.12;
-    return (1 - rise(seam, 0.06, 0.2)) * (lit + near * 0.55);
+    return this.layout.vents.reduce((best, [vx, vz]) => Math.max(best, 1 - rise(Math.hypot(x - vx, z - vz), 1.5, 12)), 0);
   }
 }
 
@@ -94,12 +95,33 @@ function landShape(land: CinderLand): LandShape {
     paint(x, z, _h, out) {
       out.copy(BASALT).lerp(ASH, rise(n.fbm(x * 0.05 + 9, z * 0.05, 3), 0.5, 0.75) * 0.8);
       out.lerp(RUST, rise(n.at(x * 0.12, z * 0.12), 0.7, 0.85) * 0.5);
-      out.lerp(EMBER, land.glow(x, z) * 0.85);
+      out.lerp(RUST, land.glow(x, z) * 0.6);
       const path = land.footpath.distance(x, z);
       out.lerp(ASH, (1 - rise(path, 0.4, 1.1)) * 0.6);
     },
   };
 }
+
+/**
+ * The cracks in the cooled lava, painted per pixel: a branching web of fine fissures from
+ * warped noise contours, some wide and some hair-thin, glowing where the crust is still fresh and
+ * brightest where the ground is warm (by a vent, painted rust). They give off their own light,
+ * so the plain smoulders by night.
+ */
+const CRACKS = /* glsl */ `
+  vec2 warp = vec2(phFbm(p * 0.06 + 2.0), phFbm(p * 0.06 + 9.0)) * 6.0;
+  float wide = 1.0 - smoothstep(0.0, 0.014, abs(phFbm(p * 0.16 + warp * 0.3) - 0.5));
+  float fine = 1.0 - smoothstep(0.0, 0.01, abs(phFbm(p * 0.5 + warp) - 0.5));
+  float web = max(wide, fine * 0.55);
+  float fresh = smoothstep(0.52, 0.72, phFbm(p * 0.045 + 5.0));
+  float warm = clamp((colour.r - colour.b) * 3.0, 0.0, 1.0);
+  float heat = web * clamp(0.1 + fresh * 0.45 + warm * 0.9, 0.0, 1.1);
+  vec3 ember = mix(uEmber, uFresh, clamp(fresh * 0.4 + warm * 0.6, 0.0, 1.0));
+  surfaceEmit = ember * heat * uBurn;
+  // The crust either side of a crack is darker, as if scorched.
+  vec3 crust = colour * (1.0 - web * 0.35);
+  return mix(crust, ember, min(1.0, heat));
+`;
 
 /** A cluster of basalt columns: six-sided pillars standing close, tops at broken heights. */
 function basaltColumns(builder: MeshBuilder, at: Vector3, count: number, height: number, seed: string): void {
@@ -139,6 +161,10 @@ export class CinderBarrens extends Ring {
   private readonly ash: GlowMotes;
   private readonly sparks: GlowMotes;
   private readonly ventGlows: MeshBasicMaterial;
+  /** The cracks' colours and how brightly they give off light: dimmer by day, full by night. */
+  private readonly cracks: { uEmber: { value: Color }; uFresh: { value: Color }; uBurn: { value: number } };
+  private readonly smoke: GlowMotes;
+  private readonly embers: GlowMotes;
 
   constructor(
     context: RingContext,
@@ -149,21 +175,9 @@ export class CinderBarrens extends Ring {
     this.land = new CinderLand(layout);
     const height = this.land.height;
     this.terrain = new Terrain(landShape(this.land), 300, 210);
+    this.cracks = { uEmber: { value: hex(0xd8401a) }, uFresh: { value: hex(0xffb347) }, uBurn: { value: 1 } };
+    this.terrain.paintSurface(CRACKS, this.cracks);
     this.scene.add(this.terrain.mesh);
-    // Where the hero walks the ground is drawn finely, a hair above the rest, so the glowing
-    // seams between the lava plates come out as crisp lines instead of smudges.
-    const shift = -11;
-    const shape = landShape(this.land);
-    const near = new Terrain(
-      {
-        height: (x, z) => height(x, z + shift) + 0.03,
-        paint: (x, z, h, out) => shape.paint(x, z + shift, h, out),
-      },
-      84,
-      Math.round(84 / (context.quality.grassDensity >= 1 ? 0.3 : 0.45)),
-    );
-    near.mesh.position.z = shift;
-    this.scene.add(near.mesh);
     this.installSky();
     this.scene.add(horizonHills(`${layout.seed}-cones`, 220, 60, hex(0x4a4448), 2));
     const vent = layout.vents[0];
@@ -190,6 +204,12 @@ export class CinderBarrens extends Ring {
       throat.dispose();
     }
     for (const [x, z, size] of layout.boulders) addBoulder(stones, new Vector3(x, height(x, z), z), size, rng, STONE, 0);
+    // Slag heaps: low glassy mounds of clinker by the larger boulders, as if raked out of a forge.
+    for (const [x, z, size] of layout.boulders.slice(0, 4)) {
+      const at = new Vector3(x + 1.6, 0, z - 0.8);
+      at.y = height(at.x, at.z) - 0.35;
+      addBoulder(stones, at, 1.1 + size, rng, SLAG, 0);
+    }
     this.scene.add(stoneMesh(stones));
     this.ventGlows = new MeshBasicMaterial({ vertexColors: true });
     this.scene.add(new Mesh(throats.build(), this.ventGlows));
@@ -207,6 +227,15 @@ export class CinderBarrens extends Ring {
     const sparkSpots = layout.vents.flatMap(([x, z]) => Array.from({ length: 24 }, () => new Vector3(x, height(x, z) + 0.3, z)));
     this.sparks = new GlowMotes(sparkSpots, new Vector3(0.6, 3, 0.6), hex(0xffa040), 0.6, context.reducedMotion ? 0 : 1.2, `${layout.seed}-sparks`);
     this.scene.add(this.sparks.points);
+    // Smoke from each vent: slow pale fume rising and leaning with the wind.
+    const smokeSpots = layout.vents.flatMap(([x, z]) => Array.from({ length: 16 }, () => new Vector3(x, height(x, z) + 0.5, z)));
+    this.smoke = new GlowMotes(smokeSpots, new Vector3(0.9, 4, 0.9), hex(0x6a625c), 3.2, context.reducedMotion ? 0 : 0.55, `${layout.seed}-smoke`, context.reducedMotion ? undefined : { x: 0.5, z: -0.3, span: 6 });
+    this.scene.add(this.smoke.points);
+    // Embers carried on the wind across the whole plain, low over the ground.
+    const emberSpots: Vector3[] = [];
+    for (let k = 0; k < Math.round(160 * context.quality.particleShare); k++) emberSpots.push(new Vector3(rng.float(-24, 24), rng.float(0.2, 2.5), rng.float(-30, 12)));
+    this.embers = new GlowMotes(emberSpots, new Vector3(1, 1, 1), hex(0xff8a30), 0.35, context.reducedMotion ? 0 : 0.15, `${layout.seed}-embers`, context.reducedMotion ? undefined : { x: 1.8, z: -1.0, span: 44 });
+    this.scene.add(this.embers.points);
     this.setAppearance(context.appearance);
   }
 
@@ -297,6 +326,9 @@ export class CinderBarrens extends Ring {
     this.ventGlows.color.set(night ? 0xffffff : 0xe0c0a0);
     this.sparks.strength = night ? 1 : 0.6;
     this.ash.strength = night ? 0.5 : 1;
+    this.cracks.uBurn.value = night ? 1.3 : 0.3;
+    this.smoke.strength = night ? 0.25 : 0.4;
+    this.embers.strength = night ? 1 : 0.7;
   }
 
   protected animate(): void {}

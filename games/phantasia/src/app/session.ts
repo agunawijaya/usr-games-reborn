@@ -14,7 +14,9 @@ import { perform } from '../engine/saga';
 import type { Action, Happening, SagaState } from '../engine/types';
 
 /**
- * The saga in play: the state, the one way to change it, and the autosave after every action.
+ * The saga or quest in play: the state, the one way to change it, and the autosave after every
+ * action. A Saga and a Quest keep separate slots, so a quick quest never touches a long saga.
+ * Only Saga heroes enter the Hall of Heroes.
  * The save holds the engine's own serialised text, so the engine's migrations decide what an old
  * save becomes; the kit's slot keeps it safe and versioned on disk.
  */
@@ -35,22 +37,30 @@ function passThroughMigrations(upTo: number): Record<number, (previous: unknown)
 }
 
 export class Session {
-  private readonly slot: SaveSlot<SagaSave>;
+  private readonly slots: Record<SagaState['mode'], SaveSlot<SagaSave>>;
   /** The Hall of Heroes: its own slot, so ending or forgetting a saga never touches it. */
   private readonly hallSlot: SaveSlot<unknown>;
   /** Set when the saved hall is a version this build cannot read: it is kept and never written over. */
   private hallLocked = false;
   private hallCache: HallOfHeroes | null = null;
   state: SagaState | null = null;
+  private readonly acted: ((state: SagaState, happenings: readonly Happening[]) => void)[] = [];
 
   constructor(context: GameContext) {
-    this.slot = context.save<SagaSave>({
-      key: 'saga',
-      version: SAVE_VERSION,
-      defaults: () => ({ saga: null, ended: null }),
-      migrations: passThroughMigrations(SAVE_VERSION),
-    });
+    const slot = (key: string) =>
+      context.save<SagaSave>({
+        key,
+        version: SAVE_VERSION,
+        defaults: () => ({ saga: null, ended: null }),
+        migrations: passThroughMigrations(SAVE_VERSION),
+      });
+    this.slots = { saga: slot('saga'), quest: slot('quest') };
     this.hallSlot = context.save<unknown>({ key: 'hall', version: 1, defaults: () => null });
+  }
+
+  /** Called after every action with the new state and what happened. */
+  onActed(listener: (state: SagaState, happenings: readonly Happening[]) => void): void {
+    this.acted.push(listener);
   }
 
   /** The heroes of past tales, for the Hall of Heroes screen and for new realms. */
@@ -77,9 +87,9 @@ export class Session {
     this.forget();
   }
 
-  /** A saga to continue, if one is saved and still readable. */
-  saved(): SagaState | null {
-    const text = this.slot.load().saga;
+  /** A saga (or a quest) to continue, if one is saved and still readable. */
+  saved(mode: SagaState['mode'] = 'saga'): SagaState | null {
+    const text = this.slots[mode].load().saga;
     return text ? parseSaga(text) : null;
   }
 
@@ -88,8 +98,8 @@ export class Session {
     this.store();
   }
 
-  resume(): boolean {
-    this.state = this.saved();
+  resume(mode: SagaState['mode'] = 'saga'): boolean {
+    this.state = this.saved(mode);
     return this.state !== null;
   }
 
@@ -98,23 +108,25 @@ export class Session {
     const outcome = perform(this.state, action);
     this.state = outcome.state;
     this.store();
+    for (const listener of this.acted) listener(outcome.state, outcome.happenings);
     return outcome.happenings;
   }
 
   private store(): void {
     const state = this.state;
     if (!state) return;
+    const slot = this.slots[state.mode];
     if (state.ended) {
       // A fallen hero's saga is over: the save is cleared, the tale kept for its results card.
-      this.enterHall([recordOf(state), ...hallEntriesFromRealm(state)]);
-      this.slot.save({ saga: null, ended: serializeSaga(state) });
+      if (state.mode === 'saga') this.enterHall([recordOf(state), ...hallEntriesFromRealm(state)]);
+      slot.save({ saga: null, ended: serializeSaga(state) });
     } else {
-      this.slot.update((save) => ({ ...save, saga: serializeSaga(state) }));
+      slot.update((save) => ({ ...save, saga: serializeSaga(state) }));
     }
   }
 
   forget(): void {
-    this.slot.save({ saga: null, ended: null });
+    this.slots[this.state?.mode ?? 'saga'].save({ saga: null, ended: null });
     this.state = null;
   }
 }

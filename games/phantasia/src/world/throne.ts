@@ -29,8 +29,8 @@ function rectangle(wide: number, deep: number, angle: number, soft = 0.012): num
 }
 
 /**
- * The empty throne on the Throne Hill: one block of pale stone, its high back arched and cut
- * with the device of the ring and crown, the cut filled with old gold. Lichen on the arms, moss
+ * The empty throne on the Throne Hill: one block of pale stone, its high back arched, carved
+ * with a sunburst, the arm scrolls edged with old gold. Lichen on the arms, moss
  * at the foot, a faded cushion on the seat.
  */
 export function buildThrone(paint: StonePaint, cushion: Color): Group {
@@ -146,51 +146,16 @@ export function buildThrone(paint: StonePaint, cushion: Color): Group {
     } else border.push(new Vector3(0.48, archFrom - ((t - 0.7) / 0.3) * (archFrom - 0.72), face));
   }
   stone.add(sweep(border, { sides: 8, radius: () => 0.022 }), plain);
-  // The device in gilded relief: a ring round a three-pointed crown.
-  gold.add(
-    sweep(ring(new Vector3(0, 1.95, face + 0.012), 0.24, 48), { sides: 8, radius: () => 0.024 }),
-    gilt,
-  );
-  gold.add(
-    sweep(ring(new Vector3(0, 1.95, face + 0.006), 0.29, 48), { sides: 6, radius: () => 0.011 }),
-    gilt,
-  );
-  gold.add(
-    sweep(
-      line(new Vector3(-0.15, 1.885, face + 0.012), new Vector3(0.15, 1.885, face + 0.012), 6),
-      {
-        sides: 8,
-        radius: () => 0.03,
-        capStart: true,
-        capEnd: true,
-      },
-    ),
-    gilt,
-  );
-  for (const x of [-0.12, 0, 0.12]) {
-    gold.add(
-      sweep(
-        line(
-          new Vector3(x, 1.89, face + 0.012),
-          new Vector3(x * 1.1, x === 0 ? 2.06 : 2.02, face + 0.012),
-          4,
-        ),
-        {
-          sides: 6,
-          radius: (t) => 0.026 * (1 - t * 0.8),
-          capEnd: true,
-        },
-      ),
-      gilt,
-    );
-    gold.add(
-      blob(
-        new Vector3(x * 1.1, x === 0 ? 2.075 : 2.035, face + 0.012),
-        new Vector3(0.02, 0.02, 0.02),
-        [6, 4],
-      ),
-      gilt,
-    );
+  // A sunburst cut into the back, in the throne's own stone: rays from the point where a seated
+  // head rests, so the coronation's light seems to come from the stone itself. Carved, not gilt:
+  // a gold device there read as a sticker behind the crown.
+  const burst = new Vector3(0, 1.95, face + 0.008);
+  for (let k = 0; k < 15; k++) {
+    const a = Math.PI * (0.06 + (k / 14) * 0.88);
+    const long = k % 2 === 0;
+    const from = burst.clone().add(new Vector3(Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0));
+    const to = burst.clone().add(new Vector3(Math.cos(a) * (long ? 0.36 : 0.25), Math.sin(a) * (long ? 0.36 : 0.25), 0));
+    stone.add(sweep(line(from, to, 4), { sides: 6, radius: (t) => (long ? 0.016 : 0.011) * (1 - t * 0.7), capEnd: true }), plain);
   }
   // Carved leaves along the inside of the arch.
   for (let k = 0; k < 9; k++) {

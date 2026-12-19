@@ -12,8 +12,15 @@ import { wind } from '../../world/wind';
 export interface TitleHandlers {
   continueSaga: (() => void) | null;
   newSaga(): void;
+  /** A quest left unfinished, to go back to. */
+  continueQuest: (() => void) | null;
+  dailyQuest(): void;
+  quest(): void;
+  hallOfHeroes(): void;
   backToHall(): void;
   settings(): void;
+  /** The day's number, for the Daily Quest's button. */
+  dailyNumber: number;
 }
 
 export class TitleScreen {
@@ -42,6 +49,10 @@ export class TitleScreen {
         <nav class="rw-title__menu" aria-label="Game menu">
           ${handlers.continueSaga ? `<button class="rw-button rw-button--go" data-continue>Continue your saga</button>` : ''}
           <button class="rw-button ${handlers.continueSaga ? '' : 'rw-button--go'}" data-new>New saga</button>
+          ${handlers.continueQuest ? `<button class="rw-button" data-continue-quest>Continue your quest</button>` : ''}
+          <button class="rw-button" data-daily>Daily Quest <small>#${handlers.dailyNumber}</small></button>
+          <button class="rw-button" data-quest>Quest</button>
+          <button class="rw-button" data-heroes>Hall of Heroes</button>
           <button class="rw-button" data-settings>Settings</button>
         </nav>
       </div>
@@ -51,6 +62,12 @@ export class TitleScreen {
       .querySelector('[data-continue]')
       ?.addEventListener('click', () => handlers.continueSaga?.());
     this.root.querySelector('[data-new]')!.addEventListener('click', () => handlers.newSaga());
+    this.root
+      .querySelector('[data-continue-quest]')
+      ?.addEventListener('click', () => handlers.continueQuest?.());
+    this.root.querySelector('[data-daily]')!.addEventListener('click', () => handlers.dailyQuest());
+    this.root.querySelector('[data-quest]')!.addEventListener('click', () => handlers.quest());
+    this.root.querySelector('[data-heroes]')!.addEventListener('click', () => handlers.hallOfHeroes());
     this.root
       .querySelector('[data-settings]')!
       .addEventListener('click', () => handlers.settings());

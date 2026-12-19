@@ -1,0 +1,134 @@
+{
+  "id": "phantasia",
+  "title": "Ringward",
+  "tagline": "Walk outward through the rings. Take the crown. Mind the mist.",
+  "teaser": "A living painting of eight rings round a Throne Hill, from spring meadow to the mist beyond the last standing stones. Fight with cards, win over rivals who remember you, take the throne, join the Circle of Sages and hunt the Grail; or try one quick Quest a day.",
+  "category": "stories",
+  "directory": "/usr/games/stories",
+  "players": {
+    "min": 1,
+    "max": 1
+  },
+  "sessionMinutes": [15, 45],
+  "status": "shipped",
+  "accent": "#d18ee0",
+  "emblem": "M22.4 11.6V7.6a1.6 1.6 0 0 1 3.2 0V11.6zM32.0 15.1V11.1a1.6 1.6 0 0 1 3.2 0V15.1zM37.2 24.0V20.0a1.6 1.6 0 0 1 3.2 0V24.0zM35.4 34.1V30.1a1.6 1.6 0 0 1 3.2 0V34.1zM27.5 40.7V36.7a1.6 1.6 0 0 1 3.2 0V40.7zM17.3 40.7V36.7a1.6 1.6 0 0 1 3.2 0V40.7zM9.4 34.1V30.1a1.6 1.6 0 0 1 3.2 0V34.1zM7.6 24.0V20.0a1.6 1.6 0 0 1 3.2 0V24.0zM12.8 15.1V11.1a1.6 1.6 0 0 1 3.2 0V15.1zM17.5 30l-1.5-9 4.5 3.5L24 17l3.5 7.5 4.5-3.5-1.5 9zM17.5 32.5h13",
+  "inspiredBy": {
+    "program": "phantasia",
+    "originalTitle": "phantasia",
+    "uiTitle": "Phantasia",
+    "year": 1986
+  },
+  "daily": true,
+  "kind": "native",
+  "build": {
+    "kind": "native"
+  },
+  "manPage": {
+    "synopsis": "ringward — walk out through eight painted rings, rise from wayfarer to ruler, sage and Lightbearer, or finish the day's quest.",
+    "description": "Edward Estes wrote phantasia in 1986, with many ideas from Chris Robertson, as a fantasy game for a whole terminal room, and left it explicitly uncopyrighted. Ringward keeps its rules: the plane of circles, the monster table, the battles, the crowns, the Circle and the Grail. It paints them as eight rings and puts the other players back as rivals who remember you, with a long Saga, short Quests and a Daily Quest.",
+    "seeAlso": ["hack", "adventure", "battlestar"]
+  },
+  "howToPlay": [
+    "Click the ground to see the path and its danger, click again to walk; M opens the map for longer journeys.",
+    "In a fight play cards with 1 to 6: Strike, Feint, Slip away, Spells, Graze and one Battle of wits.",
+    "Bring a crown to the Throne Hill to rule; rivals remember how you treated them. Esc pauses."
+  ],
+  "cronGoals": [
+    {
+      "id": "fights",
+      "stat": "fightsWon",
+      "label": "Win {n} fights",
+      "min": 6,
+      "max": 18
+    },
+    {
+      "id": "dailies",
+      "stat": "dailyQuestsWon",
+      "label": "Finish {n} Daily Quests",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "id": "daily-ruler",
+      "stat": "dailyQuestsAsRuler",
+      "label": "Finish {n} Daily Quest as ruler",
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "packages": [
+    {
+      "id": "first-steps",
+      "title": "First steps",
+      "description": "Win your first fight.",
+      "tier": "core"
+    },
+    {
+      "id": "mapmaker",
+      "title": "Mapmaker",
+      "description": "Walk three of the rings.",
+      "tier": "core"
+    },
+    {
+      "id": "crowned",
+      "title": "Crowned",
+      "description": "Take the throne on the Throne Hill.",
+      "tier": "core"
+    },
+    {
+      "id": "good-name",
+      "title": "Good name",
+      "description": "Help five travellers on the road.",
+      "tier": "core"
+    },
+    {
+      "id": "sharp-wits",
+      "title": "Sharp wits",
+      "description": "Win three battles of wits.",
+      "tier": "core"
+    },
+    {
+      "id": "quest-complete",
+      "title": "Quest complete",
+      "description": "Finish a quest.",
+      "tier": "core"
+    },
+    {
+      "id": "circle-seat",
+      "title": "Circle seat",
+      "description": "Take a seat in the Circle of Sages.",
+      "tier": "extra"
+    },
+    {
+      "id": "every-road",
+      "title": "Every road",
+      "description": "Set out once as each of the six classes.",
+      "tier": "extra"
+    },
+    {
+      "id": "generous-ruler",
+      "title": "Generous ruler",
+      "description": "Win three rivals over with gifts.",
+      "tier": "extra"
+    },
+    {
+      "id": "back-from-the-edge",
+      "title": "Back from the edge",
+      "description": "Stand at the boundary stones, and turn back.",
+      "tier": "extra"
+    },
+    {
+      "id": "grail-finder",
+      "title": "Grail finder",
+      "description": "Become the Lightbearer.",
+      "tier": "rare"
+    },
+    {
+      "id": "beyond-the-mist",
+      "title": "Beyond the mist",
+      "description": "Cross into the mist and last ten days.",
+      "tier": "rare"
+    }
+  ]
+}

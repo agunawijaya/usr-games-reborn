@@ -112,6 +112,13 @@ export function applySway(material: Material, kind: SwayKind, drag = new Vector3
       .replace(
         '#include <color_fragment>',
         '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + vSheen;',
+      )
+      // Blades, petals and leaf cards are double-sided with normals set for their front. Three.js
+      // turns a back face's normal over, which lit it as if it faced the soil: from a low camera
+      // half a field went near-black. Both faces keep the one normal.
+      .replace(
+        '#include <normal_fragment_begin>',
+        '#include <normal_fragment_begin>\nnormal *= faceDirection;',
       );
   };
   material.customProgramCacheKey = () => `sway-${kind}`;

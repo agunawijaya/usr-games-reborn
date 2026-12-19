@@ -78,6 +78,8 @@ export class NewHeroScreen {
     private readonly seed: string,
     private readonly firstRun: boolean,
     private readonly handlers: NewHeroHandlers,
+    /** What is being set out on: "A new saga", or a quest's own words. */
+    private readonly kicker = 'A new saga',
   ) {
     this.ring = new Clearing({ quality: QUALITY[quality], appearance });
     stage.scene = this.ring.scene;
@@ -128,7 +130,7 @@ export class NewHeroScreen {
     const hero = this.hero;
     this.root.innerHTML = `
       <div class="rw-newhero__panel rw-panel">
-        <header><span class="rw-kicker">A new saga</span><h2>Who sets out?</h2></header>
+        <header><span class="rw-kicker">${this.kicker}</span><h2>Who sets out?</h2></header>
         <div class="rw-classes" role="radiogroup" aria-label="Class">
           ${CLASS_IDS.map(
             (id) =>

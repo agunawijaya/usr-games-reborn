@@ -216,6 +216,9 @@ function sculptDevice(builder: SkinBuilder, ctx: SculptContext): void {
   });
 }
 
+/** Half the opening of a tunic's front slit at the hem, in radians round the body. */
+const SKIRT_SLIT_HALF_ANGLE = 0.42;
+
 /** The garment below the belt: tunic tails, a robe to the floor, a jerkin's short skirt. */
 function sculptSkirt(builder: SkinBuilder, ctx: SculptContext): void {
   const { design, rig, palette, noise } = ctx;
@@ -226,8 +229,13 @@ function sculptSkirt(builder: SkinBuilder, ctx: SculptContext): void {
   const length = waistY - hemY;
   const flare = design.garment === 'robe' ? 0.2 : design.garment === 'vest' ? 0.05 : 0.09;
   const [rx0, rz0] = torsoSize(ctx, 0.08);
+  const isRobe = design.garment === 'robe';
+  // Tunics and skirts are slit at the front from a third of the way down, as riding tunics are,
+  // so each side follows its own thigh and the cloth parts over a raised knee. Robes stay closed.
+  const slit = (v: number) => (isRobe ? 0 : Math.max(0, (v - 0.34) / 0.66) * SKIRT_SLIT_HALF_ANGLE);
   const geometry = surface(40, 16, (u, v, out) => {
-    const angle = u * Math.PI * 2;
+    const open = slit(v);
+    const angle = open + u * (Math.PI * 2 - open * 2);
     const y = waistY - v * length;
     const widen = 1 + v * 0.18;
     const rx = (rx0 + 0.012) * widen + flare * v * v * g;
@@ -240,7 +248,6 @@ function sculptSkirt(builder: SkinBuilder, ctx: SculptContext): void {
   });
   const legSide = (p: Vector3) => ramp(waistY - p.y, 0.05, 0.45);
   const legs = nearestBones(rig, ['thighL', 'thighR'], 2);
-  const isRobe = design.garment === 'robe';
   builder.add(geometry, {
     bind: blendBinders(rigid('hips'), legs, (p) => legSide(p) * (isRobe ? 0.45 : 0.75)),
     paint: (info, colour) => {

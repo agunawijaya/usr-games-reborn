@@ -82,7 +82,7 @@ the days you play, and two quiet days a week are covered automatically.
 | Dits & Daws         | `/usr/games/numbers`  | six Unix tools for codes and signals (1980)       | shipped     | native |
 | Colossal cave       | `/usr/games/stories`  | adventure (1991)                                  | coming soon | native |
 | Dungeon descent     | `/usr/games/stories`  | hack (1982)                                       | coming soon | native |
-| Fantasy realm       | `/usr/games/stories`  | phantasia (1986)                                  | coming soon | native |
+| Ringward            | `/usr/games/stories`  | Phantasia (1986)                                  | shipped | native |
 
 <!-- games:end -->
 

@@ -161,6 +161,22 @@ function addCairn(stones: ShapeBuilder, at: Vector3, seed: string): void {
   }
 }
 
+/**
+ * The highland turf painted per pixel: tussocks in light and shade, patches of heather in flower,
+ * flecks of yellow lichen. Only where the ground is green turf.
+ */
+const HIGHLAND_TURF = /* glsl */ `
+  // Only on green turf: rock, the track and the cairns keep their own paint.
+  float green = clamp((colour.g - max(colour.r, colour.b)) * 8.0, 0.0, 1.0);
+  float heather = smoothstep(0.6, 0.78, phFbm(p * 0.35 + 3.0)) * smoothstep(0.4, 0.7, phNoise(p * 2.6));
+  float lichen = smoothstep(0.72, 0.85, phNoise(p * 3.4 + 11.0));
+  float tussock = phFbm(p * 1.3) * 0.16 - 0.08;
+  vec3 turf = colour * (1.0 + tussock);
+  turf = mix(turf, vec3(0.34, 0.2, 0.32) * (0.7 + colour.g), heather * 0.7);
+  turf = mix(turf, vec3(0.55, 0.5, 0.3), lichen * 0.25);
+  return mix(colour, turf, green);
+`;
+
 export class Stonefold extends Ring {
   readonly id = 'stonefold' as const;
   readonly title = 'The Stonefold';
@@ -187,6 +203,7 @@ export class Stonefold extends Ring {
     this.land = new StonefoldLand(layout);
     const height = this.land.height;
     this.terrain = new Terrain(landShape(this.land), 300, 210);
+    this.terrain.paintSurface(HIGHLAND_TURF);
     this.scene.add(this.terrain.mesh);
     this.installSky();
     this.scene.add(horizonHills(`${layout.seed}-fells`, 200, 70, hex(0x7a8a9a), 2));

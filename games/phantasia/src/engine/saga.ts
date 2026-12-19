@@ -23,6 +23,7 @@ import {
 import type { HallOfHeroes } from './hall';
 import { HERO, createRealm, foeFromRival, type RivalState, type RulerWord } from './rivals';
 import { useHeroPower, titlesViewOf, type TitlesView } from './powers';
+import { settleQuest } from './quest-settle';
 import { roll } from './roll';
 import {
   THRONE_CELL,
@@ -165,6 +166,7 @@ export function perform(previous: SagaState, action: Action): Outcome {
   if (!state.fight) applyHeroDecrees(turn);
   noteCrowns(previous, state);
   sweepTaxes(courtOf(state));
+  settleQuest(previous, state, turn.out);
   state.rng = turn.rng.state();
   writeLog(turn);
   return { state, happenings: turn.out };
@@ -845,9 +847,10 @@ function fightAction(turn: Turn, action: Action): void {
       ...playCard(fight, state.hero, action.card, { spell: action.spell, mana: action.mana }),
     );
   } else if (action.kind === 'wits-answer') {
-    const before = fight.foe.energy;
-    turn.out.push(...answerWits(fight, state.hero, action.option));
-    if (before > 0 && fight.foe.energy <= 0) state.stats.witsWon++;
+    const answered = answerWits(fight, state.hero, action.option);
+    turn.out.push(...answered);
+    // Counted from the answer itself: once the foe yields, the fight's end resets its numbers.
+    if (answered.some((h) => h.kind === 'hero-acted' && h.card === 'wits' && h.damage > 0)) state.stats.witsWon++;
   } else {
     refuse(turn, 'You are in a fight: play a card.');
     return;

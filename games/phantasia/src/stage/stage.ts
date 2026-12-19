@@ -92,6 +92,15 @@ export class Stage {
     this.renderer.setAnimationLoop((time) => this.frame(time));
   }
 
+  /** Stops the loop and lets the GPU go: for a demo leaving the Hall or a poster's one frame. */
+  dispose(): void {
+    this.renderer.setAnimationLoop(null);
+    this.scene = null;
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+    this.renderer.domElement.remove();
+  }
+
   /** Advances every listener by `delta` and draws; the capture script calls it while time is held. */
   draw(delta: number): void {
     for (const listener of this.listeners) listener(this.clock.now, delta);

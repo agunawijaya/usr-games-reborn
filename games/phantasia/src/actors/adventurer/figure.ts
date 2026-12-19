@@ -123,6 +123,8 @@ export class AdventurerFigure {
   speed = 0;
   stance: Stance = 'relaxed';
   armed = false;
+  /** A halfling's pack, set down while kneeling so it never fills the frame of a homage. */
+  private pack: Object3D | null = null;
   private readonly carried: Record<
     string,
     { item: Object3D; stowed: [BoneName, Object3D] | null; wielded: [BoneName, Object3D] | null }
@@ -313,7 +315,7 @@ export class AdventurerFigure {
           break;
         }
         case 'backpack':
-          hang(
+          this.pack = hang(
             'chest',
             gear.backpack(pal, 1.05),
             new Vector3(0, -0.05, backOut - 0.13),
@@ -498,6 +500,7 @@ export class AdventurerFigure {
     this.stanceFrom = this.stance;
     this.stance = stance;
     this.stanceBlend = 0;
+    if (this.pack) this.pack.visible = stance !== 'kneel';
   }
 
   /** Plays a blow, a spell or a flinch over `duration` seconds, from `now`. */

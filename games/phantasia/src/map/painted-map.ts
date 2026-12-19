@@ -1,6 +1,5 @@
 import {
   AdditiveBlending,
-  CircleGeometry,
   Color,
   CylinderGeometry,
   DoubleSide,
@@ -11,6 +10,7 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   Object3D,
+  PlaneGeometry,
   RingGeometry,
   ShaderMaterial,
   Vector2,
@@ -30,7 +30,7 @@ import {
   type Opening,
   type RingContext,
 } from '../rings/ring';
-import { onDetailLayer, onOverlayLayer } from '../stage/layers';
+import { onDetailLayer } from '../stage/layers';
 import { FieldNoise, GLSL_NOISE } from '../world/noise';
 import { Terrain, type LandShape } from '../world/terrain';
 import { wind } from '../world/wind';
@@ -125,6 +125,9 @@ function ringAt(r: number): number {
 }
 
 /** The relief of the world: each ring its own lie of the land, the throne hill at the centre. */
+/** How far the dawn's sheet lies above the land, enough to clear the brush without floating. */
+const DAWN_LIFT = 0.25;
+
 function mapHeight(x: number, z: number): number {
   const r = Math.hypot(x, z);
   const n = noise.fbm(x * 0.05 + 3, z * 0.05, 4);
@@ -585,64 +588,75 @@ export class PaintedMap extends Ring {
   }
 
   /**
-   * The Grail's dawn: a line of gold light that runs out from where the Grail was found across
-   * every ring. Returns the ring mesh; `progress` 0 to 1 widens it to the map's edge.
+   * The Grail's dawn: a band of gold light that runs out from where the Grail was found across the
+   * map's own surface, ring by ring. It is a sheet laid on the land's relief and cut at the map's
+   * edge, drawn with the land so hills hide it, and the land it has crossed is lifted toward a
+   * dawn light, each ring brightening in its own colour. `progress` 0 to 1 carries the front to
+   * the far side of the map.
    */
   addDawn(at: GroundPoint): (progress: number) => void {
-    // A feathered band of gold with a ragged, brushed front, and a faint warmth over the land it
-    // has already crossed: deep enough to read on pale parchment and on the night map alike.
+    const edge = MAP_RINGS.at(-1)!.outer;
+    const sheet = new PlaneGeometry(edge * 2, edge * 2, 180, 180).rotateX(-Math.PI / 2);
+    const position = sheet.attributes.position!;
+    for (let k = 0; k < position.count; k++) {
+      position.setY(k, mapHeight(position.getX(k), position.getZ(k)) + DAWN_LIFT);
+    }
+    sheet.computeVertexNormals();
     const material = new ShaderMaterial({
       transparent: true,
       depthWrite: false,
       uniforms: {
         uTime: wind.uTime,
-        uRadius: { value: 0.5 },
+        uCentre: { value: new Vector2(at.x, at.z) },
+        uRadius: { value: 0 },
+        uEdge: { value: edge },
         uFade: { value: 1 },
-        uLine: { value: hex(0xe39a26) },
-        uWarm: { value: hex(0xffd88a) },
+        uLine: { value: hex(0xf2b13a) },
+        uWarm: { value: hex(0xfff0c8) },
       },
       vertexShader: /* glsl */ `
-        varying vec2 vLocal;
+        varying vec2 vWorld;
         void main() {
-          vLocal = position.xz;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          vec4 world = modelMatrix * vec4(position, 1.0);
+          vWorld = world.xz;
+          gl_Position = projectionMatrix * viewMatrix * world;
         }`,
       fragmentShader: /* glsl */ `
         uniform float uTime;
+        uniform vec2 uCentre;
         uniform float uRadius;
+        uniform float uEdge;
         uniform float uFade;
         uniform vec3 uLine;
         uniform vec3 uWarm;
-        varying vec2 vLocal;
+        varying vec2 vWorld;
         ${GLSL_NOISE}
         void main() {
-          float r = length(vLocal);
-          float angle = atan(vLocal.y, vLocal.x);
-          // The front is brushed, not ruled: its edge wanders a little with the angle.
-          float wobble = (phFbm(vec2(angle * 3.0, uTime * 0.2)) - 0.5) * 2.2;
-          float behind = (1.0 - r) * uRadius + wobble;
-          float line = exp(-pow((behind - 1.2) / 1.3, 2.0));
-          float warm = 0.2 * smoothstep(0.0, 6.0, behind) * (1.0 - smoothstep(0.0, uRadius * 0.9, behind) * 0.6);
-          float alpha = max(line * 0.95, warm) * uFade * step(0.0, behind + 1.5);
-          vec3 colour = mix(uWarm, uLine, smoothstep(0.1, 0.6, line));
+          // Cut at the map's rim, softly, so the light never runs off the edge of the world.
+          float rim = 1.0 - smoothstep(uEdge - 2.0, uEdge, length(vWorld));
+          vec2 away = vWorld - uCentre;
+          float angle = atan(away.y, away.x);
+          // The front is brushed, not ruled: it wanders a little with the angle and the time.
+          float wobble = (phFbm(vec2(angle * 3.0, uTime * 0.2)) - 0.5) * 3.0;
+          float behind = uRadius - length(away) + wobble;
+          float front = exp(-pow((behind - 1.5) / 2.2, 2.0));
+          float crossed = smoothstep(0.0, 8.0, behind) * 0.32;
+          float alpha = max(front * 0.85, crossed) * rim * uFade * step(-2.0, behind);
+          vec3 colour = mix(uWarm, uLine, smoothstep(0.15, 0.7, front));
           gl_FragColor = vec4(colour, alpha);
         }`,
     });
-    const dawn = new Mesh(new CircleGeometry(1, 160).rotateX(-Math.PI / 2), material);
-    dawn.position.set(at.x, mapHeight(at.x, at.z) + 1.2, at.z);
-    // On the overlay layer: the detail layer's alpha carries the figures' sharpness, which a
-    // see-through glow would scramble, and the dawn must stand clear of the brush and the haze.
-    onOverlayLayer(dawn);
-    dawn.renderOrder = 20;
+    const dawn = new Mesh(sheet, material);
+    dawn.renderOrder = 5;
     this.pins.add(dawn);
     const cloud = this.cloud.material.uniforms;
     (cloud.uClearAt!.value as Vector2).set(at.x, at.z);
-    const reach = MAP_RINGS.at(-1)!.outer * 1.7;
+    // Far enough to cross the whole map from a Grail found anywhere on it, even at its rim.
+    const reach = edge * 2.1;
     return (progress) => {
-      const radius = 0.5 + progress * reach;
-      dawn.scale.setScalar(radius);
+      const radius = progress * reach;
       material.uniforms.uRadius!.value = radius;
-      material.uniforms.uFade!.value = 1 - progress * 0.3;
+      material.uniforms.uFade!.value = 1 - progress * 0.25;
       cloud.uClearRadius!.value = radius;
     };
   }

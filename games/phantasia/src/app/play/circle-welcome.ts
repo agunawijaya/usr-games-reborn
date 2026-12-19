@@ -1,6 +1,4 @@
 import {
-  AdditiveBlending,
-  CanvasTexture,
   Color,
   ConeGeometry,
   Group,
@@ -13,7 +11,7 @@ import {
   SpriteMaterial,
 } from 'three';
 import type { AdventurerFigure } from '../../actors/adventurer/figure';
-import { onDetailLayer } from '../../stage/layers';
+import { asGlow, onDetailLayer, softDiscTexture } from '../../stage/layers';
 import { GLYPHS } from '../../ui/glyphs';
 
 /**
@@ -44,28 +42,6 @@ const RADIUS = 1.75;
 const GLOW_SIZE = 0.75;
 const GLOW_STRENGTH = 0.85;
 
-/**
- * A soft round falloff, painted once in code: the glow is a sprite, so it has no edge to read as
- * a disc from any side.
- */
-let glowTexture: CanvasTexture | null = null;
-function softGlow(): CanvasTexture {
-  if (glowTexture) return glowTexture;
-  const size = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const paint = canvas.getContext('2d')!;
-  const gradient = paint.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  gradient.addColorStop(0, 'rgba(255,255,255,1)');
-  gradient.addColorStop(0.18, 'rgba(255,255,255,0.55)');
-  gradient.addColorStop(0.45, 'rgba(255,255,255,0.14)');
-  gradient.addColorStop(1, 'rgba(255,255,255,0)');
-  paint.fillStyle = gradient;
-  paint.fillRect(0, 0, size, size);
-  glowTexture = new CanvasTexture(canvas);
-  return glowTexture;
-}
-
 interface Light {
   readonly group: Group;
   readonly core: MeshBasicMaterial;
@@ -95,13 +71,7 @@ export class CircleWelcome {
     const ground = cast.groundAt(hero.position.x, hero.position.z);
     this.group.position.set(hero.position.x, ground, hero.position.z);
 
-    this.floor = new MeshBasicMaterial({
-      color: tint,
-      transparent: true,
-      opacity: 0,
-      blending: AdditiveBlending,
-      depthWrite: false,
-    });
+    this.floor = asGlow(new MeshBasicMaterial({ color: tint, opacity: 0 }));
     const ring = new Mesh(
       new RingGeometry(RADIUS - 0.09, RADIUS + 0.09, 96).rotateX(-Math.PI / 2),
       this.floor,
@@ -137,24 +107,11 @@ export class CircleWelcome {
       opacity: 0,
       depthWrite: false,
     });
-    const halo = new SpriteMaterial({
-      map: softGlow(),
-      color: tint,
-      transparent: true,
-      opacity: 0,
-      blending: AdditiveBlending,
-      depthWrite: false,
-    });
+    const halo = asGlow(new SpriteMaterial({ map: softDiscTexture(), color: tint, opacity: 0 }));
     const sprite = new Sprite(halo);
     sprite.scale.setScalar(GLOW_SIZE);
     group.add(sprite);
-    const tail = new MeshBasicMaterial({
-      color: tint,
-      transparent: true,
-      opacity: 0,
-      blending: AdditiveBlending,
-      depthWrite: false,
-    });
+    const tail = asGlow(new MeshBasicMaterial({ color: tint, opacity: 0 }));
     group.add(new Mesh(new SphereGeometry(0.045, 12, 8), core));
     // A faint wake below each light as it rises, pointing back the way it came.
     const wake = new Mesh(new ConeGeometry(0.06, 0.7, 10, 1, true).rotateX(Math.PI), tail);

@@ -1162,3 +1162,154 @@ body[data-look='light'] .rw-title::before,
 .rw-spellhand .rw-power {
   justify-content: flex-start;
 }
+
+/* ——— The Hall of Heroes: past tales and the Bestiary ——— */
+
+.rw-heroes {
+  pointer-events: auto;
+  position: absolute;
+  inset: 0;
+  background: var(--rw-veil);
+}
+
+.rw-dialog--heroes {
+  width: min(1100px, 94vw);
+  max-height: 86vh;
+}
+
+.rw-heroes__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.rw-heroes__head h2 {
+  margin: 0;
+}
+
+.rw-heroes .rw-chip {
+  text-transform: none;
+}
+
+.rw-heroes__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rw-heroes__grid,
+.rw-heroes__bestiary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-heroes__bestiary {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.rw-heroes__card,
+.rw-heroes__creature {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--rw-edge);
+  border-radius: 14px;
+  background: var(--rw-panel);
+  color: var(--rw-ink);
+}
+
+.rw-heroes__card {
+  align-items: center;
+  text-align: center;
+}
+
+.rw-heroes__portrait {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--cloak);
+  box-shadow:
+    0 0 0 3px var(--rw-panel),
+    0 0 0 5px var(--cloak);
+}
+
+.rw-heroes__portrait svg {
+  width: 32px;
+  height: 32px;
+  stroke: #fbf6ea;
+}
+
+.rw-heroes__card h3,
+.rw-heroes__creature h3 {
+  margin: 0;
+  font: 700 20px/1.2 var(--font-display);
+}
+
+.rw-heroes__line {
+  margin: 0;
+  font-weight: 600;
+  color: var(--rw-ink-soft);
+}
+
+.rw-heroes__ending {
+  margin: 0 0 4px;
+  font: 400 italic 16px var(--font-display);
+}
+
+.rw-heroes__card .rw-sheet {
+  grid-template-columns: 1fr;
+  width: 100%;
+  text-align: left;
+}
+
+.rw-heroes__creature p {
+  margin: 0;
+  color: var(--rw-ink-soft);
+}
+
+.rw-heroes__count {
+  margin: 0;
+  font-weight: 600;
+  color: var(--rw-ink-soft);
+}
+
+.rw-heroes__empty {
+  margin: 0;
+  padding: 24px 8px;
+  text-align: center;
+  font: 400 italic 18px var(--font-display);
+  color: var(--rw-ink-soft);
+}
+
+/* ---- The results card for a Quest: the goal, and the Daily Quest's line to share ---- */
+
+.rw-results__goal {
+  margin: 2px 0 0;
+  font: 600 18px/1.35 var(--font-display);
+  color: var(--rw-ink);
+}
+
+.rw-results__share {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--rw-edge);
+  border-radius: 10px;
+}
+
+.rw-results__share code {
+  flex: 1;
+  font: 600 15px/1.4 var(--font-ui);
+  color: var(--rw-ink);
+  white-space: normal;
+}

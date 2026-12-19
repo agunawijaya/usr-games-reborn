@@ -5,6 +5,7 @@ import { MeshBuilder } from '../actors/rig/mesh-builder';
 import { line, sweep } from '../actors/rig/sculpt';
 import { ShapeBuilder } from '../world/builder';
 import { FieldNoise } from '../world/noise';
+import { Footprints } from '../world/footprints';
 import { GlowMotes } from '../world/particles';
 import { growPine, type PinePaint } from '../world/pines';
 import { addBoulder, stoneMesh, type StonePaint } from '../world/props';
@@ -37,12 +38,38 @@ export interface FrostwallLayout {
   tarn: { x: number; z: number; r: number } | null;
   poles: [number, number][];
   clearings: { x: number; z: number; r: number }[];
+  /** A frozen stream across the pass, or none. */
+  stream: Vector3[] | null;
 }
 
 const SNOW = hex(0xf2f6fa);
 const SNOW_BLUE = hex(0xc8d8ec);
 const ROCK = hex(0x5a5e66);
 const SLUSH = hex(0xa8a49a);
+const ICE_EDGE = hex(0xb4c8d8);
+const ICE_CLEAR = hex(0x7fa6c4);
+
+/**
+ * Wind-carved snow, painted per pixel: long sastrugi ridges lying across the wind, their lee
+ * faces in blue shade and their crests bright, and a fine glittering grain over everything.
+ */
+const SASTRUGI = /* glsl */ `
+  vec2 across = vec2(0.5, 0.86);
+  vec2 along = vec2(0.86, -0.5);
+  vec2 q = vec2(dot(p, across), dot(p, along));
+  float warp = phFbm(p * 0.08) * 6.0;
+  float ridge = sin(q.x * 2.4 + warp + phNoise(q * vec2(0.3, 0.05)) * 3.0);
+  float carved = smoothstep(0.2, 0.95, ridge) * smoothstep(0.25, 0.7, phFbm(q * vec2(0.12, 0.03) + 4.0));
+  float lee = smoothstep(-0.2, -0.9, ridge) * 0.6;
+  float grain = phNoise(p * 7.0) * 0.08 - 0.04;
+  vec3 shade = colour * vec3(0.8, 0.88, 1.02);
+  vec3 lit = min(colour * 1.07 + 0.02, vec3(1.0));
+  vec3 snow = mix(colour, lit, carved);
+  snow = mix(snow, shade * 0.92, lee * 1.4 * uSnowiness);
+  // Only where the ground is mostly snow: rock, the path and the ice keep their own paint.
+  float whiteness = smoothstep(0.62, 0.8, min(colour.r, min(colour.g, colour.b)));
+  return mix(colour, snow + grain, whiteness);
+`;
 
 const STONE: StonePaint = {
   stone: hex(0x7a7e86),
@@ -62,10 +89,16 @@ const PINE: PinePaint = {
 class FrostLand {
   readonly noise: FieldNoise;
   readonly footpath: SampledCurve;
+  readonly stream: SampledCurve | null;
 
   constructor(readonly layout: FrostwallLayout) {
     this.noise = new FieldNoise(layout.seed);
     this.footpath = new SampledCurve(new CatmullRomCurve3(layout.footpath), 100);
+    this.stream = layout.stream ? new SampledCurve(new CatmullRomCurve3(layout.stream), 140) : null;
+  }
+
+  streamDistance(x: number, z: number): number {
+    return this.stream ? this.stream.distance(x, z) : Infinity;
   }
 
   height = (x: number, z: number): number => {
@@ -78,7 +111,9 @@ class FrostLand {
     const ridge = 1 - Math.abs(n.fbm(x * 0.012 + 9, z * 0.012, 4) * 2 - 1);
     const peaks = Math.pow(rise(Math.hypot(x, z + 8), 75, 210), 1.5) * (8 + ridge * 42);
     const tarn = this.layout.tarn ? -1.2 * (1 - rise(Math.hypot(x - this.layout.tarn.x, z - this.layout.tarn.z), this.layout.tarn.r * 0.8, this.layout.tarn.r * 1.6)) : 0;
-    return drifts + walls + peaks + tarn;
+    // The stream's bed: a shallow channel with soft snow banks either side.
+    const bed = -0.6 * (1 - rise(this.streamDistance(x, z), 0.9, 3.2));
+    return drifts + walls + peaks + tarn + bed;
   };
 
   /** Where the path runs at a given z: the pass follows it. */
@@ -111,6 +146,9 @@ function landShape(land: FrostLand): LandShape {
       out.lerp(ROCK, rise(land.slope(x, z), 0.75, 1.3) * 0.85);
       const path = land.footpath.distance(x, z) + (n.at(x * 0.5, z * 0.5) - 0.5) * 0.4;
       out.lerp(SLUSH, (1 - rise(path, 0.35, 0.95)) * 0.55);
+      // The frozen stream: grey-blue ice, clearer at the middle of the channel.
+      const water = land.streamDistance(x, z);
+      if (water < 1.4) out.copy(ICE_EDGE).lerp(ICE_CLEAR, 1 - rise(water, 0.2, 1.3));
     },
   };
 }
@@ -129,6 +167,9 @@ export class Frostwall extends Ring {
   readonly terrain: Terrain;
   readonly land: FrostLand;
   private readonly snowfall: GlowMotes;
+  /** Snow blown low over the ground by the wind, never more than knee-high. */
+  private readonly spindrift: GlowMotes;
+  private readonly prints: Footprints;
   private readonly tarn: ReturnType<typeof poolOf> | null = null;
 
   constructor(
@@ -159,7 +200,7 @@ export class Frostwall extends Ring {
       const across = rng.float(22, 58) * (rng.chance(0.5) ? 1 : -1);
       const x = this.land.pathX(z) + across;
       if (this.land.slope(x, z) > 1.1) continue;
-      growPine(bark, boughs, new Vector3(x, height(x, z), z), rng, PINE, rng.float(0.8, 1.35));
+      growPine(bark, boughs, new Vector3(x, height(x, z), z), rng, PINE, rng.float(0.8, 1.35), 1, 'far');
     }
     for (const mesh of treeMeshes(bark, boughs)) this.scene.add(mesh);
 
@@ -193,6 +234,16 @@ export class Frostwall extends Ring {
     for (let k = 0; k < Math.round(700 * context.quality.particleShare); k++) flakes.push(new Vector3(rng.float(-28, 28), rng.float(0, 14), rng.float(-34, 16)));
     this.snowfall = new GlowMotes(flakes, new Vector3(3, 6, 3), hex(0xffffff), 0.55, context.reducedMotion ? 0 : -0.7, `${layout.seed}-snow`);
     this.scene.add(this.snowfall.points);
+
+    const drift: Vector3[] = [];
+    for (let k = 0; k < Math.round(900 * context.quality.particleShare); k++) drift.push(new Vector3(rng.float(-24, 24), 0, rng.float(-30, 12)));
+    for (const spot of drift) spot.y = height(spot.x, spot.z) + 0.05;
+    this.spindrift = new GlowMotes(drift, new Vector3(2, 0.5, 2), hex(0xf4f8ff), 0.22, 0, `${layout.seed}-spindrift`, context.reducedMotion ? undefined : { x: 2.6, z: -1.5, span: 40 });
+    this.scene.add(this.spindrift.points);
+
+    this.terrain.paintSurface(SASTRUGI, { uSnowiness: { value: 1 } });
+    this.prints = new Footprints(hex(0x9db2cc), height);
+    this.scene.add(this.prints.mesh);
     this.setAppearance(context.appearance);
   }
 
@@ -296,7 +347,9 @@ export class Frostwall extends Ring {
     }
   }
 
-  protected animate(): void {
+  protected animate(_now: number, _delta: number, focus: Vector3): void {
     this.snowfall.strength = 1;
+    this.spindrift.strength = 0.6;
+    this.prints.update(focus);
   }
 }

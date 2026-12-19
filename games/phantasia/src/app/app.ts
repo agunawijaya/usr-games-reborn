@@ -23,6 +23,11 @@ import { SettingsPanel } from './screens/settings';
 import { createRingwardSound, DEFAULT_LEVELS, type CueName, type RingwardSound } from '../audio';
 import type { RulerWord } from '../engine/rivals/types';
 import { TitleScreen } from './screens/title';
+import { HallOfHeroesScreen } from './screens/hall-of-heroes';
+import { checkPackages, EMPTY_PACKAGE_MEMORY, type PackageMemory } from './package-watch';
+import { questShareLine, questTitle, startQuest } from '../engine/quest';
+import type { XpEvent } from '@usr-games/kit';
+import type { Happening } from '../engine/types';
 import { Session } from './session';
 
 /** Workbench and test overrides; the Hall never sets them. */
@@ -54,7 +59,34 @@ interface Preferences {
   effects?: number;
   keyLetters?: boolean;
   textSize?: 'standard' | 'large' | 'larger';
+  /** What the packages need remembered across sagas. */
+  packages?: PackageMemory;
+  /** Every creature met, by its index in the monster table, for the Bestiary. */
+  bestiary?: number[];
 }
+
+/** One stretch of play between entering a saga or quest and leaving it: what the Hall is told. */
+interface Run {
+  startedAt: number;
+  mode: SagaState['mode'];
+  /** The day's number when this is the Daily Quest. */
+  daily: number | null;
+  xp: XpEvent[];
+  fightsWonBefore: number;
+  levelBefore: number;
+  reported: boolean;
+}
+
+/** The small milestones the Hall turns into XP; it clamps and caps them (progression rules). */
+const XP_FOR: Partial<Record<Happening['kind'], { id: string; xp: number }>> = {
+  'level-up': { id: 'level-up', xp: 4 },
+  crowned: { id: 'crowned', xp: 15 },
+  'joined-circle': { id: 'circle-of-sages', xp: 20 },
+  lightbearer: { id: 'lightbearer', xp: 25 },
+  'quest-won': { id: 'quest-won', xp: 20 },
+};
+/** Shorter stretches of play report nothing: opening a saga to look at the map is not a session. */
+const MIN_REPORTED_SECONDS = 90;
 
 /** What a preference left unset means: added since the first saves, so read through these. */
 const PREFERENCE_DEFAULTS: Required<Omit<Preferences, 'quality' | 'witsTimer' | 'tutorialSeen'>> = {
@@ -66,6 +98,8 @@ const PREFERENCE_DEFAULTS: Required<Omit<Preferences, 'quality' | 'witsTimer' | 
   effects: DEFAULT_LEVELS.effects,
   keyLetters: true,
   textSize: 'standard',
+  packages: EMPTY_PACKAGE_MEMORY,
+  bestiary: [],
 };
 
 /**
@@ -82,6 +116,7 @@ export class RingwardApp {
   private readonly stops: (() => void)[] = [];
   private startedAt = 0;
   private readonly sound: RingwardSound;
+  private run: Run | null = null;
 
   constructor(
     private readonly host: HTMLElement,
@@ -100,6 +135,7 @@ export class RingwardApp {
     this.stage = new Stage(this.stageHost);
     this.stage.setQuality(dev.quality ?? this.preferences.load().quality);
     this.session = new Session(context);
+    this.session.onActed((state, happenings) => this.afterAct(state, happenings));
     this.sound = createRingwardSound(context.audio, () => {
       const p = this.prefs();
       return { music: p.music, effects: p.effects };
@@ -157,6 +193,8 @@ export class RingwardApp {
   }
 
   private clear(): void {
+    // Leaving play by any door (the game menu, the Hall, a new screen) closes the session.
+    if (this.play && this.session.state && !this.session.state.ended) this.reportRun(this.session.state, 'complete');
     this.screen?.destroy();
     this.screen = null;
     this.play?.destroy();
@@ -179,29 +217,62 @@ export class RingwardApp {
       this.reducedMotion,
       {
         continueSaga: saved ? () => this.continueSaga() : null,
-        newSaga: () => this.showNewHero(),
+        newSaga: () => this.showNewHero('saga'),
+        continueQuest: this.session.saved('quest') ? () => this.continueQuest() : null,
+        dailyQuest: () => this.showNewHero('daily'),
+        quest: () => this.showNewHero('quest'),
+        hallOfHeroes: () => this.showHallOfHeroes(),
         backToHall: () => this.context.navigate('hall'),
         settings: () => this.openSettings(),
+        dailyNumber: this.context.daily.number(),
       },
     );
   }
 
-  private showNewHero(): void {
+  /** The new-hero screen for a saga, a quest of the player's own, or the day's quest. */
+  private showNewHero(kind: 'saga' | 'quest' | 'daily'): void {
     this.clear();
     this.context.setOnTitleScreen(false);
-    const seed = this.dev.seed ?? freshSeed();
+    // Everyone who plays the day's quest rolls from the same seed: the same realm, goal and dice.
+    const seed = kind === 'daily' ? this.context.daily.seed() : (this.dev.seed ?? freshSeed());
+    const kicker =
+      kind === 'saga' ? 'A new saga' : kind === 'daily' ? `Daily Quest #${this.context.daily.number()}` : 'A quest';
     this.screen = new NewHeroScreen(
       this.host,
       this.stage,
       this.appearance,
       this.quality(),
       seed,
-      !this.preferences.load().tutorialSeen,
+      kind === 'saga' && !this.preferences.load().tutorialSeen,
       {
-        begin: (hero, sagaSeed, tutorial) => this.begin(hero, sagaSeed, tutorial),
+        begin: (hero, sagaSeed, tutorial) =>
+          kind === 'saga' ? this.begin(hero, sagaSeed, tutorial) : this.beginQuest(hero, sagaSeed, kind === 'daily'),
         back: () => this.showTitle(),
       },
+      kicker,
     );
+  }
+
+  private beginQuest(hero: Adventurer, seed: string, daily: boolean): void {
+    this.sound.cue('travel');
+    this.session.begin(startQuest(seed, hero));
+    this.session.act({ kind: 'ruler-word', word: this.prefs().rulerWord });
+    this.startPlay(false, daily ? this.context.daily.number() : null);
+  }
+
+  private continueQuest(): void {
+    if (!this.session.resume('quest')) return this.showTitle();
+    const state = this.session.state!;
+    const daily = state.seed === this.context.daily.seed() ? this.context.daily.number() : null;
+    this.startPlay(false, daily);
+  }
+
+  private showHallOfHeroes(): void {
+    this.clear();
+    this.context.setOnTitleScreen(false);
+    this.screen = new HallOfHeroesScreen(this.host, this.session.hall().records, this.prefs().bestiary, {
+      back: () => this.showTitle(),
+    });
   }
 
   private begin(hero: Adventurer, seed: string, tutorial: boolean): void {
@@ -236,12 +307,22 @@ export class RingwardApp {
     );
   }
 
-  private startPlay(tutorial: boolean): void {
+  private startPlay(tutorial: boolean, daily: number | null = null): void {
     this.clear();
     this.syncGentleStart();
     this.context.setOnTitleScreen(false);
     this.startedAt = performance.now();
-    const play = new PlayController(this.host, this.stage, this.session, this.playSettings(), {
+    const state = this.session.state!;
+    this.run = {
+      startedAt: this.startedAt,
+      mode: state.mode,
+      daily,
+      xp: [],
+      fightsWonBefore: state.stats.won,
+      levelBefore: state.hero.level,
+      reported: false,
+    };
+    const play = new PlayController(this.host, this.stage, this.session, { ...this.playSettings(), dailyNumber: daily }, {
       ended: (state) => this.ended(state),
       cue: (name) => this.sound.cue(name as CueName),
       scene: (ring) => this.sound.setScene(ring, this.appearance),
@@ -262,26 +343,82 @@ export class RingwardApp {
   }
 
   private ended(state: SagaState): void {
-    this.context.reportResult({
-      outcome: 'complete',
-      stats: {
-        days: state.clock.day,
-        level: state.hero.level,
-        fightsWon: state.stats.won,
-        witsWon: state.stats.witsWon,
-        helped: state.stats.helped,
-      },
-      durationSeconds: Math.round((performance.now() - this.startedAt) / 1000),
-      presentation: 'game',
-    });
+    const quest = state.mode === 'quest' && state.quest ? state.quest : null;
+    const won = quest?.outcome === 'won';
+    this.reportRun(state, quest ? (won ? 'win' : 'loss') : 'complete');
+    const daily = this.run?.daily ?? null;
     this.play?.setPaused(true);
     this.play?.conceal();
     const portrait = this.play?.paintPortrait() ?? null;
-    this.screen = new ResultsScreen(this.host, state, portrait, {
-      again: () => this.showNewHero(),
-      menu: () => this.showTitle(),
-      hall: () => this.context.navigate('hall'),
+    const shareLine = quest && daily !== null ? questShareLine(state, daily) : null;
+    this.screen = new ResultsScreen(
+      this.host,
+      state,
+      portrait,
+      {
+        again: () => this.showNewHero(quest ? 'quest' : 'saga'),
+        menu: () => this.showTitle(),
+        hall: () => this.context.navigate('hall'),
+      },
+      quest
+        ? {
+            goal: questTitle(state),
+            won,
+            shareLine,
+            share: () => {
+              if (shareLine) void this.context.share(shareLine);
+            },
+          }
+        : null,
+    );
+  }
+
+  /**
+   * Tells the Hall about one stretch of play, once: its length, the milestones as XP, and the
+   * counters the weekly cron goals read. A Saga is a long tale played in sittings, so each sitting
+   * that lasted a while is a completed session; a short look in reports nothing.
+   */
+  private reportRun(state: SagaState, outcome: 'complete' | 'win' | 'loss'): void {
+    const run = this.run;
+    if (!run || run.reported) return;
+    run.reported = true;
+    const seconds = Math.round((performance.now() - run.startedAt) / 1000);
+    if (outcome === 'complete' && seconds < MIN_REPORTED_SECONDS) return;
+    const dailyWon = run.daily !== null && outcome === 'win';
+    this.context.reportResult({
+      outcome,
+      stats: {
+        days: state.clock.day,
+        level: state.hero.level,
+        levelsGained: Math.max(0, state.hero.level - run.levelBefore),
+        fightsWon: Math.max(0, state.stats.won - run.fightsWonBefore),
+        witsWon: state.stats.witsWon,
+        helped: state.stats.helped,
+        questsWon: outcome === 'win' ? 1 : 0,
+        dailyQuestsWon: dailyWon ? 1 : 0,
+        dailyQuestsAsRuler: dailyWon && state.hero.title === 'ruler' ? 1 : 0,
+      },
+      xpEvents: run.xp,
+      daily: run.daily !== null,
+      durationSeconds: seconds,
+      presentation: 'game',
     });
+  }
+
+  /** After every action: XP milestones, creatures for the Bestiary, packages earned. */
+  private afterAct(state: SagaState, happenings: readonly Happening[]): void {
+    const prefs = this.prefs();
+    const bestiary = new Set(prefs.bestiary);
+    for (const happening of happenings) {
+      const xp = XP_FOR[happening.kind];
+      const mine = !('who' in happening) || happening.who === 'hero';
+      if (xp && mine && this.run) this.run.xp.push({ ...xp });
+      if (happening.kind === 'fight-started') bestiary.add(happening.foe.monster);
+    }
+    const check = checkPackages(state, prefs.packages);
+    const earned = happenings.some((h) => h.kind === 'quest-won') ? [...check.earned, 'quest-complete'] : check.earned;
+    for (const id of earned) this.context.installPackage(id);
+    this.preferences.update((p) => ({ ...p, packages: check.memory, bestiary: [...bestiary] }));
   }
 
   // ——— Settings ———

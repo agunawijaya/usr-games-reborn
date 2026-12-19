@@ -1,5 +1,6 @@
 import type { RngState } from '@usr-games/kit';
 import type { Rumour } from './rivals/meetings';
+import type { QuestState } from './quest-types';
 import type { PersonalityId, RealmState, RulerWord } from './rivals/types';
 
 /**
@@ -328,6 +329,8 @@ export interface SagaState {
   gentleStart?: boolean;
   /** The day the hero first became the Lightbearer; the closing scene plays once. */
   lightbearerDay?: number;
+  /** Quest mode only: the goal, its numbers and how far it has come. Absent in a Saga. */
+  quest?: QuestState;
   log: LogEntry[];
   stats: SagaStats;
   /** Set when the hero has fallen: the cause in our words and the day. */
@@ -444,6 +447,9 @@ export type Happening =
   | { kind: 'wisp-lost'; text: string }
   /** A far journey: legs, hours, and whether something on the road stopped it short. */
   | { kind: 'journeyed'; legs: number; hours: number; interrupted: boolean; text: string }
+  /** A quest ended: its goal met, or its days or its hero lost. Said once. */
+  | { kind: 'quest-won'; text: string }
+  | { kind: 'quest-lost'; text: string }
   | { kind: 'cloak'; on: boolean; text: string }
   | { kind: 'teleported'; place: Place; mana: number; text: string };
 

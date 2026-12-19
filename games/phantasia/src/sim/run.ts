@@ -1,4 +1,6 @@
 import { playFirstSaga, type FirstSaga } from './first-saga';
+import { QUEST_GOALS, type QuestGoalId } from '../engine/quest';
+import { playQuest, summariseQuests, type QuestRun } from './quest';
 import { playLongSaga, summariseLong, type LongSaga } from './long-saga';
 
 /**
@@ -6,6 +8,8 @@ import { playLongSaga, summariseLong, type LongSaga } from './long-saga';
  * prints how long they last. Run it under the shared lock when it is large.
  * `--long --sagas 24 --hours 40` plays steady players instead and reports how they rise through
  * the titles.
+ * `--quest --sagas 100 [--goal throne]` plays that many Daily Quests of each goal with the careful
+ * quest players and reports the share finished inside thirty minutes.
  */
 
 const CAP_MINUTES = 180;
@@ -46,6 +50,14 @@ function main(): void {
     return at >= 0 ? Number(process.argv[at + 1]) : fallback;
   };
   const count = flag('--sagas', 100);
+  if (process.argv.includes('--quest')) {
+    const only = process.argv.indexOf('--goal');
+    const goals = only >= 0 ? [process.argv[only + 1] as QuestGoalId] : QUEST_GOALS;
+    const runs: QuestRun[] = [];
+    for (const goal of goals) for (let n = 0; n < count; n++) runs.push(playQuest(goal, n));
+    console.log(summariseQuests(runs));
+    return;
+  }
   if (process.argv.includes('--long')) {
     const hours = flag('--hours', 40);
     const sagas: LongSaga[] = [];

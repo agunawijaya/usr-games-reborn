@@ -202,10 +202,18 @@ const GLOW_VERTEX = /* glsl */ `
   uniform float uTime;
   uniform float uSize;
   uniform float uRise;
+  uniform vec3 uDrift;
   attribute float seed;
   varying float vFlicker;
   void main() {
     vec3 p = position;
+    // Blown along the ground by the wind, each mote coming round again at the far side.
+    vec2 blown = uDrift.xy * (uTime + seed * 30.0);
+    float travelled = length(blown);
+    if (travelled > 0.0) {
+      vec2 along = blown / travelled;
+      p.xz += along * (mod(travelled, uDrift.z) - uDrift.z * 0.5);
+    }
     // Each mote wanders on its own slow loop; embers also climb and start again.
     p.x += sin(uTime * 0.6 + seed * 7.0) * 0.6;
     p.z += cos(uTime * 0.5 + seed * 5.0) * 0.6;
@@ -243,6 +251,8 @@ export class GlowMotes {
     size: number,
     rise: number,
     seed: string,
+    /** Carried along the ground by the wind (metres a second on x and z), wrapping over `span`. */
+    drift: { x: number; z: number; span: number } = { x: 0, z: 0, span: 1 },
   ) {
     const rng = createRng(seed);
     const positions: number[] = [];
@@ -273,6 +283,7 @@ export class GlowMotes {
         uTime: wind.uTime,
         uSize: { value: size },
         uRise: { value: rise },
+        uDrift: { value: new Vector3(drift.x, drift.z, drift.span) },
         uColour: { value: colour.clone() },
         uStrength: { value: 1 },
       },

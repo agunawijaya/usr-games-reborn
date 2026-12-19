@@ -54,9 +54,9 @@ describe.skipIf(!process.env.BALANCE_LONG)(
       expect(median(hours)).toBeLessThanOrEqual(12);
     });
 
-    // The architect's target is 20 to 30 hours and is not met (open in NOTES): at the original's
-    // Grail reach (1e6) the Farglass money, not the walk, takes the time. Reading only the glass's
-    // words, 6 of 24 steady sagas finish, median 13.4 hours; this locks that until it is settled.
+    // The target, as the architect settled it at checkpoint 2: Lightbearer in 12 to 16 hours for
+    // about a quarter of steady sagas, at the original's Grail reach (6 of 24, median 13.4 hours,
+    // reading only the Farglass's words).
     it('becomes Lightbearer a few hours after the Circle', () => {
       const hours = hoursTo(long, 'lightbearer');
       expect(hours.length).toBeGreaterThanOrEqual(LONG_SAGAS / 6);

@@ -99,7 +99,8 @@ export function parseSaga(text: string): SagaState | null {
     current = migrate(current);
     version += 1;
   }
-  return isSagaState(current) ? current : null;
+  const settled = current.mode === 'quest' && current.quest === undefined ? { ...current, mode: 'saga' } : current;
+  return isSagaState(settled) ? settled : null;
 }
 
 function isRecord(value: unknown): value is Json {
@@ -235,6 +236,35 @@ function isRealm(value: unknown): boolean {
   );
 }
 
+const QUEST_GOALS = ['throne', 'ring-and-back', 'allies', 'champion', 'lost-crown'];
+
+function isOptionalCell(value: unknown): boolean {
+  return value === undefined || value === null || isCell(value);
+}
+
+/** A quest's own numbers and progress, checked as far as the engine reads them. */
+function isQuest(value: unknown): boolean {
+  if (!isRecord(value) || !QUEST_GOALS.includes(value.goal as string)) return false;
+  const { params, progress, outcome } = value;
+  return (
+    isRecord(params) &&
+    isCell(params.startCell) &&
+    hasNumbers(params, ['startLevel', 'startGold', 'days']) &&
+    isOptionalCell(params.crownCell) &&
+    isRecord(progress) &&
+    isBoolean(progress.reachedRing) &&
+    isBoolean(progress.crownFound) &&
+    isBoolean(progress.championBeaten) &&
+    isNumber(progress.mostAllies) &&
+    Array.isArray(progress.friends) &&
+    isOptionalCell(progress.hunterCell) &&
+    isNumber(value.startedDay) &&
+    isNumber(value.deadlineDay) &&
+    (outcome === null || outcome === 'won' || outcome === 'lost') &&
+    (value.endedDay === null || isNumber(value.endedDay))
+  );
+}
+
 function isStats(value: unknown): boolean {
   return isRecord(value) && hasNumbers(value, STATS_NUMBERS) && isStringArray(value.ringsVisited);
 }
@@ -284,6 +314,7 @@ function isSagaState(value: Json): value is Json & SagaState {
     (value.fightCreature === null || isString(value.fightCreature)) &&
     isPending(value.pending) &&
     isRealm(value.realm) &&
+    (value.quest === undefined || isQuest(value.quest)) &&
     isLog(value.log) &&
     isStats(value.stats) &&
     (ended === null || (isRecord(ended) && isString(ended.cause) && isNumber(ended.day)))

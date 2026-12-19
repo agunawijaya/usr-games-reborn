@@ -353,6 +353,11 @@ export class ThroneHill extends Ring {
   private sunbreakShare = 1;
 
   /** How much of the break in the cloud falls on the throne: a little in play, all of it when a crown is won. */
+  /** How far the cloud has broken over the throne, 0 to 1. */
+  get sunbreak(): number {
+    return this.sunbreakShare;
+  }
+
   set sunbreak(share: number) {
     this.sunbreakShare = share;
     this.sunbreakLight.intensity = this.sunbreakFull * share;

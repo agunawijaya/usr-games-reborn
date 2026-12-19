@@ -110,6 +110,16 @@ function element<K extends keyof HTMLElementTagNameMap>(
 const meter = (kind: string, label: string, value: number, max: number) =>
   `<div class="rw-meter rw-meter--${kind}" role="meter" aria-label="${label}" aria-valuenow="${value}" aria-valuemin="0" aria-valuemax="${max}"><span style="width:${Math.round((100 * value) / Math.max(1, max))}%"></span></div>`;
 
+export interface QuestView {
+  goal: string;
+  progress: string;
+  /** From 0 to 1: how far along the goal is, honestly estimated. */
+  share: number;
+  daysLeft: number;
+  /** The day's number when this is the Daily Quest. */
+  daily: number | null;
+}
+
 /**
  * The interface over the painting during play. The top right stays clear: the Hall puts its
  * Pause pill there. Toasts rise from the bottom left, so the card bar keeps to the centre.
@@ -120,6 +130,8 @@ export class PlayHud {
   readonly side = element('div', 'rw-side');
   private readonly statusBox = element('section', 'rw-status rw-panel');
   private readonly clockBox = element('div', 'rw-clock rw-panel');
+  /** In a Quest: the goal, its honest progress, and the days left. */
+  private readonly questBox = element('section', 'rw-quest rw-panel');
   private readonly mapButton = element(
     'button',
     'rw-map rw-panel',
@@ -146,7 +158,10 @@ export class PlayHud {
     this.witsBox.setAttribute('aria-label', 'Battle of wits');
     for (const box of [this.captionBox, this.foeBox, this.turnsBox, this.cardsBox, this.witsBox])
       box.hidden = true;
-    this.side.append(this.statusBox, this.clockBox);
+    this.questBox.setAttribute('aria-label', 'Your quest');
+    this.questBox.setAttribute('aria-live', 'polite');
+    this.questBox.hidden = true;
+    this.side.append(this.statusBox, this.clockBox, this.questBox);
     this.root.append(
       this.side,
       this.mapButton,
@@ -158,6 +173,18 @@ export class PlayHud {
       this.witsBox,
     );
     host.append(this.root);
+  }
+
+  /** The quest line, or none in a Saga. */
+  quest(view: QuestView | null): void {
+    this.questBox.hidden = view === null;
+    if (!view) return;
+    const days = view.daysLeft === 1 ? 'Last day' : `${view.daysLeft} days left`;
+    this.questBox.innerHTML = `
+      <span class="rw-kicker">${view.daily ? `Daily Quest #${view.daily}` : 'Quest'} · ${days}</span>
+      <p class="rw-quest__goal">${view.goal}</p>
+      <div class="rw-meter rw-meter--quest" role="meter" aria-label="Quest progress" aria-valuenow="${Math.round(view.share * 100)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${Math.round(view.share * 100)}%"></span></div>
+      <p class="rw-quest__progress">${view.progress}</p>`;
   }
 
   onMap(handler: () => void): void {

@@ -385,8 +385,20 @@ export function frostwallLayout(spec: SceneSpec): FrostwallLayout {
   const rng = createRng(`${spec.seed}:layout`);
   const clearings = clearingsOf(spec);
   const footpath = pathThrough(spec, rng, 3);
+  // A frozen stream winds across the pass in about half the scenes, never through a landmark.
+  let stream: Vector3[] | null = null;
+  if (rng.chance(0.55)) {
+    const z0 = rng.float(-20, 2);
+    const phase = rng.float(0, Math.PI * 2);
+    const candidate = [-70, -45, -24, -8, 8, 24, 45, 70].map(
+      (x) => new Vector3(x, 0, z0 + Math.sin(x * 0.06 + phase) * 6 + rng.float(-2, 2)),
+    );
+    if (clearings.every((c) => distanceToPolyline(candidate, c.x, c.z) > c.r + 1.5)) stream = candidate;
+  }
   const avoid = (room: number) => (x: number, z: number) =>
-    !isClear(x, z, room, clearings) || distanceToPolyline(footpath, x, z) < room + 1.5;
+    !isClear(x, z, room, clearings) ||
+    distanceToPolyline(footpath, x, z) < room + 1.5 ||
+    (stream !== null && distanceToPolyline(stream, x, z) < room + 2);
   const tarnAt = rng.chance(0.5) ? scatter(rng, 1, { minX: -20, maxX: 20, minZ: -26, maxZ: -6 }, 6, 1, avoid(6))[0] : undefined;
   const tarn = tarnAt ? { x: tarnAt[0], z: tarnAt[1], r: rng.float(4, 6.5) } : null;
   const withTarn = (room: number) => (x: number, z: number) => avoid(room)(x, z) || (tarn !== null && Math.hypot(x - tarn.x, z - tarn.z) < tarn.r + room + 1);
@@ -408,7 +420,7 @@ export function frostwallLayout(spec: SceneSpec): FrostwallLayout {
     const a = footpath[k]!;
     if (a.z < 16 && a.z > -40) poles.push([a.x + 1.6, a.z]);
   }
-  return { seed: spec.seed, footpath, pines, rocks, tarn, poles, clearings };
+  return { seed: spec.seed, footpath, pines, rocks, tarn, poles, clearings, stream };
 }
 
 /**
