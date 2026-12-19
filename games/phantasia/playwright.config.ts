@@ -1,8 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 import { GPU_LAUNCH_ARGS } from '../../packages/bridge/testing/shots';
 
-/** Matches the `--port` in this game's dev script; the server is reused if already running. */
-const DEV_PORT = 5302;
+/**
+ * Matches the `--port` in this game's dev script; the server is reused if already running.
+ * `RW_PORT` points a run at a capture server instead (see vite.config.ts, `RW_CAPTURE`).
+ */
+const DEV_PORT = Number(process.env.RW_PORT ?? 5302);
 
 /**
  * Phantasia style preview: a smoke test for the preview hooks and the capture run that writes the

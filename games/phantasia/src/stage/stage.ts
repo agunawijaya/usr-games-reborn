@@ -11,9 +11,11 @@ import { PainterlyPipeline, type PaintQuality } from './painterly';
 
 export type QualityLevel = 'high' | 'balanced';
 
-/** What each Quality setting costs: the brush filter's resolution, grass and particle counts. */
+/** What each Quality setting costs: resolution, the brush, grass and particle counts. */
 export interface QualityBudget {
   paint: PaintQuality;
+  /** Highest device pixel ratio honoured: a sharp screen gets sharp pixels on High. */
+  pixelRatioCap: number;
   grassDensity: number;
   particleShare: number;
   shadowSize: number;
@@ -21,13 +23,15 @@ export interface QualityBudget {
 
 export const QUALITY: Record<QualityLevel, QualityBudget> = {
   high: {
-    paint: { canvasScale: 0.6, brushRadius: 4 },
+    paint: { canvasScale: 1, brushRadius: 5.5, detailRadius: 2.4, sharpen: 0.5 },
+    pixelRatioCap: 2,
     grassDensity: 1,
     particleShare: 1,
     shadowSize: 2048,
   },
   balanced: {
-    paint: { canvasScale: 0.45, brushRadius: 3 },
+    paint: { canvasScale: 0.75, brushRadius: 4.2, detailRadius: 1.8, sharpen: 0.4 },
+    pixelRatioCap: 1,
     grassDensity: 0.5,
     particleShare: 0.55,
     shadowSize: 1024,
@@ -46,14 +50,15 @@ export class Stage {
   /** Frames per second over the last second, shown in the preview panel. */
   fps = 0;
   private readonly listeners: FrameListener[] = [];
+  // Balanced by default: it holds its pace on integrated graphics. High is offered in Settings.
+  private level: QualityLevel = 'balanced';
   private lastFrame = 0;
   private frames = 0;
   private framesSince = 0;
 
   constructor(private readonly host: HTMLElement) {
     this.renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-    // The painting is soft by nature; a pixel ratio above 1 would only multiply the filter's cost.
-    this.renderer.setPixelRatio(1);
+    this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.outputColorSpace = SRGBColorSpace;
     // Filmic rolls highlights off gently, the way thick paint never reaches pure white.
     this.renderer.toneMapping = ACESFilmicToneMapping;
@@ -71,7 +76,14 @@ export class Stage {
   }
 
   setQuality(level: QualityLevel): void {
+    this.level = level;
+    this.renderer.setPixelRatio(this.pixelRatio());
     this.pipeline.setQuality(QUALITY[level].paint);
+    this.resize();
+  }
+
+  private pixelRatio(): number {
+    return Math.min(window.devicePixelRatio || 1, QUALITY[this.level].pixelRatioCap);
   }
 
   start(): void {
@@ -102,7 +114,8 @@ export class Stage {
     const width = Math.max(1, this.host.clientWidth);
     const height = Math.max(1, this.host.clientHeight);
     this.renderer.setSize(width, height);
-    this.pipeline.setSize(width, height);
+    const ratio = this.renderer.getPixelRatio();
+    this.pipeline.setSize(Math.round(width * ratio), Math.round(height * ratio));
     this.camera.aspect = width / height;
     // On narrow screens, widen the view so hero and creature still share the frame.
     this.camera.fov = this.camera.aspect < 1.2 ? 50 : 38;

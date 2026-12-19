@@ -52,6 +52,16 @@ const DISPLACE = {
     float near = max(0.0, 1.0 - length(fromHero) / 1.25);
     phWorld.xz += normalize(fromHero + 1e-4) * near * 0.65 * bend;
     phWorld.y -= (gust * 0.18 + near * 0.35) * bend;
+    #ifdef USE_INSTANCING
+      float tall = length(instanceMatrix[1].xyz);
+    #else
+      float tall = 0.5;
+    #endif
+    // Blades right in front of the lens stay short, so the foreground reads as turf, not spikes.
+    float lens = smoothstep(2.5, 10.0, distance(cameraPosition, phWorld.xyz));
+    // Underfoot the grass is trodden flat, so the hero's feet always show.
+    float underfoot = max(0.0, 1.0 - length(phWorld.xz - uHero.xz) / 0.9);
+    phWorld.y -= uv.y * tall * min(0.85, (1.0 - lens) * 0.7 + underfoot * 0.6);
     vSheen = gust * bend * 0.32 - cloudShade(phWorld.xz);
   `,
   foliage: /* glsl */ `

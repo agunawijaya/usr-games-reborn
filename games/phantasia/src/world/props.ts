@@ -1,14 +1,7 @@
 import type { Color } from 'three';
-import {
-  BufferGeometry,
-  Float32BufferAttribute,
-  Group,
-  Mesh,
-  MeshLambertMaterial,
-  Vector3,
-} from 'three';
+import { Mesh, MeshLambertMaterial, Vector3 } from 'three';
 import type { Rng } from '@usr-games/kit';
-import { ShapeBuilder, type Painter } from './builder';
+import type { Painter, ShapeBuilder } from './builder';
 import { FieldNoise } from './noise';
 
 export interface StonePaint {
@@ -102,121 +95,6 @@ export function addStandingStone(
       point.z += point.y * tilt;
     },
   );
-}
-
-/** The compass rose cut into the waymarker: an eight-point star inside a ring, as dark grooves. */
-function compassRose(radius: number, groove: Color, face: Color): BufferGeometry {
-  const positions: number[] = [];
-  const colours: number[] = [];
-  const push = (x: number, y: number, colour: Color) => {
-    positions.push(x, y, 0);
-    colours.push(colour.r, colour.g, colour.b);
-  };
-  const triangle = (
-    a: [number, number],
-    b: [number, number],
-    c: [number, number],
-    colour: Color,
-  ) => {
-    push(...a, colour);
-    push(...b, colour);
-    push(...c, colour);
-  };
-  const lighter = face.clone().lerp(groove, 0.45);
-  for (let k = 0; k < 8; k++) {
-    const angle = (k / 8) * Math.PI * 2 + Math.PI / 2;
-    const reach = k % 2 === 0 ? radius : radius * 0.62;
-    const tip: [number, number] = [Math.cos(angle) * reach, Math.sin(angle) * reach];
-    const side = radius * 0.13;
-    const left: [number, number] = [
-      Math.cos(angle + Math.PI / 2) * side,
-      Math.sin(angle + Math.PI / 2) * side,
-    ];
-    const right: [number, number] = [
-      Math.cos(angle - Math.PI / 2) * side,
-      Math.sin(angle - Math.PI / 2) * side,
-    ];
-    // Each point is cut as two facets, one deeper than the other, like a chiselled bevel.
-    triangle([0, 0], left, tip, groove);
-    triangle([0, 0], tip, right, lighter);
-  }
-  const ringSegments = 40;
-  for (let k = 0; k < ringSegments; k++) {
-    const a0 = (k / ringSegments) * Math.PI * 2;
-    const a1 = ((k + 1) / ringSegments) * Math.PI * 2;
-    const inner = radius * 0.74;
-    const outer = radius * 0.8;
-    const p = (a: number, r: number): [number, number] => [Math.cos(a) * r, Math.sin(a) * r];
-    triangle(p(a0, inner), p(a0, outer), p(a1, outer), groove);
-    triangle(p(a0, inner), p(a1, outer), p(a1, inner), groove);
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new Float32BufferAttribute(colours, 3));
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-/**
- * The waymarker at the centre of the world: a weathered pillar with a compass rose cut into its
- * face and its top, a collar of fallen stones and moss at the foot.
- */
-export function buildWaymarker(rng: Rng, paint: StonePaint): Group {
-  const group = new Group();
-  const builder = new ShapeBuilder();
-  const pillarHeight = 1.7;
-  builder.stone(
-    new Vector3(0, pillarHeight * 0.48, 0),
-    new Vector3(0.34, pillarHeight * 0.52, 0.34),
-    'waymarker',
-    stonePainter(paint, 0.35),
-    (outward, point) => {
-      blockShaper(0.22)(outward, point);
-      const taper = 1 - (point.y / pillarHeight + 0.5) * 0.14;
-      point.x *= taper;
-      point.z *= taper;
-    },
-  );
-  // A capstone, slightly wider, like a lid.
-  builder.stone(
-    new Vector3(0, pillarHeight * 0.98, 0),
-    new Vector3(0.4, 0.1, 0.4),
-    'waymarker-cap',
-    stonePainter(paint, 0.7),
-    blockShaper(0.3),
-  );
-  for (let k = 0; k < 7; k++) {
-    const angle = (k / 7) * Math.PI * 2 + rng.float(-0.3, 0.3);
-    const distance = rng.float(0.55, 0.85);
-    builder.stone(
-      new Vector3(Math.cos(angle) * distance, 0.04, Math.sin(angle) * distance),
-      new Vector3(rng.float(0.1, 0.2), rng.float(0.06, 0.11), rng.float(0.1, 0.18)),
-      `collar-${k}`,
-      stonePainter(paint, 0.8),
-    );
-  }
-  const stone = new Mesh(
-    builder.build(),
-    new MeshLambertMaterial({ vertexColors: true, flatShading: true }),
-  );
-  stone.castShadow = true;
-  stone.receiveShadow = true;
-  group.add(stone);
-
-  const groove = paint.stoneDark.clone().multiplyScalar(0.38);
-  const roseMaterial = new MeshLambertMaterial({
-    vertexColors: true,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-  });
-  const front = new Mesh(compassRose(0.24, groove, paint.stone), roseMaterial);
-  front.position.set(0, pillarHeight * 0.62, 0.315);
-  group.add(front);
-  const top = new Mesh(compassRose(0.3, groove, paint.stone), roseMaterial);
-  top.rotation.x = -Math.PI / 2;
-  top.position.set(0, pillarHeight * 1.075, 0);
-  group.add(top);
-  return group;
 }
 
 /** A finished set of stones as one mesh with faceted shading. */

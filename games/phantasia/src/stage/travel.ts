@@ -1,5 +1,5 @@
 import { MathUtils } from 'three';
-import { easeInOut, easeOut, type Timeline } from '../preview/timeline';
+import { easeInOut, easeOut, type Timeline } from '../stage/timeline';
 import type { CameraRig } from './camera-rig';
 import type { ScreenEffects } from './painterly';
 
@@ -64,4 +64,28 @@ export function playTravel(
       );
     },
   );
+}
+
+/**
+ * Crossing the mist into the Beyond: the camera pushes into a glowing white, the scene changes
+ * inside the light, and the world beyond fades in slowly under a lilac veil. With reduced motion,
+ * a plain fade through white.
+ */
+export function playMistCrossing(
+  timeline: Timeline,
+  rig: CameraRig,
+  effects: ScreenEffects,
+  reducedMotion: boolean,
+  midway: () => void,
+): number {
+  const into = reducedMotion ? 0.6 : 2.2;
+  const out = reducedMotion ? 0.8 : 3.2;
+  effects.fadeColor.setRGB(0.93, 0.95, 1.0);
+  if (!reducedMotion) rig.setGoal({ yaw: 0, pitch: 0.12, distance: 3.2, lookHeight: 1.7 });
+  timeline.add(0, into, (t) => (effects.fade = t * t * (3 - 2 * t)), () => {
+    midway();
+    effects.fadeColor.setRGB(0.92, 0.86, 1.0);
+    timeline.add(0, out, (t) => (effects.fade = 1 - t * t * (3 - 2 * t)), () => (effects.fade = 0));
+  });
+  return into + out;
 }

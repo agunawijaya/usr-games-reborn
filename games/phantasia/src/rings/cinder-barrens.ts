@@ -1,0 +1,303 @@
+import { CatmullRomCurve3, Color, CylinderGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Vector3 } from 'three';
+import { createRng } from '@usr-games/kit';
+import type { GroundPoint, PointOfInterest, WalkableArea } from '../input/ground-cursor';
+import { MeshBuilder } from '../actors/rig/mesh-builder';
+import { ShapeBuilder } from '../world/builder';
+import { Quilt } from '../world/countryside';
+import { FieldNoise } from '../world/noise';
+import { GlowMotes } from '../world/particles';
+import { addBoulder, stoneMesh, type StonePaint } from '../world/props';
+import { horizonHills } from '../world/sky';
+import { Terrain, type LandShape } from '../world/terrain';
+import { growBareTree, type TreePaint } from '../world/trees';
+import { wind } from '../world/wind';
+import {
+  hex,
+  Ring,
+  type Appearance,
+  type Danger,
+  type LightPlan,
+  type Opening,
+  type RingContext,
+} from './ring';
+import { rise, SampledCurve, treeMeshes } from './shared';
+
+/**
+ * The Cinder Barrens: old lava, black and cracked, the cracks still glowing. Basalt stands in
+ * tall six-sided columns; vents breathe heat and sparks; a few trees stand burnt to silver; ash
+ * drifts down out of a smoky sky. At night the whole plain smoulders red.
+ */
+export interface CinderLayout {
+  seed: string;
+  footpath: Vector3[];
+  columns: { x: number; z: number; count: number; height: number }[];
+  vents: [number, number][];
+  snags: [number, number][];
+  boulders: [number, number, number][];
+  clearings: { x: number; z: number; r: number }[];
+}
+
+const BASALT = hex(0x4a4648);
+const ASH = hex(0x8e8882);
+const RUST = hex(0x5a3a2a);
+const EMBER = hex(0xff7a2a);
+
+const STONE: StonePaint = {
+  stone: hex(0x3a383a),
+  stoneDark: hex(0x161416),
+  lichen: hex(0x7a6a5a),
+  moss: hex(0x5a5048),
+};
+
+const SNAG: TreePaint = {
+  barkRidge: hex(0xa8a49c),
+  barkGroove: hex(0x2a2624),
+  moss: hex(0x4a4440),
+  leaves: [hex(0x555555)],
+  leafShade: hex(0x333333),
+};
+
+class CinderLand {
+  readonly noise: FieldNoise;
+  readonly footpath: SampledCurve;
+  /** Cooled lava breaks into plates; the seams between them still glow. */
+  private readonly plates: Quilt;
+
+  constructor(readonly layout: CinderLayout) {
+    this.noise = new FieldNoise(layout.seed);
+    this.plates = new Quilt(`${layout.seed}-plates`, 3.2);
+    this.footpath = new SampledCurve(new CatmullRomCurve3(layout.footpath), 100);
+  }
+
+  /** Lava cools in lobes and ropes: broad low swells with sharp little steps between. */
+  height = (x: number, z: number): number => {
+    const n = this.noise;
+    const lobes = (n.fbm(x * 0.025, z * 0.025, 4) - 0.5) * 3.2;
+    const cones = Math.pow(rise(Math.hypot(x, z + 8), 60, 180), 1.3) * (12 + 30 * n.fbm(x * 0.008 + 5, z * 0.008, 3));
+    return lobes + cones;
+  };
+
+  /** How much the ground still glows here: the cracks, strongest near the vents. */
+  glow(x: number, z: number): number {
+    const seam = this.plates.sample(x, z).edge;
+    const near = this.layout.vents.reduce((best, [vx, vz]) => Math.max(best, 1 - rise(Math.hypot(x - vx, z - vz), 1.5, 12)), 0);
+    // Thin seams everywhere, a few glowing faintly; near a vent they burn bright.
+    const lit = this.noise.at(x * 0.05 + 3, z * 0.05) > 0.45 ? 0.45 : 0.12;
+    return (1 - rise(seam, 0.06, 0.2)) * (lit + near * 0.55);
+  }
+}
+
+function landShape(land: CinderLand): LandShape {
+  const n = land.noise;
+  return {
+    height: land.height,
+    paint(x, z, _h, out) {
+      out.copy(BASALT).lerp(ASH, rise(n.fbm(x * 0.05 + 9, z * 0.05, 3), 0.5, 0.75) * 0.8);
+      out.lerp(RUST, rise(n.at(x * 0.12, z * 0.12), 0.7, 0.85) * 0.5);
+      out.lerp(EMBER, land.glow(x, z) * 0.85);
+      const path = land.footpath.distance(x, z);
+      out.lerp(ASH, (1 - rise(path, 0.4, 1.1)) * 0.6);
+    },
+  };
+}
+
+/** A cluster of basalt columns: six-sided pillars standing close, tops at broken heights. */
+function basaltColumns(builder: MeshBuilder, at: Vector3, count: number, height: number, seed: string): void {
+  const rng = createRng(seed);
+  for (let k = 0; k < count; k++) {
+    const angle = k * 2.4;
+    const reach = Math.sqrt(k) * 0.62;
+    const x = at.x + Math.cos(angle) * reach;
+    const z = at.z + Math.sin(angle) * reach;
+    const h = height * rng.float(0.45, 1.05) * (1 - reach / (Math.sqrt(count) * 0.9));
+    const column = new CylinderGeometry(0.34, 0.36, Math.max(0.4, h), 6);
+    builder.add(
+      column,
+      (info, out) => {
+        const top = info.normal.y > 0.9;
+        out.set(top ? 0x6a6466 : 0x3e3a3c).multiplyScalar(0.8 + Math.abs(info.normal.x) * 0.35);
+      },
+      new Matrix4().makeRotationY(rng.float(0, Math.PI)).setPosition(x, at.y + Math.max(0.4, h) / 2 - 0.1, z),
+    );
+    column.dispose();
+  }
+}
+
+export class CinderBarrens extends Ring {
+  readonly id = 'cinder-barrens' as const;
+  readonly title = 'The Cinder Barrens';
+  override readonly windStrength = 0.8;
+  readonly area: WalkableArea = { minX: -26, maxX: 26, minZ: -36, maxZ: 14 };
+  readonly points: PointOfInterest[];
+  readonly opening: Opening = {
+    at: { x: 0, z: 4 },
+    facing: 0.2,
+    framing: { yaw: 0.28, pitch: 0.28, distance: 10, lookHeight: 2 },
+  };
+  readonly terrain: Terrain;
+  readonly land: CinderLand;
+  private readonly ash: GlowMotes;
+  private readonly sparks: GlowMotes;
+  private readonly ventGlows: MeshBasicMaterial;
+
+  constructor(
+    context: RingContext,
+    readonly layout: CinderLayout,
+  ) {
+    super(context);
+    const rng = createRng(`${layout.seed}-props`);
+    this.land = new CinderLand(layout);
+    const height = this.land.height;
+    this.terrain = new Terrain(landShape(this.land), 300, 210);
+    this.scene.add(this.terrain.mesh);
+    // Where the hero walks the ground is drawn finely, a hair above the rest, so the glowing
+    // seams between the lava plates come out as crisp lines instead of smudges.
+    const shift = -11;
+    const shape = landShape(this.land);
+    const near = new Terrain(
+      {
+        height: (x, z) => height(x, z + shift) + 0.03,
+        paint: (x, z, h, out) => shape.paint(x, z + shift, h, out),
+      },
+      84,
+      Math.round(84 / (context.quality.grassDensity >= 1 ? 0.3 : 0.45)),
+    );
+    near.mesh.position.z = shift;
+    this.scene.add(near.mesh);
+    this.installSky();
+    this.scene.add(horizonHills(`${layout.seed}-cones`, 220, 60, hex(0x4a4448), 2));
+    const vent = layout.vents[0];
+    this.points = vent ? [{ id: 'vent', name: 'The vent', at: { x: vent[0] + 2.5, z: vent[1] + 2.5 } }] : [];
+
+    const rock = new MeshBuilder();
+    for (const [k, c] of layout.columns.entries()) basaltColumns(rock, new Vector3(c.x, height(c.x, c.z), c.z), c.count, c.height, `${layout.seed}-col-${k}`);
+    const columns = new Mesh(rock.build(), new MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    columns.castShadow = true;
+    columns.receiveShadow = true;
+    this.scene.add(columns);
+
+    // Vents: a ragged ring of cinders round a glowing throat.
+    const stones = new ShapeBuilder();
+    const throats = new MeshBuilder();
+    for (const [x, z] of layout.vents) {
+      const y = height(x, z);
+      for (let k = 0; k < 9; k++) {
+        const angle = (k / 9) * Math.PI * 2;
+        addBoulder(stones, new Vector3(x + Math.cos(angle) * 1.3, y, z + Math.sin(angle) * 1.3), rng.float(0.35, 0.6), rng, STONE, 0);
+      }
+      const throat = new CylinderGeometry(0.85, 0.6, 0.2, 12);
+      throats.add(throat, EMBER, new Matrix4().makeTranslation(x, y + 0.05, z));
+      throat.dispose();
+    }
+    for (const [x, z, size] of layout.boulders) addBoulder(stones, new Vector3(x, height(x, z), z), size, rng, STONE, 0);
+    this.scene.add(stoneMesh(stones));
+    this.ventGlows = new MeshBasicMaterial({ vertexColors: true });
+    this.scene.add(new Mesh(throats.build(), this.ventGlows));
+
+    const bark = new ShapeBuilder();
+    const unused = new ShapeBuilder();
+    for (const [x, z] of layout.snags) growBareTree(bark, new Vector3(x, height(x, z), z), rng, SNAG);
+    for (const mesh of treeMeshes(bark, unused)) this.scene.add(mesh);
+
+    // Ash drifting down everywhere; sparks rising from the vents.
+    const ashSpots: Vector3[] = [];
+    for (let k = 0; k < Math.round(500 * context.quality.particleShare); k++) ashSpots.push(new Vector3(rng.float(-28, 28), rng.float(0, 12), rng.float(-34, 16)));
+    this.ash = new GlowMotes(ashSpots, new Vector3(2, 4, 2), hex(0xb8b0a8), 0.4, context.reducedMotion ? 0 : -0.3, `${layout.seed}-ash`);
+    this.scene.add(this.ash.points);
+    const sparkSpots = layout.vents.flatMap(([x, z]) => Array.from({ length: 24 }, () => new Vector3(x, height(x, z) + 0.3, z)));
+    this.sparks = new GlowMotes(sparkSpots, new Vector3(0.6, 3, 0.6), hex(0xffa040), 0.6, context.reducedMotion ? 0 : 1.2, `${layout.seed}-sparks`);
+    this.scene.add(this.sparks.points);
+    this.setAppearance(context.appearance);
+  }
+
+  danger(point: GroundPoint): Danger {
+    return this.land.glow(point.x, point.z) > 0.4 ? 'uneasy' : 'calm';
+  }
+
+  protected designLight(appearance: Appearance): LightPlan {
+    if (appearance === 'light') {
+      // A smoky day: the sun a copper disc through the haze, light the colour of old brass.
+      const sun = new Vector3(-0.55, 0.5, 0.5);
+      return {
+        sunColour: hex(0xffd8a8),
+        sunIntensity: 2.0,
+        sunDirection: sun,
+        skyLight: hex(0xb8a898),
+        groundLight: hex(0x5a4438),
+        ambientIntensity: 1.2,
+        fog: hex(0xa89a8e),
+        fogDensity: 0.0062,
+        exposure: 1.05,
+        sky: {
+          zenith: hex(0x7a6a62),
+          horizon: hex(0xc8b098),
+          lightDirection: sun,
+          disc: hex(0xffc890),
+          discSize: 0.002,
+          glow: hex(0xffb070),
+          cloudLight: hex(0xc8b8a8),
+          cloudShade: hex(0x5a4e48),
+          cloudCover: 0.7,
+          stars: 0,
+          aurora: 0,
+          auroraColour: new Color(),
+        },
+        grade: {
+          tint: new Color(1.04, 0.99, 0.94),
+          saturation: 0.96,
+          vignette: 0.34,
+          outlineTint: new Color(0.34, 0.28, 0.24),
+          cloudLight: hex(0xd8c8b8),
+          cloudShade: hex(0x6a5a50),
+          flashColor: new Color(1.0, 0.85, 0.7),
+        },
+      };
+    }
+    // Night: the land itself is the light, red from below; the sky smoke-dark with no stars.
+    const glow = new Vector3(-0.3, 0.45, 0.8);
+    return {
+      sunColour: hex(0xff8a4a),
+      sunIntensity: 1.3,
+      sunDirection: glow,
+      skyLight: hex(0x5a4250),
+      groundLight: hex(0x8a3a20),
+      ambientIntensity: 1.55,
+      fog: hex(0x2a1a1c),
+      fogDensity: 0.0095,
+      exposure: 1.35,
+      sky: {
+        zenith: hex(0x0e0a10),
+        horizon: hex(0x4a2420),
+        lightDirection: glow,
+        disc: hex(0xff7a3a),
+        discSize: 0.0001,
+        glow: hex(0x8a3a24),
+        cloudLight: hex(0x6a3a2e),
+        cloudShade: hex(0x1a1014),
+        cloudCover: 0.6,
+        stars: 0,
+        aurora: 0,
+        auroraColour: new Color(),
+      },
+      grade: {
+        tint: new Color(1.06, 0.96, 0.92),
+        saturation: 1.0,
+        vignette: 0.45,
+        outlineTint: new Color(0.3, 0.2, 0.18),
+        cloudLight: hex(0x6a3a2e),
+        cloudShade: hex(0x1a1014),
+        flashColor: new Color(1.0, 0.7, 0.5),
+      },
+    };
+  }
+
+  protected paint(appearance: Appearance): void {
+    const night = appearance === 'dark';
+    wind.uCloudShadow.value = night ? 0 : 0.28;
+    this.ventGlows.color.set(night ? 0xffffff : 0xe0c0a0);
+    this.sparks.strength = night ? 1 : 0.6;
+    this.ash.strength = night ? 0.5 : 1;
+  }
+
+  protected animate(): void {}
+}

@@ -168,15 +168,19 @@ export class ShapeBuilder {
     }
   }
 
-  /** A rock or a stone: a displaced icosahedron, facets kept for the material's flat shading. */
+  /**
+   * A rock or a stone: a displaced icosahedron, facets kept for the material's flat shading.
+   * `detail` 0 suits the hundreds of small stones in a wall; 2 suits a boulder seen up close.
+   */
   stone(
     centre: Vector3,
     size: Vector3,
     seed: string,
     paint: Painter,
     shaper?: (outward: Vector3, point: Vector3) => void,
+    detail = 2,
   ): void {
-    const shape = new IcosahedronGeometry(1, 2);
+    const shape = new IcosahedronGeometry(1, detail);
     const positions = shape.attributes.position!;
     const bumps = new FieldNoise(seed);
     const outward = new Vector3();

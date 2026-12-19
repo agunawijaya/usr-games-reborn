@@ -33,10 +33,12 @@ export interface FieldPlan {
   colour(x: number, z: number, tint: number, out: Color): void;
   /** Height range of a single plant. */
   size: [number, number];
+  /** How dark a blade is at its root, where blades shade each other; 1 is no darker than the tip. */
+  rootShade?: number;
 }
 
 /** A single blade: a curved, tapering strip whose normals all point up, so a field lights evenly. */
-function bladeGeometry(segments = 4): BufferGeometry {
+function bladeGeometry(segments = 4, rootShade = 0.42): BufferGeometry {
   const positions: number[] = [];
   const uvs: number[] = [];
   const colours: number[] = [];
@@ -49,7 +51,7 @@ function bladeGeometry(segments = 4): BufferGeometry {
       positions.push(side * halfWidth, t, lean);
       uvs.push(side < 0 ? 0 : 1, t);
       // Darker at the root, where the blades shade each other.
-      const shade = 0.42 + 0.58 * Math.pow(t, 0.8);
+      const shade = rootShade + (1 - rootShade) * Math.pow(t, 0.8);
       colours.push(shade, shade, shade);
       normals.push(0, 1, 0);
     }
@@ -179,7 +181,7 @@ export class Field {
 
     const geometry =
       kind === 'grass'
-        ? bladeGeometry()
+        ? bladeGeometry(4, plan.rootShade)
         : kind === 'flowers'
           ? flowerGeometry()
           : fallenLeafGeometry();

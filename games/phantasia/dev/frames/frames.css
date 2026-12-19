@@ -1,0 +1,32 @@
+/* Labels and framing used only by the hero-frame page. */
+.frame-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.frame-label {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: 0.01em;
+}
+
+.frame-label.small {
+  font-size: 16px;
+  padding: 4px 12px;
+}
+
+.frame-title {
+  position: absolute;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 22px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 24px;
+}

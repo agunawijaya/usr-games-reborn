@@ -1,0 +1,1164 @@
+/*
+ * Ringward's screens around the painting: the game menu, a new hero, the dialogs on the road, the
+ * results card, and the small things that float over play (the path label, numbers, the coach).
+ * They share the HUD's parchment by day and indigo by night (ringward.css), each designed.
+ */
+:root {
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --font-ui: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+.rw-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  font-family: var(--font-ui);
+}
+
+.rw-root *,
+.rw-root *::before,
+.rw-root *::after {
+  box-sizing: border-box;
+}
+
+.rw-root .stage {
+  position: absolute;
+  inset: 0;
+}
+
+.rw-root .stage canvas {
+  display: block;
+  cursor: crosshair;
+}
+
+.rw-root .stage canvas:focus {
+  outline: none;
+}
+
+.rw-root .stage canvas:focus-visible {
+  outline: 3px solid var(--rw-focus);
+  outline-offset: -3px;
+}
+
+.rw-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--rw-edge);
+  border-radius: 999px;
+  background: var(--rw-panel-strong);
+  color: var(--rw-ink);
+  font: 600 15px/1.2 var(--font-ui);
+}
+
+.rw-button:hover:not(:disabled) {
+  border-color: var(--rw-accent);
+}
+
+.rw-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.rw-button--small {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+/* ——— The game menu ——— */
+
+.rw-title {
+  display: flex;
+  align-items: center;
+  padding: 0 7vw;
+}
+
+.rw-title::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 14, 20, 0.36) 0%,
+    rgba(10, 14, 20, 0.12) 42%,
+    transparent 68%
+  );
+}
+
+body[data-look='light'] .rw-title::before,
+.rw-root[data-look='light'] .rw-title::before {
+  background: linear-gradient(
+    90deg,
+    rgba(250, 244, 229, 0.55) 0%,
+    rgba(250, 244, 229, 0.2) 42%,
+    transparent 68%
+  );
+}
+
+.rw-title__card {
+  position: relative;
+  max-width: 520px;
+}
+
+.rw-title h1 {
+  margin: 4px 0 6px;
+  font: 700 clamp(64px, 9vw, 128px) / 0.95 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--rw-ink);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.18);
+}
+
+.rw-title__tagline {
+  margin: 0 0 28px;
+  font: 400 italic clamp(18px, 1.6vw, 24px) / 1.4 var(--font-display);
+  color: var(--rw-ink-soft);
+}
+
+.rw-title__menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.rw-title__menu .rw-button {
+  min-width: 260px;
+  justify-content: flex-start;
+  padding: 13px 22px;
+  font-size: 17px;
+}
+
+.rw-title__back {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+}
+
+/* ——— A new hero ——— */
+
+.rw-newhero__panel {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  bottom: 24px;
+  width: min(470px, 46vw);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  overflow: auto;
+  background-color: var(--rw-panel-strong);
+}
+
+.rw-newhero h2,
+.rw-dialog h2,
+.rw-character h2 {
+  margin: 2px 0 0;
+  font: 700 28px/1.15 var(--font-display);
+}
+
+.rw-classes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rw-classbutton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border: 1px solid var(--rw-edge);
+  border-radius: 12px;
+  background: transparent;
+  font: 600 14px var(--font-ui);
+}
+
+.rw-classbutton svg {
+  width: 30px;
+  height: 30px;
+  stroke: currentColor;
+}
+
+.rw-classbutton.is-on {
+  border-color: var(--rw-accent);
+  box-shadow: inset 0 0 0 2px var(--rw-accent);
+}
+
+.rw-classline {
+  margin: 0;
+  color: var(--rw-ink-soft);
+  font-style: italic;
+}
+
+.rw-look {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.rw-look label {
+  font-weight: 600;
+  color: var(--rw-ink-soft);
+}
+
+.rw-swatches,
+.rw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rw-swatchbutton {
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  border: 1px solid var(--rw-edge);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.rw-swatchbutton span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.rw-swatchbutton.is-on {
+  border: 2px solid var(--rw-ink);
+}
+
+.rw-chip {
+  padding: 4px 11px;
+  border: 1px solid var(--rw-edge);
+  border-radius: 999px;
+  background: transparent;
+  font: 500 14px var(--font-ui);
+  text-transform: capitalize;
+}
+
+.rw-chip.is-on {
+  background: var(--rw-accent);
+  border-color: var(--rw-accent);
+  color: var(--rw-accent-ink);
+}
+
+.rw-input {
+  padding: 8px 12px;
+  border: 1px solid var(--rw-edge);
+  border-radius: 10px;
+  background: var(--rw-panel);
+  color: var(--rw-ink);
+  font: 600 16px var(--font-ui);
+}
+
+.rw-roll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rw-edge);
+}
+
+.rw-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 18px;
+  margin: 0;
+}
+
+.rw-sheet div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dotted var(--rw-edge);
+}
+
+.rw-sheet dt {
+  color: var(--rw-ink-soft);
+}
+
+.rw-sheet dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rw-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.rw-newhero__actions,
+.rw-dialog__actions,
+.rw-results__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+
+/* ——— Dialogs: the trading post, choices on the road, settings ——— */
+
+.rw-dialog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, 92vw);
+  max-height: 84vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  background-color: var(--rw-panel-strong);
+  color: var(--rw-ink);
+}
+
+.rw-dialog--side {
+  left: auto;
+  right: 24px;
+  top: 84px;
+  transform: none;
+  width: min(480px, 44vw);
+  max-height: calc(100vh - 108px);
+}
+
+.rw-dialog__prompt {
+  margin: 0;
+  font: 400 19px/1.5 var(--font-display);
+}
+
+.rw-dialog__options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rw-choice {
+  justify-content: flex-start;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.rw-choice small {
+  margin-left: auto;
+  color: var(--rw-ink-soft);
+  font-weight: 400;
+}
+
+.rw-dialog__purse {
+  margin: 6px 0 0;
+  color: var(--rw-ink-soft);
+}
+
+.rw-stock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-stock__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dotted var(--rw-edge);
+}
+
+.rw-stock__what {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.rw-stock__what small {
+  color: var(--rw-ink-soft);
+}
+
+.rw-stock__note {
+  font-style: italic;
+}
+
+.rw-stock__controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.rw-stock__amount {
+  width: 70px;
+  padding: 6px 8px;
+  border: 1px solid var(--rw-edge);
+  border-radius: 8px;
+  background: var(--rw-panel);
+  color: var(--rw-ink);
+  font: 600 15px var(--font-ui);
+}
+
+.rw-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rw-setting > span {
+  font-weight: 700;
+}
+
+.rw-setting small {
+  color: var(--rw-ink-soft);
+}
+
+.rw-settings {
+  pointer-events: auto;
+  position: absolute;
+  inset: 0;
+  background: var(--rw-veil);
+}
+
+.rw-dialog--settings {
+  width: min(860px, 94vw);
+}
+
+/* Settings speak in sentences: "Follow the Hall", not title case. */
+.rw-settings .rw-chip {
+  text-transform: none;
+}
+
+.rw-settings__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 30px;
+}
+
+.rw-settings__grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rw-setting label {
+  font-weight: 700;
+}
+
+/* A slider in the painting's own colours: a thread of ink with a brass bead, filled to the value. */
+.rw-setting input[type='range'] {
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  accent-color: var(--rw-accent);
+  cursor: pointer;
+}
+
+.rw-setting input[type='range']:focus-visible {
+  outline: 2px solid var(--rw-focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (max-width: 700px) {
+  .rw-settings__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Key letters on buttons can be hidden; the keys themselves still work. */
+.rw-root[data-keys='off'] .rw-hud kbd,
+.rw-root[data-keys='off'] .rw-option kbd,
+.rw-root[data-keys='off'] .rw-button--go kbd {
+  display: none;
+}
+
+/*
+ * Text size: the panels are laid out in pixels, so each one grows as a whole and keeps its
+ * proportions. The path label is placed on screen coordinates and stays as it is.
+ */
+.rw-root[data-text='large']
+  :is(
+    .rw-side,
+    .rw-caption,
+    .rw-foe,
+    .rw-turns,
+    .rw-cards,
+    .rw-wits,
+    .rw-dialog,
+    .rw-character,
+    .rw-rivals,
+    .rw-mappanel,
+    .rw-results,
+    .rw-newhero,
+    .rw-title,
+    .rw-spellhand,
+    .rw-toast,
+    .rw-crowned
+  ) {
+  zoom: 1.12;
+}
+
+.rw-root[data-text='larger']
+  :is(
+    .rw-side,
+    .rw-caption,
+    .rw-foe,
+    .rw-turns,
+    .rw-cards,
+    .rw-wits,
+    .rw-dialog,
+    .rw-character,
+    .rw-rivals,
+    .rw-mappanel,
+    .rw-results,
+    .rw-newhero,
+    .rw-title,
+    .rw-spellhand,
+    .rw-toast,
+    .rw-crowned
+  ) {
+  zoom: 1.25;
+}
+
+/* ——— Over play: the path label, numbers, toasts, the coach, the character sheet ——— */
+
+.rw-pathlabel {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 14px));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  pointer-events: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.rw-pathlabel b {
+  font: 700 16px var(--font-display);
+}
+
+.rw-pathlabel small {
+  color: var(--rw-ink-soft);
+}
+
+.rw-pathlabel[data-danger='dangerous'] span {
+  color: var(--rw-foe);
+  font-weight: 700;
+}
+
+.rw-pathlabel[data-danger='uneasy'] span {
+  color: var(--rw-gold);
+}
+
+.rw-pop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  font: 800 30px var(--font-display);
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.35),
+    0 0 12px rgba(0, 0, 0, 0.25);
+}
+
+.rw-pop--hit {
+  color: #fff4dc;
+}
+
+.rw-pop--hurt {
+  color: #ffb08a;
+}
+
+.rw-pop--note {
+  font-size: 20px;
+  color: #fff;
+}
+
+.rw-toast {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  font-weight: 700;
+  animation: rw-rise 0.4s ease-out;
+}
+
+.rw-toast svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--rw-gold);
+}
+
+.rw-coach {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px;
+}
+
+.rw-coach p {
+  margin: 0;
+  font: 400 18px/1.45 var(--font-display);
+}
+
+.rw-coach .rw-button {
+  align-self: flex-end;
+}
+
+.rw-coach--leaving {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.45s ease-in,
+    transform 0.45s ease-in;
+}
+
+.rw-character {
+  position: absolute;
+  top: 84px;
+  left: 24px;
+  width: min(860px, calc(100vw - 48px));
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background-color: var(--rw-panel-strong);
+}
+
+.rw-sheet__bag,
+.rw-sheet__close {
+  margin: 0;
+  color: var(--rw-ink-soft);
+}
+
+.rw-shake .rw-caption {
+  animation: rw-shake 0.36s ease-in-out;
+}
+
+.rw-rune--word,
+.rw-option__word {
+  font: 700 20px var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.rw-rune--word {
+  width: auto;
+  min-width: 48px;
+  padding: 0 10px;
+}
+
+.rw-journey__hint {
+  margin: 4px 0;
+  color: var(--rw-ink-soft);
+}
+
+.rw-mapopen .rw-status,
+.rw-mapopen .rw-clock,
+.rw-mapopen .rw-coach,
+.rw-mapopen .rw-map,
+.rw-mapopen .rw-caption {
+  display: none;
+}
+
+/* ——— The results card ——— */
+
+.rw-results {
+  display: grid;
+  place-items: center;
+  background: var(--rw-veil);
+  backdrop-filter: blur(6px) saturate(0.8);
+}
+
+.rw-results__card {
+  width: min(560px, 92vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 30px 24px;
+  text-align: center;
+  background-color: var(--rw-panel-strong);
+}
+
+/* The hero's painted portrait in an oval frame edged in their cloak colour, the class badge pinned below. */
+.rw-results__portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 196px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--cloak);
+  box-shadow:
+    0 0 0 4px var(--rw-panel-strong),
+    0 0 0 6px var(--cloak),
+    var(--rw-shadow);
+}
+
+.rw-results__painting {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.rw-results__badge {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--cloak);
+  box-shadow: 0 0 0 3px var(--rw-panel-strong);
+}
+
+.rw-results__badge svg {
+  width: 22px;
+  height: 22px;
+  stroke: #fbf6ea;
+}
+
+.rw-results h1 {
+  margin: 0;
+  font: 700 40px/1.1 var(--font-display);
+}
+
+.rw-results__line {
+  margin: 0;
+  font-weight: 600;
+  color: var(--rw-ink-soft);
+}
+
+.rw-results__cause {
+  margin: 0 0 6px;
+  font: 400 italic 18px var(--font-display);
+}
+
+.rw-results .rw-sheet {
+  width: 100%;
+  text-align: left;
+}
+
+.rw-results__actions {
+  justify-content: center;
+  margin-top: 10px;
+}
+
+@keyframes rw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes rw-shake {
+  20%,
+  60% {
+    transform: translateX(-50%) translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(-50%) translateX(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rw-toast,
+  .rw-shake .rw-caption {
+    animation: none;
+  }
+}
+
+/* ——— Rivals (P) ——— */
+
+.rw-hud .rw-rivals-button {
+  right: 350px;
+}
+
+.rw-mapopen .rw-rivals-button {
+  display: none;
+}
+
+.rw-rivals {
+  position: absolute;
+  top: 84px;
+  right: 24px;
+  width: min(460px, 92vw);
+  max-height: calc(100vh - 170px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background-color: var(--rw-panel-strong);
+}
+
+.rw-rivals h2 {
+  margin: 2px 0 0;
+  font: 700 26px/1.15 var(--font-display);
+}
+
+.rw-rivals__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-rival {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--rw-edge);
+}
+
+.rw-rival__portrait {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--cloak);
+  box-shadow:
+    0 0 0 2px var(--rw-panel-strong),
+    0 0 0 4px var(--trim);
+}
+
+.rw-rival__portrait svg {
+  width: 24px;
+  height: 24px;
+  stroke: #fbf6ea;
+}
+
+.rw-rival__who h3 {
+  margin: 0;
+  font: 700 18px/1.2 var(--font-display);
+}
+
+.rw-rival__who p {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--rw-ink-soft);
+}
+
+.rw-rival__said {
+  font: italic 14.5px/1.35 var(--font-display) !important;
+  color: var(--rw-ink) !important;
+}
+
+/* The feeling as a word in a pill; its tone helps, the word always carries the meaning. */
+.rw-rival__feeling {
+  padding: 2px 10px;
+  border-radius: 12px;
+  font: 600 12.5px/1.6 var(--font-ui);
+  border: 1px solid currentColor;
+}
+
+.rw-rival__feeling--warm {
+  color: var(--rw-energy);
+}
+
+.rw-rival__feeling--plain {
+  color: var(--rw-ink-soft);
+}
+
+.rw-rival__feeling--cool {
+  color: var(--rw-gold);
+}
+
+.rw-rival__feeling--cold {
+  color: var(--rw-foe);
+}
+
+.rw-rivals__empty {
+  margin: 0;
+  color: var(--rw-ink-soft);
+}
+
+/* A signature moment has the screen to itself: the play interface steps aside for its card. */
+.rw-cinematic > .rw-hud {
+  visibility: hidden;
+}
+
+/* The character sheet: numbers and Shadow on the left, the bag, travel and titles on the right. */
+.rw-character__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px 26px;
+}
+
+@media (max-width: 760px) {
+  .rw-character__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rw-character__col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rw-character h3,
+.rw-character h4 {
+  margin: 4px 0 0;
+  font: 700 15px var(--font-display);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rw-character h4 {
+  font-size: 13px;
+  color: var(--rw-ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.rw-sheet__line {
+  margin: 0;
+  color: var(--rw-ink-soft);
+}
+
+.rw-sheet__line b {
+  color: var(--rw-ink);
+}
+
+.rw-shadow {
+  display: grid;
+  gap: 4px;
+}
+
+.rw-shadow__head {
+  display: flex;
+  justify-content: space-between;
+  text-transform: capitalize;
+}
+
+.rw-shadow__bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--rw-weave);
+  box-shadow: inset 0 0 0 1px var(--rw-edge);
+  overflow: hidden;
+}
+
+.rw-shadow__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--rw-ink-soft), var(--rw-ink));
+}
+
+.rw-shadow small,
+.rw-ways small,
+.rw-powers small,
+.rw-bag small {
+  color: var(--rw-ink-soft);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.rw-bag {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-bag li {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--rw-weave);
+  box-shadow: inset 0 0 0 1px var(--rw-edge);
+}
+
+.rw-ways {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.rw-ways__need {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--rw-ink-soft);
+}
+
+.rw-facts {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--rw-ink-soft);
+  display: grid;
+  gap: 2px;
+}
+
+.rw-powers {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-powers li {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.rw-power {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--rw-edge);
+  border-radius: 8px;
+  background: var(--rw-card);
+  color: var(--rw-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rw-power:hover:not(:disabled) {
+  border-color: var(--rw-accent);
+}
+
+.rw-power:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.rw-power:focus-visible {
+  outline: 3px solid var(--rw-focus);
+  outline-offset: 2px;
+}
+
+.rw-power__cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--rw-mana);
+  font-variant-numeric: tabular-nums;
+}
+
+.rw-power__cost svg {
+  width: 14px;
+  height: 14px;
+}
+
+.rw-aim {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--rw-weave);
+  box-shadow: inset 0 0 0 1px var(--rw-accent);
+}
+
+.rw-aim label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rw-aim select,
+.rw-aim input {
+  flex: 1;
+  padding: 4px 6px;
+  border: 1px solid var(--rw-edge);
+  border-radius: 6px;
+  background: var(--rw-panel-strong);
+  color: var(--rw-ink);
+  font: inherit;
+}
+
+.rw-aim__actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* The spell hand opens over the cards, its spells (and the ring) each with cost and odds. */
+.rw-spellhand {
+  position: absolute;
+  left: 50%;
+  bottom: 236px;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 48px));
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  background-color: var(--rw-panel-strong);
+  z-index: 3;
+}
+
+.rw-spellhand header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.rw-spellhand ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-spellhand li {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.rw-spellhand li small,
+.rw-spellhand__close {
+  margin: 0;
+  color: var(--rw-ink-soft);
+  font-size: 12.5px;
+}
+
+.rw-spellhand .rw-power {
+  justify-content: flex-start;
+}

@@ -1,5 +1,4 @@
-import type { Color } from 'three';
-import { Vector3 } from 'three';
+import { Color, Vector3 } from 'three';
 import type { Rng } from '@usr-games/kit';
 import { limbPath, type Painter, type ShapeBuilder } from './builder';
 
@@ -11,6 +10,10 @@ export interface TreePaint {
   leaves: Color[];
   /** The canopy's underside, where light barely reaches. */
   leafShade: Color;
+  /** Where the leaves catch the sun most; a warm, pale version of the leaves by default. */
+  highlight?: Color;
+  /** Towards the sun, for lighting clusters in the crown. */
+  sun?: Vector3;
 }
 
 /** Bark: pale ridges, dark fissures, moss on the shaded north side near the ground. */
@@ -48,7 +51,43 @@ function rootFlare(lobes: number, phase: number, strength: number) {
   };
 }
 
-/** A broad old oak: short thick trunk, limbs reaching out, a wide lumpy crown. */
+/**
+ * A leaf cluster painted for its place in the crown: lit and warm where it faces the sun and
+ * the sky, cool and dark underneath and deep inside, so the crown reads as a volume.
+ */
+function clusterPainter(
+  paint: TreePaint,
+  rng: Rng,
+  cluster: Vector3,
+  crown: Vector3,
+  crownRadius: number,
+): Painter {
+  const base = rng.pick(paint.leaves).clone();
+  const other = rng.pick(paint.leaves);
+  const sun = (paint.sun ?? DEFAULT_SUN).clone().normalize();
+  const outerness = Math.min(1, cluster.distanceTo(crown) / crownRadius);
+  const height = Math.max(-1, Math.min(1, (cluster.y - crown.y) / crownRadius));
+  const lit = (paint.highlight ?? base.clone().lerp(new Color(0xf2e58a), 0.35)).clone();
+  return (info, out) => {
+    const sky = info.outward.y * 0.5 + 0.5;
+    const facing = Math.max(0, info.outward.dot(sun));
+    out
+      .copy(base)
+      .lerp(other, Math.abs(Math.sin(info.position.x * 3.1 + info.position.z * 2.3)) * 0.45);
+    const shade =
+      Math.pow(1 - sky, 1.6) * 0.5 + (1 - outerness) * 0.2 + Math.max(0, -height) * 0.15;
+    out.lerp(paint.leafShade, Math.min(0.75, shade));
+    out.lerp(lit, facing * 0.5 * (0.55 + outerness * 0.45));
+  };
+}
+
+const DEFAULT_SUN = new Vector3(-0.72, 0.6, 0.3);
+
+/**
+ * A broad old oak: a short thick trunk, limbs that fork and fork again, and a crown of many leaf
+ * clusters at the branch tips. Gaps between clusters let the limbs show, and each cluster is
+ * shaded by where it sits in the crown, so the tree reads as layered masses, not a ball.
+ */
 export function growOak(
   bark: ShapeBuilder,
   leaves: ShapeBuilder,
@@ -57,10 +96,10 @@ export function growOak(
   paint: TreePaint,
   scale = 1,
 ): void {
-  const trunkHeight = rng.float(2.6, 3.4) * scale;
+  const trunkHeight = rng.float(2.2, 2.9) * scale;
   const trunk = limbPath(
     base.clone().setY(base.y - 0.3),
-    new Vector3(0, 1, 0),
+    new Vector3(rng.float(-0.1, 0.1), 1, rng.float(-0.1, 0.1)),
     trunkHeight,
     6,
     rng,
@@ -69,43 +108,73 @@ export function growOak(
   const radius = rng.float(0.42, 0.55) * scale;
   bark.tube(
     trunk,
-    trunk.map((_, i) => radius * (1 - (i / trunk.length) * 0.3)),
+    trunk.map((_, i) => radius * (1 - (i / trunk.length) * 0.32)),
     barkPainter(paint, rng, 1.6),
     { sides: 14, relief: rootFlare(5, rng.float(0, 6), 0.35) },
   );
-  const crown = trunk.at(-1)!;
-  const limbs = rng.int(4, 6);
-  const crownPoints: Vector3[] = [];
-  for (let limb = 0; limb < limbs; limb++) {
-    const angle = (limb / limbs) * Math.PI * 2 + rng.float(-0.3, 0.3);
-    const direction = new Vector3(Math.cos(angle), rng.float(0.55, 1.0), Math.sin(angle));
-    const path = limbPath(crown, direction, rng.float(2.2, 3.4) * scale, 5, rng, 0.2, 0.05);
+  const tips: Vector3[] = [];
+  const grow = (
+    start: Vector3,
+    direction: Vector3,
+    length: number,
+    limbRadius: number,
+    depth: number,
+  ) => {
+    const path = limbPath(start, direction, length, 5, rng, 0.2, depth === 0 ? 0.03 : 0.06);
     bark.tube(
       path,
-      path.map((_, i) => radius * 0.55 * (1 - i / (path.length + 1))),
+      path.map((_, i) => limbRadius * (1 - (i / path.length) * 0.4)),
       barkPainter(paint, rng, 1),
-      { sides: 8, sway: [0, 0.2] },
+      { sides: depth === 0 ? 9 : depth === 1 ? 7 : 5, sway: [depth * 0.06, 0.12 + depth * 0.08] },
     );
-    crownPoints.push(path.at(-1)!, path[3]!);
-  }
-  crownPoints.push(crown.clone().add(new Vector3(0, 2.2 * scale, 0)));
-  for (const point of crownPoints) {
-    const size = rng.float(1.4, 2.1) * scale;
-    const centre = point
-      .clone()
-      .add(new Vector3(rng.float(-0.4, 0.4), rng.float(0.2, 0.8), rng.float(-0.4, 0.4)));
-    const painter = leafPainter(paint, rng);
-    leaves.clump(centre, size, 0.72, rng, painter, 0.55, 3);
-    leaves.leafCards(centre, size * 1.0, 0.72, 90, 0.28, rng, painter, 0.8);
-    // Smaller satellite clumps break the crown's outline into tufts.
-    for (let tuft = 0; tuft < 3; tuft++) {
-      const offset = new Vector3(rng.float(-1, 1), rng.float(-0.4, 0.5), rng.float(-1, 1))
-        .normalize()
-        .multiplyScalar(size * 0.85);
-      const tuftCentre = centre.clone().add(offset);
-      leaves.clump(tuftCentre, size * rng.float(0.4, 0.55), 0.8, rng, painter, 0.7, 2);
-      leaves.leafCards(tuftCentre, size * 0.5, 0.8, 24, 0.24, rng, painter, 0.85);
+    const end = path.at(-1)!;
+    const heading = end.clone().sub(path.at(-2)!).normalize();
+    if (depth >= 1) tips.push(path[3]!.clone());
+    if (depth >= 3) {
+      tips.push(end.clone());
+      return;
     }
+    const forks = depth === 0 ? 3 : rng.int(2, 3);
+    for (let fork = 0; fork < forks; fork++) {
+      const spread = depth === 0 ? 0.75 : 0.9;
+      const twist = new Vector3(
+        rng.float(-spread, spread),
+        rng.float(0.05, 0.45),
+        rng.float(-spread, spread),
+      );
+      grow(
+        end,
+        heading.clone().add(twist).normalize(),
+        length * rng.float(0.55, 0.72),
+        limbRadius * 0.62,
+        depth + 1,
+      );
+    }
+  };
+  const limbs = rng.int(3, 4);
+  for (let limb = 0; limb < limbs; limb++) {
+    const angle = (limb / limbs) * Math.PI * 2 + rng.float(-0.35, 0.35);
+    const from = trunk[Math.min(trunk.length - 1, rng.int(4, 6))]!;
+    grow(
+      from,
+      new Vector3(Math.cos(angle), rng.float(0.5, 0.95), Math.sin(angle)),
+      rng.float(1.7, 2.4) * scale,
+      radius * 0.56,
+      0,
+    );
+  }
+  const crown = tips
+    .reduce((sum, tip) => sum.add(tip), new Vector3())
+    .divideScalar(Math.max(1, tips.length));
+  const crownRadius = Math.max(1, ...tips.map((tip) => tip.distanceTo(crown)));
+  for (const tip of tips) {
+    const size = rng.float(0.55, 0.88) * scale;
+    const centre = tip
+      .clone()
+      .add(new Vector3(rng.float(-0.2, 0.2), rng.float(0.15, 0.4), rng.float(-0.2, 0.2)));
+    const painter = clusterPainter(paint, rng, centre, crown, crownRadius);
+    leaves.clump(centre, size, 0.72, rng, painter, 0.6, 1);
+    leaves.leafCards(centre, size * 1.02, 0.72, 30, 0.2 * scale, rng, painter, 0.75);
   }
 }
 

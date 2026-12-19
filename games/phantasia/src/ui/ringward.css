@@ -1,0 +1,932 @@
+/*
+ * Ringward's interface. Panels are painted parchment by day and deep indigo by night, each
+ * designed on its own. The painting carries the screen; the interface keeps to its edges.
+ */
+body[data-look='light'],
+.rw-root[data-look='light'] {
+  --rw-panel: rgba(250, 244, 229, 0.9);
+  --rw-panel-strong: rgba(252, 248, 238, 0.97);
+  --rw-ink: #2a2118;
+  --rw-ink-soft: #5d4c3b;
+  --rw-edge: rgba(92, 66, 40, 0.3);
+  --rw-weave: rgba(120, 90, 60, 0.05);
+  --rw-accent: #1d6a67;
+  --rw-accent-ink: #fbf6ea;
+  --rw-energy: #2f7a46;
+  --rw-mana: #2f5f9a;
+  --rw-foe: #9a3d1e;
+  --rw-gold: #8a6210;
+  --rw-you: #1d6a67;
+  --rw-them: #9a3d1e;
+  --rw-focus: #0d5a8a;
+  --rw-shadow: 0 8px 26px rgba(40, 28, 10, 0.2);
+  --rw-card: linear-gradient(180deg, rgba(255, 251, 241, 0.97), rgba(244, 234, 213, 0.97));
+  --rw-rune: #3a2c1e;
+  --rw-dial-sky: #e9c46a;
+  --rw-xp: #b07a1c;
+  /* The veil behind the results card: a warm afternoon haze over the painting. */
+  --rw-veil: rgba(58, 44, 24, 0.26);
+}
+
+body[data-look='dark'],
+.rw-root[data-look='dark'] {
+  --rw-panel: rgba(16, 20, 36, 0.84);
+  --rw-panel-strong: rgba(20, 25, 44, 0.96);
+  --rw-ink: #f2ead9;
+  --rw-ink-soft: #c4baa6;
+  --rw-edge: rgba(214, 196, 255, 0.2);
+  --rw-weave: rgba(255, 255, 255, 0.03);
+  --rw-accent: #f0a85a;
+  --rw-accent-ink: #1b1208;
+  --rw-energy: #82d89c;
+  --rw-mana: #8fb9ff;
+  --rw-foe: #ff9d72;
+  --rw-gold: #f3c96b;
+  --rw-you: #8fe0d6;
+  --rw-them: #ffab86;
+  --rw-focus: #9ad8ff;
+  --rw-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --rw-card: linear-gradient(180deg, rgba(28, 33, 56, 0.97), rgba(18, 22, 40, 0.97));
+  --rw-rune: #f3dfae;
+  --rw-dial-sky: #8fa6e0;
+  --rw-xp: #e2b65a;
+  /* By night the painting sinks into deep blue behind the card. */
+  --rw-veil: rgba(4, 8, 22, 0.5);
+}
+
+.rw-hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: var(--rw-ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+}
+
+.rw-hud > * {
+  pointer-events: auto;
+}
+
+.rw-hud [hidden] {
+  display: none !important;
+}
+
+.rw-panel {
+  background-color: var(--rw-panel);
+  background-image:
+    repeating-linear-gradient(0deg, var(--rw-weave) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, var(--rw-weave) 0 1px, transparent 1px 3px);
+  border: 1px solid var(--rw-edge);
+  border-radius: 14px;
+  box-shadow: var(--rw-shadow);
+  backdrop-filter: blur(8px);
+}
+
+.rw-hud kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  border: 1px solid var(--rw-edge);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: 600 0.74em/1.5 var(--font-ui);
+  text-align: center;
+  color: var(--rw-ink-soft);
+}
+
+.rw-hud button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.rw-hud button:focus {
+  outline: none;
+}
+
+.rw-hud button:focus-visible {
+  outline: 3px solid var(--rw-focus);
+  outline-offset: 3px;
+}
+
+.rw-hud svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+
+.rw-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- The left column: status, day clock, coaching ------------------------------------------ */
+
+.rw-hud > .rw-side {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.rw-side > * {
+  pointer-events: auto;
+}
+
+/* ---- Status ---------------------------------------------------------------------------------- */
+
+.rw-status {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 12px 18px 13px 12px;
+  width: 360px;
+}
+
+.rw-portrait {
+  position: relative;
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  color: var(--rw-accent-ink);
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--rw-accent) 70%, white),
+    var(--rw-accent)
+  );
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rw-accent) 60%, black);
+}
+
+.rw-portrait svg {
+  width: 30px;
+  height: 30px;
+}
+
+.rw-level {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 24px;
+  padding: 1px 6px;
+  border-radius: 12px;
+  font: 700 13px/1.4 var(--font-ui);
+  color: var(--rw-ink);
+  background: var(--rw-panel-strong);
+  border: 1px solid var(--rw-edge);
+  text-align: center;
+}
+
+.rw-name {
+  font: 600 20px/1.1 var(--font-display);
+}
+
+.rw-role {
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--rw-ink-soft);
+}
+
+/* The way to the next level: a thread of gold under the name, never a number. */
+.rw-xp {
+  margin-top: 6px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--rw-xp) 18%, transparent);
+  overflow: hidden;
+}
+
+.rw-xp span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rw-xp);
+  transition: width 0.8s ease-out;
+}
+
+.rw-bars {
+  grid-column: 2;
+  display: grid;
+  gap: 5px;
+}
+
+.rw-bar {
+  display: grid;
+  grid-template-columns: auto 1fr 2.4em;
+  gap: 7px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--rw-ink-soft);
+}
+
+.rw-bar svg {
+  width: 15px;
+  height: 15px;
+}
+
+.rw-meter {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--rw-ink) 14%, transparent);
+  overflow: hidden;
+}
+
+.rw-meter > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  transition: width 0.45s ease;
+}
+
+.rw-meter--energy > span {
+  background: var(--rw-energy);
+}
+
+.rw-meter--mana > span {
+  background: var(--rw-mana);
+}
+
+.rw-meter--foe > span {
+  background: var(--rw-foe);
+}
+
+.rw-gold {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: grid;
+  justify-items: center;
+  color: var(--rw-gold);
+  font: 700 20px/1.1 var(--font-ui);
+}
+
+.rw-gold svg {
+  width: 22px;
+  height: 22px;
+}
+
+.rw-unit {
+  font: 600 11px/1.2 var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ---- Day clock, under the status -------------------------------------------------------- */
+
+.rw-clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 10px;
+  font-size: 14px;
+  color: var(--rw-ink-soft);
+}
+
+.rw-clock b {
+  color: var(--rw-ink);
+}
+
+.rw-dial {
+  width: 52px !important;
+  height: 28px !important;
+}
+
+.rw-dial__arc {
+  fill: none;
+  stroke: var(--rw-edge);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 3;
+}
+
+.rw-dial__horizon {
+  stroke: var(--rw-ink-soft);
+  stroke-width: 1.4;
+}
+
+.rw-dial__sun {
+  fill: #e8a838;
+  stroke: #fff2c4;
+  stroke-width: 1.2;
+}
+
+.rw-dial__moon {
+  fill: #e9e3cf;
+  stroke: var(--rw-dial-sky);
+  stroke-width: 1.2;
+}
+
+/* ---- Map button, top right but clear of the Hall's Pause pill -------------------------- */
+
+.rw-map {
+  position: absolute;
+  top: 18px;
+  right: 240px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  font-weight: 600;
+}
+
+/* ---- Caption ------------------------------------------------------------------------------ */
+
+.rw-caption {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: min(760px, 70vw);
+  padding: 12px 24px;
+  font: 400 20px/1.35 var(--font-display);
+  text-align: center;
+}
+
+.rw-fighting .rw-caption {
+  bottom: 232px;
+}
+
+/* ---- The fight --------------------------------------------------------------------------- */
+
+.rw-foe {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 400px;
+  padding: 12px 18px 12px;
+}
+
+.rw-foe__title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 7px;
+}
+
+.rw-foe h2 {
+  margin: 0;
+  font: 600 20px/1.2 var(--font-display);
+}
+
+.rw-foe .rw-num {
+  font-size: 13.5px;
+  color: var(--rw-ink-soft);
+}
+
+.rw-intent {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 14.5px;
+  color: var(--rw-foe);
+}
+
+.rw-turns {
+  position: absolute;
+  top: 134px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 22px;
+  background: var(--rw-panel);
+  border: 1px solid var(--rw-edge);
+  box-shadow: var(--rw-shadow);
+  font-size: 13.5px;
+  color: var(--rw-ink-soft);
+}
+
+.rw-turns ol {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-turn {
+  padding: 3px 11px;
+  border-radius: 14px;
+  font: 700 12.5px/1.4 var(--font-ui);
+  border: 1.5px solid currentColor;
+}
+
+.rw-turn--you {
+  color: var(--rw-you);
+}
+
+.rw-turn--foe {
+  color: var(--rw-them);
+}
+
+.rw-turn--more {
+  padding: 3px 2px;
+  border-color: transparent;
+  color: var(--rw-ink-soft);
+}
+
+.rw-turn small {
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.rw-turn--now {
+  color: var(--rw-accent-ink);
+  background: var(--rw-you);
+  border-color: var(--rw-you);
+}
+
+.rw-cards {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(6, clamp(128px, 9.4vw, 172px));
+  gap: 10px;
+}
+
+.rw-card {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 182px;
+  padding: 12px 13px 13px;
+  text-align: left;
+  border: 1px solid var(--rw-edge);
+  border-radius: 14px;
+  background: var(--rw-card);
+  box-shadow: var(--rw-shadow);
+  transition: transform 0.15s ease;
+}
+
+.rw-card:hover {
+  transform: translateY(-6px);
+}
+
+.rw-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--rw-accent);
+}
+
+.rw-card__head svg {
+  width: 30px;
+  height: 30px;
+}
+
+.rw-card__label {
+  margin-top: 2px;
+  font: 600 19px/1.15 var(--font-display);
+}
+
+.rw-card__effect {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--rw-ink-soft);
+}
+
+.rw-card__chance {
+  margin-top: auto;
+  padding-top: 6px;
+  font: 700 14px/1.2 var(--font-ui);
+}
+
+.rw-card--wits {
+  border-color: color-mix(in srgb, var(--rw-gold) 55%, transparent);
+}
+
+.rw-card--wits .rw-card__head {
+  color: var(--rw-gold);
+}
+
+.rw-card--played {
+  transform: translateY(-14px);
+  box-shadow:
+    0 0 0 2px var(--rw-gold),
+    var(--rw-shadow);
+}
+
+.rw-card[aria-disabled='true'] {
+  opacity: 0.62;
+}
+
+.rw-card[aria-disabled='true'] .rw-card__chance {
+  font-weight: 600;
+  color: var(--rw-ink-soft);
+}
+
+/* ---- Battle of wits --------------------------------------------------------------------- */
+
+/* Between the turn strip and the card bar, so the three never overlap on a small screen. */
+.rw-wits {
+  position: absolute;
+  right: 40px;
+  top: 190px;
+  width: 470px;
+  padding: 18px 22px 16px;
+  background-color: var(--rw-panel-strong);
+}
+
+.rw-wits header {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.rw-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 12px/1.4 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rw-gold);
+}
+
+.rw-wits h2 {
+  margin: 6px 0 0;
+  font: 600 21px/1.25 var(--font-display);
+}
+
+.rw-timer {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  flex: none;
+}
+
+.rw-timer svg {
+  width: 54px !important;
+  height: 54px !important;
+  transform: rotate(-90deg);
+}
+
+.rw-timer__track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--rw-ink) 14%, transparent);
+  stroke-width: 3.5;
+}
+
+.rw-timer__left {
+  fill: none;
+  stroke: var(--rw-gold);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.rw-timer span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 17px/1 var(--font-ui);
+}
+
+.rw-wits__row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px 0 14px;
+}
+
+.rw-rune {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  color: var(--rw-rune);
+  background: color-mix(in srgb, var(--rw-ink) 7%, transparent);
+  border: 1px solid var(--rw-edge);
+}
+
+.rw-rune svg {
+  width: 34px;
+  height: 34px;
+}
+
+.rw-rune--gap {
+  font: 600 28px/1 var(--font-display);
+  color: var(--rw-gold);
+  border: 2px dashed var(--rw-gold);
+  background: transparent;
+}
+
+.rw-wits__options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+}
+
+.rw-option {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 9px 4px 10px;
+  border: 1px solid var(--rw-edge);
+  border-radius: 12px;
+  background: var(--rw-card);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.rw-option .rw-rune {
+  width: 46px;
+  height: 46px;
+  background: none;
+  border: none;
+}
+
+.rw-option kbd {
+  justify-self: start;
+  margin-left: 6px;
+}
+
+.rw-wits__note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--rw-ink-soft);
+}
+
+/* ---- Hero frames only: the Hall's Pause pill, shown where the Hall draws it ------------- */
+
+.rw-hall-pill {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px 9px 12px;
+  font: 600 15px/1 var(--font-ui);
+}
+
+@media (max-width: 1400px) {
+  .rw-wits {
+    width: 380px;
+    right: 20px;
+    padding: 14px 18px 12px;
+  }
+
+  .rw-wits h2 {
+    font-size: 19px;
+  }
+
+  .rw-rune {
+    width: 44px;
+    height: 44px;
+  }
+
+  .rw-wits__row {
+    margin: 10px 0;
+  }
+
+  .rw-option {
+    padding: 6px 4px 7px;
+  }
+
+  .rw-wits__note {
+    display: none;
+  }
+
+  .rw-card--played {
+    transform: translateY(-6px);
+  }
+
+  .rw-card {
+    min-height: 164px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rw-card,
+  .rw-meter > span {
+    transition: none;
+  }
+}
+
+/* ---- The coronation's card ----------------------------------------------------------------- */
+
+.rw-crowned {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(620px, 80vw);
+  padding: 16px 28px 18px;
+  text-align: center;
+}
+
+.rw-crowned .rw-kicker {
+  justify-content: center;
+}
+
+.rw-crowned h1 {
+  margin: 6px 0 4px;
+  font: 600 44px/1.05 var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+.rw-crowned p {
+  margin: 0;
+  font: 400 18px/1.4 var(--font-display);
+  color: var(--rw-ink-soft);
+}
+
+/* ---- The map ------------------------------------------------------------------------------- */
+
+.rw-maplabel {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.rw-maplabel--ring {
+  font: 600 22px/1.1 var(--font-display);
+  color: var(--rw-ink);
+  text-shadow:
+    0 0 6px var(--rw-panel-strong),
+    0 0 14px var(--rw-panel-strong);
+}
+
+.rw-maplabel--rumour {
+  font: italic 500 18px/1.1 var(--font-display);
+  color: var(--rw-ink-soft);
+  text-shadow:
+    0 0 6px var(--rw-panel-strong),
+    0 0 12px var(--rw-panel-strong);
+}
+
+.rw-maplabel small {
+  font: 500 12px/1.3 var(--font-ui);
+  font-style: normal;
+  letter-spacing: 0.02em;
+}
+
+.rw-maplabel--place,
+.rw-maplabel--you,
+.rw-maplabel--rival {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--rw-panel);
+  border: 1px solid var(--rw-edge);
+  font: 600 14px/1.25 var(--font-ui);
+}
+
+.rw-maplabel--place {
+  flex-direction: row;
+  gap: 5px;
+  color: var(--rw-gold);
+}
+
+.rw-maplabel--you {
+  color: var(--rw-accent-ink);
+  background: var(--rw-accent);
+  border-color: transparent;
+}
+
+.rw-maplabel--rival small {
+  color: var(--rw-ink-soft);
+}
+
+.rw-mappanel {
+  position: absolute;
+  top: 84px;
+  right: 24px;
+  bottom: 24px;
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  background-color: var(--rw-panel-strong);
+  overflow: auto;
+}
+
+.rw-mappanel h2 {
+  margin: 4px 0 0;
+  font: 600 24px/1.15 var(--font-display);
+}
+
+.rw-ringlist {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rw-ringlist__item {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.rw-ringlist__item small {
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--rw-ink-soft);
+}
+
+.rw-ringlist__item--here {
+  background: color-mix(in srgb, var(--rw-accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--rw-accent);
+}
+
+.rw-ringlist__item--unknown,
+.rw-ringlist__item--far {
+  color: var(--rw-ink-soft);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.rw-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--rw-edge);
+}
+
+.rw-journey {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--rw-edge);
+}
+
+.rw-journey h3 {
+  margin: 4px 0 8px;
+  font: 600 20px/1.2 var(--font-display);
+}
+
+.rw-journey dl {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+
+.rw-journey dl div {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  font-size: 14px;
+}
+
+.rw-journey dt {
+  color: var(--rw-ink-soft);
+}
+
+.rw-journey dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.rw-journey__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.rw-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--rw-edge);
+  background: var(--rw-card);
+  font-weight: 600;
+}
+
+.rw-button--go {
+  color: var(--rw-accent-ink);
+  background: var(--rw-accent);
+  border-color: transparent;
+}
+
+.rw-button--go kbd {
+  color: inherit;
+  border-color: currentColor;
+}
