@@ -180,8 +180,14 @@ export class ShapeBuilder {
     shaper?: (outward: Vector3, point: Vector3) => void,
     detail = 2,
   ): void {
-    const shape = new IcosahedronGeometry(1, detail);
+    // Welded, so a stone shades as weathered rounded rock rather than cut facets.
+    const raw = new IcosahedronGeometry(1, detail);
+    raw.deleteAttribute('normal');
+    raw.deleteAttribute('uv');
+    const shape = mergeVertices(raw);
+    raw.dispose();
     const positions = shape.attributes.position!;
+    const first = this.positions.length / 3;
     const bumps = new FieldNoise(seed);
     const outward = new Vector3();
     const point = new Vector3();
@@ -193,8 +199,10 @@ export class ShapeBuilder {
       shaper?.(outward, point);
       point.add(centre);
       paint({ position: point, outward, along: 0, around: 0, groove: 0 }, this.scratch);
-      this.index.push(this.vertex(point, this.scratch, 0));
+      this.vertex(point, this.scratch, 0);
     }
+    const shapeIndex = shape.index!;
+    for (let i = 0; i < shapeIndex.count; i++) this.index.push(first + shapeIndex.getX(i));
     shape.dispose();
   }
 

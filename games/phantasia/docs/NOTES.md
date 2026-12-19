@@ -1615,3 +1615,29 @@ Sonnet engineer; staged with debug hooks only where the UI path is impractical.
 3. Heat shimmer in the Cinder Barrens was not done.
 4. The coronation's glow is faint by day against pale stone (the carved rays carry it).
 5. Headroom above 60 fps is unmeasured (the capped browser).
+
+---
+
+# Ringward, prompt 23 step C1 (2026-12-19)
+
+The checkpoint 3 polish round (`prompts/23-phantasia-checkpoint3-feedback.md`). Frames:
+`docs/review/2026-12-19-phantasia/c1/` (README there).
+
+| # | Asked | Done |
+| --- | --- | --- |
+| 1 | New-hero close-up | Waist-up framing; the hero turned a little from the sun so the light rakes across brow, nose and cheek instead of flattening them. Skin gains light passing under it (a warm red on the turning-away side, `PAINT_SKIN` in `actors/painted.ts`) and stronger cheek colour. Fingers slimmed to real proportions (they were about twice too thick, so a glove read as a mitten). Figures carry more brush: the detail stroke radius rose (High 2.4 → 3.1, Balanced 1.8 → 2.4) and the cloth and skin grain (0.12 → 0.17). The face sheet (`c1/15-face-sheet`) shows all six classes as on the new-hero screen. |
+| 2 | Coronation | The plinth's heavy moss and lichen (the mint green) are now a thin line where grass meets stone. The seated pose keeps the elbows near the body and lays the forearms forward toward the armrests. The queen is the same figure as in play (the round-3 head), calm, eyes on the kneelers. |
+| 3 | Painting everywhere | Boulders and stones are welded and smooth-shaded (they were flat-shaded icosahedra: the hard facets). Cinder boulders are ash-grey above and warm below, never black. Every review capture now fails unless the brush pass runs at the Ember Wood's High strength (`e2e/paint-check.ts`). Two pixel metrics were tried first (dead-flat tile share; fine over mid-scale detail energy); neither separated painted from unpainted frames on the C0 set (the Frostwall, which reads as unpainted, scored as the softest), so the hard check is on the pipeline, not on pixels. |
+| 4 | Cinder Barrens | A lava channel beside the path in most scenes (a sunk bed between raised crusted banks; molten rock creeping under drifting plates of crust, glowing by night), a ruined watchtower (a broken ring of dressed blocks, tumbled blocks round it) and a smoking cone on the skyline (built like a boulder so it takes the light cleanly; a large plain cone shaded in alternating bands). The mid-ground sits where a ring's opening camera looks. Heat shimmer not done. |
+| 5 | Map rim streaks | The land past the rim drops 5 units gently instead of 30 at once (stretched faces), and the mist wall's churn has the same scale round as up (it was stretched into vertical streaks). |
+| 6 | Daily results text | A quest that runs out uses its days and no more: the card and the share line say "not in 8 days" for an 8-day goal (`questDaysUsed`). The card shows the goal's own count (`questTally`, e.g. "Allies 1 of 4 · One made in the Ember Wood: not yet"). Tested for every goal. |
+| 7 | Night poster | Exposure lifted for the night poster (the palette stays the night's). |
+| 8 | Dawn band | Wider and softer: a broad band of light, the land behind it held in warmth. |
+
+C1 numbers: typecheck and ESLint clean; `vitest --project phantasia` 39 files, 668 passed, 2 skipped
+(the quest test file gained a check per goal that a run out of days reads its own days); `e2e/play.spec.ts`
+9 passed; every ring 60 fps on Balanced and High after the heavier figure brush and the new props; all 42
+review captures passed the paint check.
+
+Still open after C1: no heat shimmer in the Cinder Barrens; the lava channel shows in most Cinder scenes but
+not in every opening view; the faces are the round-3 heads, lit and painted better, not new sculpts.

@@ -18,7 +18,7 @@ export const figureLight = {
   /** Where the light turns away, colour cools towards the ring's shade instead of going grey. */
   uShadeTint: { value: new Color(0.82, 0.86, 1.0) },
   /** Strength of the painted grain on cloth and skin. */
-  uBrush: { value: 0.12 },
+  uBrush: { value: 0.17 },
 };
 
 /**
@@ -68,6 +68,10 @@ const PAINT = /* glsl */ `
     #ifdef PAINT_SKIN
       float turning = smoothstep(0.0, 0.28, lit) * (1.0 - smoothstep(0.28, 0.9, lit));
       outgoingLight += diffuseColor.rgb * vec3(0.5, 0.15, 0.06) * turning * 0.35;
+      // Light passing under the skin: the shadow side glows a warm red, strongest where the light
+      // has only just turned away, so a face is never one flat tone.
+      float under = (1.0 - smoothstep(0.0, 0.7, lit)) * smoothstep(-0.2, 0.5, facing);
+      outgoingLight += diffuseColor.rgb * vec3(0.26, 0.09, 0.05) * under;
       // Shadowed skin stays warm and open rather than going grey.
       outgoingLight = max(outgoingLight, diffuseColor.rgb * vec3(0.38, 0.29, 0.27) * uShadeTint);
       outgoingLight *= 1.0 + (stroke * 0.7 + tooth * 0.3) * uBrush;

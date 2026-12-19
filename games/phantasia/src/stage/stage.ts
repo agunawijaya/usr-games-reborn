@@ -23,14 +23,14 @@ export interface QualityBudget {
 
 export const QUALITY: Record<QualityLevel, QualityBudget> = {
   high: {
-    paint: { canvasScale: 1, brushRadius: 5.5, detailRadius: 2.4, sharpen: 0.5 },
+    paint: { canvasScale: 1, brushRadius: 5.5, detailRadius: 3.1, sharpen: 0.5 },
     pixelRatioCap: 2,
     grassDensity: 1,
     particleShare: 1,
     shadowSize: 2048,
   },
   balanced: {
-    paint: { canvasScale: 0.75, brushRadius: 4.2, detailRadius: 1.8, sharpen: 0.4 },
+    paint: { canvasScale: 0.75, brushRadius: 4.2, detailRadius: 2.4, sharpen: 0.4 },
     pixelRatioCap: 1,
     grassDensity: 0.5,
     particleShare: 0.55,

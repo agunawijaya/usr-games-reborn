@@ -25,7 +25,7 @@ import type { RulerWord } from '../engine/rivals/types';
 import { TitleScreen } from './screens/title';
 import { HallOfHeroesScreen } from './screens/hall-of-heroes';
 import { checkPackages, EMPTY_PACKAGE_MEMORY, type PackageMemory } from './package-watch';
-import { questShareLine, questTitle, startQuest } from '../engine/quest';
+import { questDaysUsed, questShareLine, questTally, questTitle, startQuest } from '../engine/quest';
 import type { XpEvent } from '@usr-games/kit';
 import type { Happening } from '../engine/types';
 import { Session } from './session';
@@ -364,6 +364,8 @@ export class RingwardApp {
         ? {
             goal: questTitle(state),
             won,
+            tally: questTally(state),
+            days: questDaysUsed(state),
             shareLine,
             share: () => {
               if (shareLine) void this.context.share(shareLine);
@@ -537,6 +539,8 @@ export class RingwardApp {
         });
         this.play?.syncRivals();
       },
+      /** The brush as it runs now: the review scripts fail a frame painted more weakly than the Ember Wood. */
+      brush: () => this.stage.pipeline.brush(),
       /** The painting's measured frame rate, and the quality switch, for the timing run. */
       fps: () => this.stage.fps,
       quality: (level: QualityLevel) => this.stage.setQuality(level),

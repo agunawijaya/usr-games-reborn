@@ -101,7 +101,7 @@ export function addStandingStone(
 export function stoneMesh(builder: ShapeBuilder): Mesh {
   const mesh = new Mesh(
     builder.build(),
-    new MeshLambertMaterial({ vertexColors: true, flatShading: true }),
+    new MeshLambertMaterial({ vertexColors: true }),
   );
   mesh.castShadow = true;
   mesh.receiveShadow = true;

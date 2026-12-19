@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { test, type Page } from '@playwright/test';
+import { expectPainted } from './paint-check';
 import { saveFrame } from './save';
 
 /**
@@ -38,6 +39,7 @@ for (const look of ['light', 'dark'] as const) {
       await run(page, `d.grant({ level: ${LEVEL[ring] ?? 1} })`);
       await run(page, 'd.advance(3, 6)');
       const number = String(ALL.indexOf(ring) + 1).padStart(2, '0');
+      await expectPainted(page);
       await saveFrame(page, join(OUT, `ring-${number}-${ring}-${look}.webp`));
     });
   }

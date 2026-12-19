@@ -214,6 +214,9 @@ export function poster(canvas: HTMLCanvasElement, options: PosterOptions): Poste
     stage.camera.position.copy(eye);
     stage.camera.lookAt(new Vector3(at.x * 0.5, 2.3, at.z - 10));
     show.ring.aimFill(eye, show.hero.position);
+    // By night the poster is lifted so the wood, the path and the hill read at a glance; the night
+    // palette stays its own, only brighter.
+    if (options.appearance === 'dark') stage.renderer.toneMappingExposure = 1.9;
     stage.draw(0);
     ctx.drawImage(stage.renderer.domElement, 0, 0, canvas.width, canvas.height);
     stage.dispose();

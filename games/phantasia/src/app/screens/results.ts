@@ -18,6 +18,10 @@ export interface ResultsHandlers {
 export interface QuestResult {
   goal: string;
   won: boolean;
+  /** What the goal reached, e.g. "Allies 1 of 4", so a run that fell short still teaches. */
+  tally: string;
+  /** The days the quest took, never more than its "within N days". */
+  days: number;
   /** The Daily Quest's share line, or null for a Quest of the player's own. */
   shareLine: string | null;
   share(): void;
@@ -52,7 +56,7 @@ export class ResultsScreen {
           state.stats.farthestCircle >= r.firstCircle && state.stats.farthestCircle <= r.lastCircle,
       )?.title ?? 'The Heartland';
     const shadow = hero.shadow < 0.01 ? 'None' : hero.shadow < 1 ? 'A little' : 'Heavy';
-    const days = state.clock.day;
+    const days = quest ? quest.days : state.clock.day;
     const fact = (label: string, value: string | number) =>
       `<div><dt>${label}</dt><dd>${value}</dd></div>`;
     this.root.className = 'rw-hud rw-results';
@@ -64,7 +68,7 @@ export class ResultsScreen {
         <span class="rw-kicker">${GLYPHS.crown} ${quest ? (quest.won ? 'Quest complete' : 'The quest ends') : 'The tale of'}</span>
         <h1 id="rw-results-name">${hero.name}</h1>
         <p class="rw-results__line">${CLASS_LABELS[hero.classId]} · ${levelWord(hero.level)} · ${TITLE_WORDS[hero.title]}</p>
-        ${quest ? `<p class="rw-results__goal">${quest.goal}</p>` : ''}
+        ${quest ? `<p class="rw-results__goal">${quest.goal}</p><p class="rw-results__tally">${quest.tally}</p>` : ''}
         <p class="rw-results__cause">${state.ended?.cause ?? ''}</p>
         ${quest?.shareLine ? `<div class="rw-results__share"><code>${quest.shareLine}</code><button class="rw-button" data-share>Share</button></div>` : ''}
         <dl class="rw-sheet">

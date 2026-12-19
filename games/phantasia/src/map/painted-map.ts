@@ -149,7 +149,9 @@ function mapHeight(x: number, z: number): number {
   const next = shapes[Math.min(shapes.length - 1, ring + 1)]!;
   // Blend across each boundary so rings meet as land, not as steps.
   const blend = Math.max(0, 1 - (outer - r) / 2.5) * 0.5;
-  const edge = r > 100 ? Math.min(30, (r - 100) * 1.2) : 0;
+  // Past the rim the land eases down a little into the haze; a deep drop stretched the faces of
+  // the map's edge into streaks.
+  const edge = r > 100 ? Math.min(5, Math.pow(r - 100, 2) * 0.04) : 0;
   return own * (1 - blend) + next * blend - edge;
 }
 
@@ -358,7 +360,9 @@ export class PaintedMap extends Ring {
         varying vec2 vUv;
         ${GLSL_NOISE}
         void main() {
-          float churn = phFbm(vec2(vUv.x * 40.0 + uTime * 0.05, vUv.y * 3.0 - uTime * 0.08));
+          // The same scale round the wall as up it (about 534 by 9 units), so the mist billows
+          // instead of hanging in vertical streaks.
+          float churn = phFbm(vec2(vUv.x * 187.0 + uTime * 0.05, vUv.y * 3.2 - uTime * 0.08));
           float body = smoothstep(1.0, 0.0, vUv.y) * (0.4 + 0.8 * churn);
           gl_FragColor = vec4(uColour * body * uStrength, 1.0);
         }`,
@@ -639,9 +643,10 @@ export class PaintedMap extends Ring {
           // The front is brushed, not ruled: it wanders a little with the angle and the time.
           float wobble = (phFbm(vec2(angle * 3.0, uTime * 0.2)) - 0.5) * 3.0;
           float behind = uRadius - length(away) + wobble;
-          float front = exp(-pow((behind - 1.5) / 2.2, 2.0));
-          float crossed = smoothstep(0.0, 8.0, behind) * 0.32;
-          float alpha = max(front * 0.85, crossed) * rim * uFade * step(-2.0, behind);
+          // A broad, soft band of light rather than a stroke, the land behind it held in warmth.
+          float front = exp(-pow((behind - 5.0) / 6.5, 2.0));
+          float crossed = smoothstep(0.0, 14.0, behind) * 0.36;
+          float alpha = max(front * 0.62, crossed) * rim * uFade * smoothstep(-10.0, 0.0, behind);
           vec3 colour = mix(uWarm, uLine, smoothstep(0.15, 0.7, front));
           gl_FragColor = vec4(colour, alpha);
         }`,

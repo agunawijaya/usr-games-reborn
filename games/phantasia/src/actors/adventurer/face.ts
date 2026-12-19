@@ -207,7 +207,7 @@ function skinPainter(ctx: SculptContext, centre: Vector3, size: number, face: Fa
   const local = new Vector3();
   const cool = palette.skin.clone().multiply(new Color(0.84, 0.88, 0.97));
   // Warmth that reddens the skin without darkening it, so a cheek never reads as a bruise.
-  const rosy = palette.skin.clone().multiply(new Color(1.08, 0.86, 0.82));
+  const rosy = palette.skin.clone().multiply(new Color(1.1, 0.84, 0.78));
   const nose = noseRelief(face);
   const hasHair = design.headgear !== 'helm' && look.hairStyle !== 'shaved';
   const width = face.width;
@@ -216,7 +216,7 @@ function skinPainter(ctx: SculptContext, centre: Vector3, size: number, face: Fa
     const facing = ease(0, 0.6, local.z / local.length());
     colour.copy(palette.skin);
     const cheeks = gauss(Math.hypot(Math.abs(local.x) - 0.5, (local.y + 0.22) * 1.3), 0.26);
-    colour.lerp(rosy, cheeks * (0.3 + face.rosy * 0.5) * facing);
+    colour.lerp(rosy, cheeks * (0.36 + face.rosy * 0.45) * facing);
     const noseWarmth = Math.min(1, nose(local.x / (0.8 * width), local.y) * 9);
     colour.lerp(rosy, noseWarmth * (0.35 + face.rosy * 0.35) * facing);
     colour.lerp(rosy, gauss(Math.hypot(local.x, local.y + 0.8), 0.18) * 0.2 * facing);

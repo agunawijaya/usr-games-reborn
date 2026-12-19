@@ -439,10 +439,33 @@ export function cinderLayout(spec: SceneSpec): CinderLayout {
     count: rng.int(6, 14),
     height: rng.float(2.4, 5),
   }));
-  const vents = scatter(rng, rng.int(2, 4), { minX: -20, maxX: 20, minZ: -26, maxZ: 4 }, 3, 9, avoid(3));
+  // A lava channel running beside the path, never across it or through a landmark.
+  let channel: CinderLayout['channel'] = null;
+  for (let attempt = 0; attempt < 8 && !channel; attempt++) {
+    const candidate = {
+      // East of the path: the side a ring's opening camera and the walking camera both look at.
+      x0: rng.float(9, 15),
+      amplitude: rng.float(1.5, 3.5),
+      wave: rng.float(0.06, 0.11),
+      phase: rng.float(0, Math.PI * 2),
+    };
+    const at = (z: number) => candidate.x0 + candidate.amplitude * Math.sin(candidate.wave * z + candidate.phase);
+    const clear = Array.from({ length: 25 }, (_, k) => -40 + k * 2.5).every(
+      (z) => isClear(at(z), z, 2.5, clearings) && distanceToPolyline(footpath, at(z), z) > 4,
+    );
+    if (clear) channel = candidate;
+  }
+  const nearChannel = (x: number, z: number, room: number) =>
+    channel !== null && Math.abs(x - (channel.x0 + channel.amplitude * Math.sin(channel.wave * z + channel.phase))) < room + 2.5;
+  // A ruined watchtower on the far side of the plain, where the eye rests.
+  // East-south-east of a southern arrival, in the middle distance: the way a ring's opening
+  // camera looks (it stands west of the hero, looking past them).
+  const ruinAt = scatter(rng, 1, { minX: 12, maxX: 22, minZ: 4, maxZ: 16 }, 6, 1, (x, z) => avoid(4)(x, z) || nearChannel(x, z, 3))[0];
+  const ruin = ruinAt ? { x: ruinAt[0], z: ruinAt[1] } : null;
+  const vents = scatter(rng, rng.int(2, 4), { minX: -20, maxX: 20, minZ: -26, maxZ: 4 }, 3, 9, (x, z) => avoid(3)(x, z) || nearChannel(x, z, 2));
   const snags = scatter(rng, rng.int(4, 8), { minX: -24, maxX: 24, minZ: -30, maxZ: 8 }, 2, 6, avoid(2));
   const boulders = scatter(rng, rng.int(10, 18), { minX: -26, maxX: 26, minZ: -32, maxZ: 12 }, 1, 3, avoid(1)).map(
     ([x, z]) => [x, z, rng.float(0.3, 0.9)] as [number, number, number],
   );
-  return { seed: spec.seed, footpath, columns, vents, snags, boulders, clearings };
+  return { seed: spec.seed, footpath, columns, vents, snags, boulders, clearings, channel, ruin };
 }

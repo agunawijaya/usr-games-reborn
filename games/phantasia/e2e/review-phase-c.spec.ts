@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { expectPainted } from './paint-check';
 import { saveFrame } from './save';
 
 /**
@@ -119,6 +120,8 @@ for (const look of ['light', 'dark']) {
     test(`@phase-c ${frame}, ${look}`, async ({ page }) => {
       test.setTimeout(900_000);
       const name = await STAGES[frame]!(page, look);
+      // The showpiece page and the Hall carry no workbench hooks; the game's own screens are checked.
+      if (!['poster', 'demo', 'pause'].includes(frame)) await expectPainted(page);
       await saveFrame(page, join(OUT, `${name}-${look}.webp`));
     });
   }

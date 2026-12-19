@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { expectPainted } from './paint-check';
 import { saveFrame } from './save';
 
 /**
@@ -140,6 +141,7 @@ for (const look of LOOKS) {
     test(`@phase-b ${moment}, ${look}`, async ({ page }) => {
       test.setTimeout(900_000);
       const name = await STAGES[moment]!(page, look);
+      await expectPainted(page);
       await saveFrame(page, join(OUT, `${name}-${look}.webp`));
     });
   }

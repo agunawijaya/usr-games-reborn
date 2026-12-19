@@ -244,9 +244,9 @@ export class NewHeroScreen {
       figure.update(now, delta);
     });
     const chosen = this.figures.get(this.classId)!;
-    // Turned between the viewer and the sun (front left), never away from it: a face is what
-    // the person is choosing, and a face turned from the light goes flat.
-    chosen.placeAt(-0.9, this.ring.groundAt(-0.9, 1.4), 1.4, -0.3 + Math.sin(now * 0.3) * 0.4);
+    // Turned a little away from the sun (front left), never from it: the light rakes across the
+    // face, so brow, nose and cheek model instead of going flat, and the face stays lit.
+    chosen.placeAt(-0.9, this.ring.groundAt(-0.9, 1.4), 1.4, 0.15 + Math.sin(now * 0.3) * 0.3);
     chosen.update(now, delta);
     this.frameChosen(chosen, delta);
     this.ring.update(now, delta, chosen.position);
@@ -254,14 +254,14 @@ export class NewHeroScreen {
   }
 
   /**
-   * Knees up, close enough that the face is painted at the size of the approved face sheet,
-   * whatever the class's height; the others stand behind in the clearing.
+   * Waist up, close enough that face and hands are painted at the size of the approved face
+   * sheet, whatever the class's height; the others stand behind in the clearing.
    */
   private frameChosen(chosen: AdventurerFigure, delta: number): void {
     const height = chosen.design.proportions.height;
     const at = chosen.position;
-    this.cameraGoal.set(at.x + 0.55, at.y + height * 0.83, at.z + 1.25 * height + 0.75);
-    this.lookGoal.set(at.x - 0.2, at.y + height * 0.66, at.z);
+    this.cameraGoal.set(at.x + 0.45, at.y + height * 0.9, at.z + 0.95 * height + 0.65);
+    this.lookGoal.set(at.x - 0.15, at.y + height * 0.76, at.z);
     const ease = this.cameraReady ? 1 - Math.exp(-6 * delta) : 1;
     this.cameraAt.lerp(this.cameraGoal, ease);
     this.lookAt.lerp(this.lookGoal, ease);

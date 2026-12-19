@@ -477,6 +477,16 @@ export class PainterlyPipeline {
     this.quadScene.add(this.quad);
   }
 
+  /** What the brush is doing right now, for the review scripts' check that every scene is painted. */
+  brush(): { painterly: boolean; brushRadius: number; detailRadius: number; canvasScale: number } {
+    return {
+      painterly: this.painterly,
+      brushRadius: this.painterly ? this.quality.brushRadius : 0,
+      detailRadius: this.painterly ? this.quality.detailRadius : 0,
+      canvasScale: this.quality.canvasScale,
+    };
+  }
+
   setQuality(quality: PaintQuality): void {
     this.quality = quality;
     this.stroke.uniforms.uRadius!.value = quality.brushRadius;

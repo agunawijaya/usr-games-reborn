@@ -1313,3 +1313,9 @@ body[data-look='light'] .rw-title::before,
   color: var(--rw-ink);
   white-space: normal;
 }
+
+.rw-results__tally {
+  margin: 0;
+  font: 700 15px/1.4 var(--font-ui);
+  color: var(--rw-gold);
+}

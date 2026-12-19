@@ -382,11 +382,12 @@ function sculptHand(builder: SkinBuilder, ctx: SculptContext, side: 'L' | 'R'): 
     },
   );
   // Index to little finger, front to back; each curls towards the palm in two joints.
+  // Slim enough to read as fingers, not a mitten, at the new-hero screen's distance.
   const fingers: [number, number, number][] = [
-    [0.026, 1.0, 0.0148],
-    [0.009, 1.06, 0.0152],
-    [-0.008, 1.0, 0.0146],
-    [-0.024, 0.84, 0.0132],
+    [0.028, 1.12, 0.0108],
+    [0.0095, 1.2, 0.0112],
+    [-0.009, 1.12, 0.0106],
+    [-0.026, 0.94, 0.0096],
   ];
   for (const [z, length, radius] of fingers) {
     const base = at(0.002 * inward, -0.094, z);
@@ -419,7 +420,7 @@ function sculptHand(builder: SkinBuilder, ctx: SculptContext, side: 'L' | 'R'): 
         thumbBase.clone().add(new Vector3(inward * 0.028 * s, -0.048 * s, 0.016 * s)),
         thumbBase.clone().add(new Vector3(inward * 0.036 * s, -0.064 * s, 0.006 * s)),
       ],
-      { sides: 7, radius: (t) => (0.0135 - t * 0.003) * s, capEnd: true },
+      { sides: 7, radius: (t) => (0.0112 - t * 0.0025) * s, capEnd: true },
     ),
     { bind, paint: skin },
   );

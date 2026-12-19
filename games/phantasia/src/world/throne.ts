@@ -43,11 +43,9 @@ export function buildThrone(paint: StonePaint, cushion: Color): Group {
       .copy(paint.stone)
       .lerp(paint.stoneDark, wear.at(p.x * 5 + p.y * 3, p.z * 5 + p.y * 2) * 0.4);
     const blotch = wear.fbm(p.x * 4 + p.y * 3, p.z * 4 - p.y * 2, 3);
-    if (blotch > 0.62) out.lerp(paint.lichen, Math.min(1, (blotch - 0.62) * 4) * 0.7);
-    out.lerp(
-      paint.moss,
-      ramp(0.35 - p.y, 0, 0.3) * 0.7 + (info.normal.y > 0.7 && p.y < 0.75 ? 0.25 : 0),
-    );
+    if (blotch > 0.66) out.lerp(paint.lichen, Math.min(1, (blotch - 0.66) * 4) * 0.4);
+    // Moss only in a thin line where the grass meets the plinth: the dais reads as stone.
+    out.lerp(paint.moss, ramp(0.12 - p.y, 0, 0.1) * 0.5);
     out.lerp(paint.stoneDark.clone().multiplyScalar(0.5), groove * 0.7);
     out.multiplyScalar(0.88 + Math.max(0, info.normal.y) * 0.16);
   };

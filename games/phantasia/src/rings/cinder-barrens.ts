@@ -1,4 +1,4 @@
-import { CatmullRomCurve3, Color, CylinderGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Vector3 } from 'three';
+import { BoxGeometry, CatmullRomCurve3, Euler, Color, CylinderGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Vector3 } from 'three';
 import { createRng } from '@usr-games/kit';
 import type { GroundPoint, PointOfInterest, WalkableArea } from '../input/ground-cursor';
 import { MeshBuilder } from '../actors/rig/mesh-builder';
@@ -34,6 +34,10 @@ export interface CinderLayout {
   snags: [number, number][];
   boulders: [number, number, number][];
   clearings: { x: number; z: number; r: number }[];
+  /** A lava channel beside the path, x = x0 + amplitude × sin(wave × z + phase), or none. */
+  channel: { x0: number; amplitude: number; wave: number; phase: number } | null;
+  /** A ruined watchtower in the far half of the scene, or none. */
+  ruin: { x: number; z: number } | null;
 }
 
 const BASALT = hex(0x4a4648);
@@ -48,9 +52,10 @@ const SLAG: StonePaint = {
   moss: hex(0x3a2a26),
 };
 
+// Ash-grey on top and warm below, never pure black: a cinder boulder still catches the light.
 const STONE: StonePaint = {
-  stone: hex(0x3a383a),
-  stoneDark: hex(0x161416),
+  stone: hex(0x5e5856),
+  stoneDark: hex(0x2c2624),
   lichen: hex(0x7a6a5a),
   moss: hex(0x5a5048),
 };
@@ -76,8 +81,17 @@ class CinderLand {
     const n = this.noise;
     const lobes = (n.fbm(x * 0.025, z * 0.025, 4) - 0.5) * 3.2;
     const cones = Math.pow(rise(Math.hypot(x, z + 8), 60, 180), 1.3) * (12 + 30 * n.fbm(x * 0.008 + 5, z * 0.008, 3));
-    return lobes + cones;
+    // The lava channel: a sunk bed between raised, crusted banks.
+    const fromChannel = this.channelDistance(x, z);
+    const bed = -0.55 * (1 - rise(fromChannel, 1.0, 2.2)) + 0.35 * Math.exp(-Math.pow((fromChannel - 2.4) / 0.9, 2));
+    return lobes + cones + bed;
   };
+
+  /** How far a point is from the lava channel's centre line, across it. */
+  channelDistance(x: number, z: number): number {
+    const c = this.layout.channel;
+    return c ? Math.abs(x - (c.x0 + c.amplitude * Math.sin(c.wave * z + c.phase))) : Infinity;
+  }
 
   /**
    * How hot the ground is here: high by a vent, falling away over a dozen metres. The cracks
@@ -120,8 +134,101 @@ const CRACKS = /* glsl */ `
   surfaceEmit = ember * heat * uBurn;
   // The crust either side of a crack is darker, as if scorched.
   vec3 crust = colour * (1.0 - web * 0.35);
-  return mix(crust, ember, min(1.0, heat));
+  vec3 ground = mix(crust, ember, min(1.0, heat));
+  // The lava channel: molten rock creeping downhill under drifting plates of dark crust, the
+  // banks crusted black and glowing where they meet it.
+  float across = abs(p.x - (uChannelX0 + uChannelAmp * sin(uChannelWave * p.y + uChannelPhase)));
+  float molten = (1.0 - smoothstep(0.85, 1.25, across)) * uChannelOn;
+  float bank = (1.0 - smoothstep(1.2, 2.6, across)) * uChannelOn * (1.0 - molten);
+  float plates = smoothstep(0.55, 0.7, phFbm(vec2(p.x * 0.9, p.y * 0.35 - uTime * 0.12)));
+  vec3 lava = mix(uFresh * 1.15, uEmber * 0.35, plates * 0.85);
+  ground = mix(ground, colour * 0.35, bank * 0.8);
+  surfaceEmit += (lava * (1.0 - plates * 0.8) * molten + uEmber * bank * 0.12) * mix(0.7, 1.4, uBurn / 1.5);
+  return mix(ground, lava, molten);
 `;
+
+/**
+ * A watchtower long fallen: a ring of dark dressed blocks standing to a broken height, higher on
+ * one side, with blocks tumbled round its foot.
+ */
+function ruinedTower(at: Vector3, seed: string): Mesh {
+  const rng = createRng(seed);
+  const builder = new MeshBuilder();
+  const radius = 2.1;
+  const courses = 11;
+  const around = 14;
+  const tallest = rng.float(0, Math.PI * 2);
+  for (let course = 0; course < courses; course++) {
+    for (let k = 0; k < around; k++) {
+      const angle = (k + (course % 2) * 0.5) / around * Math.PI * 2;
+      // Broken: the wall stands high on one side and falls away round the ring.
+      const standing = 3 + 8 * (0.5 + 0.5 * Math.cos(angle - tallest)) + rng.float(-1.5, 1.5);
+      if (course > standing) continue;
+      const block = new BoxGeometry(0.95, 0.5, 0.55);
+      builder.add(
+        block,
+        (info, out) => out.set(rng.chance(0.15) ? 0x6a5a50 : 0x4e4644).multiplyScalar(0.75 + Math.max(0, info.normal.y) * 0.3),
+        new Matrix4()
+          .makeRotationY(-angle + Math.PI / 2)
+          .setPosition(at.x + Math.cos(angle) * radius, at.y + 0.25 + course * 0.52, at.z + Math.sin(angle) * radius),
+      );
+      block.dispose();
+    }
+  }
+  for (let k = 0; k < 16; k++) {
+    const angle = rng.float(0, Math.PI * 2);
+    const reach = radius + rng.float(0.8, 4);
+    const block = new BoxGeometry(0.95, 0.5, 0.55);
+    builder.add(
+      block,
+      (info, out) => out.set(0x4a4240).multiplyScalar(0.75 + Math.max(0, info.normal.y) * 0.3),
+      new Matrix4()
+        .makeRotationFromEuler(new Euler(rng.float(-0.6, 0.6), rng.float(0, 3), rng.float(-0.6, 0.6)))
+        .setPosition(at.x + Math.cos(angle) * reach, at.y + 0.15, at.z + Math.sin(angle) * reach),
+    );
+    block.dispose();
+  }
+  const mesh = new Mesh(builder.build(), new MeshLambertMaterial({ vertexColors: true }));
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/**
+ * A volcano far off on the skyline: a weathered stone pulled up to a peak with a notched crater,
+ * built like the ring's boulders so it takes the light the same way, breathing a slow grey plume.
+ */
+function smokingCone(seed: string, reducedMotion: boolean): { group: Group; plume: GlowMotes; silhouette: MeshLambertMaterial } {
+  const rng = createRng(seed);
+  const group = new Group();
+  const at = new Vector3(rng.float(78, 88), -6, rng.float(0, 24));
+  const height = 40;
+  const builder = new ShapeBuilder();
+  builder.stone(
+    at,
+    new Vector3(34, height, 34),
+    `${seed}-body`,
+    (info, out) => out.set(0xffffff).multiplyScalar(0.85 + Math.max(0, info.outward.y) * 0.15),
+    (outward, point) => {
+      // Slopes that steepen toward the top, a flat base buried in the plain, and a crater's notch.
+      const up = Math.max(0, outward.y);
+      const narrow = Math.pow(1 - up, 1.6);
+      point.x *= narrow;
+      point.z *= narrow;
+      if (outward.y < 0) point.y *= 0.1;
+      if (up > 0.94) point.y -= (up - 0.94) * height * 3;
+    },
+    3,
+  );
+  const silhouette = new MeshLambertMaterial({ vertexColors: true, color: 0x4a3e3a });
+  const cone = new Mesh(builder.build(), silhouette);
+  group.add(cone);
+  const crater = new Vector3(at.x, at.y + height * 0.92, at.z);
+  const spots = Array.from({ length: 40 }, () => crater.clone());
+  const plume = new GlowMotes(spots, new Vector3(3, 20, 3), hex(0x8a807a), 16, reducedMotion ? 0 : 1.6, `${seed}-plume`, reducedMotion ? undefined : { x: 1.2, z: 0.4, span: 30 });
+  group.add(plume.points);
+  return { group, plume, silhouette };
+}
 
 /** A cluster of basalt columns: six-sided pillars standing close, tops at broken heights. */
 function basaltColumns(builder: MeshBuilder, at: Vector3, count: number, height: number, seed: string): void {
@@ -162,8 +269,20 @@ export class CinderBarrens extends Ring {
   private readonly sparks: GlowMotes;
   private readonly ventGlows: MeshBasicMaterial;
   /** The cracks' colours and how brightly they give off light: dimmer by day, full by night. */
-  private readonly cracks: { uEmber: { value: Color }; uFresh: { value: Color }; uBurn: { value: number } };
+  private readonly cracks: {
+    uEmber: { value: Color };
+    uFresh: { value: Color };
+    uBurn: { value: number };
+    uTime: { value: number };
+    uChannelOn: { value: number };
+    uChannelX0: { value: number };
+    uChannelAmp: { value: number };
+    uChannelWave: { value: number };
+    uChannelPhase: { value: number };
+  };
   private readonly smoke: GlowMotes;
+  /** The far cone on the skyline and its plume. */
+  private readonly distantCone: { group: Group; plume: GlowMotes; silhouette: MeshLambertMaterial };
   private readonly embers: GlowMotes;
 
   constructor(
@@ -175,11 +294,25 @@ export class CinderBarrens extends Ring {
     this.land = new CinderLand(layout);
     const height = this.land.height;
     this.terrain = new Terrain(landShape(this.land), 300, 210);
-    this.cracks = { uEmber: { value: hex(0xd8401a) }, uFresh: { value: hex(0xffb347) }, uBurn: { value: 1 } };
+    const channel = layout.channel;
+    this.cracks = {
+      uEmber: { value: hex(0xd8401a) },
+      uFresh: { value: hex(0xffb347) },
+      uBurn: { value: 1 },
+      uTime: wind.uTime,
+      uChannelOn: { value: channel ? 1 : 0 },
+      uChannelX0: { value: channel?.x0 ?? 0 },
+      uChannelAmp: { value: channel?.amplitude ?? 0 },
+      uChannelWave: { value: channel?.wave ?? 0 },
+      uChannelPhase: { value: channel?.phase ?? 0 },
+    };
     this.terrain.paintSurface(CRACKS, this.cracks);
     this.scene.add(this.terrain.mesh);
     this.installSky();
     this.scene.add(horizonHills(`${layout.seed}-cones`, 220, 60, hex(0x4a4448), 2));
+    this.distantCone = smokingCone(`${layout.seed}-cone`, context.reducedMotion ?? false);
+    this.scene.add(this.distantCone.group);
+    if (layout.ruin) this.scene.add(ruinedTower(new Vector3(layout.ruin.x, height(layout.ruin.x, layout.ruin.z), layout.ruin.z), `${layout.seed}-ruin`));
     const vent = layout.vents[0];
     this.points = vent ? [{ id: 'vent', name: 'The vent', at: { x: vent[0] + 2.5, z: vent[1] + 2.5 } }] : [];
 
@@ -329,6 +462,8 @@ export class CinderBarrens extends Ring {
     this.cracks.uBurn.value = night ? 1.3 : 0.3;
     this.smoke.strength = night ? 0.25 : 0.4;
     this.embers.strength = night ? 1 : 0.7;
+    this.distantCone.plume.strength = night ? 0.3 : 0.55;
+    this.distantCone.silhouette.color.set(night ? 0x3a2a2a : 0x5a4e4a);
   }
 
   protected animate(): void {}

@@ -7,6 +7,8 @@ import {
   questMarks,
   questProgress,
   questShareLine,
+  questDaysUsed,
+  questTally,
   questTarget,
   questTitle,
   settleQuest,
@@ -241,6 +243,11 @@ describe('every goal can be lost', () => {
     expect(outcome.state.ended!.cause).toBe('The days ran out before the quest was done.');
     expect(kinds(outcome.happenings).filter((kind) => kind === 'quest-lost')).toHaveLength(1);
     expect(questProgress(outcome.state).outcome).toBe('lost');
+    // The card and the share line agree with the goal: "within N days", "not in N days".
+    const days = outcome.state.quest!.params.days;
+    expect(questDaysUsed(outcome.state)).toBe(days);
+    expect(questShareLine(outcome.state, 1)).toContain(`not in ${days} days`);
+    expect(questTally(outcome.state).length).toBeGreaterThan(0);
   });
 
   it.each(QUEST_GOALS)('%s: the hero falls, and the run ends', (goal) => {

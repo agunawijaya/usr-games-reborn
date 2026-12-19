@@ -296,13 +296,42 @@ function daysPlayed(state: Readonly<SagaState>, quest: QuestState): number {
 }
 
 /**
+ * The days the quest took, as the card and the share line say them: a quest that ran out of
+ * time used all of its days and no more, so the numbers agree with the goal's "within N days".
+ */
+export function questDaysUsed(state: Readonly<SagaState>): number {
+  const { quest } = state;
+  if (!quest) return state.clock.day;
+  return Math.min(daysPlayed(state, quest), quest.params.days);
+}
+
+/** The goal's own count, short, for the results card: what the run reached, so a loss teaches. */
+export function questTally(state: Readonly<SagaState>): string {
+  const { quest } = state;
+  if (!quest) return '';
+  const yes = (done: boolean) => (done ? 'yes' : 'not yet');
+  switch (quest.goal) {
+    case 'throne':
+      return `Throne taken: ${yes(state.realm.throne.ruler === HERO || quest.outcome === 'won')} · Crowns ${state.hero.crowns}`;
+    case 'ring-and-back':
+      return `${ringInSentence(quest.params.ring!).replace(/^the /, 'The ')} reached: ${yes(quest.progress.reachedRing)} · Back at the Throne Hill: ${yes(quest.outcome === 'won')}`;
+    case 'allies':
+      return `Allies ${Math.max(alliesOf(state).length, quest.progress.mostAllies)} of ${quest.params.alliesWanted} · One made in ${ringInSentence(quest.params.ring!)}: ${yes(!needsFriendOutside(quest))}`;
+    case 'champion':
+      return `${rivalById(state, quest.params.championId!).adventurer.name} beaten: ${yes(quest.progress.championBeaten)}`;
+    case 'lost-crown':
+      return `Crown found: ${yes(quest.progress.crownFound)} · Carried home: ${yes(quest.outcome === 'won')}`;
+  }
+}
+
+/**
  * The line the Daily Quest shares: the goal and its days, the rings walked in order, the allies
  * made, and the Shadow in thirds. For example `Ringward #42 · 👑 in 23 days · 🌾🍂🪨 · 2 allies · Shadow ▫▫▫`.
  */
 export function questShareLine(state: Readonly<SagaState>, dailyNumber: number): string {
   const { quest } = state;
   if (!quest) return `Ringward #${dailyNumber}`;
-  const days = daysPlayed(state, quest);
+  const days = questDaysUsed(state);
   const span = `${days} ${days === 1 ? 'day' : 'days'}`;
   const result = quest.outcome === 'won' ? `in ${span}` : `not in ${span}`;
   const rings = state.stats.ringsVisited.map((ring) => RING_EMOJI[ring]).join('');
