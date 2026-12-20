@@ -1,6 +1,7 @@
 import type { GameContext } from '@usr-games/kit';
 import { MONSTER_STATS } from '../data/monster-stats';
 import { cellOf, pointIn } from '../engine/world';
+import type { AdventurerLook } from '../actors/adventurer/look';
 import { SHOWCASE_LOOKS } from '../actors/adventurer/showcase';
 import { newSaga, rollHero } from '../engine/saga';
 import { sceneContents } from '../engine/scenes';
@@ -37,6 +38,10 @@ export interface DevOptions {
   /** Open straight into play with a new hero of this class, skipping the menus. */
   quickStart?: Adventurer['classId'];
   tutorial?: boolean;
+  /** What the quick hero is called if crowned (a new hero picks it; staging names it here). */
+  rulerWord?: RulerWord;
+  /** Changes to the quick hero's showcase look, so a staged queen or king looks the part. */
+  look?: Partial<AdventurerLook>;
   /** Start the quick hero at this point of the plane, or on the Grail's cell (staging). */
   at?: { x: number; y: number } | 'grail' | { hutOf: RingId };
 }
@@ -53,7 +58,6 @@ interface Preferences {
   /** Follow the Hall's look, or hold this game to one. */
   appearance?: 'hall' | Appearance;
   motion?: 'hall' | 'reduced' | 'full';
-  rulerWord?: RulerWord;
   gentleStart?: boolean;
   music?: number;
   effects?: number;
@@ -92,7 +96,6 @@ const MIN_REPORTED_SECONDS = 90;
 const PREFERENCE_DEFAULTS: Required<Omit<Preferences, 'quality' | 'witsTimer' | 'tutorialSeen'>> = {
   appearance: 'hall',
   motion: 'hall',
-  rulerWord: 'Queen',
   gentleStart: true,
   music: DEFAULT_LEVELS.music,
   effects: DEFAULT_LEVELS.effects,
@@ -194,7 +197,8 @@ export class RingwardApp {
 
   private clear(): void {
     // Leaving play by any door (the game menu, the Hall, a new screen) closes the session.
-    if (this.play && this.session.state && !this.session.state.ended) this.reportRun(this.session.state, 'complete');
+    if (this.play && this.session.state && !this.session.state.ended)
+      this.reportRun(this.session.state, 'complete');
     this.screen?.destroy();
     this.screen = null;
     this.play?.destroy();
@@ -236,7 +240,11 @@ export class RingwardApp {
     // Everyone who plays the day's quest rolls from the same seed: the same realm, goal and dice.
     const seed = kind === 'daily' ? this.context.daily.seed() : (this.dev.seed ?? freshSeed());
     const kicker =
-      kind === 'saga' ? 'A new saga' : kind === 'daily' ? `Daily Quest #${this.context.daily.number()}` : 'A quest';
+      kind === 'saga'
+        ? 'A new saga'
+        : kind === 'daily'
+          ? `Daily Quest #${this.context.daily.number()}`
+          : 'A quest';
     this.screen = new NewHeroScreen(
       this.host,
       this.stage,
@@ -245,18 +253,20 @@ export class RingwardApp {
       seed,
       kind === 'saga' && !this.preferences.load().tutorialSeen,
       {
-        begin: (hero, sagaSeed, tutorial) =>
-          kind === 'saga' ? this.begin(hero, sagaSeed, tutorial) : this.beginQuest(hero, sagaSeed, kind === 'daily'),
+        begin: (hero, sagaSeed, tutorial, word) =>
+          kind === 'saga'
+            ? this.begin(hero, sagaSeed, tutorial, word)
+            : this.beginQuest(hero, sagaSeed, kind === 'daily', word),
         back: () => this.showTitle(),
       },
       kicker,
     );
   }
 
-  private beginQuest(hero: Adventurer, seed: string, daily: boolean): void {
+  private beginQuest(hero: Adventurer, seed: string, daily: boolean, word: RulerWord): void {
     this.sound.cue('travel');
     this.session.begin(startQuest(seed, hero));
-    this.session.act({ kind: 'ruler-word', word: this.prefs().rulerWord });
+    this.session.act({ kind: 'ruler-word', word });
     this.startPlay(false, daily ? this.context.daily.number() : null);
   }
 
@@ -270,12 +280,17 @@ export class RingwardApp {
   private showHallOfHeroes(): void {
     this.clear();
     this.context.setOnTitleScreen(false);
-    this.screen = new HallOfHeroesScreen(this.host, this.session.hall().records, this.prefs().bestiary, {
-      back: () => this.showTitle(),
-    });
+    this.screen = new HallOfHeroesScreen(
+      this.host,
+      this.session.hall().records,
+      this.prefs().bestiary,
+      {
+        back: () => this.showTitle(),
+      },
+    );
   }
 
-  private begin(hero: Adventurer, seed: string, tutorial: boolean): void {
+  private begin(hero: Adventurer, seed: string, tutorial: boolean, word: RulerWord): void {
     this.sound.cue('travel');
     // Staged beside the Grail: a few strides south of the cup, on its cell.
     const grail = grailPlace(seed, 0);
@@ -288,7 +303,7 @@ export class RingwardApp {
           : wanted;
     const placed = at ? { ...hero, x: at.x, y: at.y } : startingPlace(seed, hero);
     this.session.begin(newSaga(seed, placed, 'saga', this.session.hall()));
-    this.session.act({ kind: 'ruler-word', word: this.prefs().rulerWord });
+    this.session.act({ kind: 'ruler-word', word });
     this.startPlay(tutorial);
   }
 
@@ -299,11 +314,12 @@ export class RingwardApp {
 
   private quickStart(classId: Adventurer['classId']): void {
     const seed = this.dev.seed ?? 'quick';
-    const look = SHOWCASE_LOOKS[classId];
+    const look = { ...SHOWCASE_LOOKS[classId], ...this.dev.look };
     this.begin(
       rollHero(seed, { id: 'hero', name: 'Wren', classId, look }, 0),
       seed,
       this.dev.tutorial ?? false,
+      this.dev.rulerWord ?? 'Ruler',
     );
   }
 
@@ -322,11 +338,17 @@ export class RingwardApp {
       levelBefore: state.hero.level,
       reported: false,
     };
-    const play = new PlayController(this.host, this.stage, this.session, { ...this.playSettings(), dailyNumber: daily }, {
-      ended: (state) => this.ended(state),
-      cue: (name) => this.sound.cue(name as CueName),
-      scene: (ring) => this.sound.setScene(ring, this.appearance),
-    });
+    const play = new PlayController(
+      this.host,
+      this.stage,
+      this.session,
+      { ...this.playSettings(), dailyNumber: daily },
+      {
+        ended: (state) => this.ended(state),
+        cue: (name) => this.sound.cue(name as CueName),
+        scene: (ring) => this.sound.setScene(ring, this.appearance),
+      },
+    );
     this.play = play;
     if (tutorial) {
       play.tutorial = new Tutorial(play.hud.side, () => {
@@ -418,7 +440,9 @@ export class RingwardApp {
       if (happening.kind === 'fight-started') bestiary.add(happening.foe.monster);
     }
     const check = checkPackages(state, prefs.packages);
-    const earned = happenings.some((h) => h.kind === 'quest-won') ? [...check.earned, 'quest-complete'] : check.earned;
+    const earned = happenings.some((h) => h.kind === 'quest-won')
+      ? [...check.earned, 'quest-complete']
+      : check.earned;
     for (const id of earned) this.context.installPackage(id);
     this.preferences.update((p) => ({ ...p, packages: check.memory, bestiary: [...bestiary] }));
   }
@@ -449,7 +473,6 @@ export class RingwardApp {
         this.stage.setQuality(next.quality);
         if (change.appearance !== undefined || change.motion !== undefined) this.applyAppearance();
         if (change.keyLetters !== undefined || change.textSize !== undefined) this.applyReading();
-        if (change.rulerWord && this.session.state) this.session.act({ kind: 'ruler-word', word: change.rulerWord });
         if (change.gentleStart !== undefined) this.syncGentleStart();
         if (change.witsTimer) this.play?.setWitsTimer(change.witsTimer);
         if (change.effects !== undefined) this.sound.cue('ui-tap');
@@ -466,7 +489,8 @@ export class RingwardApp {
   private syncGentleStart(): void {
     const state = this.session.state;
     const on = this.prefs().gentleStart;
-    if (state && !state.ended && (state.gentleStart ?? true) !== on) this.session.act({ kind: 'gentle-start', on });
+    if (state && !state.ended && (state.gentleStart ?? true) !== on)
+      this.session.act({ kind: 'gentle-start', on });
   }
 
   /** Hooks for the workbench, the tests and the recording. */
@@ -476,8 +500,10 @@ export class RingwardApp {
       walk: (x: number, z: number) => this.play?.walkToward(x, z),
       propose: (x: number, z: number) => this.play?.proposeAt(x, z),
       send: (action: Parameters<PlayController['send']>[0]) => this.play?.send(action),
-      card: (card: Parameters<PlayController['playCard']>[0], spell?: Parameters<PlayController['playCard']>[1]) =>
-        this.play?.playCard(card, spell),
+      card: (
+        card: Parameters<PlayController['playCard']>[0],
+        spell?: Parameters<PlayController['playCard']>[1],
+      ) => this.play?.playCard(card, spell),
       map: (open: boolean) => this.play?.toggleMap(open),
       rest: () => this.play?.rest(),
       compass: (edge: 'north' | 'south' | 'east' | 'west') => this.play?.compassMove(edge),
@@ -534,7 +560,12 @@ export class RingwardApp {
           rival.mind.goal = null;
           if (index < friends) {
             for (const day of [state.clock.day, state.clock.day])
-              rival.mind.memories = remember(rival.mind.memories, rival.mind.personality, { kind: 'gifted', about: HERO, day, gold: 400 });
+              rival.mind.memories = remember(rival.mind.memories, rival.mind.personality, {
+                kind: 'gifted',
+                about: HERO,
+                day,
+                gold: 400,
+              });
           }
         });
         this.play?.syncRivals();
@@ -559,7 +590,8 @@ export class RingwardApp {
         if (!state) return;
         const hero = state.hero;
         if (what.level !== undefined) {
-          while (experienceLevel(hero.experience) < what.level) hero.experience = Math.max(1000, hero.experience * 1.15);
+          while (experienceLevel(hero.experience) < what.level)
+            hero.experience = Math.max(1000, hero.experience * 1.15);
           adjustStats(hero, createRng(`grant:${what.level}`));
         }
         if (what.crowns !== undefined) hero.crowns = what.crowns;

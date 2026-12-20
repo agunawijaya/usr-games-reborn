@@ -55,6 +55,7 @@ const STAGES: Record<string, (page: Page, look: string) => Promise<string>> = {
     await ready(page);
     await page.click('[data-daily]');
     await page.waitForTimeout(1500);
+    await page.click('[data-word="Ruler"]');
     await page.click('[data-begin]');
     await page.waitForTimeout(1500);
     await run(page, 'd.hold()');
@@ -107,6 +108,7 @@ const STAGES: Record<string, (page: Page, look: string) => Promise<string>> = {
     await page.waitForTimeout(8000);
     await page.click('[data-new]');
     await page.waitForTimeout(2500);
+    await page.click('[data-word="Ruler"]');
     await page.click('[data-begin]');
     await page.waitForTimeout(6000);
     await page.keyboard.press('Escape');

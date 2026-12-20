@@ -93,7 +93,8 @@ const STAGES: Record<string, (page: Page, look: string) => Promise<string>> = {
 
   /** The coronation as the crown settles: the camera mid-circle, friends kneeling, one turning away. */
   async coronation(page, look) {
-    await open(page, look, 'class=fighter&seed=crown-1');
+    // A queen chosen on the new-hero screen, with the long hair and softer face of the part.
+    await open(page, look, 'class=fighter&seed=crown-1&word=Queen&hair=long&face=heart');
     await run(page, 'd.grant({ level: 12, crowns: 1, gold: 500 })');
     await run(page, 'd.gather(4, 3, { cx: 0, cy: 0 })');
     await reach(page, { cx: 0, cy: 0 });

@@ -117,6 +117,7 @@ for (const look of ['light', 'dark'] as const) {
     await shoot(page, '01-new-hero', look);
 
     // 2. The Heartland, the first steps: the coach, the waymarker and a path to it.
+    await page.click('[data-word="Ruler"]');
     await page.click('[data-begin]');
     await advance(page, 2.5, 6);
     const start = await snapshot(page);

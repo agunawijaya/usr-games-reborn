@@ -369,9 +369,33 @@ export function kneel(scale: PoseScale, headBow = 0.85, variant = 0): Pose {
 /** How far above the ground a kneeling knee's joint sits: the kneecap's own thickness. */
 const KNEE_ON_GROUND = 0.06;
 
-/** Seated upright on a throne or a stone, hands on the armrests. */
-export function seated(scale: PoseScale, seatHeight: number): Pose {
+/** How far the hip joint sits above the surface a figure sits on. */
+const SITTING_DEPTH = 0.08;
+
+/**
+ * Seated upright on a throne or a stone: hips on the seat, back to the backrest, shins straight
+ * down and the feet flat on the floor in front, head level, forearms toward the armrests.
+ * `seatHeight` is where the hip joint rests (the seat's surface and the sitter's own depth);
+ * `floorHeight` is where the feet stand. The thighs tilt from level by just enough for the
+ * figure's own shin and ankle to reach that floor, so a dwarf and an elf both sit on the seat,
+ * never in it, and neither stands nor dangles (a little dangle only on a very high seat).
+ */
+export function seated(
+  scale: PoseScale,
+  seatHeight: number,
+  floorHeight = 0,
+  seatFront = Infinity,
+): Pose {
   const drop = scale.hipHeight - seatHeight;
+  const fall = (seatHeight - floorHeight - scale.ankle - scale.shin) / scale.thigh;
+  let tilt = Math.asin(Math.max(-0.35, Math.min(0.6, fall)));
+  // A knee still over the seat may sink no further than the sitter's own depth into the cushion,
+  // and the lower leg reaches out over the edge, nearly straight, as a short sitter's does on a
+  // deep seat: hanging down it would pass through the stone.
+  const shortOfEdge = scale.thigh * Math.cos(tilt) < seatFront;
+  if (shortOfEdge) tilt = Math.min(tilt, Math.asin(Math.min(1, SITTING_DEPTH / scale.thigh)));
+  const thigh = -(Math.PI / 2 - tilt);
+  const shin = shortOfEdge ? 0.28 : Math.PI / 2 - tilt;
   return {
     bones: {
       hips: [0, 0, 0],
@@ -379,12 +403,12 @@ export function seated(scale: PoseScale, seatHeight: number): Pose {
       chest: [-0.02, 0, 0],
       neck: [0.02, 0, 0],
       head: [-0.04, 0, 0],
-      thighL: [-1.5, 0, 0.12],
-      shinL: [1.42, 0, -0.06],
-      footL: [0.08, 0, 0],
-      thighR: [-1.5, 0, -0.12],
-      shinR: [1.42, 0, 0.06],
-      footR: [0.08, 0, 0],
+      thighL: [thigh, 0, 0.1],
+      shinL: [shin, 0, -0.05],
+      footL: [0, 0, 0],
+      thighR: [thigh, 0, -0.1],
+      shinR: [shin, 0, 0.05],
+      footR: [0, 0, 0],
       // Elbows near the body, forearms laid along the armrests, hands over their ends.
       upperArmL: [-0.12, 0, 0.3],
       forearmL: [-1.35, -0.25, 0],

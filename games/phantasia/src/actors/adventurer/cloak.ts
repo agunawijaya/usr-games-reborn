@@ -157,7 +157,28 @@ class LinedBuilder {
   }
 }
 
-function sculptMantle(builder: LinedBuilder, ctx: SculptContext): void {
+/** How far a royal mantle stands out from the cloak beneath it, so the two never cross. */
+const ROYAL_OUTSET = 0.035;
+/** The depth of the mantle's fur border at the hem and down the front edges, in metres. */
+const FUR_DEPTH = 0.1;
+
+/**
+ * Ermine: white winter fur with the small black tail-tips set in rows. `u` runs round the mantle,
+ * `metres` down from where the fur begins.
+ */
+function ermine(u: number, metres: number, out: Color): Color {
+  const row = Math.floor(metres / 0.045);
+  const across = u * 46 + (row % 2) * 0.5;
+  const nearTip =
+    Math.abs((across % 1) - 0.5) < 0.09 && Math.abs(((metres / 0.045) % 1) - 0.5) < 0.2;
+  return out
+    .copy(nearTip ? FUR_TIP : FUR)
+    .multiplyScalar(0.94 + Math.sin(u * 900 + metres * 300) * 0.04);
+}
+const FUR = new Color(0xf1ece0);
+const FUR_TIP = new Color(0x1c1714);
+
+function sculptMantle(builder: LinedBuilder, ctx: SculptContext, royal = false): void {
   const { palette, design, noise } = ctx;
   const phase = noise.at(3.3, 7.1) * 6;
   const hemY = design.cloak.hem;
@@ -176,7 +197,7 @@ function sculptMantle(builder: LinedBuilder, ctx: SculptContext): void {
     const f = cloakFrame(ctx, v);
     const phi = f.gap + u * (Math.PI * 2 - 2 * f.gap);
     const fold = foldAt(phi, phase);
-    let r = ellipseRadius(f.rx, f.rz, phi) * (1 + fold * f.foldDepth);
+    let r = ellipseRadius(f.rx, f.rz, phi) * (1 + fold * f.foldDepth) + (royal ? ROYAL_OUTSET : 0);
     // The front edges roll outwards a little, showing the lining.
     const edge = Math.min(u, 1 - u);
     if (v > 0.12) r += (1 - ramp(edge, 0, 0.03)) * 0.012;
@@ -212,6 +233,16 @@ function sculptMantle(builder: LinedBuilder, ctx: SculptContext): void {
       const u = info.around;
       const v = info.along;
       const metresAboveHem = info.position.y - hemY;
+      if (royal) {
+        // Deep cloth, an ermine cape over the shoulders, a broad border at the hem and down the front.
+        const edgeMetres = Math.min(u, 1 - u) * Math.PI * 2 * cloakFrame(ctx, v).rx;
+        if (v < 0.2) ermine(u, v * 0.6, out);
+        else if (metresAboveHem < FUR_DEPTH) ermine(u, FUR_DEPTH - metresAboveHem, out);
+        else if (edgeMetres < FUR_DEPTH * 0.8) ermine(u * 0.3, info.position.y, out);
+        else out.copy(palette.cloak);
+        out.multiplyScalar(shadeOf(info));
+        return;
+      }
       if (design.cloak.patchwork) {
         const cell = Math.floor(u * 9) * 7 + Math.floor(v * 6) * 3;
         patch.copy(patchColours[cell % patchColours.length]!);
@@ -240,6 +271,8 @@ function sculptMantle(builder: LinedBuilder, ctx: SculptContext): void {
     (info) => ramp(info.along, 0.15, 1) * design.cloak.lightness,
   );
 
+  if (royal) sculptErmineCape(builder, ctx, phase);
+
   // A rolled edge gives the cloth thickness along the hem, where a thin sheet would show.
   const hemPath: Vector3[] = [];
   for (let k = 0; k <= uSegments; k++) {
@@ -247,15 +280,22 @@ function sculptMantle(builder: LinedBuilder, ctx: SculptContext): void {
     place(k / uSegments, 1, point);
     hemPath.push(point);
   }
-  const rolled = sweep(hemPath, { sides: 6, radius: () => 0.011, front: new Vector3(0, 1, 0) });
+  const rolled = sweep(hemPath, {
+    sides: 6,
+    // A fur border is thick and soft; a plain hem is a rolled edge.
+    radius: () => (royal ? 0.026 : 0.011),
+    front: new Vector3(0, 1, 0),
+  });
   builder.add(
     rolled,
     cloakBinder(
       (info) => info.along,
       () => 1,
     ),
-    (_info, out) => out.copy(palette.trim).multiplyScalar(0.85),
-    (_info, out) => out.copy(palette.trim).multiplyScalar(0.7),
+    (info, out) =>
+      royal ? ermine(info.along, 0.02, out) : out.copy(palette.trim).multiplyScalar(0.85),
+    (_info, out) =>
+      royal ? out.copy(FUR).multiplyScalar(0.8) : out.copy(palette.trim).multiplyScalar(0.7),
     () => design.cloak.lightness,
   );
 }
@@ -420,6 +460,73 @@ export function clothMaterial(): MeshLambertMaterial {
   material.customProgramCacheKey = () => 'cloth-lined';
   return material;
 }
+
+/**
+ * The short ermine cape over a ruler's shoulders: closed at the throat under the clasp, round over
+ * the shoulder caps and down to the upper chest, so the robe reads from the front as well.
+ */
+function sculptErmineCape(builder: LinedBuilder, ctx: SculptContext, phase: number): void {
+  const depth = 0.21;
+  const place = (u: number, v: number, out: Vector3) => {
+    const f = cloakFrame(ctx, v * depth);
+    // Nearly closed in front: only a narrow parting under the clasp.
+    const gap = 0.14 + 0.12 * v;
+    const phi = gap + u * (Math.PI * 2 - 2 * gap);
+    const r =
+      ellipseRadius(f.rx, f.rz, phi) * (1 + foldAt(phi, phase) * 0.025) + ROYAL_OUTSET + 0.004;
+    // The front dips lower than the back, as a cape hangs over the chest.
+    const front = Math.max(0, Math.cos(phi));
+    out.set(Math.sin(phi) * r, f.y - front * front * v * 0.09, Math.cos(phi) * r + f.zCentre);
+  };
+  builder.add(
+    surface(40, 16, place),
+    cloakBinder(
+      (info) => info.around,
+      (info) => info.along * depth,
+    ),
+    (info, out) => ermine(info.around, info.along * 0.16, out),
+    (_info, out) => out.copy(FUR).multiplyScalar(0.72),
+    () => 0.2,
+  );
+  // A soft rolled fur edge where the cape ends.
+  const edge: Vector3[] = [];
+  for (let k = 0; k <= 40; k++) {
+    const point = new Vector3();
+    place(k / 40, 1, point);
+    edge.push(point);
+  }
+  builder.add(
+    sweep(edge, { sides: 6, radius: () => 0.016, front: new Vector3(0, 1, 0) }),
+    cloakBinder(
+      (info) => info.along,
+      () => depth,
+    ),
+    (info, out) => ermine(info.along, 0.02, out),
+    (_info, out) => out.copy(FUR).multiplyScalar(0.8),
+    () => 0.2,
+  );
+}
+
+/**
+ * A crowned ruler's mantle, worn over the class's own cloak: deep cloth to the ankles, lined in
+ * a darker shade so it reads the same from any side, an ermine cape over the shoulders, and an
+ * ermine border at the hem and down the front.
+ */
+export function sculptRoyalMantle(ctx: SculptContext, colour: Color): BufferGeometry {
+  const ankle = ctx.rig.rest.footL.head.y;
+  const royal: SculptContext = {
+    ...ctx,
+    design: {
+      ...ctx.design,
+      cloak: { hem: ankle + 0.05, flare: 0.2, lightness: 0.5, hood: 'none', patchwork: false },
+    },
+    palette: { ...ctx.palette, cloak: colour, lining: ROYAL_LINING, trim: FUR },
+  };
+  const builder = new LinedBuilder(royal);
+  sculptMantle(builder, royal, true);
+  return builder.build();
+}
+const ROYAL_LINING = new Color(0x3a0c18);
 
 /** The whole cloak and hood as one lined, skinned geometry. */
 export function sculptCloak(

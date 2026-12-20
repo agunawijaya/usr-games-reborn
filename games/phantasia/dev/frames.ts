@@ -15,6 +15,7 @@ import { map } from './frames/map';
 import { portrait } from './frames/portrait';
 import { seeded } from './frames/seeded';
 import { turntable } from './frames/turntable';
+import { throneSide } from './frames/throne-side';
 import { AdventurerFigure } from '../src/actors/adventurer/figure';
 
 /**
@@ -32,6 +33,7 @@ const FRAMES: Record<string, ComposeFrame> = {
   lineup,
   portrait,
   turntable,
+  'throne-side': throneSide,
 };
 
 const params = new URLSearchParams(location.search);

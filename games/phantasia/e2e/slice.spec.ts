@@ -63,6 +63,7 @@ test('@slice a new hero, a fight with wits, the map, a trading post and the ways
   await page.click('[data-cloak="2"]');
   await page.fill('[data-name]', 'Tamsin');
   await page.click('[data-reroll]');
+  await page.click('[data-word="Ruler"]');
   await page.click('[data-begin]');
   await run(page, 'd.advance(1, 4)');
   const started = (await run(page, 'd.state()')) as { hero: { name: string; classId: string } };

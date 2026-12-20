@@ -936,3 +936,122 @@ export function crown(headSize: number): Group {
 }
 
 export { place };
+
+const REGAL_GOLD = new Color(0xd9a944);
+const REGAL_STONE = new Color(0x9c1c2c);
+
+/**
+ * The ruler's sceptre, held upright at the fist: a gilt rod with banded collars, a grip wound
+ * in red, and a small sunburst finial round a red stone, after the sun carved on the throne.
+ * Built along +y with the fist at the origin.
+ */
+export function sceptre(scale = 1): Group {
+  const item = new Item();
+  const gilt = (info: { normal: Vector3 }, out: Color) =>
+    out
+      .copy(REGAL_GOLD)
+      .multiplyScalar(0.78 + Math.max(0, info.normal.y) * 0.2 + Math.abs(info.normal.x) * 0.15);
+  const bottom = -0.14 * scale;
+  const top = 0.46 * scale;
+  item.metal.add(
+    sweep(line(new Vector3(0, bottom, 0), new Vector3(0, top, 0), 10), {
+      sides: 10,
+      radius: (t) => (0.011 + 0.004 * Math.sin(t * Math.PI)) * scale,
+      capStart: true,
+      capEnd: true,
+    }),
+    gilt,
+  );
+  // Collars: one at each end of the grip and one under the head.
+  for (const y of [-0.06, 0.07, top / scale - 0.03]) {
+    item.metal.add(
+      blob(
+        new Vector3(0, y * scale, 0),
+        new Vector3(0.019, 0.012, 0.019).multiplyScalar(scale),
+        [12, 6],
+      ),
+      gilt,
+    );
+  }
+  // A grip wound in red cord between the lower collars.
+  item.matte.add(
+    sweep(line(new Vector3(0, -0.055 * scale, 0), new Vector3(0, 0.065 * scale, 0), 8), {
+      sides: 10,
+      radius: () => 0.0145 * scale,
+    }),
+    (info, out) =>
+      out.copy(REGAL_STONE).multiplyScalar(0.7 + 0.25 * Math.abs(Math.sin(info.position.y * 900))),
+  );
+  item.metal.add(
+    blob(
+      new Vector3(0, bottom, 0),
+      new Vector3(0.016, 0.016, 0.016).multiplyScalar(scale),
+      [10, 6],
+    ),
+    gilt,
+  );
+  // The finial: a ring of short rays round a stone, facing front and back.
+  const head = new Vector3(0, top + 0.05 * scale, 0);
+  item.metal.add(blob(head, new Vector3(0.034, 0.034, 0.016).multiplyScalar(scale), [16, 8]), gilt);
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    const long = k % 2 === 0 ? 0.075 : 0.055;
+    const from = head
+      .clone()
+      .add(new Vector3(Math.sin(a) * 0.03, Math.cos(a) * 0.03, 0).multiplyScalar(scale));
+    const to = head
+      .clone()
+      .add(new Vector3(Math.sin(a) * long, Math.cos(a) * long, 0).multiplyScalar(scale));
+    item.metal.add(
+      sweep(line(from, to, 3), {
+        sides: 5,
+        radius: (t) => 0.006 * scale * (1 - t * 0.8),
+        capEnd: true,
+      }),
+      gilt,
+    );
+  }
+  for (const side of [1, -1]) {
+    item.matte.add(
+      blob(
+        head.clone().setZ(side * 0.013 * scale),
+        new Vector3(0.016, 0.016, 0.008).multiplyScalar(scale),
+        [12, 6],
+      ),
+      (info, out) => out.copy(REGAL_STONE).multiplyScalar(0.85 + Math.max(0, info.normal.y) * 0.5),
+    );
+  }
+  return item.finish();
+}
+
+/** The mantle's clasp at the throat: a gilt boss with a red stone, a short chain to each side. */
+export function mantleClasp(scale = 1): Group {
+  const item = new Item();
+  const gilt = (info: { normal: Vector3 }, out: Color) =>
+    out.copy(REGAL_GOLD).multiplyScalar(0.8 + Math.max(0, info.normal.z) * 0.25);
+  item.metal.add(
+    blob(new Vector3(0, 0, 0), new Vector3(0.03, 0.03, 0.012).multiplyScalar(scale), [16, 8]),
+    gilt,
+  );
+  item.matte.add(
+    blob(
+      new Vector3(0, 0, 0.01 * scale),
+      new Vector3(0.014, 0.014, 0.008).multiplyScalar(scale),
+      [12, 6],
+    ),
+    (info, out) => out.copy(REGAL_STONE).multiplyScalar(0.85 + Math.max(0, info.normal.y) * 0.5),
+  );
+  for (const side of [1, -1]) {
+    for (let k = 1; k <= 4; k++) {
+      item.metal.add(
+        blob(
+          new Vector3(side * (0.03 + k * 0.02), -0.004 * k * k, -0.004 * k).multiplyScalar(scale),
+          new Vector3(0.008, 0.008, 0.008).multiplyScalar(scale),
+          [8, 4],
+        ),
+        gilt,
+      );
+    }
+  }
+  return item.finish();
+}

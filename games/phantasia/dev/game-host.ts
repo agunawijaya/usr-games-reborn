@@ -46,9 +46,20 @@ export function mountGame(host: HTMLElement): void {
     ...(params.get('quality') === 'high' ? { quality: 'high' as const } : {}),
     ...(params.has('class') ? { quickStart: params.get('class') as 'fighter' } : {}),
     ...(params.get('tutorial') === '1' ? { tutorial: true } : {}),
+    ...(params.has('word') ? { rulerWord: params.get('word') as 'Queen' } : {}),
+    ...(params.has('hair') || params.has('face')
+      ? {
+          look: {
+            ...(params.has('hair') ? { hairStyle: params.get('hair') as 'long' } : {}),
+            ...(params.has('face') ? { face: params.get('face') as 'heart' } : {}),
+          },
+        }
+      : {}),
     ...(params.has('ring') ? { at: middleOf(params.get('ring')!) } : {}),
     ...(params.get('at') === 'grail' ? { at: 'grail' as const } : {}),
-    ...(params.get('at')?.startsWith('hut:') ? { at: { hutOf: params.get('at')!.slice(4) as RingId } } : {}),
+    ...(params.get('at')?.startsWith('hut:')
+      ? { at: { hutOf: params.get('at')!.slice(4) as RingId } }
+      : {}),
   };
   const storage = params.get('fresh') === '1' ? memoryStorage() : browserStorage();
   const appearance = (): AppearanceState => {

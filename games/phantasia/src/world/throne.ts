@@ -15,6 +15,10 @@ function ring(centre: Vector3, radius: number, steps: number): Vector3[] {
 
 /** Where a seated figure's hips rest on the throne, above its foot. */
 export const THRONE_SEAT_HEIGHT = 0.7;
+/** The top of the footstool in front of the seat, where a seated ruler's feet rest. */
+export const THRONE_FOOTSTOOL_HEIGHT = 0.3;
+/** How far forward of the seat's middle its front edge is: a knee short of it rests on the seat. */
+export const THRONE_SEAT_FRONT = 0.24;
 
 const wear = new FieldNoise('throne');
 
@@ -69,6 +73,11 @@ export function buildThrone(paint: StonePaint, cushion: Color): Group {
   // A stepped plinth, the lower step mossy where the grass meets it.
   stone.add(block(new Vector3(0, 0.06, -0.05), 0.9, 0.12, 0.78), plain);
   stone.add(block(new Vector3(0, 0.15, -0.05), 0.8, 0.08, 0.68), plain);
+  // A low footstool before the seat, so short and tall rulers alike sit with their feet flat.
+  stone.add(
+    block(new Vector3(0, THRONE_FOOTSTOOL_HEIGHT / 2, 0.43), 0.56, THRONE_FOOTSTOOL_HEIGHT, 0.36),
+    plain,
+  );
   // The seat, with a sunk panel on its front and a small carved ring in it.
   stone.add(block(new Vector3(0, 0.41, 0), 0.6, 0.44, 0.46), (info, out) => {
     const panel =
@@ -152,8 +161,17 @@ export function buildThrone(paint: StonePaint, cushion: Color): Group {
     const a = Math.PI * (0.06 + (k / 14) * 0.88);
     const long = k % 2 === 0;
     const from = burst.clone().add(new Vector3(Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0));
-    const to = burst.clone().add(new Vector3(Math.cos(a) * (long ? 0.36 : 0.25), Math.sin(a) * (long ? 0.36 : 0.25), 0));
-    stone.add(sweep(line(from, to, 4), { sides: 6, radius: (t) => (long ? 0.016 : 0.011) * (1 - t * 0.7), capEnd: true }), plain);
+    const to = burst
+      .clone()
+      .add(new Vector3(Math.cos(a) * (long ? 0.36 : 0.25), Math.sin(a) * (long ? 0.36 : 0.25), 0));
+    stone.add(
+      sweep(line(from, to, 4), {
+        sides: 6,
+        radius: (t) => (long ? 0.016 : 0.011) * (1 - t * 0.7),
+        capEnd: true,
+      }),
+      plain,
+    );
   }
   // Carved leaves along the inside of the arch.
   for (let k = 0; k < 9; k++) {

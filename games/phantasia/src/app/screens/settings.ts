@@ -1,4 +1,3 @@
-import type { RulerWord } from '../../engine/rivals/types';
 import type { Appearance } from '../../rings/ring';
 import type { QualityLevel } from '../../stage/stage';
 import { GLYPHS } from '../../ui/glyphs';
@@ -13,7 +12,6 @@ export interface SettingsValues {
   motion: 'hall' | 'reduced' | 'full';
   quality: QualityLevel;
   witsTimer: 'normal' | 'relaxed' | 'off';
-  rulerWord: RulerWord;
   gentleStart: boolean;
   music: number;
   effects: number;
@@ -73,7 +71,6 @@ export class SettingsPanel {
           <div>
             ${slider('music', 'Music')}
             ${slider('effects', 'Effects')}
-            ${row('A ruler is called', choice('rulerWord', 'Queen', 'Queen') + choice('rulerWord', 'King', 'King'), 'How the realm names you if you take the throne.')}
             ${row('Key letters on buttons', choice('keyLetters', true, 'Shown') + choice('keyLetters', false, 'Hidden'), 'The keys still work when the letters are hidden.')}
             ${row('Text size', choice('textSize', 'standard', 'Standard') + choice('textSize', 'large', 'Large') + choice('textSize', 'larger', 'Larger'), 'Panels, captions and cards grow together.')}
           </div>

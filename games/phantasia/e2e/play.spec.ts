@@ -21,6 +21,7 @@ test.describe('@play', () => {
     await expect(page.locator('[data-class="mage"]')).toHaveAttribute('aria-checked', 'true');
     await page.click('[data-reroll]');
     await expect(page.locator('[data-reroll]')).toContainText('2 left');
+    await page.click('[data-word="Ruler"]');
     await page.click('[data-begin]');
     await expect(page.locator('.rw-status')).toBeVisible();
   });
@@ -152,6 +153,7 @@ test.describe('@play', () => {
     await open(page, 'seed=daily-ignored');
     await page.click('[data-daily]');
     await expect(page.locator('.rw-newhero')).toBeVisible();
+    await page.click('[data-word="Ruler"]');
     await page.click('[data-begin]');
     await expect(page.locator('.rw-quest')).toBeVisible();
     await expect(page.locator('.rw-quest__goal')).not.toBeEmpty();
@@ -218,6 +220,7 @@ test.describe('@play', () => {
     // "Back to the Hall" itself belongs to the Hall's menu, which the workbench does not draw, so
     // here we check the pause handshake and that Escape does not navigate.
     await page.click('[data-new]');
+    await page.click('[data-word="Ruler"]');
     await page.click('[data-begin]');
     await expect(page.locator('.rw-status')).toBeVisible();
     await page.keyboard.press('Escape');

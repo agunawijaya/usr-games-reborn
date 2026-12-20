@@ -6,7 +6,17 @@ import { creatureThreat, type ThreatBand } from '../../engine/threat';
 import { creatureName } from '../../data/monster-names';
 import { walkPlan } from '../../engine/travel';
 import { courtOf, currentScene } from '../../engine/saga';
-import type { Action, CardId, Fight, HandOption, Happening, LandmarkKind, MeetChoice, RingId, SagaState } from '../../engine/types';
+import type {
+  Action,
+  CardId,
+  Fight,
+  HandOption,
+  Happening,
+  LandmarkKind,
+  MeetChoice,
+  RingId,
+  SagaState,
+} from '../../engine/types';
 import { cardInfo, type SpellOption } from '../../engine/combat';
 import {
   cyclePoint,
@@ -32,7 +42,7 @@ import { CharacterPanel } from './character';
 import { Dialogs } from './dialogs';
 import { FightDirector } from './fight-director';
 import { MapView } from './map-view';
-import { ridgeFigure, rivalsHere } from '../../engine/rivals';
+import { HERO, ridgeFigure, rivalsHere } from '../../engine/rivals';
 import { placeOf, RINGS } from '../../engine/world';
 import { figureActor } from '../creatures';
 import { RivalsInScene } from './rivals-view';
@@ -148,6 +158,8 @@ export class PlayController {
   /** The coronation while it plays (it owns the camera), and the crown worn after it. */
   private coronation: Coronation | null = null;
   private worn: Coronation | null = null;
+  /** Whether the hero wears the ruler's mantle and sceptre now. */
+  private robed = false;
   /** The Circle's welcome while it plays, and the day the hero joined, waiting for a quiet moment. */
   private sageWelcome: CircleWelcome | null = null;
   private joining: { name: string; day: number } | null = null;
@@ -229,7 +241,9 @@ export class PlayController {
         if (this.canAct()) this.perform(action);
       },
       teleport: (reach) =>
-        this.map.openForTeleport(this.state, this.settings.appearance, reach, (cell) => this.teleportTo(cell)),
+        this.map.openForTeleport(this.state, this.settings.appearance, reach, (cell) =>
+          this.teleportTo(cell),
+        ),
     });
     this.rivalPanel = new RivalPanel(this.overlay);
     this.hud.onRivals(() => this.rivalPanel.toggle(this.state));
@@ -353,11 +367,18 @@ export class PlayController {
     const ring = this.scene.contents.ring;
     if (from === ring || this.settings.reducedMotion) return;
     // Well round to the side: the face and, past it, the land the hero has come to.
-    this.rig.setGoal({ ...WALKING, yaw: this.hero.facing + 1.15, pitch: 0.2, distance: 8.5, lookHeight: 1.5 });
+    this.rig.setGoal({
+      ...WALKING,
+      yaw: this.hero.facing + 1.15,
+      pitch: 0.2,
+      distance: 8.5,
+      lookHeight: 1.5,
+    });
     this.rig.snap();
     const greeted = this.scene;
     this.timeline.at(RING_GREETING_SECONDS, () => {
-      if (this.scene === greeted && !this.dialogFocus && !this.state.fight && !this.sageWelcome) this.rig.setGoal(WALKING);
+      if (this.scene === greeted && !this.dialogFocus && !this.state.fight && !this.sageWelcome)
+        this.rig.setGoal(WALKING);
     });
   }
 
@@ -413,6 +434,12 @@ export class PlayController {
       } else {
         if (this.sageWelcome && !this.sageWelcome.update(now, delta)) this.endWelcome();
         this.rig.update(now, delta);
+      }
+      // The mantle and sceptre go everywhere with a ruler, and come off with the throne.
+      const robed = this.state.realm.throne.ruler === HERO || this.coronation !== null;
+      if (robed !== this.robed) {
+        this.robed = robed;
+        this.hero.setRegalia(robed);
       }
       if (this.worn) {
         if (this.state.hero.title === 'ruler') this.worn.wear();
@@ -495,7 +522,11 @@ export class PlayController {
         this.perform({ kind: 'engage', creature: proposal.goal.creature });
       else if (proposal.goal?.rival) this.meet(proposal.goal.rival);
       else if (proposal.goal?.grail) {
-        if (this.grail) this.hero.facing = Math.atan2(this.grail.cupAt.x - this.hero.position.x, this.grail.cupAt.z - this.hero.position.z);
+        if (this.grail)
+          this.hero.facing = Math.atan2(
+            this.grail.cupAt.x - this.hero.position.x,
+            this.grail.cupAt.z - this.hero.position.z,
+          );
         this.perform({ kind: 'touch-grail' });
       }
     });
@@ -535,7 +566,11 @@ export class PlayController {
       { id: 'greet', label: 'Greet them' },
       { id: 'trade', label: 'Ask to trade' },
       { id: 'news', label: 'Ask for news', note: 'True or not, as they choose' },
-      { id: 'challenge', label: 'Challenge them to a duel', note: 'The card fight; nobody falls for good' },
+      {
+        id: 'challenge',
+        label: 'Challenge them to a duel',
+        note: 'The card fight; nobody falls for good',
+      },
       { id: 'walk-on', label: 'Walk on' },
     ];
     this.events.cue?.('choice');
@@ -607,7 +642,8 @@ export class PlayController {
    * level is over: the lights need the hero standing still and the screen to themselves.
    */
   private welcomeTheSage(): void {
-    if (!this.joining || this.sageWelcome || this.coronation || this.busy || this.travelling) return;
+    if (!this.joining || this.sageWelcome || this.coronation || this.busy || this.travelling)
+      return;
     if (this.state.fight || this.state.pending || this.map.isOpen) return;
     const words = this.joining;
     this.joining = null;
@@ -630,7 +666,13 @@ export class PlayController {
     );
     // Round to the front, closer and lower, so the ring of lights and the face share the frame.
     // The rig's yaw is a world angle; the hero's own facing puts the camera in front, a little to one side.
-    this.rig.setGoal({ ...WALKING, yaw: this.hero.facing + 0.4, pitch: 0.14, distance: 6.8, lookHeight: 1.45 });
+    this.rig.setGoal({
+      ...WALKING,
+      yaw: this.hero.facing + 0.4,
+      pitch: 0.14,
+      distance: 6.8,
+      lookHeight: 1.45,
+    });
   }
 
   /** Staging only: plays the Circle's welcome here, as if the level had just come. */
@@ -652,7 +694,9 @@ export class PlayController {
     const cue = (name: string) => this.events.cue?.(name);
     const kinds = new Set(happenings.map((h) => h.kind));
     if (kinds.has('fight-started')) cue('creature-stirs');
-    const struck = happenings.some((h) => h.kind === 'hero-acted' && h.card !== 'wits' && h.damage > 0);
+    const struck = happenings.some(
+      (h) => h.kind === 'hero-acted' && h.card !== 'wits' && h.damage > 0,
+    );
     if (struck) cue('hit');
     const wits = happenings.find((h) => h.kind === 'hero-acted' && h.card === 'wits');
     if (wits?.kind === 'hero-acted') cue(wits.damage > 0 ? 'wits-solved' : 'wits-missed');
@@ -679,8 +723,10 @@ export class PlayController {
     // Inside the ring's walkable ground (the Last Mile's ends at its stones) and clear of what stands there.
     const area = ring.area;
     const clear = (x: number, z: number) =>
-      x > Math.max(area.minX, -EDGE) + 3 && x < Math.min(area.maxX, EDGE) - 3 &&
-      z > Math.max(area.minZ, -EDGE) + 3 && z < Math.min(area.maxZ, EDGE) - 3 &&
+      x > Math.max(area.minX, -EDGE) + 3 &&
+      x < Math.min(area.maxX, EDGE) - 3 &&
+      z > Math.max(area.minZ, -EDGE) + 3 &&
+      z < Math.min(area.maxZ, EDGE) - 3 &&
       taken.every((t) => Math.hypot(t.x - x, t.z - z) > 4.5);
     const base = {
       x: clamp(exact.x, Math.max(area.minX, -EDGE) + 3.5, Math.min(area.maxX, EDGE) - 3.5),
@@ -692,7 +738,11 @@ export class PlayController {
       x = base.x + Math.cos(angle) * step * 0.4;
       z = base.z + Math.sin(angle) * step * 0.4;
     }
-    this.grail = new Grail(new Vector3(x, ring.groundAt(x, z), z), (gx, gz) => ring.groundAt(gx, gz), String(this.state.realm.grailTouches));
+    this.grail = new Grail(
+      new Vector3(x, ring.groundAt(x, z), z),
+      (gx, gz) => ring.groundAt(gx, gz),
+      String(this.state.realm.grailTouches),
+    );
     this.grail.setNight(this.settings.appearance === 'dark');
     ring.scene.add(this.grail.group);
   }
@@ -717,30 +767,49 @@ export class PlayController {
     const rise = reduced ? 0.4 : 1.8;
     const spread = reduced ? 1.5 : 6.5;
     effects.fadeColor.setRGB(1, 0.94, 0.78);
-    this.timeline.add(0, rise, (t) => {
-      this.grail?.flare(t);
-      effects.fade = t * t;
-    }, () => {
-      const card = document.createElement('section');
-      card.className = 'rw-crowned rw-panel rw-dawn-card';
-      card.setAttribute('aria-live', 'polite');
-      card.innerHTML = `
+    this.timeline.add(
+      0,
+      rise,
+      (t) => {
+        this.grail?.flare(t);
+        effects.fade = t * t;
+      },
+      () => {
+        const card = document.createElement('section');
+        card.className = 'rw-crowned rw-panel rw-dawn-card';
+        card.setAttribute('aria-live', 'polite');
+        card.innerHTML = `
         <span class="rw-kicker">${GLYPHS.grail} Day ${this.state.clock.day} · The Grail</span>
         <h1>${name} the Lightbearer</h1>
         <p>Light runs out from the Grail across every ring of the realm, and the night will never quite close over it again.</p>`;
-      const dawn = this.map.openForDawn(this.state, this.settings.appearance, this.state.realm.grail);
-      this.overlay.append(card);
-      this.timeline.add(0, 0.8, (t) => (effects.fade = 1 - t), () => (effects.fade = 0));
-      this.timeline.add(0, spread, (t) => dawn(reduced ? 1 : 1 - Math.pow(1 - t, 2)), () => {
-        this.timeline.at(reduced ? 1.5 : 3, () => {
-          card.remove();
-          this.map.close();
-          this.grail?.flare(0.25);
-          this.endWait(token);
-          this.refresh();
-        });
-      });
-    });
+        const dawn = this.map.openForDawn(
+          this.state,
+          this.settings.appearance,
+          this.state.realm.grail,
+        );
+        this.overlay.append(card);
+        this.timeline.add(
+          0,
+          0.8,
+          (t) => (effects.fade = 1 - t),
+          () => (effects.fade = 0),
+        );
+        this.timeline.add(
+          0,
+          spread,
+          (t) => dawn(reduced ? 1 : 1 - Math.pow(1 - t, 2)),
+          () => {
+            this.timeline.at(reduced ? 1.5 : 3, () => {
+              card.remove();
+              this.map.close();
+              this.grail?.flare(0.25);
+              this.endWait(token);
+              this.refresh();
+            });
+          },
+        );
+      },
+    );
   }
 
   /** Who holds the throne, as the hill is entered. */
@@ -748,14 +817,18 @@ export class PlayController {
     const throne = this.state.realm.throne;
     if (!throne?.ruler) return 'The Throne Hill. The throne at the top stands empty.';
     if (throne.ruler === 'hero') return 'The Throne Hill. The throne is yours.';
-    const ruler = this.state.realm.rivals.find((r) => r.adventurer.id === throne.ruler)?.adventurer.name ?? 'A rival';
-    return `The Throne Hill. ${ruler} holds the throne, as ${throne.word === 'Queen' ? 'queen' : 'king'}.`;
+    const ruler =
+      this.state.realm.rivals.find((r) => r.adventurer.id === throne.ruler)?.adventurer.name ??
+      'A rival';
+    return `The Throne Hill. ${ruler} holds the throne, as ${throne.word.toLowerCase()}.`;
   }
 
   /** A rival a cell or two away shows on the skyline. */
   private watchRidge(): void {
     const near = ridgeFigure(this.state);
-    const look = near ? this.state.realm.rivals.find((r) => r.adventurer.id === near.id)?.adventurer.look ?? null : null;
+    const look = near
+      ? (this.state.realm.rivals.find((r) => r.adventurer.id === near.id)?.adventurer.look ?? null)
+      : null;
     this.rivals?.setRidge(near, look, this.stage.clock.now);
   }
 
@@ -870,7 +943,9 @@ export class PlayController {
       this.show(happenings);
       return;
     }
-    this.travel(() => this.show(happenings.filter((h) => h.kind !== 'entered' && h.kind !== 'moved')));
+    this.travel(() =>
+      this.show(happenings.filter((h) => h.kind !== 'entered' && h.kind !== 'moved')),
+    );
   }
 
   private exitPast(point: GroundPoint): Proposal['exit'] {
@@ -956,7 +1031,9 @@ export class PlayController {
     const started = happenings.find((h) => h.kind === 'fight-started');
     let seconds = 0;
     if (started && started.kind === 'fight-started') {
-      const rivalFigure = this.state.fight?.rival ? this.rivals?.figureOf(this.state.fight.rival.id) : null;
+      const rivalFigure = this.state.fight?.rival
+        ? this.rivals?.figureOf(this.state.fight.rival.id)
+        : null;
       const standing = rivalFigure
         ? figureActor(rivalFigure)
         : started.creature
@@ -980,7 +1057,12 @@ export class PlayController {
         this.say(h.text);
       if (h.kind === 'refused' && !this.state.fight) this.refuse(h.reason);
       if (h.kind === 'rival-said') this.say(`${h.name}: “${h.line}”`);
-      if (h.kind === 'rival-news' || h.kind === 'ambush' || h.kind === 'duel-won' || h.kind === 'duel-lost')
+      if (
+        h.kind === 'rival-news' ||
+        h.kind === 'ambush' ||
+        h.kind === 'duel-won' ||
+        h.kind === 'duel-lost'
+      )
         this.say(h.text);
       if (h.kind === 'realm-news') this.toast(h.news);
       if (h.kind === 'crowned' && h.who === 'hero')
@@ -991,7 +1073,8 @@ export class PlayController {
         if (h.outcome !== 'turned-away') this.grail?.flare(h.outcome === 'stirred' ? 0.5 : 0.25);
       }
       if (h.kind === 'grail-near') this.say(h.text);
-      if (h.kind === 'joined-circle' && h.who === 'hero') this.joining = { name: this.state.hero.name, day: this.state.clock.day };
+      if (h.kind === 'joined-circle' && h.who === 'hero')
+        this.joining = { name: this.state.hero.name, day: this.state.clock.day };
       else if (h.kind === 'joined-circle') this.toast(h.text);
       if (h.kind === 'lightbearer' && h.who === 'hero') this.playGrailMoment(this.state.hero.name);
       else if (h.kind === 'lightbearer') this.toast(h.text);
@@ -1178,14 +1261,18 @@ export class PlayController {
       if (o.id === 'ring') return 'Its power for this fight; every ring has its price.';
       if (o.id === 'bolt' && o.damagePerMana)
         return `Spends ${boltMana} mana · ${o.damagePerMana.min * boltMana}–${o.damagePerMana.max * boltMana} harm`;
-      if (o.chance !== undefined) return `Works ${Math.round(o.chance * 100)} % · costs all your mana`;
+      if (o.chance !== undefined)
+        return `Works ${Math.round(o.chance * 100)} % · costs all your mana`;
       return `${o.mana} mana`;
     };
     this.spellHandEl.innerHTML = `
       <header><span class="rw-kicker">${GLYPHS.spell} Spell hand</span><small>${Math.floor(hero.mana)} mana</small></header>
       <ol>${options
         .map(
-          (o, k) => `<li><button class="rw-power" data-cast="${o.id}" ${o.available ? '' : 'disabled'}>
+          (
+            o,
+            k,
+          ) => `<li><button class="rw-power" data-cast="${o.id}" ${o.available ? '' : 'disabled'}>
             <kbd>${k + 1}</kbd><b>${o.label}</b></button><small>${detail(o)}</small></li>`,
         )
         .join('')}</ol>
@@ -1505,7 +1592,9 @@ export class PlayController {
     if (!this.spellHandEl.hidden) {
       event.preventDefault();
       if (event.key === 'Escape') this.closeSpellHand();
-      const option = /^[1-9]$/.test(event.key) ? this.handOptions()[Number(event.key) - 1] : undefined;
+      const option = /^[1-9]$/.test(event.key)
+        ? this.handOptions()[Number(event.key) - 1]
+        : undefined;
       if (option) this.cast(option.id);
       return;
     }

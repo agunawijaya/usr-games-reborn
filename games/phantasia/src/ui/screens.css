@@ -208,6 +208,12 @@ body[data-look='light'] .rw-title::before,
   color: var(--rw-ink-soft);
 }
 
+.rw-newhero__hint {
+  grid-column: 2;
+  color: var(--rw-ink-soft);
+  font-size: 0.85em;
+}
+
 .rw-swatches,
 .rw-chips {
   display: flex;

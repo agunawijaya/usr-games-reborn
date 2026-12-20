@@ -1641,3 +1641,44 @@ review captures passed the paint check.
 
 Still open after C1: no heat shimmer in the Cinder Barrens; the lava channel shows in most Cinder scenes but
 not in every opening view; the faces are the round-3 heads, lit and painted better, not new sculpts.
+
+---
+
+# Ringward shipped (2026-12-20)
+
+Prompt 23 done (`prompts/23-phantasia-ship.md`). Ship frames: `docs/review/2026-12-19-phantasia/ship/`.
+
+**The ship step's one fix: the seated ruler.** The ruler stood inside the throne: at the end of the
+coronation's first beat the play controller's `afterShow` called `director.end()`, which set the
+relaxed stance, so the body stood with its hips at the cushion and the legs in the seat block. The
+coronation now holds the seated stance for its whole length, and `seated` in `rig/poses.ts` is a
+real sit: hips on the cushion (the seat plus the sitter's depth), back to the backrest, head level,
+forearms toward the armrests. The thighs tilt by just enough for the figure's own shin and ankle to
+reach the floor; a knee that ends short of the seat's front edge keeps its thigh level and its
+lower leg reaches out over the edge, so no leg passes through the stone. The throne gained a carved
+footstool, where every class from elf to fighter sets its feet flat; the dwarf and the halfling sit
+with their legs out over the edge, as short sitters do on a deep seat. The same pose serves a rest
+on open ground. Side views: `ship/12-seated-three-quarter`, `ship/13-seated-side` (dwarf and elf);
+`dev/frames/throne-side.ts` draws them.
+
+**Numbers at ship.** Typecheck and ESLint clean; `vitest --project phantasia` 39 files, 668 passed,
+2 skipped; `e2e/play.spec.ts` 9 passed; repository guards for Ringward pass (catalog, zero-raster,
+network, provenance, Mermaid; the words guard fails only in `games/sail`); every ring 60 fps on
+Balanced and High (C1 measurement); Saga: ruler about 2 h, Circle about 9.6 h, Lightbearer about
+13 h for a quarter of steady sagas; Quest goals complete in 44 to 62 % of 30-minute runs.
+
+**Accepted open items.** Close-up faces stay stylised (the round-3 heads, lit and painted better);
+`champion` quests run about 10 minutes; Lightbearer at about 13 hours; no heat shimmer in the Cinder
+Barrens.
+
+**Before commit (2026-12-20): regalia and the ruler word.** A crowned hero wears royal regalia over
+the class outfit for as long as they hold the throne, in every ring: a long crimson mantle
+(`sculptRoyalMantle` in `cloak.ts`) with an ermine cape over the shoulders and an ermine border at
+the hem and down the front, a gilt clasp at the throat and a sunburst sceptre in the right hand
+(`gear.sceptre`, `gear.mantleClasp`). The travelling cloak is hidden under the mantle; in a fight
+the sceptre gives way to the weapon. Seated, the mantle's sides are drawn forward and out over the
+armrests into a train on the dais. Open: from some angles the train still passes through the
+lower arm panels of the throne (cloth is posed, not simulated). The ruler word (King, Queen or
+Ruler) left Settings: it is now the hero's own choice on the new-hero screen, nothing picked until
+the player picks, and *Set out* waits for it. The coronation frame is staged as Queen Wren with
+long hair and a heart-shaped face (dev URL `word=`, `hair=`, `face=`).

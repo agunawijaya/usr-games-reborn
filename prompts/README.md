@@ -64,6 +64,11 @@ sets of frames, then let them continue. Only the atc session may change `package
   preview — phantasia](23-phantasia-preview.md) (port 5302; Fable 5.2 high or Opus 5.5 `xhigh`; three
   ring scenes, walk, one fight, ring travel; stops for the owner). Run after 21-preview, not alongside
   it (both change `pnpm-lock.yaml`). The full `23-phantasia.md` follows after the design talk.
+- **23 DONE (shipped 2026-12-20):** [23 Ringward — phantasia](23-phantasia.md) (port 5302; Fable 5.2 high or
+  Opus 5.5 `xhigh`; grows from the approved preview; living realm of 8–12 rival adventurers with
+  memory, Saga + Daily Quest, eight painted rings; three phases, three owner checkpoints). Do not run
+  alongside another session that changes `pnpm-lock.yaml`. Followed by the checkpoint feedback files
+  `23-phantasia-*.md`, step C1 and [the ship step](23-phantasia-ship.md); all done.
 - Note: `16-robots-classic.md` shares number 16 with `16-fish.md`; both are valid, different prompts.
 - Modification prompts for the adopted battlestar, trek and robots (owner will describe the changes).
 - Consolidation + QA once most games exist.

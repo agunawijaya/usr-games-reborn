@@ -127,6 +127,7 @@ test('@recording slice session, light', async ({ page }) => {
   await run('d.hold()');
   await page.click('[data-new]');
   await film(2.4);
+  await page.click('[data-word="Ruler"]');
   await page.click('[data-begin]');
   await film(2.6);
 

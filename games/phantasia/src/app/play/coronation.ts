@@ -5,7 +5,7 @@ import type { RivalHere } from '../../engine/rivals';
 import { THRONE_AT, type ThroneHill } from '../../rings/throne-hill';
 import { asGlow, onDetailLayer, softDiscTexture } from '../../stage/layers';
 import { GLYPHS } from '../../ui/glyphs';
-import { THRONE_SEAT_HEIGHT } from '../../world/throne';
+import { THRONE_FOOTSTOOL_HEIGHT, THRONE_SEAT_FRONT, THRONE_SEAT_HEIGHT } from '../../world/throne';
 
 /**
  * The coronation, the first of the signature moments: the hero takes the throne, the camera
@@ -54,10 +54,12 @@ export class Coronation {
   ) {
     this.started = now;
     const { ring, hero } = cast;
-    hero.setSeatHeight(THRONE_SEAT_HEIGHT + 0.1);
+    // Hips on the cushion (the seat plus the sitter's own depth); feet flat on the footstool.
+    hero.setSeatHeight(THRONE_SEAT_HEIGHT + 0.1, THRONE_FOOTSTOOL_HEIGHT, THRONE_SEAT_FRONT);
     hero.placeAt(THRONE_AT.x, ring.top + 0.04, THRONE_AT.z + 0.08, 0);
     hero.speed = 0;
     hero.setArmed(false);
+    hero.setRegalia(true);
     hero.setStance('seated');
     // Calm and proud: eyes open on the people below, not the grin of a won fight.
     hero.setMood('neutral');
@@ -116,6 +118,9 @@ export class Coronation {
     // Light breaks through over the first two seconds; the wind rises with the crown.
     ring.sunbreak = reducedMotion ? 1 : Math.min(1, t / 2);
     ring.coronationWind = reducedMotion ? 0.6 : Math.max(0, Math.min(1, (t - 0.8) / 1.2)) * (1 - Math.max(0, t - 7) / 3);
+    // Seated for the whole moment: the play controller's end-of-turn reset must not stand the
+    // ruler up inside the throne.
+    hero.setStance('seated');
     hero.lookAt(t > 2.4 || reducedMotion ? this.gaze : null);
     hero.update(now, delta);
     hero.headTop(this.headAt);

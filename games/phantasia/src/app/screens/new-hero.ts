@@ -13,6 +13,7 @@ import {
 import { SHOWCASE_LOOKS } from '../../actors/adventurer/showcase';
 import { MAX_REROLLS } from '../../engine/adventurer';
 import { rollHero } from '../../engine/saga';
+import type { RulerWord } from '../../engine/rivals/types';
 import type { Adventurer, ClassId } from '../../engine/types';
 import { Clearing } from '../../rings/clearing';
 import type { Appearance } from '../../rings/ring';
@@ -27,9 +28,12 @@ import { CLASS_LABELS } from '../play/views';
  * three chances to roll again. The Wildcard is offered as "Surprise me".
  */
 export interface NewHeroHandlers {
-  begin(hero: Adventurer, seed: string, tutorial: boolean): void;
+  begin(hero: Adventurer, seed: string, tutorial: boolean, rulerWord: RulerWord): void;
   back(): void;
 }
+
+/** Offered side by side, in no order of preference. */
+const RULER_WORDS: RulerWord[] = ['King', 'Queen', 'Ruler'];
 
 const CLASS_LINES: Record<ClassId, string> = {
   fighter: 'Sword and round shield. Strong and steady; little magic.',
@@ -61,6 +65,8 @@ export class NewHeroScreen {
   private readonly figures = new Map<ClassId, AdventurerFigure>();
   private classId: ClassId = 'fighter';
   private looks: Record<ClassId, AdventurerLook> = { ...SHOWCASE_LOOKS };
+  /** Chosen by the player, never assumed from the look: nothing is picked until they pick. */
+  private rulerWord: RulerWord | null = null;
   private reroll = 0;
   private hero: Adventurer;
   private destroyed = false;
@@ -160,6 +166,8 @@ export class NewHeroScreen {
           <label>Style</label><div class="rw-chips">${HAIR_STYLES.map((s) => `<button class="rw-chip${s === look.hairStyle ? ' is-on' : ''}" data-style="${s}" aria-pressed="${s === look.hairStyle}">${s}</button>`).join('')}</div>
           <label>Face</label><div class="rw-chips">${FACE_SHAPES.map((f) => `<button class="rw-chip${f === look.face ? ' is-on' : ''}" data-face="${f}" aria-pressed="${f === look.face}">${f}</button>`).join('')}</div>
           <label for="rw-name">Name</label><input id="rw-name" class="rw-input" data-name maxlength="20" value="${hero.name}" autocomplete="off" />
+          <label id="rw-word-label">If crowned</label><div class="rw-chips" role="radiogroup" aria-labelledby="rw-word-label" aria-describedby="rw-word-hint">${RULER_WORDS.map((w) => `<button class="rw-chip${w === this.rulerWord ? ' is-on' : ''}" role="radio" aria-checked="${w === this.rulerWord}" data-word="${w}">${w}</button>`).join('')}</div>
+          <small id="rw-word-hint" class="rw-newhero__hint">${this.rulerWord ? `Take the throne and the realm calls you ${this.rulerWord}.` : 'Choose one: what the realm calls you if you take the throne.'}</small>
         </div>
         <div class="rw-roll">
           <span class="rw-kicker">As the dice fell</span>
@@ -169,7 +177,7 @@ export class NewHeroScreen {
         ${this.firstRun ? `<label class="rw-check"><input type="checkbox" data-tutorial checked /> Show me the first steps (about a minute)</label>` : ''}
         <div class="rw-newhero__actions">
           <button class="rw-button" data-back>Back</button>
-          <button class="rw-button rw-button--go" data-begin>Set out</button>
+          <button class="rw-button rw-button--go" data-begin ${this.rulerWord ? '' : 'disabled aria-describedby="rw-word-hint"'}>Set out</button>
         </div>
       </div>`;
     this.wire();
@@ -186,6 +194,7 @@ export class NewHeroScreen {
       this.redraw('[data-class]', this.classId);
     });
     const restyle = (change: Partial<AdventurerLook>) => {
+      this.keepTypedName();
       this.looks = { ...this.looks, [this.classId]: { ...this.looks[this.classId], ...change } };
       this.placeFigure(this.classId);
       this.hero = { ...this.hero, look: this.looks[this.classId] };
@@ -204,8 +213,14 @@ export class NewHeroScreen {
       this.hero = this.roll();
       this.redraw('[data-reroll]');
     });
+    on('[data-word]', (node) => {
+      this.keepTypedName();
+      this.rulerWord = node.dataset.word as RulerWord;
+      this.redraw('[data-word]', this.rulerWord);
+    });
     on('[data-back]', () => this.handlers.back());
     on('[data-begin]', () => {
+      if (!this.rulerWord) return;
       const name =
         this.root.querySelector<HTMLInputElement>('[data-name]')!.value.trim() || this.hero.name;
       const tutorial =
@@ -214,8 +229,15 @@ export class NewHeroScreen {
         { ...this.hero, name, look: this.looks[this.classId] },
         this.seed,
         tutorial,
+        this.rulerWord,
       );
     });
+  }
+
+  /** A redraw rebuilds the panel from the hero: carry over a name typed in the meantime. */
+  private keepTypedName(): void {
+    const typed = this.root.querySelector<HTMLInputElement>('[data-name]')?.value.trim();
+    if (typed) this.hero = { ...this.hero, name: typed };
   }
 
   /** Redraws the panel and puts the keyboard back on the control that changed it. */

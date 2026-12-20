@@ -1,4 +1,5 @@
 import {
+  Color,
   Group,
   MeshLambertMaterial,
   Quaternion,
@@ -35,7 +36,7 @@ import { reach } from '../rig/reach';
 import { SkinBuilder } from '../rig/skin-builder';
 import { sculptBody, torsoSize, type SculptContext } from './body';
 import { CLASS_DESIGNS, type ClassDesign } from './classes';
-import { clothMaterial, sculptCloak } from './cloak';
+import { clothMaterial, sculptCloak, sculptRoyalMantle } from './cloak';
 import * as gear from './gear';
 import { Face, type Mood } from './face';
 import { headFrame, sculptHairAndBeard } from './head';
@@ -105,6 +106,9 @@ function uprightIn(
   item.quaternion.copy(parentTurn.invert()).multiply(facing).multiply(lean);
 }
 
+/** The mantle's cloth: a deep crimson that reads royal by day and by lamplight. */
+const ROYAL_MANTLE = new Color(0x5c1228);
+
 let bodyMaterial: MeshLambertMaterial | null = null;
 let cloth: MeshLambertMaterial | null = null;
 
@@ -146,6 +150,10 @@ export class AdventurerFigure {
     R: { pitch: spring(), roll: spring() },
   };
   private seatHeight: number;
+  /** Where the feet rest when seated, above the figure's own ground. */
+  private seatFloor = 0;
+  /** How far forward the seat's edge is from the hips: knees short of it rest on the seat. */
+  private seatFront = Infinity;
   private readonly crystal: Object3D | null = null;
   private pose: Pose = { bones: {}, shift: [0, 0, 0] };
   private readonly grounded: GroundedItem[] = [];
@@ -161,6 +169,11 @@ export class AdventurerFigure {
   private heldBlink: number | null = null;
   private nextBlink = 0;
   private chosenMood: Mood = 'neutral';
+  private readonly sculpt: SculptContext;
+  private readonly cloakMesh: SkinnedMesh;
+  /** A crowned ruler's mantle, clasp and sceptre: built the first time they are worn. */
+  private regalia: { mantle: SkinnedMesh; clasp: Object3D; sceptre: Object3D } | null = null;
+  private royal = false;
 
   constructor(
     readonly look: AdventurerLook,
@@ -190,6 +203,8 @@ export class AdventurerFigure {
     cloth ??= paintedFigure(clothMaterial(), { cloth: true });
     const bodyMesh = new SkinnedMesh(body.build(), bodyMaterial);
     const cloakMesh = new SkinnedMesh(sculptCloak(ctx, options.hood ?? null), cloth);
+    this.sculpt = ctx;
+    this.cloakMesh = cloakMesh;
     for (const mesh of [bodyMesh, cloakMesh]) {
       mesh.bind(this.rig.skeleton);
       mesh.castShadow = true;
@@ -493,6 +508,7 @@ export class AdventurerFigure {
       if (stowed) stowed[1].visible = !armed;
       if (wielded) wielded[1].visible = armed;
     }
+    this.showRegalia();
   }
 
   setStance(stance: Stance): void {
@@ -530,9 +546,11 @@ export class AdventurerFigure {
   }
 
   /** The head in world space, for the crown and for captions. */
-  /** Sitting somewhere new: a throne is higher than a stone. */
-  setSeatHeight(height: number): void {
+  /** Sitting somewhere new: a throne is higher than a stone, and its feet rest on a step. */
+  setSeatHeight(height: number, floor = 0, front = Infinity): void {
     this.seatHeight = height;
+    this.seatFloor = floor;
+    this.seatFront = front;
   }
 
   headTop(out: Vector3): Vector3 {
@@ -548,7 +566,7 @@ export class AdventurerFigure {
           shift: [0, Math.sin(now * 2.4) * 0.006, 0],
         });
       case 'seated':
-        return addPoses(seated(this.scale, this.seatHeight), {
+        return addPoses(seated(this.scale, this.seatHeight, this.seatFloor, this.seatFront), {
           bones: { chest: [Math.sin(now * 1.5) * 0.012, 0, 0] },
           shift: [0, 0, 0],
         });
@@ -702,22 +720,42 @@ export class AdventurerFigure {
     const legSwing = Math.sin(this.walkPhase) * stride;
     const kneeling = this.stance === 'kneel' ? 1 : 0;
     const sitting = this.stance === 'seated' ? 1 : 0;
+    // A long mantle cannot hang behind a ruler on a throne: it is sat on, its sides drawn forward
+    // out over the armrests and down past the knees, the back tucked between shoulders and stone.
+    const robedSitting = this.royal ? sitting : 0;
     const armL = this.rig.bones.upperArmL.rotation.x;
     const armR = this.rig.bones.upperArmR.rotation.x;
     const base =
       Math.max(0, forwardSpeed) * 0.16 * lightness - windForward * gust * 0.12 * lightness;
     const targets = {
       L: {
-        pitch: base + Math.max(0, armL) * 0.8 + legSwing * 0.08 + kneeling * 0.1 + sitting * 0.1,
-        roll: -sideSpeed * 0.08 + windSide * gust * 0.08 * lightness + 0.04,
+        pitch:
+          base +
+          Math.max(0, armL) * 0.8 +
+          legSwing * 0.08 +
+          kneeling * 0.1 +
+          sitting * 0.1 -
+          robedSitting * 0.5,
+        roll: -sideSpeed * 0.08 + windSide * gust * 0.08 * lightness + 0.04 + robedSitting * 0.55,
       },
       Back: {
-        pitch: base * 1.15 + Math.abs(legSwing) * 0.05 + kneeling * 0.3 + sitting * 0.18,
+        pitch:
+          base * 1.15 +
+          Math.abs(legSwing) * 0.05 +
+          kneeling * 0.3 +
+          sitting * 0.18 -
+          robedSitting * 1.1,
         roll: -sideSpeed * 0.1 + windSide * gust * 0.1 * lightness,
       },
       R: {
-        pitch: base + Math.max(0, armR) * 0.8 - legSwing * 0.08 + kneeling * 0.1 + sitting * 0.1,
-        roll: -sideSpeed * 0.08 + windSide * gust * 0.08 * lightness - 0.04,
+        pitch:
+          base +
+          Math.max(0, armR) * 0.8 -
+          legSwing * 0.08 +
+          kneeling * 0.1 +
+          sitting * 0.1 -
+          robedSitting * 0.5,
+        roll: -sideSpeed * 0.08 + windSide * gust * 0.08 * lightness - 0.04 - robedSitting * 0.55,
       },
     };
     for (const chain of ['L', 'Back', 'R'] as const) {
@@ -783,6 +821,9 @@ export class AdventurerFigure {
     this.turnHead(delta);
     this.holdStance(delta);
     this.moveCloak(now, delta);
+    // The sceptre stands upright in the fist whatever the wrist does, tipped a little forward.
+    if (this.regalia?.sceptre.visible)
+      uprightIn(this.regalia.sceptre, this.rig.bones.handR, this.root.quaternion, 0.12);
     this.expressFace(now, delta);
     if (this.crystal)
       this.crystal.scale.setScalar(
@@ -795,6 +836,58 @@ export class AdventurerFigure {
         this.rig.bones.hips.getWorldQuaternion(parentTurn).invert().multiply(this.root.quaternion),
       );
     }
+  }
+
+  /**
+   * Robes a crowned ruler over the class's own clothes, or takes the robes off: a long mantle
+   * with an ermine border and a gilt clasp, and a sceptre in the right hand. The mantle covers
+   * the travelling cloak, which is hidden while it is worn. In a fight the sceptre gives way to
+   * the weapon; the mantle stays on.
+   */
+  setRegalia(worn: boolean): void {
+    if (worn && !this.regalia) this.regalia = this.robe();
+    this.royal = worn;
+    this.showRegalia();
+  }
+
+  private robe(): { mantle: SkinnedMesh; clasp: Object3D; sceptre: Object3D } {
+    const r = this.rig.rest;
+    const s = this.design.proportions.height / 1.8;
+    const mantle = new SkinnedMesh(sculptRoyalMantle(this.sculpt, ROYAL_MANTLE), cloth!);
+    // Bound with the cloak's matrix: binding afresh would take the current pose as the rest.
+    mantle.bind(this.rig.skeleton, this.cloakMesh.bindMatrix);
+    mantle.castShadow = true;
+    mantle.frustumCulled = false;
+    onDetailLayer(mantle);
+    this.root.add(mantle);
+    const [, chestRz] = torsoSize(this.sculpt, 0.85);
+    const clasp = gear.mantleClasp(s);
+    clasp.position.set(
+      0,
+      r.neck.head.y - r.chest.head.y - 0.035,
+      chestRz + 0.06 * this.design.proportions.girth,
+    );
+    this.rig.bones.chest.add(clasp);
+    const sceptre = gear.sceptre(s);
+    sceptre.position.set(0, -0.078 * s, 0.018 * s);
+    this.rig.bones.handR.add(sceptre);
+    onDetailLayer(clasp);
+    onDetailLayer(sceptre);
+    return { mantle, clasp, sceptre };
+  }
+
+  /** What shows while robed: the sceptre out of a fight, the weapon or staff in one. */
+  private showRegalia(): void {
+    const robes = this.regalia;
+    const royal = this.royal;
+    this.cloakMesh.visible = !royal;
+    if (!robes) return;
+    robes.mantle.visible = royal;
+    robes.clasp.visible = royal;
+    const sceptreOut = royal && !this.armed;
+    robes.sceptre.visible = sceptreOut;
+    for (const { item } of this.grounded) item.visible = !sceptreOut;
+    if (this.heldBow) this.heldBow.visible = !sceptreOut;
   }
 
   /** Places the figure without a velocity spike (opening a scene, a cut). */

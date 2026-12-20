@@ -89,7 +89,8 @@ export interface Acquaintance {
   lastSaid: string | null;
 }
 
-export type RulerWord = 'King' | 'Queen';
+/** How a ruler is named: the hero chooses theirs on the new-hero screen. */
+export type RulerWord = 'King' | 'Queen' | 'Ruler';
 
 /** Who sits on the throne, and since when. `ruler` is `HERO`, a rival's id, or null if empty. */
 export interface Throne {
