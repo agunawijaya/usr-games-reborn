@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Minimal static server for the hero-frame harness (browsers refuse ES
+// Minimal static server for the game (browsers refuse ES
 // modules from file://; Vite's dev transform rewrites bare imports, which
 // breaks the browser-native importmap this app uses for "three" — so this
 // harness is served plain, the same way the source port serves itself).
@@ -38,5 +38,5 @@ export function startServer(port = 5295, root = join(here, '..', 'app')) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === normalize(process.argv[1])) {
   const port = +(process.argv[2] || process.env.ROBOTS_CLASSIC_PORT || 5295);
-  startServer(port).then(() => console.log(`Pied Type (hero-frame harness): http://localhost:${port}/`));
+  startServer(port).then(() => console.log(`Pied Type: http://localhost:${port}/`));
 }

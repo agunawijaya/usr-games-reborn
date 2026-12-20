@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Pied Type: the owner's earlier Three.js port of robots(6), set in wood type and lead, with a compositor's forme, a proof press that prints your epitaph, and (from prompt 16 onward) a career across repeated formes, a Daily Sheet and a lore codex.",
+  "description": "Pied Type: robots(6) set in wood type and lead. The owner's earlier Three.js port, adopted and gamified: a compositor's forme at night or at dawn, a proof press that prints your epitaph, a twelve-job apprenticeship, the Daily Sheet, a day book and a specimen book.",
   "main": "src/engine/game.js",
   "scripts": {
     "test": "node --test tests/*.test.mjs"

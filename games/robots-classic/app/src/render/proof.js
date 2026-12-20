@@ -24,12 +24,29 @@ function inkGlyph(g, ch, x, y, size, color, seed, font) {
   g.restore();
 }
 
-export function printProof(frame, { font, pal, scale = 20, cheated = false, meta = '' } = {}) {
+// stamp: 'CHEATED' (red, an Override game) or 'PASSED' (the client's mark on a delivered job).
+// The laid paper is the same for every proof of a size; making it is noise over every pixel, so
+// it is made once and copied, and being caught does not stall on it.
+const sheets = new Map();
+function blankSheet(w, h) {
+  const key = `${w}x${h}`;
+  if (!sheets.has(key)) sheets.set(key, paperCanvas(w, h, 61));
+  return sheets.get(key);
+}
+
+/** Makes the standard proof's paper ahead of time (called when the page is idle after boot). */
+export function warmProofPaper(scale = 20) {
+  blankSheet(Math.round(59 * scale + scale * 2.6 * 2), Math.round(22 * scale + scale * 2.4 * 2 + scale * 2));
+}
+
+export function printProof(frame, { font, pal, scale = 20, cheated = false, stamp = cheated ? 'CHEATED' : null, meta = '' } = {}) {
   const cw = scale, ch = scale; // square cells: an exact impression of the forme
   const mx = scale * 2.6, my = scale * 2.4;
   const W = Math.round(59 * cw + mx * 2), H = Math.round(22 * ch + my * 2 + scale * 2);
-  const c = paperCanvas(W, H, 61);
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
   const g = c.getContext('2d');
+  g.drawImage(blankSheet(W, H), 0, 0);
   const red = `rgb(${pal.ink})`, black = `rgb(${pal.black})`;
   const cx = (x) => mx + (x - 0.5) * cw, cy = (y) => my + (y - 0.5) * ch;
   // a light blind impression of the chase edge
@@ -50,28 +67,27 @@ export function printProof(frame, { font, pal, scale = 20, cheated = false, meta
   // colophon
   g.save();
   g.fillStyle = 'rgba(40,36,30,0.7)';
-  // The colophon: a system serif italic (no network request; the source
-  // port fetched "Libre Caslon Text" from Google Fonts, which this repo forbids).
   g.font = `italic ${Math.round(scale * 0.75)}px Georgia, "Times New Roman", serif`;
   g.textAlign = 'right';
   g.fillText(meta, W - mx, H - scale * 1.1);
   g.textAlign = 'left';
-  g.fillText('robots(6) · proof', mx, H - scale * 1.1);
+  g.fillText('Pied Type · robots(6) · proof', mx, H - scale * 1.1);
   g.restore();
-  if (cheated) {
+  if (stamp) {
+    const color = stamp === 'CHEATED' ? red : 'rgb(38, 72, 140)';
     g.save();
     g.translate(W * 0.78, H * 0.2);
     g.rotate(-0.12);
-    g.strokeStyle = red;
-    g.fillStyle = red;
+    g.strokeStyle = color;
+    g.fillStyle = color;
     g.globalAlpha = 0.75;
     g.lineWidth = 4;
     g.font = `${Math.round(scale * 2)}px ${font}`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    const w = g.measureText('CHEATED').width;
+    const w = g.measureText(stamp).width;
     g.strokeRect(-w / 2 - 14, -scale * 1.4, w + 28, scale * 2.8);
-    g.fillText('CHEATED', 0, 0);
+    g.fillText(stamp, 0, 0);
     g.restore();
   }
   return c;

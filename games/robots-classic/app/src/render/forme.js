@@ -49,7 +49,9 @@ export function buildForme(scene, quality) {
     mesh.receiveShadow = true;
     mesh.renderOrder = 1 + y * 1000;
     group.add(mesh);
-    return { canvas: c, ctx: c.getContext('2d'), tex: t, mesh, px };
+    // Kept on the CPU on purpose: these layers are redrawn and re-uploaded many times a second
+    // during a crash, and uploading a GPU-backed 2D canvas forces a read-back stall every time.
+    return { canvas: c, ctx: c.getContext('2d', { willReadFrequently: true }), tex: t, mesh, px };
   };
   const stains = mkLayer(STAIN_PX, 0.002, { roughness: 0.3, metalness: 0.0 });
   const marks = mkLayer(MARK_PX, 0.004, { roughness: 0.6, metalness: 0.1 });

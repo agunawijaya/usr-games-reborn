@@ -1,7 +1,7 @@
 {
   "id": "robots-classic",
   "title": "Pied Type",
-  "tagline": "Lead sorts hunt you across the forme. Outlast the forme, or watch the press roll your epitaph.",
+  "tagline": "Lead sorts close in on you. Crash them, or the press prints you.",
   "teaser": "A print shop worked after hours: type-metal robots converge on your maple sort across a compositor's ruled make-up sheet. Read the pencil ghosts, dodge into the crash, or hold still and let the chain do the work for you. Lose, and the proof press rolls the forme and turns your last position to face you.",
   "category": "arcade",
   "directory": "/usr/games/arcade",
@@ -10,7 +10,7 @@
     "max": 1
   },
   "sessionMinutes": [3, 10],
-  "status": "adopting",
+  "status": "shipped",
   "accent": "#cf3a2c",
   "emblem": "M24 10v28M10 24h28M15.5 15.5l17 17M32.5 15.5l-17 17",
   "inspiredBy": {
@@ -27,7 +27,7 @@
     "output": "play/robots-classic/"
   },
   "manPage": {
-    "synopsis": "robots — cross a ruled make-up sheet where type-metal robots step straight at you every turn; wait and let the chain do the work, or move and live by a square.",
+    "synopsis": "robots — cross a forme at night while lead sorts step straight at you; wait, and let their crashes clear it.",
     "description": "The owner's earlier Pied Type port of robots(6): the forme at night, lead sorts with a red '+', a maple sort with a black '@', and a proof press that prints your epitaph. Around it, a compositor's career across repeated formes, a daily seeded sheet and a lore codex, in the same spirit as the collection's other faithful '-classic' adoptions. A second interpretation beside the collection's own stadium-themed robots.",
     "seeAlso": ["robots", "zoomies"]
   },

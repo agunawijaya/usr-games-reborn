@@ -3,23 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pied Type — hero-frame harness</title>
-<meta name="description" content="robots(6) set in wood type and lead. Hero-frame checkpoint harness; not the playable game yet.">
+<title>Pied Type</title>
+<meta name="description" content="robots(6) set in wood type and lead: dodge the lead sorts across a compositor's forme at night, crash them into each other, and let the proof press print your last move.">
 <link rel="stylesheet" href="src/ui/style.css">
 <script type="importmap">{ "imports": { "three": "./src/vendor/three.module.js" } }</script>
 </head>
-<body>
-  <div id="game-container">
-    <canvas id="scene" aria-label="The forme: robots as red plus signs, you as the at-sign" role="img"></canvas>
-    <div id="top-bar">
-      <span class="brand">Pied Type</span>
-      <span class="pill">hero-frame harness — not the finished game</span>
-    </div>
-    <div id="bottom-bar">
-      <span class="pill" id="level-pill">Level 1</span>
-      <span class="pill" id="score-pill">Score 0</span>
-    </div>
+<body class="view-modern on-desk">
+<main id="views">
+  <canvas id="scene" aria-label="The forme: lead sorts marked with a red plus chase your maple sort marked with an at-sign" role="img"></canvas>
+  <div id="classic" aria-hidden="true"><pre id="term"></pre><span id="cursor"></span></div>
+  <div id="combo" aria-hidden="true"></div>
+  <div id="slug" aria-hidden="true"></div>
+  <div id="badge" hidden>OVERRIDE ACTIVE</div>
+  <div id="toast" role="status"></div>
+</main>
+
+<!-- During play: the job on the left, the tools on the right, the count of the forme below. -->
+<header id="bar" aria-label="Game">
+  <button id="b-pause" class="pause" title="Pause (Esc)"><span aria-hidden="true">❚❚</span> Pause <kbd>Esc</kbd></button>
+  <div class="job" id="job-line"></div>
+  <div class="tools" role="toolbar" aria-label="View and help">
+    <button id="b-view" title="View: forme / classic / split (v)">Forme</button>
+    <button id="b-preview" title="Pencil preview of the next turn (p)" aria-pressed="true">Preview</button>
+    <button id="b-hint" title="Hint panel (`)" aria-pressed="false">Hint</button>
+    <button id="b-sound" title="Sound (m)" aria-pressed="false">Sound off</button>
+    <button id="b-help" title="How to play (?)">?</button>
   </div>
-  <script type="module" src="src/main.js"></script>
+</header>
+<footer id="foot" aria-label="Status">
+  <span id="f-level">Forme 1</span>
+  <span id="f-robots">10 sorts</span>
+  <span id="f-score">Score 0</span>
+  <span id="f-goal"></span>
+  <span id="f-wait"></span>
+  <span id="f-count"></span>
+  <span id="f-mode"></span>
+  <span class="touch" aria-label="Commands">
+    <button data-key="t" title="Teleport (t)">t <small>teleport</small></button>
+    <button data-key="w" title="Wait for the end (w)">w <small>wait</small></button>
+    <button data-key=">" title="Stay until a sort is next to you (&gt;)">&gt; <small>hold</small></button>
+    <button data-key="." title="Stay one turn (.)">. <small>stay</small></button>
+  </span>
+</footer>
+
+<!-- The game menu and its pages: proof sheets laid on the stone. -->
+<section id="desk" aria-label="Game menu"></section>
+<section id="pause" class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden></section>
+<section id="results" role="dialog" aria-labelledby="results-title" hidden></section>
+<div id="panels"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<noscript><p class="nojs">Pied Type needs JavaScript.</p></noscript>
+
+<script src="../../bridge/bridge.js"></script>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

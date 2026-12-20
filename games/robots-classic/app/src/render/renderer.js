@@ -9,38 +9,57 @@ import { buildForme, cellX, cellZ } from './forme.js';
 import { Sorts, PLAYER_H } from './sorts.js';
 import { Marks, splat, droplet, PENCIL } from './marks.js';
 import { Fx } from './fx.js';
+import { Post } from './post.js';
 import { Press } from './press.js';
-export { printProof, printBite } from './proof.js';
+export { printProof, printBite, warmProofPaper } from './proof.js';
 
-// This hero-frame checkpoint drops the bloom/depth-of-field post pass
-// (src/render/post.js in the source port) to keep the porting surface small
-// for the checkpoint; every quality tier below renders straight to the
-// canvas. Revisit in the prompt's stage 4 (art pass) if the owner wants it
-// back for the final build.
 const QUALITY = {
-  high: { ratio: 2, shadow: 4096, shadows: true, fx: 1 },
-  low: { ratio: 1, shadow: 2048, shadows: true, fx: 0.6 },
-  lite: { ratio: 0.6, shadow: 1024, shadows: false, fx: 0.35, cheap: true },
+  high: { ratio: 2, shadow: 4096, shadows: true, post: true, fx: 1 },
+  low: { ratio: 1, shadow: 2048, shadows: true, post: false, fx: 0.6 },
+  lite: { ratio: 0.6, shadow: 1024, shadows: false, post: false, fx: 0.35, cheap: true },
 };
 
-// IBM Plex Mono stands in for the source port's Google-Fonts "Alfa Slab One"
-// (ADR 002 asks for a font-only pipeline, and this repo forbids a font CDN).
-// It is already self-hosted elsewhere in this repo (packages/kit, robots,
-// battlestar); open question for the owner in NOTES.md: a true slab serif
-// (e.g. Alfa Slab One itself, via a new @fontsource devDependency) would
-// read closer to cast type and is worth approving for the full build.
-export const FONT_TYPE = '"IBM Plex Mono", "Rockwell", "Georgia", serif';
 
-function makeEnvironment(renderer) {
-  // a dark room with a cool window and a warm lamp, for reflections only
+// The two appearances are two lighting rigs on the same shop, not one
+// derived from the other (owner decision 2026-12-12):
+//   dark  — the night shop: a warm work lamp rakes from the upper left, the
+//           compositor's lamp pools round you, the room falls into shadow;
+//   light — the same shop at dawn: pale low sun through the window on the
+//           right is the key (cooler than the night lamp's amber), long crisp
+//           shadows rake across the sheet, blue sky fills them, the room is
+//           lit evenly and the work lamp is only a small warm accent.
+// setPressure() dims each rig from these values as the formes fill up.
+const RIGS = {
+  dark: {
+    background: 0x0b0a09, fog: 0.011, exposure: 1.25, envIntensity: 0.55,
+    key: { color: 0xffdcb4, intensity: 3.4, pos: [-38, 36, -24] },
+    fill: { color: 0xa9bddb, intensity: 0.7, pos: [38, 22, 20] },
+    hemi: { sky: 0x59606c, ground: 0x2a2119, intensity: 0.75 },
+    lamp: { color: 0xffd9a8, intensity: 420 },
+  },
+  light: {
+    background: 0xb3afa7, fog: 0.0035, exposure: 0.8, envIntensity: 0.42,
+    key: { color: 0xfff0dc, intensity: 4.0, pos: [46, 24, -8] },
+    fill: { color: 0xb2c4de, intensity: 0.55, pos: [-36, 20, 22] },
+    hemi: { sky: 0xc9cdd3, ground: 0x7a6a52, intensity: 0.8 },
+    lamp: { color: 0xffd6a0, intensity: 120 },
+  },
+};
+
+export const FONT_TYPE = '"Alfa Slab One", "Rockwell", "Georgia", serif';
+
+function makeEnvironment(renderer, dawn = false) {
+  // the room as the metal sorts see it, for reflections only: dark with a
+  // cool window and a warm lamp at night; at dawn the walls and the window
+  // carry most of the light
   const scene = new THREE.Scene();
-  const room = new THREE.Mesh(new THREE.BoxGeometry(60, 30, 60), new THREE.MeshBasicMaterial({ color: 0x0d0b09, side: THREE.BackSide }));
+  const room = new THREE.Mesh(new THREE.BoxGeometry(60, 30, 60), new THREE.MeshBasicMaterial({ color: dawn ? 0x4a4f58 : 0x0d0b09, side: THREE.BackSide }));
   scene.add(room);
-  const win = new THREE.Mesh(new THREE.PlaneGeometry(22, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.66, 0.85).multiplyScalar(1.6) }));
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(22, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.66, 0.85).multiplyScalar(dawn ? 3.2 : 1.6) }));
   win.position.set(29.9, 8, 6);
   win.rotation.y = -Math.PI / 2;
   scene.add(win);
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.78, 0.52).multiplyScalar(9) }));
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.78, 0.52).multiplyScalar(dawn ? 3 : 9) }));
   lamp.position.set(-18, 16, -14);
   scene.add(lamp);
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -50,7 +69,8 @@ function makeEnvironment(renderer) {
 }
 
 export class Stage {
-  constructor(canvas, { quality = 'high', palette = 'standard', reducedMotion = false } = {}) {
+  constructor(canvas, { quality = 'high', palette = 'standard', reducedMotion = false, appearance = 'dark' } = {}) {
+    this.appearance = RIGS[appearance] ? appearance : 'dark';
     this.canvas = canvas;
     this.q = QUALITY[quality] ? quality : 'high';
     this.palette = palette;
@@ -84,8 +104,6 @@ export class Stage {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b0a09);
     scene.fog = new THREE.FogExp2(0x0b0a09, 0.011);
-    scene.environment = makeEnvironment(r);
-    scene.environmentIntensity = 0.55;
     this.scene = scene;
 
     // light: warm work lamp raking from the upper left, cool window fill
@@ -102,6 +120,7 @@ export class Stage {
     const fill = new THREE.DirectionalLight(0xa9bddb, 0.7);
     fill.position.set(38, 22, 20);
     scene.add(fill);
+    this.fill = fill;
     this.hemi = new THREE.HemisphereLight(0x59606c, 0x2a2119, 0.75);
     scene.add(this.hemi);
     // the compositor's lamp: a pool of warm light that follows you
@@ -113,6 +132,8 @@ export class Stage {
     this.lamp = lamp;
     this.lampBase = lamp.intensity;
     this.lampPos = new THREE.Vector3();
+    this.envs = {};
+    this.applyRig();
 
     this.camera = new THREE.PerspectiveCamera(24, 1, 1, 500);
     this.camBase = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
@@ -124,7 +145,8 @@ export class Stage {
     this.marks.setPalette(this.palette);
     this.fx = new Fx(scene, { onDroplet: (x, z, r) => { droplet(this.forme.stains, this.pencil, x, z, r); this.stainDirty = true; } });
     this.fx.scale = Q.fx;
-    this.post = null; // post pass dropped for this checkpoint; see the note above
+    this.fx.calm = this.reducedMotion;
+    this.post = Q.post ? new Post(r) : null;
     this.press = new Press(scene, this);
 
     if (Q.cheap) this.cheapen();
@@ -133,15 +155,29 @@ export class Stage {
     // Compile every shader now, including the ones first used mid-game
     // (particles, the press), so a cold D3D11 compile never stalls a crash.
     const hidden = [this.press.cyl, this.press.sheet];
+    this.press.dressStandIn();
     hidden.forEach((o) => { o.visible = true; });
     const counts = [this.fx.chips, this.fx.drops].map((m) => { const c = m.count; m.count = 1; return c; });
+    // On High the scene is drawn into the post pass's linear target without tone mapping, and
+    // three keys its programs on that: compile for the target the frames will really use.
+    const tm = r.toneMapping;
+    if (this.post) { r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(this.post.rt); }
     if (r.compileAsync) await r.compileAsync(scene, this.camera);
     else r.compile(scene, this.camera);
+    r.toneMapping = tm;
+    r.setRenderTarget(null);
+    // one real draw builds what compiling alone does not (the shadow-depth variants)
+    if (this.post) this.post.render(scene, this.camera); else r.render(scene, this.camera);
     hidden.forEach((o) => { o.visible = false; });
     [this.fx.chips, this.fx.drops].forEach((m, i) => { m.count = counts[i]; });
     this.last = clock.now();
     this.running = true;
-    const loop = () => { if (!this.running) return; if (!clock.manual) this.frame(); requestAnimationFrame(loop); };
+    const loop = () => {
+      if (!this.running) return;
+      // paused: nothing moves, but a change of look or size still redraws
+      if (clock.paused) { if (this.dirty) this.draw(); } else if (!clock.manual) this.frame();
+      requestAnimationFrame(loop);
+    };
     requestAnimationFrame(loop);
     return this;
   }
@@ -167,7 +203,7 @@ export class Stage {
     s.bandMat = s.band.material;
     this.fx.drops.material = conv(this.fx.drops.material);
     this.fx.chips.material = conv(this.fx.chips.material);
-    this.hemi.intensity *= 1.4;
+    this.applyRig();
   }
 
   // ------------------------------------------------------------ framing
@@ -188,22 +224,37 @@ export class Stage {
     const { outerW, outerH } = this.forme.size;
     const pitch = THREE.MathUtils.degToRad(this.pitch || 64);
     const h = this.canvas.clientHeight || window.innerHeight;
+    const w = this.canvas.clientWidth || window.innerWidth;
     const top = 1 - (2 * this.margins.top) / h, bot = -1 + (2 * this.margins.bottom) / h;
+    // The game menu keeps a column on the left. Rather than turn the camera (which would skew
+    // the forme), shift the lens: render a window of a wider picture whose centre sits in the
+    // middle of the free space, and fit the forme into that space.
+    const L = this.margins.left || 0, R = this.margins.right || 0;
+    if (L !== R) {
+      // the virtual picture's centre lands in the middle of the free space between L and w - R
+      const full = w + Math.abs(L - R);
+      cam.aspect = full / h;
+      cam.setViewOffset(full, h, R > L ? R - L : 0, 0, w, h);
+    } else {
+      cam.aspect = w / h;
+      cam.clearViewOffset();
+    }
+    const left = -1 + (2 * L) / w, right = 1 - (2 * R) / w;
     const corners = [];
     // fit the forme and its furniture; the iron chase may run off the edges
     const fw = this.forme.size.W / 2 + 1.1, fh = this.forme.size.H / 2 + 1.1;
     for (const x of [-fw, fw]) for (const z of [-fh, fh]) corners.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 1.1, z));
-    let tz = 0, d = 110;
+    let tz = 0, tx = 0, d = 110;
     const v = new THREE.Vector3();
     const half = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     for (let it = 0; it < 40; it++) {
-      cam.position.set(0, Math.sin(pitch) * d, tz + Math.cos(pitch) * d);
-      cam.lookAt(0, 0, tz);
+      cam.position.set(tx, Math.sin(pitch) * d, tz + Math.cos(pitch) * d);
+      cam.lookAt(tx, 0, tz);
       cam.updateMatrixWorld();
       cam.updateProjectionMatrix();
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const c of corners) { v.copy(c).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
-      const sx = (x1 - x0) / 1.96, sy = (y1 - y0) / (top - bot - 0.02);
+      const sx = (x1 - x0) / (right - left - 0.04), sy = (y1 - y0) / (top - bot - 0.02);
       const s = Math.max(sx, sy);
       d = Math.min(400, Math.max(20, d * Math.pow(s, 0.8)));
       // centre vertically between the bars: moving the target toward the
@@ -212,7 +263,27 @@ export class Stage {
       tz -= ((mid - want) * d * half / Math.sin(pitch)) * 0.6;
     }
     this.camBase.pos.copy(cam.position);
-    this.camBase.target.set(0, 0, tz);
+    this.camBase.target.set(tx, 0, tz);
+    // a camera pulled back for the game menu would see the room's haze thicken; keep it as near
+    this.fogScale = Math.min(1, 105 / d);
+    this.scene.fog.density = RIGS[this.appearance].fog * this.fogScale;
+  }
+
+  // Glide the framing to new margins (the results sheet sliding in, the game menu's column).
+  easeMargins(target, ms = 420) {
+    if (this.reducedMotion || ms <= 0) { this.margins = { ...this.margins, ...target }; this.frameCamera(); this.dirty = true; return; }
+    this.marginAnim = { from: { ...this.margins }, to: { ...this.margins, ...target }, t0: clock.now(), ms };
+    this.dirty = true;
+  }
+
+  stepMargins(now) {
+    const a = this.marginAnim;
+    const k = Math.min(1, (now - a.t0) / a.ms), e = k * k * (3 - 2 * k);
+    const m = {};
+    for (const key of new Set([...Object.keys(a.from), ...Object.keys(a.to)])) m[key] = (a.from[key] || 0) + ((a.to[key] || 0) - (a.from[key] || 0)) * e;
+    this.margins = m;
+    this.frameCamera();
+    if (k >= 1) this.marginAnim = null;
   }
 
   worldToScreen(y, x, h = 1) {
@@ -245,7 +316,7 @@ export class Stage {
     this.redrawOverlay();
   }
 
-  setReducedMotion(on) { this.reducedMotion = on; }
+  setReducedMotion(on) { this.reducedMotion = on; this.fx.calm = on; this.shake = on ? 0 : this.shake; }
 
   // ------------------------------------------------------------ state
 
@@ -322,7 +393,7 @@ export class Stage {
       const dur = playerDur * 0.8;
       this.transient.push({ until: now + playerDur + 350, draw: (m, t) => m.moveMark(tp.from, tp.to, Math.min(1, (t - t0) / dur)) });
     }
-    if (big) { this.push = 1; this.pushTarget.set(0, 0, 0); for (const c of rob.crashes) this.pushTarget.add(new THREE.Vector3(cellX(c.x), 0, cellZ(c.y))); this.pushTarget.divideScalar(Math.max(1, rob.crashes.length)); }
+    if (big && !this.reducedMotion) { this.push = 1; this.pushTarget.set(0, 0, 0); for (const c of rob.crashes) this.pushTarget.add(new THREE.Vector3(cellX(c.x), 0, cellZ(c.y))); this.pushTarget.divideScalar(Math.max(1, rob.crashes.length)); }
     this.emit('turnStart', { plan, rob, tp, big, slow });
     return new Promise((resolve) => { this.anim.resolve = resolve; });
   }
@@ -370,11 +441,41 @@ export class Stage {
   // Rising pressure: the room dims a step per level up to the 40-robot cap,
   // so by level 4 the lamp pool round you is most of the light.
   setPressure(level) {
-    const p = Math.min(level, 4) - 1; // 0..3
-    this.key.intensity = 3.4 * (1 - p * 0.09);
-    this.hemi.intensity = 0.75 * (1 - p * 0.12);
-    this.lamp.intensity = this.lampBase = 420 * (1 + p * 0.1);
+    this.pressure = Math.min(Math.max(level, 1), 4) - 1; // 0..3
+    const p = this.pressure, rig = RIGS[this.appearance];
+    this.key.intensity = rig.key.intensity * (1 - p * 0.09);
+    this.hemi.intensity = rig.hemi.intensity * (1 - p * (this.appearance === 'light' ? 0.06 : 0.12));
+    this.lamp.intensity = this.lampBase = rig.lamp.intensity * (1 + p * 0.1);
     this.dirty = true;
+  }
+
+  setAppearance(mode) {
+    if (!RIGS[mode] || mode === this.appearance) return;
+    this.appearance = mode;
+    this.applyRig();
+  }
+
+  applyRig() {
+    const rig = RIGS[this.appearance];
+    const r = this.renderer, scene = this.scene;
+    scene.background.setHex(rig.background);
+    scene.fog.color.setHex(rig.background);
+    scene.fog.density = rig.fog * (this.fogScale ?? 1);
+    const dawn = this.appearance === 'light';
+    this.envs[this.appearance] ||= makeEnvironment(r, dawn);
+    if (!QUALITY[this.q].cheap) scene.environment = this.envs[this.appearance];
+    scene.environmentIntensity = rig.envIntensity;
+    r.toneMappingExposure = rig.exposure;
+    this.key.color.setHex(rig.key.color);
+    this.key.position.set(...rig.key.pos);
+    this.fill.color.setHex(rig.fill.color);
+    this.fill.intensity = rig.fill.intensity;
+    this.fill.position.set(...rig.fill.pos);
+    this.hemi.color.setHex(rig.hemi.sky);
+    this.hemi.groundColor.setHex(rig.hemi.ground);
+    this.lamp.color.setHex(rig.lamp.color);
+    this.setPressure((this.pressure ?? 0) + 1);
+    if (QUALITY[this.q].cheap) this.hemi.intensity *= 1.4;
   }
 
   // Put the Death Proof away (new game, or the game-over strip closed).
@@ -409,6 +510,7 @@ export class Stage {
 
   // over = the engine's gameOver event; proofCanvas from printProof().
   async death(over, killers, proofCanvas, { reducedMotion = false, bite = null } = {}) {
+    this.press.prepare(proofCanvas, bite);
     const now = clock.now();
     const from = killers[0] || { y: over.at.y - 1, x: over.at.x };
     this.sorts.knockPlayer(from, now);
@@ -421,6 +523,17 @@ export class Stage {
     this.redrawOverlay();
     this.dying = true;
     await this.after(reducedMotion ? 60 : 520);
+    await this.press.play(proofCanvas, { reducedMotion, bite });
+    this.dying = false;
+  }
+
+  // A delivered job: no knock, no epitaph; the press pulls a clean proof of the forme.
+  async pullProof(proofCanvas, { reducedMotion = false, bite = null } = {}) {
+    this.press.prepare(proofCanvas, bite);
+    this.overlay = null;
+    this.redrawOverlay();
+    this.dying = true;
+    await this.after(reducedMotion ? 60 : 380);
     await this.press.play(proofCanvas, { reducedMotion, bite });
     this.dying = false;
   }
@@ -470,9 +583,17 @@ export class Stage {
       this.redrawOverlay(now);
       busy = true;
     }
-    if (this.stainDirty) { this.forme.stains.tex.needsUpdate = true; this.stainDirty = false; }
+    // Every landing ink drop dirties the stain canvas; uploading it is a canvas-to-GPU copy that
+    // stalls the frame. While drops are still landing, upload at most every 90 ms; once they
+    // have all landed, upload the last of them at once.
+    if (this.stainDirty && (!this.fx.busy || now - (this.stainAt || 0) > 90)) {
+      this.forme.stains.tex.needsUpdate = true;
+      this.stainDirty = false;
+      this.stainAt = now;
+    }
     if (this.fx.busy) { this.fx.update(dt); busy = true; }
     if (this.press.update(dt, now)) busy = true;
+    if (this.marginAnim) { this.stepMargins(now); busy = true; }
 
     // the lamp follows you, softly
     const pp = this.sorts.playerWorld(new THREE.Vector3());
@@ -505,16 +626,21 @@ export class Stage {
     // render on demand: keep drawing while anything moves, then idle
     if (busy || this.dirty || this.idleFrames < 3) {
       if (!busy && !this.dirty) this.idleFrames++; else this.idleFrames = 0;
-      this.dirty = false;
-      if (this.post) this.post.render(this.scene, cam, { focus: this.pushEase || 0, focusPoint: this.pushTarget });
-      else this.renderer.render(this.scene, cam);
-      this.frames = (this.frames || 0) + 1;
+      this.draw();
     }
     this.emit('frame', dt);
   }
 
+  draw() {
+    this.dirty = false;
+    if (this.post) this.post.render(this.scene, this.camera, { focus: this.pushEase || 0, focusPoint: this.pushTarget });
+    else this.renderer.render(this.scene, this.camera);
+    this.frames = (this.frames || 0) + 1;
+    this.emit('drawn');
+  }
+
   // Skip the rest of the current turn's animation (keys are waiting).
-  hurry() {
+  skipAhead() {
     if (this.anim) { this.anim.end = Math.min(this.anim.end, clock.now()); }
     // skip the rest of the Death Proof: jump the press to its last frame
     if (this.press.anim) this.press.anim.t0 = clock.now() - this.press.anim.dur;

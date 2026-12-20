@@ -168,3 +168,146 @@ Caslon Text" (the proof's colophon) from Google Fonts. This repo forbids a font 
 None run yet — this checkpoint stages positions directly with `arrange()` rather than playing a
 level out, so there is nothing to measure. The reference port's own balance numbers (level sizes,
 AI variants) are inherited unchanged and will be re-verified in the stage-2 pass per prompt 16 §4.
+
+---
+
+# Stages 3–8 (prompt 16b, owner decisions of 2026-12-12)
+
+The hero-frame notes above stand as a record of the checkpoint; everything below is what stages
+3–8 changed or found.
+
+## The engine is the reference engine again, in full
+
+The checkpoint's engine was a cut-down copy (no curses screen, no auto-bot, no Override, no
+skip/set level). Stages 3 and 5 need all of them, so `app/src/engine/` now carries the reference
+port's `game.js`, `screen.js`, `auto.js`, `hints.js`, `replay.js` and `scores.js` unchanged in
+behaviour; the only edits are the header (where it came from) and `frameOf`, which moved into
+`game.js` (replay.js re-exports it) and gained the `epitaph` field the press reads. `rng.js` kept
+this folder's commented version (same algorithm). The 42 tests of stage 2 still pass untouched.
+
+The decisions recorded above still hold: plain JavaScript and zero build, `node --test`, the glibc
+`rand()` as the board generator, and the engine defaulting to the original's risky `w` while the
+page opts into the safe one.
+
+**Fidelity, re-run here.** `app/tests/fidelity.test.mjs` imports the reference engine read-only
+and drives both in lock-step, comparing every field and all 24 rows of the curses screen after
+every pass: whole auto-bot games (8 seeds, plus auto-bot with `-a` and with `-t`), advance games,
+auto-teleport games, real-time games driven by `tick()`, counts (`5l`, `3t`, Esc inside a count),
+runs, `w` with the safe flag off and on, the quit query, upper-case commands, coordinated and
+hunter-killer games that reach formes 4–6, the Override flags all off (and toggled on and back
+off), and a replay round-trip to the same `stateHash` for every game. **No divergence anywhere.**
+The reference's own golden traces (recorded from the compiled C) were not copied into the repo;
+its non-golden tests were re-expressed here (`commands`, `hints`, `keymap`, `replay`,
+`scenarios`, `override`, `ai`).
+
+## Daily Sheet: the kit picks the seed number, glibc lays out the board
+
+`desk/daily.mjs` reproduces the kit's `dailySeed('robots-classic', key)` string and the kit's
+`createRng` (cyrb128 + sfc32 + 12 warm-up draws) exactly; the first draw `>>> 1` is the engine
+seed, the next draws pick the day's three marks. `tests/daily.test.mjs` pins five draws for three
+dates against values taken from the real kit with `tsx`. The weekday rule: Monday classic,
+Tuesday coordinated, Wednesday classic `-a`, Thursday hunter-killer, Friday classic `-t`, Saturday
+coordinated `-a`, Sunday hunter-killer `-a`. One counted run a day, no hints and no Override; the
+share line never carries a link.
+
+## The apprenticeship, calibrated by a bot
+
+Twelve jobs on three shelves; a job is delivered when its forme goal is cleared, which ends the run
+as a win with a clean proof pulled and stamped PASSED. Every seed was found with
+`scripts/calibrate.mjs`: the hint planner (the reference's own look-ahead, `engine/hints.js`)
+plays each job with the safe `w` and must deliver it with a forme to spare. The table (seed, goal,
+the bot's turns) is in `app/src/desk/career.mjs`; re-check with
+`node ../scripts/calibrate.mjs --verify` from `app/` (about a minute). Job 9 is real time; a bot
+that thinks between keys cannot play the clock, so its seed was calibrated in turn mode (same
+layouts). Ranks follow jobs delivered: Printer's devil 0, Apprentice 2, Improver 4, Journeyman 6,
+Compositor 9, Master printer 12.
+
+## The two cheat layers and the records
+
+The hint panel never changes the game; a run that used it keeps a ✎ in the high scores and can miss
+the "never open the hint panel" mark. The Override stamps the run CHEATED (badge on screen, stamp on
+the proof) and the session keeps it out of the career, the Daily, the high scores, the replays, the
+tally, the packages and the Hall's result; the day book still writes it up, stamped
+(`tests/session.test.mjs` proves each exclusion). The Daily allows neither layer.
+
+## Art pass (stage 4): what actually closed the gap
+
+Compared square by square with the reference's `media/02-preview.png` and `03-chain.png`, the
+checkpoint's thin wood, grey paper and weak lamp pool had two causes, not a texture problem:
+1. **The harness overrode the reference rig.** Its own `setTheme` set the hemisphere colour to a
+   brown that flattened the paper and dropped the fill; the reference rig, used as is, gives back the
+   cream sheet, the warm pool round you and the grain of the furniture.
+2. **The post pass was dropped.** `render/post.js` (ACES, a warm lift in the shadows, vignette,
+   grain, and depth of field during chain slow motion) is back on High. With both restored the dark
+   frames match the reference's polish material for material, because they are the reference's
+   materials and light.
+
+`forme.js`, `textures.js` and `sorts.js` needed no change. The renderer now has two complete rigs
+(`RIGS` in `render/renderer.js`) and `setAppearance()`; `setPressure()` dims each rig from its own
+values as the formes fill.
+
+**Dawn (light).** The owner approved "the same shop at dawn through the window: cooler and brighter
+key and fill". First attempts blew the cream sheet to cold white: the ACES shoulder drains colour
+from bright paper, and a strong cool hemisphere fill flattened the shadows. What works: a low window
+sun from the right as the key (pale, still cooler than the night lamp's amber), long crisp shadows
+raking across the sheet, a blue sky fill in the shade, less environment reflection on the lead so it
+reads as metal, and an exposure of 0.8 so the paper keeps its tone and grain. The work lamp stays as
+a small warm accent.
+
+**Fonts.** Alfa Slab One (owner-approved) now sets the glyphs, the title and the headings. Caveat
+was also self-hosted, under the owner's rule "only if the system stack looks clearly worse": on
+Windows the stack finds Segoe Print, but anywhere else a generic `cursive` is Comic Sans or similar,
+and the A/B of the chain count and the bonus slug was not close. Libre Caslon Text was not
+self-hosted: Georgia reads well for the colophon and the UI serif.
+
+## Other things found and fixed in these stages
+
+- `noteTurn` (desk/run.mjs) marks the run ended at the death itself; the session's first
+  "already finished" guard read that flag and never wrote the run up, so no results appeared. The
+  session now keeps its own written-up marker.
+- A sideways camera move to clear the game menu's column skewed the forme and thickened the fog.
+  The menu (and the results sheet) now shift the lens instead (`camera.setViewOffset`), so the
+  forme keeps its product-shot angle and simply sits in the free space; the fog is scaled back by
+  distance.
+- The repo's words guard flags "hurry" as pressure copy; the stage's skip-the-animation call is
+  `skipAhead()` now.
+- The classic view reprints the original's own legend text (`Directions:`, `w:  wait for end`,
+  `+:  robot` …) because it is the original 80 × 24 screen, character for character, and is
+  golden-checked. It is the one place the original's wording is on screen; everything else is ours.
+
+## Performance (stage 7): 60 fps on both signature moments, every tier
+
+Measured with `node games/robots-classic/scripts/perf.mjs` on the real clock at 1920 × 1080
+(laptop RTX 4060 through ANGLE/D3D11), on a staged 26-sort chain collision and a full Death Proof:
+
+| Tier | Chain collision | Death Proof |
+| --- | --- | --- |
+| High (post pass: ACES, vignette, grain, depth of field in the chain's slow motion) | 60.0 fps, p95 16.7 ms | 58.5 fps, p95 16.8 ms |
+| Low (no post pass, 2048 shadows) | 60.0 fps, p95 16.7 ms | 58.8 fps, p95 16.7 ms |
+| Lite (Lambert, no shadows; chosen by itself on a software GPU) | 60.0 fps, p95 16.7 ms | 58.6 fps, p95 16.7 ms |
+
+The Death Proof's average sits just under 60 only because of the moment of capture itself (the
+proof's bite map is drawn then); every frame of the roll is on time. No extra quality tier was
+needed. Three stalls were found and removed on the way, all invisible in the reference port's own
+numbers because they only show on the impact frames:
+1. **The pencil and ink layers re-uploaded a GPU-backed 2D canvas every frame** while a chain's
+   red-pencil marks animate and its drops land (a read-back stall: the chain ran at 48 fps with a
+   p95 of 50 ms on every tier). Those two canvases are now CPU canvases (`willReadFrequently`),
+   so an upload is a plain copy; stain uploads are also batched to every 90 ms while drops land.
+2. **The press compiled two shader variants at the start of the roll** (≈ 450 ms). The start-up
+   warm-up compiled for the screen, but on High the scene is drawn into the post pass's linear
+   target without tone mapping, and three keys its programs on that. The warm-up now dresses the
+   sheet with a stand-in proof, compiles into the post target and draws one real frame.
+3. **The proof's laid paper was regenerated from noise on every death** (≈ 60 ms at the moment of
+   capture). It is made once, in idle time after boot, and copied.
+
+## Hall checks
+
+Inside the Hall (a dev Hall on port 5316, catalog line added) a scripted walk confirmed: the game
+opens on its menu with Back to the Hall, follows the Hall's light look, reports its title screen,
+Escape there returns to the Hall, sound follows the Hall's level, the pause menu ends with Back to
+the Hall (asks first, then leaves), and no request leaves the Hall's origin. The suite's own Hall
+project (`ROBOTS_CLASSIC_HALL=1 … --project=hall`, 13 tests) fails on this machine today at the
+shared `runInHall` helper's first step, waiting for the Hall's player style; wump-classic's
+untouched Hall suite fails the same way against the same server, with or without this game in the
+catalog, so it is recorded here rather than treated as a Pied Type fault.

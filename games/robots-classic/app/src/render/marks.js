@@ -127,9 +127,7 @@ export class Marks {
       this.ring(cr.x, cr.y, 0.46, `rgba(${this.pal.red},${Math.min(1, alpha + 0.25)})`, this.contrast ? 2.6 : 1.8, cr.x * 13 + cr.y);
       if (cr.members.length > 2) {
         c.fillStyle = `rgba(${this.pal.red},${alpha + 0.2})`;
-        // Pencil script: a system cursive face (no network request; the source
-        // port fetched "Caveat" from Google Fonts, which this repo forbids).
-        c.font = `italic ${Math.round(p * 0.42)}px "Segoe Script", "Segoe Print", cursive`;
+        c.font = `italic ${Math.round(p * 0.42)}px "Caveat", "Segoe Print", cursive`;
         c.fillText(`×${cr.members.length}`, this.cx(cr.x) + p * 0.55, this.cy(cr.y) - p * 0.5);
       }
     }

@@ -60,12 +60,13 @@ export class Fx {
   // A robot-robot crash: chips + droplets + a puff. power ~ number of robots.
   crash(x, z, power, heapHit) {
     const r = this.rand;
-    const n = Math.round((heapHit ? 3 : 7) * Math.min(3, power) * this.scale);
+    // Reduced motion: no flying chips; the ink drops still land (they become the stains), fewer.
+    const n = this.calm ? 0 : Math.round((heapHit ? 3 : 7) * Math.min(3, power) * this.scale);
     for (let k = 0; k < n; k++) {
       const a = r() * Math.PI * 2, sp = 1.5 + r() * 3.5;
       this.P.chips.push({ x: x + (r() - 0.5) * 0.3, y: 0.6 + r() * 0.4, z: z + (r() - 0.5) * 0.3, vx: Math.cos(a) * sp, vy: 2 + r() * 4, vz: Math.sin(a) * sp, rx: r() * 6, ry: r() * 6, wx: (r() - 0.5) * 30, wy: (r() - 0.5) * 30, life: 1.4 + r() * 0.8, age: 0 });
     }
-    const d = Math.round((heapHit ? 5 : 12) * Math.min(3, power) * this.scale);
+    const d = Math.round((heapHit ? 5 : 12) * Math.min(3, power) * this.scale * (this.calm ? 0.4 : 1));
     for (let k = 0; k < d; k++) {
       const a = r() * Math.PI * 2, sp = 1 + r() * 4;
       this.P.drops.push({ x, y: 0.9, z, vx: Math.cos(a) * sp, vy: 1 + r() * 3.5, vz: Math.sin(a) * sp, life: 3, age: 0, r: 0.4 + r() * 0.8 });
