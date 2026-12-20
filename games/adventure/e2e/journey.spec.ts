@@ -85,18 +85,35 @@ async function leaveCommandField(page: Page): Promise<void> {
 }
 
 /**
- * Clicks the picture in a grid until a thing's tag opens with the name wanted, which is how a
- * reader finds something in the scene. Returns once the tag is open.
+ * Clicks the things in the picture until a tag opens with the name wanted, which is how a reader
+ * finds something in the scene. Only points over a thing are clicked: a click on rock examines it
+ * and a click on a dark opening walks away (§3.5). Returns once the tag is open.
  */
 async function openTagInScene(page: Page, name: string): Promise<void> {
+  // Things are looked for where they stand once the page is still, as a reader would.
+  await finishUnfolding(page);
+  await page.waitForTimeout(600);
   const box = (await page.locator('.stage canvas').boundingBox())!;
+  const points = await page.evaluate((area) => {
+    const game = (window as unknown as { __game: { clickAt(x: number, y: number): string | null } })
+      .__game;
+    const seen = new Set<string>();
+    const found: { x: number; y: number }[] = [];
+    for (let y = area.y + 40; y < area.y + area.height - 20; y += 14)
+      for (let x = area.x + 20; x < area.x + area.width - 20; x += 14) {
+        const what = game.clickAt(x, y);
+        if (what?.startsWith('thing ') && !seen.has(what)) {
+          seen.add(what);
+          found.push({ x, y });
+        }
+      }
+    return found;
+  }, box);
   const tag = page.locator('.thing-tag:not([hidden])');
-  for (let y = box.y + 40; y < box.y + box.height - 20; y += 28) {
-    for (let x = box.x + 20; x < box.x + box.width - 20; x += 28) {
-      await page.mouse.click(x, y);
-      if ((await tag.count()) > 0 && (await tag.locator('.thing-tag-name').innerText()) === name)
-        return;
-    }
+  for (const { x, y } of points) {
+    await page.mouse.click(x, y);
+    if ((await tag.count()) > 0 && (await tag.locator('.thing-tag-name').innerText()) === name)
+      return;
   }
   throw new Error(`no thing named "${name}" found by clicking the picture`);
 }

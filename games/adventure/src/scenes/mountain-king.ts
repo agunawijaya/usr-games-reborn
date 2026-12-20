@@ -7,6 +7,7 @@ import { framing } from '../stage/camera';
 import { buildDwarf } from '../actors/dwarf';
 import { buildSnake } from '../actors/snake';
 import { lumpy, RoomBuilder, type PlanPoint } from './builder';
+import { FLOOR_WORDS, STONE_WORDS, WALL_WORDS } from './click-words';
 import { caveArch, stalagmite, hangDripstones, rock } from './props';
 import { patch } from './terrain';
 import { objectLine, roomSentences } from '../story/text';
@@ -120,6 +121,7 @@ export function buildMountainKing(
 ): RoomScene {
   const b = new RoomBuilder(stock, rng.split('mountain-king'));
 
+  b.labelAs(FLOOR_WORDS);
   b.flap('caveFloor', patch(lumpy(b.rng, 0, -12, 24, 30, 16, 0.06)), {
     delay: 0,
     line: 0,
@@ -149,6 +151,7 @@ export function buildMountainKing(
     );
   }
 
+  b.labelAs(WALL_WORDS);
   RINGS.forEach((ring, i) => {
     const width = Math.max(ring.mouthWidth + 30, 60);
     const nearest = i === RINGS.length - 1;
@@ -171,6 +174,7 @@ export function buildMountainKing(
     if (i > 0) hangDripstones(b, arch, 7, `king-drips-${i}`, { delay: ring.delay + 0.5, line: 0 });
   });
 
+  b.labelAs(STONE_WORDS);
   // Boulders and stalagmites shrink with distance across a floor longer than a street: the eye
   // measures the hall by them.
   [
@@ -220,6 +224,7 @@ export function buildMountainKing(
     );
   }
 
+  b.labelAs(null);
   // The one dwarf, small at the foot of a far passage: the measure of the whole hall.
   if (options.watcher) {
     const watcher = buildDwarf(b.stock, b.rng.split('watcher'));

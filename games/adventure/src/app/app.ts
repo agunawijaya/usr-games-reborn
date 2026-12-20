@@ -4,6 +4,7 @@ import { GameBook, type Journey, type Mode } from '../book/game';
 import { Soundtrack, soundState } from '../book/soundtrack';
 import { SoundBook } from '../audio/soundbook';
 import type { Adventure, GameEvent } from '../engine/index.ts';
+import type { RandomSource } from '../engine';
 import { HINT_LADDERS } from '../rooms/hints';
 import { RECIPES } from '../rooms/recipes';
 import { NO_WEBGL, showNotice, webglAvailable } from '../stage/support';
@@ -53,6 +54,8 @@ export interface DevOptions {
   reducedMotion?: boolean;
   /** Sets `window.__game` and `window.__ready` for the Playwright specs. */
   hooks?: boolean;
+  /** The engine's dice, replayed from a logged game (`?replay=full`). */
+  random?: RandomSource;
 }
 
 /** The sound settings were tuned against the kit's default volume; the kit's own scales them. */
@@ -273,6 +276,7 @@ export class UnderfoldApp {
       mode,
       seed: this.dev.seed ?? 'underfold',
       journey: journey ?? undefined,
+      ...(this.dev.random ? { random: this.dev.random } : {}),
       onSave: (saved) => {
         if (this.open) this.open.lastSaved = saved;
         this.journeySlot.save({ ...saved, savedAt: Date.now() });
@@ -631,6 +635,10 @@ export class UnderfoldApp {
         // Shows a room's page without moving the game, so a moment can be captured where it happens.
         room: (location: number) => book.showRoom(location),
         fps: () => book.stage.fps,
+        // What the book holds on the graphics card and how many rooms it keeps built.
+        memory: () => ({ ...book.stage.renderer.info.memory, rooms: book.roomsBuilt }),
+        // What a click at a point would do ("way west", "examine wall", "thing 2"), or null.
+        clickAt: (x: number, y: number) => book.clickAt(x, y),
         openMap: () => this.shortcuts?.openMap(),
         // The recording holds the book's clock and steps it, so every frame is the same on every run.
         hold: () => {

@@ -100,15 +100,70 @@ export interface FlapOptions extends CutOptions {
   planHoles?: readonly (readonly PlanPoint[])[];
 }
 
+/**
+ * Marks a dark opening with the motion word that walks through it, so a click on the dark there
+ * goes that way. The word is the original's; the picture never says where it leads.
+ */
+export function markWay<T extends Object3D>(opening: T, word: string): T {
+  opening.userData.way = word;
+  return opening;
+}
+
+/** The click target a piece of the picture belongs to, nearest first. */
+export type ClickTarget =
+  | { kind: 'thing'; object: number; root: Object3D }
+  | { kind: 'way'; word: string }
+  | { kind: 'scenery'; words: readonly string[] };
+
+export function clickTarget(piece: Object3D | null): ClickTarget | null {
+  for (let node = piece; node; node = node.parent) {
+    const thing = /^thing-(\d+)$/.exec(node.name);
+    if (thing) return { kind: 'thing', object: Number(thing[1]), root: node };
+    if (typeof node.userData.way === 'string') return { kind: 'way', word: node.userData.way };
+    if (Array.isArray(node.userData.scenery))
+      return { kind: 'scenery', words: node.userData.scenery as string[] };
+  }
+  return null;
+}
+
 export class RoomBuilder {
   readonly group = new Group();
   readonly popup = new PopUp();
   readonly anchors: Anchor[] = [];
+  /** The scenery words the pieces placed now answer to when clicked, most specific first. */
+  private label: readonly string[] | null = null;
 
   constructor(
     readonly stock: PaperStock,
     readonly rng: Rng,
   ) {}
+
+  /**
+   * Builds with every piece placed meanwhile answering a click as these scenery words (the book
+   * looks them up in the room's scenery, first match wins). Nested labels win over outer ones.
+   */
+  labelled<T>(words: readonly string[], build: () => T): T {
+    const outer = this.label;
+    this.label = words;
+    try {
+      return build();
+    } finally {
+      this.label = outer;
+    }
+  }
+
+  /**
+   * From here on, every piece placed answers a click as these words, until the next call; null
+   * stops labelling. For hand-built scenes that place their pieces in a long run of calls.
+   */
+  labelAs(words: readonly string[] | null): void {
+    this.label = words;
+  }
+
+  private marked(hinge: Hinge): Hinge {
+    if (this.label) hinge.base.userData.scenery = this.label;
+    return this.popup.add(hinge);
+  }
 
   /** A piece cut upright that swings up from lying back on the page. */
   stand(content: Object3D, options: StandOptions): Hinge {
@@ -116,7 +171,7 @@ export class RoomBuilder {
     const hinge = new Hinge(content, { ...options, at: new Vector3(x, options.lift ?? 0, z) });
     if (options.crease) hinge.base.add(crease(options.crease));
     this.group.add(hinge.base);
-    return this.popup.add(hinge);
+    return this.marked(hinge);
   }
 
   /**
@@ -136,7 +191,7 @@ export class RoomBuilder {
     });
     ceiling.piece.add(hinge.base);
     this.anchors.push({ name: options.name, piece: content, ceiling, length: options.length });
-    return this.popup.add(hinge);
+    return this.marked(hinge);
   }
 
   /**
@@ -191,7 +246,7 @@ export class RoomBuilder {
       line: options.line,
     });
     this.group.add(hinge.base);
-    return this.popup.add(hinge);
+    return this.marked(hinge);
   }
 
   /** A loose bundle of pieces built together and hinged as one. */

@@ -25,6 +25,8 @@ does.
 | Send a word from the chips     | Tab to the word, then Enter         | Click the word; it is sent at once                   |
 | Look at a thing in the picture | Type `examine` and the thing's name | Click the thing, then choose `examine`               |
 | Take or drop a thing           | Type `take` or `drop` and the name  | Click the thing, then choose `take` or `drop`        |
+| Look at the scenery            | Type `examine` and its name         | Click it in the picture                              |
+| Go through an opening          | Type the direction (`west`, `down`) | Click the dark opening in the picture                |
 | Open the map                   | M                                   | Map in the Esc menu                                  |
 | Open the bag                   | B                                   | The bag in the corner of the page                    |
 | Ask for a hint (Storybook)     | H                                   | The lamp button by the page, or Hint in the Esc menu |
@@ -42,8 +44,11 @@ Some notes:
   close to one it knows, it offers "Did you mean" with that word. If the word is known but nothing
   here matches it, the page says you see no such thing.
 - **Clicks on the picture.** A click on an object opens a small paper tag with the verbs that make
-  sense for it. Choosing a verb types the command for you. Walking through a dark opening by
-  clicking it is not wired yet; type the direction instead.
+  sense for it. Choosing a verb types the command for you. A click on the scenery (rock, a wall,
+  the stream, the mist) types `examine` and its name. A click on a dark opening types the
+  direction and walks you through it. Where it leads stays a surprise until you arrive. In a dark
+  room, or across a gap that would need a jump, clicks do not walk you anywhere; type it if you
+  mean it.
 - **Magic words stay secret.** The words that move you about by magic (the ones the original hid
   from the reader) are not offered as suggestions or chips until you have typed one yourself.
 - **Scenery answers.** You can look at, touch, climb or listen to most things the picture shows.

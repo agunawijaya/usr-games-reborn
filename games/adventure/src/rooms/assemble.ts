@@ -17,7 +17,7 @@ import type { PaperStock } from '../paper/materials';
 import type { PaperColour } from '../paper/palette';
 import { framing } from '../stage/camera';
 import { roomSentences } from '../story/text';
-import { lumpy, place, RoomBuilder, scalloped, type PlanPoint } from '../scenes/builder';
+import { lumpy, markWay, place, RoomBuilder, scalloped, type PlanPoint } from '../scenes/builder';
 import {
   backdrop,
   caveArch,
@@ -32,11 +32,29 @@ import {
   type CaveArch,
 } from '../scenes/props';
 import { patch, risingMist } from '../scenes/terrain';
+import {
+  DRIPSTONE_WORDS,
+  FLOOR_WORDS,
+  FLOWSTONE_WORDS,
+  GROUND_WORDS,
+  STONE_WORDS,
+  TREE_WORDS,
+  WALL_WORDS,
+} from '../scenes/click-words';
 import { standFixtures } from './fixtures';
 import { DRAWS_ITS_OWN, DRESSINGS } from './dressings';
 import type { RoomFill } from '../stage/lighting';
 import type { RoomScene } from '../scenes/room';
-import type { Feature, Placement, Region, RoomRecipe, RoomShape, RoomSize } from './recipe';
+import type {
+  Feature,
+  FeatureKind,
+  Opening,
+  Placement,
+  Region,
+  RoomRecipe,
+  RoomShape,
+  RoomSize,
+} from './recipe';
 
 /**
  * Builds a room that has no hand-built scene from its recipe and the parts kit. Caves are tunnel
@@ -153,62 +171,73 @@ function assembleCave(recipe: RoomRecipe, stock: PaperStock, rng: Rng): RoomScen
   const { rings, depth, half } = caveRings(recipe);
   const flowstone = hasFeature(recipe, 'orange-stone');
   const floorColour: PaperColour = recipe.region === 'low-passages' ? 'clayDeep' : 'caveFloor';
-  b.flap(floorColour, patch(lumpy(b.rng, 0, 0, half + 12, depth * 0.9, 14, 0.06)), {
-    delay: 0,
-    line: 0,
-    face: rockFace(`floor-${recipe.location}`, false),
-    duration: 0.4,
-    core: 0,
-  });
-  const ahead = recipe.openings.some((opening) => opening.where === 'ahead');
-  const arches: CaveArch[] = [];
-  rings.forEach((ring, i) => {
-    const last = i === rings.length - 1;
-    // The last ring is the back wall: its mouth is the way on if one leads ahead, otherwise the
-    // wall is whole, so the reader never takes a closed end for a passage.
-    const closed = last && !ahead;
-    const span = closed ? { ...ring, mouthWidth: 0.02, mouthHeight: 0.02 } : ring;
-    const arch = caveArch(b, ring.colour, span, `ring-${recipe.location}-${i}`, {
-      board: i === 0 ? 0.09 : 0.06,
-      fold: i === 0 ? 0.45 : 0.25,
-      teeth: closed ? 0 : recipe.shape === 'crawl' ? 2 : 4,
-      ragged: recipe.region === 'maze-alike' ? 0.4 : 0.8,
-      lip: closed ? null : undefined,
-      print: flowstone ? 'flowstone' : 'strata',
-    });
-    arches.push(arch);
-    b.stand(arch.group, {
-      at: [0, ring.z],
-      delay: 0.08 + i * 0.05,
-      duration: 0.5,
+  b.labelled(FLOOR_WORDS, () =>
+    b.flap(floorColour, patch(lumpy(b.rng, 0, 0, half + 12, depth * 0.9, 14, 0.06)), {
+      delay: 0,
       line: 0,
-      crease: ring.width,
-    });
-    if (!last && hasFeature(recipe, 'dripstone'))
-      hangDripstones(b, arch, 4, `drips-${recipe.location}-${i}`, { delay: 0.4, line: 0 });
-    // Beyond an open back mouth the way goes on: a short passage of darkening rings, never a
-    // flat black card.
-    if (last && ahead) {
-      const way = passageMouth(
-        b,
-        { width: span.mouthWidth * 1.08, height: span.mouthHeight * 1.06 },
-        `way-on-${recipe.location}`,
-        { depth: Math.max(2.4, span.mouthWidth * 0.8), wall: ring.colour },
-      );
-      b.stand(way, {
-        at: [span.offset ?? 0, ring.z - 0.12],
-        delay: 0.06,
-        duration: 0.4,
-        line: 0,
+      face: rockFace(`floor-${recipe.location}`, false),
+      duration: 0.4,
+      core: 0,
+    }),
+  );
+  const ahead = recipe.openings.some((opening) => opening.where === 'ahead');
+  const wayAhead = walkable(recipe.openings.filter((opening) => opening.where === 'ahead'));
+  const arches: CaveArch[] = [];
+  b.labelled(WALL_WORDS, () =>
+    rings.forEach((ring, i) => {
+      const last = i === rings.length - 1;
+      // The last ring is the back wall: its mouth is the way on if one leads ahead, otherwise the
+      // wall is whole, so the reader never takes a closed end for a passage.
+      const closed = last && !ahead;
+      const span = closed ? { ...ring, mouthWidth: 0.02, mouthHeight: 0.02 } : ring;
+      const arch = caveArch(b, ring.colour, span, `ring-${recipe.location}-${i}`, {
+        board: i === 0 ? 0.09 : 0.06,
+        fold: i === 0 ? 0.45 : 0.25,
+        teeth: closed ? 0 : recipe.shape === 'crawl' ? 2 : 4,
+        ragged: recipe.region === 'maze-alike' ? 0.4 : 0.8,
+        lip: closed ? null : undefined,
+        print: flowstone ? 'flowstone' : 'strata',
       });
-    }
-  });
-  sidePassages(b, recipe, rings, flowstone);
-  if (flowstone) draperies(b, recipe, rings, sidesWithPassages(recipe));
-  floorDetail(b, recipe, rings, flowstone);
+      arches.push(arch);
+      b.stand(arch.group, {
+        at: [0, ring.z],
+        delay: 0.08 + i * 0.05,
+        duration: 0.5,
+        line: 0,
+        crease: ring.width,
+      });
+      if (!last && hasFeature(recipe, 'dripstone'))
+        b.labelled(DRIPSTONE_WORDS, () =>
+          hangDripstones(b, arch, 4, `drips-${recipe.location}-${i}`, { delay: 0.4, line: 0 }),
+        );
+      // Beyond an open back mouth the way goes on: a short passage of darkening rings, never a
+      // flat black card.
+      if (last && ahead) {
+        const way = passageMouth(
+          b,
+          { width: span.mouthWidth * 1.08, height: span.mouthHeight * 1.06 },
+          `way-on-${recipe.location}`,
+          { depth: Math.max(2.4, span.mouthWidth * 0.8), wall: ring.colour },
+        );
+        if (wayAhead) markWay(way, wayAhead.word);
+        b.stand(way, {
+          at: [span.offset ?? 0, ring.z - 0.12],
+          delay: 0.06,
+          duration: 0.4,
+          line: 0,
+        });
+      }
+    }),
+  );
+  b.labelled(WALL_WORDS, () => sidePassages(b, recipe, rings, flowstone));
+  if (flowstone)
+    b.labelled(FLOWSTONE_WORDS, () => draperies(b, recipe, rings, sidesWithPassages(recipe)));
+  b.labelled(STONE_WORDS, () => floorDetail(b, recipe, rings, flowstone));
   const fixedObjects: Record<number, Object3D> = {};
   for (const feature of recipe.features) {
-    const drawn = caveFeature(b, recipe, feature, half, depth);
+    const drawn = b.labelled(featureWords(feature.kind), () =>
+      caveFeature(b, recipe, feature, half, depth),
+    );
     const object = FEATURE_OBJECTS[feature.kind];
     if (drawn && object !== undefined) fixedObjects[object] = drawn;
   }
@@ -254,6 +283,51 @@ function assembleCave(recipe: RoomRecipe, stock: PaperStock, rng: Rng): RoomScen
     { half, depth },
     dressed ?? undefined,
   );
+}
+
+// --- What a click on the picture means -----------------------------------------------------------
+
+/** The words a feature answers to when clicked, besides its own kind. */
+const FEATURE_WORDS: Partial<Record<FeatureKind, readonly string[]>> = {
+  forest: ['forest', 'trees', 'tree'],
+  building: ['building', 'house'],
+  stream: ['stream', 'water'],
+  streambed: ['streambed', 'stream', 'bed'],
+  cobbles: ['cobbles', 'stones', 'floor', 'rock'],
+  debris: ['debris', 'rubble', 'rock', 'floor'],
+  rubble: ['rubble', 'debris', 'rock', 'floor'],
+  boulders: ['boulders', 'boulder', 'rock'],
+  mud: ['mud', 'floor'],
+  sand: ['sand', 'floor'],
+  dripstone: DRIPSTONE_WORDS,
+  stalagmites: ['stalagmite', 'dripstone', 'rock'],
+  'orange-stone': FLOWSTONE_WORDS,
+  crystal: ['crystal', 'wall', 'rock'],
+  writing: ['writing', 'wall'],
+  dome: ['dome', 'ceiling'],
+  steps: ['steps', 'stairs'],
+  staircase: ['staircase', 'stairs', 'steps'],
+  pool: ['pool', 'water'],
+  lake: ['lake', 'water'],
+  waterfall: ['waterfall', 'water'],
+  spring: ['spring', 'water'],
+  'vending-machine': ['machine', 'vending'],
+};
+
+function featureWords(kind: FeatureKind): readonly string[] {
+  return FEATURE_WORDS[kind] ?? [kind];
+}
+
+/**
+ * The first opening a click may walk through. A gap is drawn as a mouth too, but crossing one is
+ * a jump into the dark, so the reader must type that themselves.
+ */
+function walkable(openings: readonly Opening[]): Opening | undefined {
+  return openings.find((opening) => opening.kind !== 'gap');
+}
+
+function markWayIfWalkable<T extends Object3D>(mouth: T, opening: Opening): T {
+  return walkable([opening]) ? markWay(mouth, opening.word) : mouth;
 }
 
 /** The original's objects some features are: the steps object is drawn as steps, the grate as a grate. */
@@ -334,11 +408,14 @@ function sidePassages(b: RoomBuilder, recipe: RoomRecipe, rings: Ring[], flowsto
     wall.add(place(cut(b.stock, 'umber', rim, { thickness: FOLIO, core: 0 }), 0, 0, 0.04));
     wall.add(
       place(
-        passageMouth(b, { width: doorWidth * 1.08, height: doorHeight * 1.06 }, `${name}-way`, {
-          depth: Math.max(1.8, doorWidth * 0.9),
-          bend: side,
-          wall: far.colour,
-        }),
+        markWayIfWalkable(
+          passageMouth(b, { width: doorWidth * 1.08, height: doorHeight * 1.06 }, `${name}-way`, {
+            depth: Math.max(1.8, doorWidth * 0.9),
+            bend: side,
+            wall: far.colour,
+          }),
+          opening,
+        ),
         0,
         0,
         -0.06,
@@ -944,15 +1021,17 @@ function assembleOpenAir(
   variant: number,
 ): RoomScene {
   const b = new RoomBuilder(stock, rng);
-  b.flap(
-    'grass',
-    [
-      [-15, -10],
-      [15, -10],
-      [15, 9],
-      [-15, 9],
-    ],
-    { delay: 0, line: 0, face: meadowFace(`meadow-${recipe.location}`), duration: 0.45 },
+  b.labelled(GROUND_WORDS, () =>
+    b.flap(
+      'grass',
+      [
+        [-15, -10],
+        [15, -10],
+        [15, 9],
+        [-15, 9],
+      ],
+      { delay: 0, line: 0, face: meadowFace(`meadow-${recipe.location}`), duration: 0.45 },
+    ),
   );
   const sky = backdrop(b, 15, 10.5, `sky-${recipe.location}-${variant}`, variant % 2 ? -1 : 1);
   b.stand(sky.left, { at: [0, -10], yaw: 0.22, delay: 0.1, duration: 0.55, line: 0 });
@@ -967,16 +1046,19 @@ function assembleOpenAir(
     if (hasFeature(recipe, 'road') && Math.abs(at[0]) < 3) continue;
     const kind = rng.chance(0.5) ? 'pine' : 'broad';
     const height = rng.float(4.6, 7.4);
-    b.stand(tree(b, kind, height, `tree-${recipe.location}-${variant}-${i}`), {
-      at,
-      yaw: rng.float(-0.4, 0.4),
-      delay: 0.4 + i * 0.03,
-      duration: 0.42,
-      line: 0,
-      crease: height * 0.25,
-    });
+    b.labelled(TREE_WORDS, () =>
+      b.stand(tree(b, kind, height, `tree-${recipe.location}-${variant}-${i}`), {
+        at,
+        yaw: rng.float(-0.4, 0.4),
+        delay: 0.4 + i * 0.03,
+        duration: 0.42,
+        line: 0,
+        crease: height * 0.25,
+      }),
+    );
   }
-  for (const feature of recipe.features) openAirFeature(b, recipe, feature);
+  for (const feature of recipe.features)
+    b.labelled(featureWords(feature.kind), () => openAirFeature(b, recipe, feature));
   return {
     ...roomScene(recipe, b, { eye: new Vector3(0.6, 9.4, 17), look: new Vector3(0, 2.2, -2.5) }),
     setAppearance: sky.setAppearance,

@@ -40,7 +40,7 @@ export interface PaperOptions {
 }
 
 export class PaperStock {
-  private readonly registered: Registered[] = [];
+  private readonly registered = new Map<MeshStandardMaterial, Registered>();
   private readonly plain = new Map<string, MeshStandardMaterial>();
   private appearance: Appearance = 'light';
 
@@ -92,12 +92,31 @@ export class PaperStock {
 
   setAppearance(appearance: Appearance): void {
     this.appearance = appearance;
-    for (const entry of this.registered) this.paint(entry);
+    for (const entry of this.registered.values()) this.paint(entry);
   }
 
   private register(entry: Registered): void {
-    this.registered.push(entry);
+    this.registered.set(entry.material, entry);
     this.paint(entry);
+  }
+
+  /**
+   * Lets go of a material a room no longer needs (book/free-pieces.ts): it stops following the
+   * appearance and frees its own textures. Shared plain papers and the paper grain stay.
+   */
+  release(material: MeshStandardMaterial): void {
+    if (this.isShared(material)) return;
+    this.registered.delete(material);
+    const grain = paperGrain();
+    for (const texture of [material.map, material.bumpMap, material.alphaMap])
+      if (texture && texture !== grain.map && texture !== grain.bump) texture.dispose();
+    material.dispose();
+  }
+
+  /** Whether a material is one of the plain papers every room shares. */
+  isShared(material: MeshStandardMaterial): boolean {
+    for (const plain of this.plain.values()) if (plain === material) return true;
+    return false;
   }
 
   private paint({ material, colour, lift, glow }: Registered): void {

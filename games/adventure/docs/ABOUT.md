@@ -40,7 +40,7 @@ credit them in `CREDITS.md`. Everything around them, from the picture to the hin
 - **Two ways to read.** Storybook is the default, with a kinder lamp, dwarves who miss more often,
   gentle hints and unlimited second chances. Classic plays the 1977 rules as they were written.
 - **Three ways in.** Type with autocomplete, pick words from the chips under the command line, or
-  click a thing in the picture. The parser also understands phrases such as "pick up the shiny
+  click the picture: a thing for its verbs, the rock to examine it, a dark opening to walk through. The parser also understands phrases such as "pick up the shiny
   axe".
 - **Scenery that answers.** The rocks, stalactites, walls and stream in each picture have answers
   of their own, in our words, and the answers change with the lamp and with what is in the room.

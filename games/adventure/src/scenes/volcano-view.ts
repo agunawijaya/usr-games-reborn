@@ -8,6 +8,7 @@ import type { PaperColour } from '../paper/palette';
 import { framing } from '../stage/camera';
 import { roomSentences } from '../story/text';
 import { lumpy, place, RoomBuilder, type PlanPoint } from './builder';
+import { FLOOR_WORDS, WALL_WORDS } from './click-words';
 import { dripstone, rock, stalagmite } from './props';
 import { patch, raisedFloor, risingMist } from './terrain';
 import type { RoomScene } from './room';
@@ -38,10 +39,15 @@ const VOLCANO = { x: 1, z: -55, height: 16, half: 17 } as const;
 export function buildVolcanoView(stock: PaperStock, rng: Rng): RoomScene {
   const b = new RoomBuilder(stock, rng.split('volcano-view'));
 
+  b.labelAs(FLOOR_WORDS);
   cavernFloor(b);
+  b.labelAs(['river', 'fire', 'lava', 'magma']);
   riverOfFire(b);
+  b.labelAs(WALL_WORDS);
   farWall(b);
+  b.labelAs(['alabaster', 'formations', 'rock']);
   alabaster(b);
+  b.labelAs(['volcano', 'lava', 'mountain']);
   const volcano = buildVolcano(b);
   b.stand(volcano.group, {
     at: [VOLCANO.x, VOLCANO.z],
@@ -50,9 +56,13 @@ export function buildVolcanoView(stock: PaperStock, rng: Rng): RoomScene {
     line: 1,
     crease: VOLCANO.half * 2,
   });
+  b.labelAs(['geyser', 'lake', 'sulphur', 'sulfur']);
   const geyser = sulphurLake(b);
+  b.labelAs(['spires', 'formations', 'rock']);
   middleSpires(b);
+  b.labelAs(['ledge', 'floor', 'rock']);
   ledge(b);
+  b.labelAs(null);
   const sparks = ashSparks(b);
 
   // The glare: the crater's red-orange light thrown over the cavern floor and the near rock.

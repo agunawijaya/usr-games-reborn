@@ -6,6 +6,7 @@ import {
   STORYBOOK,
   type GameEvent,
   type ObjectView,
+  type RandomSource,
   type SavedGame,
   type Turn,
 } from '../engine';
@@ -19,7 +20,8 @@ import { PaperStock } from '../paper/materials';
 import { AIR, type Appearance, type PageKind } from '../paper/palette';
 import { RECIPES } from '../rooms/recipes';
 import { sceneFor, variantFor } from '../rooms/scenes';
-import { sceneryAnswer } from '../rooms/scenery';
+import { clickedSceneryName, sceneryAnswer } from '../rooms/scenery';
+import { clickTarget, type ClickTarget } from '../scenes/builder';
 import type { RoomScene } from '../scenes/room';
 import { CameraRig, framing, type Framing } from '../stage/camera';
 import { Lighting } from '../stage/lighting';
@@ -62,6 +64,7 @@ import {
   type Observed,
   type TravelStyle,
 } from './moments';
+import { freePieces } from './free-pieces';
 import { noteMovedFromHome, objectText, ThingsLayer, thingArt, isFloorPlace } from './things';
 import {
   crossfadeAct,
@@ -127,10 +130,17 @@ export interface GameBookOptions {
   onTurn?(engine: Adventure, events: readonly GameEvent[]): void;
   /** A sound the moments want played at the instant they reach it (a rumble, a chime). */
   onCue?(cue: CueName): void;
+  /** Replaces the journey's dice, for replaying the original's logged numbers in the specs. */
+  random?: RandomSource;
 }
 
 /** How far the next room lies across the sheet: far enough that the glide shows blank paper. */
 const ROOM_SPACING = 64;
+/**
+ * How many built rooms the book keeps. Twelve covers going back and forth around a puzzle and
+ * the mazes' nearest turns; a room forgotten is rebuilt the same from its seed when revisited.
+ */
+const ROOMS_KEPT = 12;
 const ROAD = 1;
 const MAGIC = ['xyzzy', 'plugh', 'plove', 'fee', 'fie', 'foe', 'foo'];
 
@@ -154,7 +164,6 @@ function objectName(object: number): string {
   return word ? fullSpelling(word) : (plain.split(' ').pop() ?? '').toLowerCase();
 }
 
-/** The object number of the cutout a piece belongs to, if any (cutouts are named thing-N). */
 /** The top middle of the cutout a piece belongs to, in the camera's normalised screen space. */
 function thingTop(piece: Object3D, camera: Camera): Vector3 | null {
   let root: Object3D | null = piece;
@@ -165,12 +174,10 @@ function thingTop(piece: Object3D, camera: Camera): Vector3 | null {
   return new Vector3(centre.x, bounds.max.y, centre.z).project(camera);
 }
 
-function thingNumber(piece: Object3D | null): number | null {
-  for (let node = piece; node; node = node.parent) {
-    const match = /^thing-(\d+)$/.exec(node.name);
-    if (match) return Number(match[1]);
-  }
-  return null;
+/** Whether a piece is drawn: it and every group it hangs in are visible. */
+function shown(piece: Object3D): boolean {
+  for (let node: Object3D | null = piece; node; node = node.parent) if (!node.visible) return false;
+  return true;
 }
 
 export class GameBook implements Scenery, MomentStage {
@@ -226,7 +233,7 @@ export class GameBook implements Scenery, MomentStage {
     this.rng = journey ? restoreRng(journey.rng) : createRng(options.seed);
     this.things = new ThingsLayer(this.stock, createRng(`${options.seed}:things`));
     // The engine's random source: wizard.c ran(range), an integer in [0, range).
-    const random = {
+    const random = options.random ?? {
       ran: (range: number) => Math.min(range - 1, Math.floor(this.rng.next() * range)),
     };
     this.engine = new Adventure({
@@ -458,9 +465,9 @@ export class GameBook implements Scenery, MomentStage {
     else if (from.scene === scene) this.director.play(openingAct(this, to), this.stage.clock.now);
     else this.director.play(this.moveAct(from, to, word, style), this.stage.clock.now);
     this.current = to;
+    this.forgetOldRooms(from ? [from.scene, scene] : [scene]);
     this.options.onMoved?.(location);
-    this.dwarf?.removeFromParent();
-    this.dwarf = null;
+    this.dropDwarf();
     this.applyDarkness();
   }
 
@@ -500,9 +507,16 @@ export class GameBook implements Scenery, MomentStage {
     return origin;
   }
 
+  /** How many rooms are built and kept, for the memory measurement. */
+  get roomsBuilt(): number {
+    return this.scenes.size;
+  }
+
   private sceneAt(location: number, variant: number): RoomScene {
     const key = `${location}:${variant}`;
     let scene = this.scenes.get(key);
+    // The map keeps rooms in the order they were last used: this one moves to the end.
+    if (scene) this.scenes.delete(key);
     if (!scene) {
       scene = sceneFor(
         location,
@@ -513,9 +527,22 @@ export class GameBook implements Scenery, MomentStage {
       if (!scene.places) scene.places = defaultPlaces(scene);
       scene.group.visible = false;
       scene.setAppearance?.(this.appearance);
-      this.scenes.set(key, scene);
     }
+    this.scenes.set(key, scene);
     return scene;
+  }
+
+  /**
+   * Forgets the rooms used longest ago once more than `ROOMS_KEPT` are built, never the room the
+   * reader is in or the one the page is turning away from (owner item 30).
+   */
+  private forgetOldRooms(keep: readonly RoomScene[]): void {
+    for (const [key, scene] of this.scenes) {
+      if (this.scenes.size <= ROOMS_KEPT) return;
+      if (keep.includes(scene)) continue;
+      this.scenes.delete(key);
+      freePieces(scene.group, this.stock);
+    }
   }
 
   private stockThings(scene: RoomScene, location: number): void {
@@ -582,8 +609,7 @@ export class GameBook implements Scenery, MomentStage {
           this.rig.shakeAt(this.stage.clock.now, event.hit ? 0.3 : 0.12, 0.4);
         return;
       case 'dwarf-killed':
-        this.dwarf?.removeFromParent();
-        this.dwarf = null;
+        this.dropDwarf();
         return;
       case 'hint-available':
         this.options.onHintAvailable?.(event.hint);
@@ -591,6 +617,12 @@ export class GameBook implements Scenery, MomentStage {
       default:
         return;
     }
+  }
+
+  /** The dwarf leaves the page, and its pieces are freed: each appearance cuts a new one. */
+  private dropDwarf(): void {
+    if (this.dwarf) freePieces(this.dwarf, this.stock);
+    this.dwarf = null;
   }
 
   /** A dwarf pops up at the back of the room, small and cross, and stays while the engine says so. */
@@ -975,7 +1007,11 @@ export class GameBook implements Scenery, MomentStage {
 
   // --- Clicking the picture ---------------------------------------------------------------------
 
-  /** A click on a thing opens its tag; a click anywhere else closes any open tag. */
+  /**
+   * A click on a thing opens its tag; a click on scenery examines it; a click on a dark opening
+   * walks through it (prompt 21 §3.5). Anything else closes any open tag. The click only ever
+   * types a command the reader could have typed, so nothing about the next room shows early.
+   */
   private pick(event: MouseEvent, stageHost: HTMLElement): void {
     if (
       this.director.busy ||
@@ -984,18 +1020,19 @@ export class GameBook implements Scenery, MomentStage {
     )
       return;
     const box = stageHost.getBoundingClientRect();
-    const pointer = new Vector2(
-      ((event.clientX - box.left) / box.width) * 2 - 1,
-      -((event.clientY - box.top) / box.height) * 2 + 1,
-    );
-    const raycaster = new Raycaster();
-    raycaster.setFromCamera(pointer, this.stage.camera);
-    const hit = raycaster.intersectObject(this.current.scene.group, true)[0];
-    const object = hit ? thingNumber(hit.object) : null;
-    if (!hit || object === null) {
+    const hit = this.pieceAt(event.clientX, event.clientY, box);
+    const target = hit ? clickTarget(hit.object) : null;
+    if (!hit || !target) {
       this.tag.hide();
       return;
     }
+    if (target.kind !== 'thing') {
+      this.tag.hide();
+      // In the dark a click could walk the reader into a pit; there it must be typed.
+      if (!this.engine.view().dark) this.clickedScenery(target);
+      return;
+    }
+    const object = target.object;
     const carried = this.engine.view().carried.some((view) => view.object === object);
     // The tag hangs just above the thing itself, so it never covers what it names.
     const top = thingTop(hit.object, this.stage.camera);
@@ -1005,6 +1042,43 @@ export class GameBook implements Scenery, MomentStage {
       top ? ((top.x + 1) / 2) * box.width : event.clientX - box.left,
       top ? ((1 - top.y) / 2) * box.height : event.clientY - box.top,
     );
+  }
+
+  /** The nearest drawn piece of the current room under a point on the screen. */
+  private pieceAt(clientX: number, clientY: number, box: DOMRect) {
+    if (!this.current) return undefined;
+    const pointer = new Vector2(
+      ((clientX - box.left) / box.width) * 2 - 1,
+      -((clientY - box.top) / box.height) * 2 + 1,
+    );
+    const raycaster = new Raycaster();
+    raycaster.setFromCamera(pointer, this.stage.camera);
+    return raycaster
+      .intersectObject(this.current.scene.group, true)
+      .find((each) => shown(each.object));
+  }
+
+  /** What a click at this point of the screen would do, for the specs: a thing, a way or scenery. */
+  clickAt(clientX: number, clientY: number): string | null {
+    const host = this.stage.renderer.domElement;
+    const hit = this.pieceAt(clientX, clientY, host.getBoundingClientRect());
+    const target = hit ? clickTarget(hit.object) : null;
+    if (!target) return null;
+    if (target.kind === 'thing') return `thing ${target.object}`;
+    if (target.kind === 'way') return `way ${target.word}`;
+    const recipe = RECIPES.get(this.engine.view().location);
+    const noun = recipe ? clickedSceneryName(recipe, target.words) : undefined;
+    return noun ? `examine ${noun}` : null;
+  }
+
+  private clickedScenery(target: Exclude<ClickTarget, { kind: 'thing' }>): void {
+    if (target.kind === 'way') {
+      this.command(target.word);
+      return;
+    }
+    const recipe = RECIPES.get(this.engine.view().location);
+    const noun = recipe ? clickedSceneryName(recipe, target.words) : undefined;
+    if (noun) this.command(`examine ${noun}`);
   }
 
   // --- Frames and skipping -----------------------------------------------------------------------

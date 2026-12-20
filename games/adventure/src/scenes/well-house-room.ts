@@ -5,6 +5,7 @@ import type { PaperStock } from '../paper/materials';
 import { framing } from '../stage/camera';
 import { roomSentences } from '../story/text';
 import { RoomBuilder, type PlanPoint } from './builder';
+import { GROUND_WORDS } from './click-words';
 import { buildWellHouse, HOUSE } from './well-house';
 import type { RoomScene } from './room';
 
@@ -26,21 +27,25 @@ export function buildWellHouseRoom(stock: PaperStock, rng: Rng): RoomScene {
     [11, 8],
     [-11, 8],
   ];
-  b.flap('grass', ground, {
-    delay: 0,
-    line: 0,
-    face: meadowFace('well-house-ground'),
-    duration: 0.4,
-  });
+  b.labelled(GROUND_WORDS, () =>
+    b.flap('grass', ground, {
+      delay: 0,
+      line: 0,
+      face: meadowFace('well-house-ground'),
+      duration: 0.4,
+    }),
+  );
   const house = buildWellHouse(b.stock, b.rng.split('house'), { cutaway: true });
   house.group.scale.setScalar(SCALE);
-  b.stand(house.group, {
-    at: [0, (HOUSE.depth * SCALE) / 2 - 0.4],
-    delay: 0.1,
-    duration: 0.6,
-    line: 0,
-    crease: HOUSE.width * SCALE,
-  });
+  b.labelled(['wall', 'walls', 'building', 'house'], () =>
+    b.stand(house.group, {
+      at: [0, (HOUSE.depth * SCALE) / 2 - 0.4],
+      delay: 0.1,
+      duration: 0.6,
+      line: 0,
+      crease: HOUSE.width * SCALE,
+    }),
+  );
   const backWall = -HOUSE.depth * SCALE + (HOUSE.depth * SCALE) / 2 - 0.4;
   return {
     id: 'well-house',

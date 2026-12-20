@@ -5,7 +5,8 @@ import { flagstoneFace, repeating, rockFace, strataFace } from '../paper/prints'
 import type { PaperStock } from '../paper/materials';
 import { framing } from '../stage/camera';
 import { roomSentences } from '../story/text';
-import { lumpy, place, RoomBuilder, type PlanPoint } from './builder';
+import { lumpy, markWay, place, RoomBuilder, type PlanPoint } from './builder';
+import { FLOOR_WORDS, MIST_WORDS, STONE_WORDS, WALL_WORDS } from './click-words';
 import { MISTS_RINGS } from './fissure';
 import { caveArch, hangDripstones, passageMouth, rock } from './props';
 import { patch, risingMist } from './terrain';
@@ -35,8 +36,9 @@ const LANDING = 1.5;
 const WAY = { width: (WELL.near - WELL.far) * 0.5, height: FLOOR * 0.82 } as const;
 /** Where the hall's side openings stand, and which way their walls face. */
 const SIDE_OPENINGS = [
-  { at: [-6.6, -9.5] as const, yaw: 0.75, width: 2.6, height: 4.4, bend: -1 },
-  { at: [8.2, -10.6] as const, yaw: -0.8, width: 2.4, height: 4, bend: 1 },
+  // Left goes south, to the low room with the nugget; right joins the stairs north and down.
+  { at: [-6.6, -9.5] as const, yaw: 0.75, width: 2.6, height: 4.4, bend: -1, way: 'left' },
+  { at: [8.2, -10.6] as const, yaw: -0.8, width: 2.4, height: 4, bend: 1, way: 'north' },
 ];
 
 export function buildHallOfMists(stock: PaperStock, rng: Rng): RoomScene {
@@ -48,6 +50,7 @@ export function buildHallOfMists(stock: PaperStock, rng: Rng): RoomScene {
     [WELL.x1, WELL.far],
     [WELL.x0, WELL.far],
   ];
+  b.labelAs(FLOOR_WORDS);
   b.flap('caveFloor', patch(floor), {
     delay: 0,
     line: 0,
@@ -57,6 +60,7 @@ export function buildHallOfMists(stock: PaperStock, rng: Rng): RoomScene {
     duration: 0.45,
     planHoles: [windLike(well, patch(floor))],
   });
+  b.labelAs(WALL_WORDS);
   MISTS_RINGS.forEach((ring, i) => {
     const width = ring.mouthWidth + 22;
     const nearest = i === MISTS_RINGS.length - 1;
@@ -81,11 +85,14 @@ export function buildHallOfMists(stock: PaperStock, rng: Rng): RoomScene {
   // fading into the hall's haze, not a black card.
   const far = MISTS_RINGS[0]!;
   b.stand(
-    passageMouth(b, { width: far.mouthWidth + 0.8, height: far.mouthHeight + 0.4 }, 'hall-far', {
-      depth: 9,
-      bend: 0.4,
-      wall: far.colour,
-    }),
+    markWay(
+      passageMouth(b, { width: far.mouthWidth + 0.8, height: far.mouthHeight + 0.4 }, 'hall-far', {
+        depth: 9,
+        bend: 0.4,
+        wall: far.colour,
+      }),
+      'west',
+    ),
     { at: [far.offset, far.z - 0.3], lift: FLOOR, delay: 0.12, duration: 0.5, line: 0 },
   );
   // "There are openings to either side."
@@ -99,8 +106,10 @@ export function buildHallOfMists(stock: PaperStock, rng: Rng): RoomScene {
       line: 1,
     });
   });
+  b.labelAs(['stairs', 'steps', 'staircase', 'stair']);
   const stairs = buildStairwell(b);
   b.stand(stairs, { at: [WELL.x0, WELL.near], delay: 0.38, duration: 0.5, line: 2 });
+  b.labelAs(STONE_WORDS);
   [
     { at: [-7.2, -3.2] as const, w: 2.2, h: 1.2, yaw: 0.4 },
     { at: [-3, -9] as const, w: 1.6, h: 0.9, yaw: 0.1 },
@@ -114,6 +123,7 @@ export function buildHallOfMists(stock: PaperStock, rng: Rng): RoomScene {
       line: 0,
     });
   });
+  b.labelAs(MIST_WORDS);
   const wisps = risingMist(
     b,
     { x0: -8, x1: 8, z0: -22, z1: -6, base: FLOOR + 0.2 },
@@ -216,11 +226,19 @@ function sideOpening(b: RoomBuilder, opening: (typeof SIDE_OPENINGS)[number], na
   );
   group.add(
     place(
-      passageMouth(b, { width: opening.width + 0.3, height: opening.height + 0.2 }, `${name}-way`, {
-        depth: 3.2,
-        bend: opening.bend,
-        wall: 'coolSlateDeep',
-      }),
+      markWay(
+        passageMouth(
+          b,
+          { width: opening.width + 0.3, height: opening.height + 0.2 },
+          `${name}-way`,
+          {
+            depth: 3.2,
+            bend: opening.bend,
+            wall: 'coolSlateDeep',
+          },
+        ),
+        opening.way,
+      ),
       0,
       0,
       -0.06,
@@ -321,7 +339,10 @@ function buildStairwell(b: RoomBuilder): Group {
   landing.rotation.x = -Math.PI / 2;
   landing.position.copy(at(WELL.x1 - LANDING, 0.01, WELL.near));
   well.add(landing);
-  const way = passageMouth(b, WAY, 'stair-way', { depth: 2.6, bend: -0.5, wall: 'caveRockDeep' });
+  const way = markWay(
+    passageMouth(b, WAY, 'stair-way', { depth: 2.6, bend: -0.5, wall: 'caveRockDeep' }),
+    'down',
+  );
   way.position.copy(at(WELL.x1 - 0.02, 0, (WELL.near + WELL.far) / 2));
   way.rotation.y = -Math.PI / 2;
   well.add(way);

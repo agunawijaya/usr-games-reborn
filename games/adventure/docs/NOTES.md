@@ -441,11 +441,85 @@ both exits, the slots). Capture runs: `@c4`, `@life`, `@life-recording`, `@life-
 
 ### Known gaps
 
-- Clicking scenery or a dark opening in the picture does nothing (things in the picture open
-  their tag); scenery answers come by typing.
+- ~~Clicking scenery or a dark opening does nothing~~: closed by owner item 28, below.
 - The `suspend` reply is the original's demonstration line, although the book autosaves.
-- Rooms are cached and never disposed between visits; frame rate held at 60 in every room
-  measured, but memory across a whole journey was not measured.
+- ~~Rooms are never disposed; memory not measured~~: closed by owner item 30, below.
 - The differential fixtures need a scratch build of the C outside the repository, and its steps
   are not written down here.
 - Six recipe signature names have no builder of their own (the assembler builds those rooms).
+
+## After checkpoint 4: owner items 28 to 30 (2026-12-20)
+
+Checkpoint 4 was approved by the owner with three small gaps to close.
+
+### 28. Clicking scenery and dark openings (prompt 21 §3.5)
+
+- A click on scenery runs `examine <it>`; a click on a dark opening runs its motion word. Both go
+  through `GameBook.command`, exactly as if typed, so the line is echoed and the original's rules
+  apply. Nothing names or shows the room beyond: the surprise rule holds.
+- How a piece knows what it is: rooms label their pieces while building (`RoomBuilder.labelled`,
+  `labelAs`, words in `scenes/click-words.ts`), and passage mouths carry their motion word
+  (`markWay`). The book uses the first label word the room's own scenery answers to (by name,
+  synonym or shared kind). A room with nothing to say about a piece ignores the click.
+- Safety: no walking by click in a dark room (where the original can drop you into a pit), and a
+  gap (the fissure's jump) is never a click target.
+- Coverage, from `rooms/clicks.test.ts` (every room built and read back as a click would):
+  **215 marked ways**, every one an exit the room really has; every side and back mouth of an
+  assembled cave room is marked; **119 of the 137 rooms with scenery** answer a click on some
+  piece of their picture. The other 18 have scenery the picture does not label yet (writing,
+  signs, special features in dressings); typing still reaches it.
+- The Hall of Mists marks its four ways by the original's travel table (location 15): the far
+  mouth `west`, the left opening `left` (south, to the nugget room), the right opening `north`
+  and the stairwell `down` (both to the Hall of the Mountain King).
+- Browser proof (`@clicks`): a real mouse click on the Hall of Mists' far mouth walks to the
+  fissure's east bank (location 17), and a click on the rock there examines it. The journey test
+  that finds the cage by clicking now aims only at things (a click on rock would examine it, and
+  one on an opening would walk away).
+
+### 29. Name check for "Underfold" (2026-12-20)
+
+Searched Steam, itch.io, the App Store, Google Play and BoardGameGeek, plus the general web, for
+"Underfold". **No game, app or board game uses the name.** Nearest names found, none a clash:
+_Unfold_ (several unrelated puzzle and photo apps, an itch.io HTML5 game, an escape-room box
+series), _Outfolded_ (a 2016 mobile puzzle game), _Sunderfolk_ (a 2025 tactical RPG on Steam),
+_Undergod_ (a Steam roguelike). Verdict: clear to use.
+
+### 30. Memory over a long journey
+
+Measured with `@memory` (`e2e/memory.spec.ts`): the whole 350-point game (`full.commands.txt`, 321
+lines, with the original's dice replayed through `?replay=full`) played through the book in
+Chromium. Every 20 lines it forces a garbage collection and records the JS heap (CDP
+`Runtime.getHeapUsage`) and what the renderer holds (`renderer.info.memory`).
+
+| After line | Before: heap MB | Before: geometries | Before: textures | Before: rooms | After: heap MB | After: geometries | After: textures | After: rooms |
+| ---------- | --------------- | ------------------ | ---------------- | ------------- | -------------- | ----------------- | --------------- | ------------ |
+| 20         | 36.4            | 1,555              | 234              | 12            | 36.7           | 1,615             | 239             | 12           |
+| 80         | 67.1            | 2,877              | 416              | 28            | 47.1           | 1,610             | 183             | 12           |
+| 160        | 98.1            | 5,321              | 687              | 43            | 52.6           | 1,954             | 283             | 12           |
+| 240        | 125.9           | 7,186              | 879              | 61            | 62.3           | 2,439             | 400             | 12           |
+| 321 (end)  | 148.9           | 9,346              | 1,100            | 68            | 65.6           | 3,098             | 408             | 12           |
+
+- **Before**, every room ever visited stayed built: memory grew with every new room, about 2 MB of
+  heap and 140 geometries each, to 149 MB at the end.
+- **The fix:** the book keeps the twelve rooms used most recently and frees the rest
+  (`book/free-pieces.ts`, `PaperStock.release`). It never frees the room the reader is in or the one
+  the page is turning from. A room revisited is rebuilt from its seed and looks the same. A dwarf's
+  pieces are also freed when it leaves; each appearance used to leave one behind.
+- **After:** the heap peaks at 66 MB and the room count stays at 12. What still rises late in the
+  journey is the size of the late rooms: the repository at the end is the largest page in the
+  book. It is not a leak, as two probes show:
+  - Into the building and out again, 100 times: heap 18.7 → 18.9 MB, geometries 495 → 496,
+    textures 104 → 104.
+  - Twenty rooms in a ring (more than are kept, so each round rebuilds every one), five rounds:
+    heap 44.2 → 44.9 MB, geometries 1,289 → 1,295, textures 160 → 160.
+- The spec holds these as budgets: at most 12 rooms, the heap under 90 MB, geometries under 4,500,
+  and the two probes flat. Frame rate was not re-measured: the change touches building and freeing
+  rooms, not the frame loop.
+- Cost: a forgotten room, revisited, is built again like a first visit, behind its page turn.
+
+### Tests (after items 28 to 30)
+
+The affected unit suites (`src/rooms`, `src/scenes`, `src/book`, `src/paper`, `src/actors`,
+`src/app`: 489 tests, including the 4 new click tests) and all 15 functional browser tests
+(`@e2e`, now with `@clicks`) pass. `@memory` (3 tests) passes. tsc, ESLint and Prettier are clean
+on every changed file.

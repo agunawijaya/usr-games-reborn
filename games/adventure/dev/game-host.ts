@@ -17,6 +17,21 @@ import {
 } from '@usr-games/kit';
 import game from '../src/index';
 import type { DevOptions } from '../src/app/app';
+import type { RandomSource } from '../src/engine';
+import fullRandom from '../src/engine/fixtures/full.random.txt?raw';
+
+/**
+ * The original's dice for the whole 350-point game (seed 1), as the differential test replays
+ * them; with them the book plays `full.commands.txt` exactly as the C program did.
+ */
+function replayed(logged: string): RandomSource {
+  const results = logged
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => Number(line.trim().split(/\s+/)[1]));
+  let next = 0;
+  return { ran: (range: number) => Math.min(range - 1, results[next++] ?? 0) };
+}
 
 /**
  * Underfold on the workbench (`dev/play.html`), outside the Hall: a small stand-in for the
@@ -54,6 +69,7 @@ export function mountGame(host: HTMLElement): void {
     ...(params.has('tour') ? { tour: true } : {}),
     ...(params.get('motion') === 'reduce' ? { reducedMotion: true } : {}),
     ...(script.length > 0 ? { script } : {}),
+    ...(params.get('replay') === 'full' ? { random: replayed(fullRandom) } : {}),
   };
   window.__ufDev = dev;
 

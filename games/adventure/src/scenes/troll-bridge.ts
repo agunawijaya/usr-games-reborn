@@ -8,6 +8,7 @@ import { framing } from '../stage/camera';
 import { buildTroll } from '../actors/troll';
 import { objectLine, quotedIn, roomSentences } from '../story/text';
 import { lumpy, place, RoomBuilder, type PlanPoint } from './builder';
+import { CHASM_WORDS, FLOOR_WORDS, MIST_WORDS, STONE_WORDS, WALL_WORDS } from './click-words';
 import { caveArch, hangDripstones, rock } from './props';
 import { patch, raisedFloor, risingMist } from './terrain';
 import type { RoomScene } from './room';
@@ -46,7 +47,9 @@ const RINGS: ChasmRing[] = [
 export function buildTrollBridge(stock: PaperStock, rng: Rng): RoomScene {
   const b = new RoomBuilder(stock, rng.split('troll-bridge'));
 
+  b.labelAs(CHASM_WORDS);
   b.flap('abyss', patch(lumpy(b.rng, 0, -12, 20, 14, 12, 0.05)), { delay: 0, line: 0, core: 0 });
+  b.labelAs(FLOOR_WORDS);
   raisedFloor(b, {
     outline: ledgeOutline(b),
     height: LEDGE,
@@ -56,6 +59,7 @@ export function buildTrollBridge(stock: PaperStock, rng: Rng): RoomScene {
     name: 'chasm-ledge',
   });
 
+  b.labelAs(WALL_WORDS);
   RINGS.forEach((ring, i) => {
     const width = ring.mouthWidth + 24;
     const nearest = i === RINGS.length - 1;
@@ -75,6 +79,7 @@ export function buildTrollBridge(stock: PaperStock, rng: Rng): RoomScene {
     hangDripstones(b, arch, 5, `chasm-drips-${i}`, { delay: ring.delay + 0.4, line: 0 });
   });
 
+  b.labelAs(STONE_WORDS);
   [
     { at: [-6.2, 2.2] as PlanPoint, w: 2.6, h: 1.5, yaw: 0.5 },
     { at: [6.8, 3.4] as PlanPoint, w: 1.8, h: 1.0, yaw: -0.4 },
@@ -90,6 +95,7 @@ export function buildTrollBridge(stock: PaperStock, rng: Rng): RoomScene {
     });
   });
 
+  b.labelAs(['bridge']);
   // The bridge rises out of the chasm like a drawbridge and lies out across it into the mist.
   const bridge = b.stand(buildBridge(b), {
     at: [BRIDGE_X, LIP + 0.1],
@@ -100,6 +106,7 @@ export function buildTrollBridge(stock: PaperStock, rng: Rng): RoomScene {
     duration: 0.8,
     line: 1,
   });
+  b.labelAs(['sign']);
   b.stand(buildSign(b), {
     at: [BRIDGE_X - DECK_WIDTH / 2 - 1.5, LIP + 0.9],
     lift: LEDGE,
@@ -109,6 +116,7 @@ export function buildTrollBridge(stock: PaperStock, rng: Rng): RoomScene {
     line: 1,
   });
 
+  b.labelAs(MIST_WORDS);
   // Mist rising from below: thin near the ledge, thick enough further out to hide the far side.
   const near = risingMist(
     b,
@@ -132,6 +140,7 @@ export function buildTrollBridge(stock: PaperStock, rng: Rng): RoomScene {
   );
 
   const troll = buildTroll(b.stock, b.rng.split('troll'));
+  b.labelAs(null);
   const trollStand = b.stand(troll.root, {
     at: [3.2, -0.3],
     lift: LEDGE,

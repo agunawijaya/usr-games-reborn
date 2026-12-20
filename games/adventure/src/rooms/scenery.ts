@@ -316,6 +316,22 @@ export function findScenery(recipe: RoomRecipe, noun: string): SceneryEntry | un
   );
 }
 
+/**
+ * The scenery a click on the picture means: the first of a piece's words (most specific first)
+ * that this room's scenery answers to by name, synonym or shared kind. Undefined when the room has
+ * nothing to say about that piece, and the click is ignored.
+ */
+export function clickedSceneryName(
+  recipe: RoomRecipe,
+  words: readonly string[],
+): string | undefined {
+  for (const word of words) {
+    const entry = findScenery(recipe, word) ?? recipe.scenery.find((each) => each.like === word);
+    if (entry) return entry.name;
+  }
+  return undefined;
+}
+
 /** Picks one of several answers, the same one for the same turn. */
 function pick(answers: string | readonly string[], turn: number): string {
   return typeof answers === 'string'

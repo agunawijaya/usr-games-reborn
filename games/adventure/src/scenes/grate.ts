@@ -15,6 +15,7 @@ import { hatchFace, meadowFace, pebbleBedFace, rockFace } from '../paper/prints'
 import type { PaperStock } from '../paper/materials';
 import { framing } from '../stage/camera';
 import { lumpy, place, RoomBuilder, type PlanPoint } from './builder';
+import { GROUND_WORDS, STONE_WORDS, TREE_WORDS } from './click-words';
 import { backdrop, rock, tree } from './props';
 import type { RoomScene } from './room';
 
@@ -32,6 +33,7 @@ export function buildGrate(stock: PaperStock, rng: Rng): RoomScene {
   const b = new RoomBuilder(stock, rng.split('grate'));
 
   const meadow = meadowFace('grate-meadow');
+  b.labelAs(GROUND_WORDS);
   b.flap(
     'grass',
     rounded(
@@ -58,6 +60,7 @@ export function buildGrate(stock: PaperStock, rng: Rng): RoomScene {
   const hollow = rounded(lumpy(b.rng, GRATE_AT[0], GRATE_AT[1], 6.2, 4.2, 12, 0.12)).map(
     (p) => [p.x, p.y] as PlanPoint,
   );
+  b.labelAs(['hollow', 'depression', 'rock', 'stone']);
   b.flap('stoneOutDeep', hollow, {
     delay: 0.08,
     line: 0,
@@ -86,13 +89,17 @@ export function buildGrate(stock: PaperStock, rng: Rng): RoomScene {
     [-5.6, -4.8],
     [-8.4, -7.2],
   ];
+  b.labelAs(['streambed', 'stream', 'bed']);
   b.flap('pebble', bed, { delay: 0.2, line: 1, layer: 3, face: pebbleBedFace('dry-bed') });
 
+  b.labelAs(null);
   const sky = backdrop(b, 14, 8, 'grate-sky');
   b.stand(sky.left, { at: [0, -9.4], yaw: 0.2, delay: 0.05, duration: 0.55, line: 0 });
   b.stand(sky.right, { at: [0, -9.4], yaw: -0.2, delay: 0.05, duration: 0.55, line: 0 });
 
+  b.labelAs(STONE_WORDS);
   buildRimRocks(b);
+  b.labelAs(null);
   const grate = buildGrateAndLock(b);
 
   const trees: { at: PlanPoint; kind: 'broad' | 'pine'; height: number; yaw?: number }[] = [
@@ -103,6 +110,7 @@ export function buildGrate(stock: PaperStock, rng: Rng): RoomScene {
     { at: [-10.2, 0.6], kind: 'pine', height: 5.4, yaw: 0.5 },
     { at: [10.2, 1.4], kind: 'broad', height: 5.2, yaw: -0.5 },
   ];
+  b.labelAs(TREE_WORDS);
   trees.forEach(({ at, kind, height, yaw }, i) => {
     b.stand(tree(b, kind, height, `grate-tree-${i}`), {
       at,

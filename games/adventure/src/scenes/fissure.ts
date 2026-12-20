@@ -5,6 +5,7 @@ import { cavePageFace, pageStackFace } from '../paper/prints';
 import { framing } from '../stage/camera';
 import type { PaperStock } from '../paper/materials';
 import { place, RoomBuilder, type PlanPoint } from './builder';
+import { CHASM_WORDS, DRIPSTONE_WORDS, FLOOR_WORDS, MIST_WORDS, WALL_WORDS } from './click-words';
 import { caveArch, stalagmite, hangDripstones } from './props';
 import { risingMist } from './terrain';
 import { roomSentences } from '../story/text';
@@ -113,6 +114,7 @@ export function buildFissure(stock: PaperStock, rng: Rng): RoomScene {
   );
   const farEdge = tear.map(([x, dz]) => [x, FAR_LIP + dz + b.rng.float(-0.12, 0.12)] as PlanPoint);
 
+  b.labelAs(CHASM_WORDS);
   // The bottom of the gap: black, below the lamp's reach.
   b.flap(
     'abyss',
@@ -130,6 +132,7 @@ export function buildFissure(stock: PaperStock, rng: Rng): RoomScene {
   );
   // The two halves of the page, on their stacks of leaves.
   const pageFace = cavePageFace('fissure-page');
+  b.labelAs(FLOOR_WORDS);
   b.flap('caveSheet', [...nearEdge, [REACH, 34], [-REACH, 34]], {
     delay: 0.02,
     line: 0,
@@ -164,9 +167,11 @@ export function buildFissure(stock: PaperStock, rng: Rng): RoomScene {
     core: 0,
   });
   // The cliffs of the gap: the stacked leaves of the book, seen edge on, going down into the dark.
+  b.labelAs(CHASM_WORDS);
   stackCliff(b, farEdge, 'far-stack');
   stackCliff(b, [...nearEdge].reverse(), 'near-stack');
 
+  b.labelAs(WALL_WORDS);
   // The hall beyond the far bank, raised with the page.
   MISTS_RINGS.slice(0, 4).forEach((ring, i) => {
     const width = ring.mouthWidth + 22;
@@ -195,6 +200,7 @@ export function buildFissure(stock: PaperStock, rng: Rng): RoomScene {
   lost.position.set(0, 0, (MISTS_RINGS[0]?.z ?? -34) - 4);
   b.group.add(lost);
 
+  b.labelAs(DRIPSTONE_WORDS);
   // Stalagmites on the far half, standing on the page.
   [
     [-6.2, -7.4, 1.8],
@@ -208,6 +214,7 @@ export function buildFissure(stock: PaperStock, rng: Rng): RoomScene {
 
   // Mist welling up out of the gap: columns of tissue rising from the dark past both edges, with
   // clear gaps between them so the depth still shows.
+  b.labelAs(MIST_WORDS);
   const welling = risingMist(
     b,
     { x0: -16, x1: 16, z0: FAR_LIP + 1.2, z1: NEAR_LIP - 1.2, base: 0.4 },
@@ -229,6 +236,7 @@ export function buildFissure(stock: PaperStock, rng: Rng): RoomScene {
     [16, 26],
   );
 
+  b.labelAs(null);
   // The crystal bridge: shown only while the engine says it spans the gap (object 12, state 1).
   const bridge = crystalBridge(b, NEAR_LIP + 0.4, FAR_LIP - 0.4);
   bridge.userData.states = [1];

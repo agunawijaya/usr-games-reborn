@@ -193,6 +193,14 @@ The engine asks `rules` and never checks which style it is in.
   an answer for each verb. Shared kinds (rock, dripstone, water, mud, wall) have deterministic
   variants. `rooms/coverage.test.ts` requires every noun in the original's room text to resolve to an
   object, a scenery entry or an ignore entry with a reason (`rooms/coverage-words.ts`).
+- **Clicks on the picture** (prompt 21 §3.5). While a room is built, `RoomBuilder.labelled` and
+  `labelAs` tag each piece with the scenery words it answers to (`scenes/click-words.ts`, most
+  specific first), and `markWay` tags each dark passage mouth with the motion word that walks
+  through it. `GameBook.pick` raycasts the click and walks up from the piece hit (`clickTarget`):
+  a thing's cutout opens its tag; a way runs the motion word; scenery runs `examine` on the first
+  word the room's own scenery knows (`clickedSceneryName`). A click only ever types a line the
+  reader could have typed, so it shows nothing of the next room. It walks nowhere in the dark, and
+  gaps are never marked as ways. `rooms/clicks.test.ts` builds every room and checks the marks.
 
 ## Rooms
 
@@ -223,6 +231,12 @@ The signature names in the recipes are 30 in all: nine hand-built, fifteen dress
 only name a recipe: the assembler builds those rooms from their features like any other (the
 bird chamber, the dragon's canyon and the vending machine draw their creatures and objects as
 fixtures and things).
+
+The book builds a room the first time the reader enters it and keeps the twelve used most
+recently (`ROOMS_KEPT` in `book/game.ts`). An older room is taken off the page and its pieces are
+freed (`book/free-pieces.ts`; `PaperStock.release` drops its own materials and textures and keeps
+the shared plain papers and the grain). Coming back rebuilds it from the same seed, so it looks the
+same. The things' cutouts are not freed with a room: they move with the reader.
 
 ### How to add or change a room recipe
 
@@ -347,7 +361,10 @@ The format and its limits are in [ADR 0003](adr/0003-save-format.md).
 `dev/play.html` runs a live journey. Its query options are `DevOptions` in `src/app/app.ts`:
 `?mode=storybook|classic` starts at once, `?fresh` starts a new journey, `?seed=` sets the seed,
 `?script=a|b` plays lines and skips each, `?tour` forces the first-journey tour, `?motion=reduce`
-forces reduced motion, and `hooks` exposes `window.__game` and `window.__ready` for Playwright.
+forces reduced motion, `?replay=full` replays the original's dice for the 350-point game (so
+`full.commands.txt` plays out as it did in C), and `hooks` exposes `window.__game` and
+`window.__ready` for Playwright (`clickAt(x, y)` says what a click there would do; `memory()`
+reports what the renderer holds and how many rooms are built).
 `dev/atelier.html` shows the review plates (`?plate=road|mists|king|troll|cast|hoard|turn-down`).
 Neither option is read by the Hall.
 
@@ -374,6 +391,7 @@ stub canvas from `src/test/paper-canvas.ts`.
 | Saves and slots                            | same, `src/app/saves.test.ts`, `src/engine/rules.test.ts`                        | A journey round-trips through the kit; a newer save is kept on disk; a slot loads the journey it saved                                             |
 | Welcome back                               | same, `src/app/welcome-back.test.ts`                                             | The 45-minute window and the wizard's word, answered once                                                                                          |
 | Idle loops and sound                       | same, `src/actors/idle.test.ts`, `src/audio/soundbook.test.ts`                   | Loops return to rest; the sound graph builds                                                                                                       |
+| Clicks on the picture                      | same, `src/rooms/clicks.test.ts`                                                 | Every drawn mouth walks its own exit and never a gap; most rooms answer a click on their scenery                                                   |
 | Screens                                    | same, `src/ui/screens/*.test.ts`                                                 | Settings, title, onboarding, map, hints, bag, death page                                                                                           |
 
 Some screen tests load jsdom, which takes most of a minute to start from `/mnt/e` on this laptop (see
@@ -395,6 +413,8 @@ one at a time: the book is GPU-heavy and the config uses one worker.
 | `@moments`                                    | `moments.spec.ts` | Each signature moment, frozen part-way through       |
 | `@life`, `@life-recording`                    | `life.spec.ts`    | The breath of life, room by room                     |
 | `@attract`                                    | `attract.spec.ts` | The Hall's attract book and the poster               |
+| `@e2e`, `@clicks`                             | `clicks.spec.ts`  | A real click walks through an opening and examines   |
+| `@memory`                                     | `memory.spec.ts`  | Memory over the 350-point game and two leak probes   |
 
 The `smoke` and `capture` scripts are in `package.json`:
 `corepack pnpm --filter @usr-games/game-adventure smoke` and `... capture`. The config is

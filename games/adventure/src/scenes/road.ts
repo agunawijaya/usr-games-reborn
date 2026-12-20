@@ -6,6 +6,7 @@ import type { PaperStock } from '../paper/materials';
 import { buildWellHouse, DOOR, HOUSE, OUTLET, type WellHouse } from './well-house';
 import { framing } from '../stage/camera';
 import { lumpy, place, RoomBuilder, scalloped, type PlanPoint } from './builder';
+import { BUILDING_WORDS, GROUND_WORDS, TREE_WORDS } from './click-words';
 import { backdrop, grassTuft, pebble, rock, tree } from './props';
 import { roomSentences } from '../story/text';
 import type { RoomScene } from './room';
@@ -34,24 +35,32 @@ export function buildRoad(stock: PaperStock, rng: Rng): RoomScene {
   // The meadow opens like the book: two halves unfolding from the middle.
   const meadow = meadowFace('meadow');
   // The halves overlap a little at the gutter, the left one on top, as two glued sheets do.
-  b.flap('grass', meadowHalf(1), { delay: 0, line: 0, from: 'left', face: meadow, duration: 0.42 });
-  b.flap('grass', meadowHalf(-1), {
-    delay: 0.04,
-    line: 0,
-    from: 'right',
-    face: meadow,
-    duration: 0.42,
-    layer: 0.5,
+  b.labelled(GROUND_WORDS, () => {
+    b.flap('grass', meadowHalf(1), {
+      delay: 0,
+      line: 0,
+      from: 'left',
+      face: meadow,
+      duration: 0.42,
+    });
+    b.flap('grass', meadowHalf(-1), {
+      delay: 0.04,
+      line: 0,
+      from: 'right',
+      face: meadow,
+      duration: 0.42,
+      layer: 0.5,
+    });
   });
 
   const sky = backdrop(b, 15, 10.5, 'road-sky', -1);
   b.stand(sky.left, { at: [0, -9], yaw: 0.22, delay: 0.1, duration: 0.55, line: 0, crease: 0.1 });
   b.stand(sky.right, { at: [0, -9], yaw: -0.22, delay: 0.1, duration: 0.55, line: 0 });
 
-  buildPath(b);
-  const house = standWellHouse(b);
-  const flow = buildStream(b);
-  buildForest(b);
+  b.labelled(['road', 'path'], () => buildPath(b));
+  const house = b.labelled(BUILDING_WORDS, () => standWellHouse(b));
+  const flow = b.labelled(['stream', 'water', 'gully'], () => buildStream(b));
+  b.labelled(TREE_WORDS, () => buildForest(b));
   const smoke = buildSmoke(b);
 
   return {
