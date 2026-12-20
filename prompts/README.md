@@ -55,7 +55,12 @@ sets of frames, then let them continue. Only the atc session may change `package
   question banks). Both follow the new **Crew and efficiency** rules in `CLAUDE.md`.
 - **21-preview READY (2026-12-07):** [21-preview Colossal Cave paper pop-up style
   preview — adventure](21-adventure-preview.md) (port 5300; Fable 5.2 high or Opus 5.5 `xhigh`; four
-  scenes only, stops for the owner). The full `21-adventure.md` follows after the owner reviews it.
+  scenes only, stops for the owner). Done and approved 2026-12-09 (commit `3e3699f`).
+- **21 READY (2026-12-09):** [21 Underfold — adventure](21-adventure.md) (port 5300; Fable 5.2 high or
+  Opus 5.5 `xhigh`; grows from the approved paper pop-up preview; original Crowther & Woods text,
+  Storybook and Classic modes, typed parser plus chips and scene clicks, scenery that answers,
+  differential test against the original C; four owner checkpoints, starting with hero frames). Do not
+  run alongside another session that changes `pnpm-lock.yaml`.
 - **22 READY (2026-12-07):** [22 Deepwick — hack](22-hack.md) (port 5301; Fable 5.2 high or Opus 5.5
   `xhigh`; horror cellar roguelike for pre-teens; three phases, stops at three owner checkpoints,
   starting with hero frames). Run on its own, not alongside 21-preview or 23-preview (all change
@@ -70,8 +75,29 @@ sets of frames, then let them continue. Only the atc session may change `package
   alongside another session that changes `pnpm-lock.yaml`. Followed by the checkpoint feedback files
   `23-phantasia-*.md`, step C1 and [the ship step](23-phantasia-ship.md); all done.
 - Note: `16-robots-classic.md` shares number 16 with `16-fish.md`; both are valid, different prompts.
-- Modification prompts for the adopted battlestar, trek and robots (owner will describe the changes).
-- Consolidation + QA once most games exist.
+- **09b READY (2026-12-12):** [09b Homeward, stage 2 to shipped](09b-homeward.md) (port 5288; Opus 5.5
+  `xhigh`; hero frames approved with three changes: Moves list top-aligned, Roll button contrast,
+  Double button states; full play screen, cube with Crawford, Coach in a worker, Learn / Match / Table /
+  Daily / notation, 2,000-game balance, Hall). No new dependencies; safe alongside 21, 23 and 16b.
+- **16b READY (2026-12-12):** [16b Pied Type, stages 3-8 to shipped](16b-robots-classic.md) (port
+  5295; Opus 5.5 `xhigh`; dawn/night lighting approved, Alfa Slab One self-hosted without a new
+  dependency; input, art pass to the reference port's polish, modes, sound, Hall). Must not change
+  `pnpm-lock.yaml`; safe alongside 21, 23 and 09b.
+- **24 READY (2026-12-19):** [24 Broadside: Midshipman's School](24-sail-school.md) (BL-001; port
+  5303; Opus 5.5 `xhigh` director, lessons after the slice delegated; 13 lessons, a code-drawn First
+  Lieutenant with four expressions, the hit-chance gauge from the real gunnery code behind golden
+  battle tests, Ship's Manual, Practice range; Gunnery aid on until graduation, always off in the Daily;
+  owner checkpoint after lessons 1, 4 and 8). Only `games/sail/`, no new dependencies; safe alongside
+  21 and 23.
+- ~~Modification prompts for the adopted battlestar, trek and robots~~: closed 2026-12-19 by the owner.
+  Trek and robots were gamified on 2026-10-02 and have second interpretations (Lightkeeper; Zoomies and
+  Pied Type); battlestar stays as the original. Their remaining gaps (trek's bridge glue, keyboard and
+  focus, silent games, missing light appearances) move into C2.
+- **C2 DRAFT, ON HOLD (2026-12-19):** [C2 Consolidation: the whole collection](c2-consolidation.md)
+  (Opus 5.5 `xhigh` director, alone; audit of every game → owner checkpoint → integration, kit,
+  tooling and keyboard fixes → look fixes (sound for the three silent games, light appearances) →
+  owner checkpoint). Run only after 21 and 23 are shipped and committed; the architect refreshes the
+  issue numbers first.
 
 ## Paste-in note for every session
 "Read `CLAUDE.md` and `.claude/skills/retro-reborn-builder/SKILL.md` first, then run

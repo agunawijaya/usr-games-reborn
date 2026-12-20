@@ -11,6 +11,7 @@
     { "id": "hunt", "source": "game" },
     { "id": "robots", "source": "game" },
     { "id": "zoomies", "source": "game" },
+    { "id": "robots-classic", "source": "game" },
     { "id": "battlestar", "source": "game" },
     { "id": "atc", "source": "game" },
     { "id": "atc-classic", "source": "game" },
@@ -24,7 +25,7 @@
     { "id": "blocks-classic", "source": "game" },
     { "id": "gomoku", "source": "game" },
     { "id": "dab", "source": "game" },
-    { "id": "backgammon", "source": "placeholder" },
+    { "id": "backgammon", "source": "game" },
     { "id": "monop", "source": "game" },
     { "id": "cribbage", "source": "game" },
     { "id": "canfield", "source": "game" },
@@ -38,7 +39,7 @@
     { "id": "arithmetic", "source": "game" },
     { "id": "signal", "source": "game" },
     { "id": "adventure", "source": "game" },
-    { "id": "hack", "source": "placeholder" },
+    { "id": "hack", "source": "game" },
     { "id": "phantasia", "source": "game" }
   ],
   "fixtures": [

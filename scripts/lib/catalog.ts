@@ -21,6 +21,7 @@ export const PLANNED_IDS = [
   'hunt',
   'robots',
   'zoomies',
+  'robots-classic',
   'battlestar',
   'atc',
   'atc-classic',

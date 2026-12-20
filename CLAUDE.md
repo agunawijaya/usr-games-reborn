@@ -45,6 +45,7 @@ AGENTS.md wins. Where this file and a prompt disagree, this file wins — report
     **Bank** scoring mode with fictional play money (never bought, sold or exchanged; points default).
     Owner-approved exception: Deeds & Dice (`monop`) uses fictional in-game money as its core
     mechanic (rent, prices, debt) — never bought, sold or exchanged, no real-money wording.
+    Owner-approved exception: Deepwick (`hack`) targets pre-teens (about 10–13) with 12+-level fantasy horror (frightening monsters, light jump scares, impactful combat); no realistic blood, gore or cruelty; a Gentle scare setting is offered.
 12. **Navigation standard:** "Game menu" and "Back to the Hall" everywhere, same pause and results
     order in every game (see the builder skill).
 13. **Games never import from each other.** Shared code goes through `packages/kit` (native games) or

@@ -33,6 +33,8 @@ their styles already use:
 | VT323                         | `@fontsource/vt323`                       | Control Room 1986                      | Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)                                                              |
 | Cinzel                        | `@fontsource/cinzel`                      | The Rune Gates                         | Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)                                               |
 | Cinzel Decorative             | `@fontsource/cinzel-decorative`           | The Rune Gates                         | Copyright 2012 Natanael Gama (info@ndiscovered.com), with Reserved Font Name 'Cinzel'                                         |
+| Alfa Slab One                 | `@fontsource/alfa-slab-one`               | Pied Type (the type-metal glyphs and headings) | Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl \| info@jmsole.cl), with Reserved Font Name "Alfa Slab" |
+| Caveat                        | `@fontsource/caveat`                      | Pied Type (the pencil marks)           | Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)                                              |
 
 Only the Latin subsets are imported. When a font is added or swapped, update this table,
 [`../CREDITS.md`](../CREDITS.md) and ADR [0008](../docs/adr/0008-fonts.md) in the same change.
