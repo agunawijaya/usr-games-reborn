@@ -1,0 +1,299 @@
+/*
+ * The game menu sits on the left third, so the hero and the cellar stay in view on the right.
+ * Night is smoked glass and lantern amber; Day is linen and ink, like the HUD.
+ */
+.dw-menu {
+  position: absolute;
+  inset: 0;
+  font:
+    400 17px/1.45 'Atkinson Hyperlegible Next',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+.dw-menu.dw-night {
+  --panel: rgba(12, 10, 8, 0.78);
+  --edge: rgba(255, 210, 150, 0.2);
+  --edge-strong: rgba(255, 200, 130, 0.42);
+  --ink: #f2e8d8;
+  --ink-2: #c4b49c;
+  --accent: #ffb45e;
+  --accent-ink: #2a1a08;
+  --slot: rgba(255, 220, 170, 0.06);
+  --shade: linear-gradient(90deg, rgba(3, 3, 4, 0.86) 0%, rgba(3, 3, 4, 0.5) 38%, transparent 62%);
+}
+.dw-menu.dw-day {
+  --panel: rgba(246, 241, 231, 0.9);
+  --edge: rgba(70, 54, 36, 0.18);
+  --edge-strong: rgba(70, 54, 36, 0.42);
+  --ink: #221b15;
+  --ink-2: #5a4e42;
+  --accent: #9a520c;
+  --accent-ink: #fff8ec;
+  --slot: rgba(70, 54, 36, 0.06);
+  --shade: linear-gradient(
+    90deg,
+    rgba(236, 228, 214, 0.78) 0%,
+    rgba(236, 228, 214, 0.35) 38%,
+    transparent 62%
+  );
+}
+.dw-menu::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--shade);
+  pointer-events: none;
+}
+.dw-back {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  z-index: 1;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--edge-strong);
+  background: var(--panel);
+  color: var(--ink);
+  font:
+    700 15px 'Atkinson Hyperlegible Next',
+    sans-serif;
+  cursor: pointer;
+}
+.dw-title-card {
+  position: absolute;
+  left: clamp(20px, 5vw, 88px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(560px, calc(100vw - 40px));
+  padding: 30px 32px 26px;
+  border-radius: 22px;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+}
+.dw-kicker {
+  margin: 0;
+  color: var(--ink-2);
+  font:
+    500 13px 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dw-title-card h1 {
+  margin: 4px 0 6px;
+  font:
+    700 clamp(44px, 5vw, 68px) / 1 'Fraunces Variable',
+    serif;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 1;
+  color: var(--accent);
+}
+.dw-pitch {
+  margin: 0 0 18px;
+  color: var(--ink-2);
+}
+.dw-roles {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.dw-role-card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  background: var(--slot);
+  color: var(--ink);
+  font:
+    700 13px 'Atkinson Hyperlegible Next',
+    sans-serif;
+  cursor: pointer;
+}
+.dw-role-card .dw-portrait {
+  width: 56px;
+  height: 56px;
+}
+.dw-role-card[aria-checked='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.dw-role-line {
+  min-height: 1.45em;
+  margin: 10px 0 14px;
+}
+.dw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: end;
+  margin-bottom: 18px;
+}
+.dw-pet {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  padding: 6px 12px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+}
+.dw-pet legend,
+.dw-quality {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.dw-pet-name,
+.dw-quality select {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--edge-strong);
+  background: var(--slot);
+  color: var(--ink);
+  font: inherit;
+}
+.dw-pet-name {
+  width: 9em;
+}
+.dw-quality {
+  display: grid;
+  gap: 4px;
+}
+.dw-quality option {
+  color: #221b15;
+}
+.dw-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font:
+    700 19px 'Atkinson Hyperlegible Next',
+    sans-serif;
+  cursor: pointer;
+}
+.dw-start kbd,
+.dw-keys kbd {
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  font:
+    500 12px 'IBM Plex Mono',
+    monospace;
+  opacity: 0.8;
+}
+.dw-keys {
+  margin: 16px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.dw-menu :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 720px) {
+  .dw-roles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.dw-title-actions {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin-top: 8px;
+}
+.dw-secondary {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--edge-strong);
+  background: var(--slot);
+  color: var(--ink);
+  font:
+    700 17px 'Atkinson Hyperlegible Next',
+    sans-serif;
+  cursor: pointer;
+}
+.dw-new-run {
+  width: min(620px, calc(100vw - 40px));
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding-top: 22px;
+}
+.dw-new-run h2 {
+  margin: 0 0 12px;
+  font:
+    700 34px/1 'Fraunces Variable',
+    serif;
+  color: var(--accent);
+}
+.dw-modes {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.dw-modes [role='radio'],
+.dw-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--edge-strong);
+  background: var(--slot);
+  color: var(--ink);
+  font:
+    700 14px 'Atkinson Hyperlegible Next',
+    sans-serif;
+  cursor: pointer;
+}
+.dw-modes [aria-checked='true'],
+.dw-chip[aria-checked='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.dw-relaxed {
+  margin-left: 8px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.dw-mode-line {
+  margin: 8px 0 14px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.dw-looks {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.dw-look-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dw-look-row > span {
+  width: 52px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.dw-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--edge-strong);
+  background: var(--swatch);
+  cursor: pointer;
+}
+.dw-swatch[aria-checked='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}

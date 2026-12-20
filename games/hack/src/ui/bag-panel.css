@@ -1,0 +1,209 @@
+/* The bag: a drawer on the right with the item grid above and the chosen item's page below. */
+.dw-bag-panel {
+  position: absolute;
+  top: 84px;
+  right: 20px;
+  width: 470px;
+  max-height: calc(100% - 210px);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 18px;
+  gap: 14px;
+  /* On a short screen the grid gives way (and scrolls) so the item page and its actions stay
+     inside the drawer, clear of the action bar below. */
+  overflow: hidden;
+}
+.dw-bag-panel h2 {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font:
+    700 26px/1 'Fraunces Variable',
+    Georgia,
+    serif;
+}
+.dw-bag-panel h2 span {
+  font:
+    400 15px 'Atkinson Hyperlegible Next',
+    sans-serif;
+  color: var(--ink-2);
+}
+.dw-bag-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 96px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.dw-bag-tile {
+  position: relative;
+  min-height: 86px;
+  align-content: start;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 4px 7px;
+  border-radius: 12px;
+  background: var(--slot);
+  border: 1px solid var(--edge);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink-2);
+}
+.dw-bag-tile svg {
+  width: 38px;
+  height: 38px;
+}
+.dw-bag-tile.dw-selected {
+  border: 2px solid var(--accent);
+  color: var(--ink);
+  box-shadow: var(--glow);
+}
+.dw-bag-tile.dw-unknown::after {
+  content: '?';
+  position: absolute;
+  top: 3px;
+  right: 7px;
+  font:
+    700 14px 'Fraunces Variable',
+    serif;
+  color: var(--accent);
+}
+
+.dw-item-page {
+  flex: none;
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-content: start;
+  column-gap: 16px;
+  row-gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--slot);
+  border: 1px solid var(--edge);
+}
+.dw-item-art {
+  grid-row: 1 / span 3;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, var(--wash, #7fb8a8) 0%, transparent 70%);
+}
+.dw-item-art svg {
+  width: 76px;
+  height: 76px;
+}
+.dw-was {
+  color: var(--ink-2);
+  font-size: 15px;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.dw-reveal {
+  font:
+    700 27px/1.1 'Fraunces Variable',
+    Georgia,
+    serif;
+  color: var(--ink);
+}
+.dw-night .dw-reveal {
+  text-shadow: 0 0 22px var(--wash, #7fb8a8);
+}
+.dw-found {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: start;
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font:
+    700 13px 'Atkinson Hyperlegible Next',
+    sans-serif;
+}
+.dw-item-note {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+.dw-label-line {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.dw-label-line svg {
+  width: 18px;
+  height: 18px;
+}
+.dw-label-line q {
+  font-style: italic;
+  text-decoration: line-through;
+}
+.dw-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dw-item-page .dw-item-actions {
+  grid-column: 1 / -1;
+}
+button.dw-bag-tile {
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+button.dw-bag-tile:focus-visible,
+.dw-label-line input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.dw-label-line label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.dw-label-line input {
+  flex: 1;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--edge-strong);
+  background: var(--slot);
+  color: var(--ink);
+  font:
+    400 16px 'Atkinson Hyperlegible Next',
+    sans-serif;
+}
+/* The player's own guess on an unknown item: their handwriting, not crossed out. */
+.dw-your-label {
+  color: var(--accent);
+  font:
+    italic 400 15px 'Atkinson Hyperlegible Next',
+    sans-serif;
+}
+.dw-in-use {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font:
+    700 11px/1.5 'Atkinson Hyperlegible Next',
+    sans-serif;
+  font-style: normal;
+}

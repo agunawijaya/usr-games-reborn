@@ -1,0 +1,12 @@
+/* The game's own box inside the Hall: the world fills it, panels float over it. */
+.dw-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #030304;
+}
+.dw-host canvas.dw-world {
+  position: absolute;
+  inset: 0;
+}

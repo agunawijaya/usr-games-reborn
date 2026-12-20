@@ -1,0 +1,362 @@
+/* The Journal: a bound field book over the resting cellar. Night is a lamp-lit page of dark
+   rag paper with warm ink; day is cream paper in a cool room with brown ink. */
+.dw-journal {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  font:
+    400 16px/1.45 'Atkinson Hyperlegible Next',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+.dw-journal.dw-night {
+  --veil: rgba(4, 3, 3, 0.72);
+  --panel: rgba(18, 14, 11, 0.94);
+  --edge: rgba(255, 210, 150, 0.16);
+  --edge-strong: rgba(255, 200, 130, 0.42);
+  --cover: #2a1a12;
+  --cover-edge: #5a3a24;
+  --page: #1d1814;
+  --page-2: #241e18;
+  --rule: rgba(255, 210, 150, 0.12);
+  --ink: #f0e4d0;
+  --ink-2: #bba88e;
+  --accent: #ffb45e;
+  --accent-ink: #2a1a08;
+  --slot: rgba(255, 220, 170, 0.06);
+  --stand: radial-gradient(ellipse at 50% 38%, #3a2a1c 0%, #15100c 62%, #0d0a08 100%);
+}
+.dw-journal.dw-day {
+  --veil: rgba(222, 214, 200, 0.62);
+  --panel: rgba(248, 243, 234, 0.96);
+  --edge: rgba(70, 54, 36, 0.16);
+  --edge-strong: rgba(70, 54, 36, 0.42);
+  --cover: #6a4a30;
+  --cover-edge: #8a6a48;
+  --page: #f4eddf;
+  --page-2: #ece2cf;
+  --rule: rgba(90, 64, 36, 0.14);
+  --ink: #2a2018;
+  --ink-2: #6a5a48;
+  --accent: #8e4a0a;
+  --accent-ink: #fff8ec;
+  --slot: rgba(90, 64, 36, 0.07);
+  --stand: radial-gradient(ellipse at 50% 38%, #d8d0c4 0%, #a8a096 70%, #8e877e 100%);
+}
+.dw-journal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--veil);
+  backdrop-filter: blur(3px);
+}
+.dw-journal .dw-back {
+  z-index: 2;
+}
+.dw-book {
+  position: relative;
+  width: min(1120px, calc(100vw - 48px));
+  height: min(720px, calc(100vh - 88px));
+  margin-top: 30px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 26px 34px 24px;
+  border-radius: 6px 14px 14px 6px;
+  background: linear-gradient(180deg, var(--page) 0%, var(--page-2) 100%);
+  box-shadow:
+    0 0 0 6px var(--cover),
+    0 0 0 7px var(--cover-edge),
+    0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.dw-book header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.dw-book h1 {
+  margin: 0;
+  font:
+    700 38px/1 'Fraunces Variable',
+    serif;
+  color: var(--accent);
+}
+.dw-totals {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.dw-tabs {
+  display: flex;
+  gap: 6px;
+}
+.dw-tabs button {
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font:
+    700 15px 'Atkinson Hyperlegible Next',
+    sans-serif;
+  cursor: pointer;
+}
+.dw-tabs button[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.dw-tabs button:hover:not([aria-selected='true']) {
+  border-color: var(--rule);
+  color: var(--ink);
+}
+.dw-page {
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 16px;
+}
+.dw-journal * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+.dw-journal :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.dw-empty {
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+/* Bestiary: the index on the left page, the creature on its plinth on the right. */
+.dw-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.38fr) 1fr;
+  gap: 56px;
+  height: 100%;
+}
+/* The spine of the book, between the index page and the creature's page. */
+.dw-spread::before {
+  content: '';
+  position: absolute;
+  top: -16px;
+  bottom: 0;
+  left: calc(min(100%, max(300px, 38%)) + 27px);
+  width: 2px;
+  background: linear-gradient(180deg, transparent, var(--rule) 12%, var(--rule) 88%, transparent);
+}
+.dw-index {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: min-content;
+  gap: 0 12px;
+  margin: 0;
+  padding: 0 8px 0 0;
+  list-style: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.dw-index button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font:
+    400 14px/1.3 'Atkinson Hyperlegible Next',
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.dw-index button small {
+  color: var(--ink-2);
+}
+.dw-index button[aria-current='true'] {
+  background: var(--slot);
+  color: var(--accent);
+  font-weight: 700;
+}
+.dw-index .dw-unmet {
+  color: var(--ink-2);
+  opacity: 0.4;
+  cursor: default;
+}
+.dw-detail {
+  display: grid;
+  grid-template-rows: 1fr auto auto auto;
+  min-height: 0;
+}
+.dw-stand {
+  position: relative;
+  min-height: 0;
+  border-radius: 10px;
+  background: var(--stand);
+  overflow: hidden;
+  cursor: grab;
+}
+.dw-turntable {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dw-detail h2 {
+  margin: 14px 0 4px;
+  font:
+    700 28px/1.1 'Fraunces Variable',
+    serif;
+}
+.dw-note {
+  margin: 0 0 10px;
+  max-width: 60ch;
+  font-family: 'Fraunces Variable', serif;
+  font-style: italic;
+  font-size: 17px;
+}
+.dw-tally {
+  display: flex;
+  gap: 26px;
+  margin: 0;
+}
+.dw-tally div {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.dw-tally dt {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.dw-tally dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Discoveries: four short columns, one per kind of thing with a hidden name. */
+.dw-discoveries {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px;
+  height: 100%;
+  overflow-y: auto;
+}
+.dw-discovery h2 {
+  margin: 0 0 8px;
+  font:
+    700 22px 'Fraunces Variable',
+    serif;
+}
+.dw-discovery h2 small {
+  display: block;
+  color: var(--ink-2);
+  font:
+    400 13px 'Atkinson Hyperlegible Next',
+    sans-serif;
+}
+.dw-discovery ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dw-discovery li {
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+.dw-discovery li small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.dw-unknown {
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+/* Tombstones and ghosts: cards in rows, newest first. */
+.dw-stones,
+.dw-ghosts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  max-height: 100%;
+  overflow-y: auto;
+  list-style: none;
+}
+.dw-stone-card,
+.dw-ghosts li {
+  padding: 14px 16px 12px;
+  border-radius: 46% 46% 8px 8px / 26% 26% 8px 8px;
+  background: var(--slot);
+  border: 1px solid var(--rule);
+  text-align: center;
+}
+.dw-stone-card.dw-alive {
+  border-radius: 8px;
+  border-color: var(--accent);
+}
+.dw-stone-card svg {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+.dw-stone-card h3,
+.dw-ghosts h3 {
+  margin: 6px 0 2px;
+  font:
+    700 21px 'Fraunces Variable',
+    serif;
+}
+.dw-stone-card p,
+.dw-ghosts p {
+  margin: 4px 0;
+  font-size: 14px;
+}
+.dw-role,
+.dw-meta {
+  color: var(--ink-2);
+}
+.dw-stone-card .dw-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.dw-stone-card .dw-badges span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .dw-book header {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .dw-spread {
+    grid-template-columns: 1fr;
+    grid-template-rows: 40% 1fr;
+    gap: 16px;
+  }
+  .dw-discoveries {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dw-journal::before {
+    backdrop-filter: none;
+  }
+}

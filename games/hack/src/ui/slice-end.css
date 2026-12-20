@@ -1,0 +1,26 @@
+.dw-end-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(520px, calc(100vw - 40px));
+  padding: 26px 32px 24px;
+  border-radius: 22px;
+  border: 1px solid var(--button-edge);
+  background: var(--button);
+  color: var(--stone-ink);
+  text-align: center;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 24px 40px rgba(0, 0, 0, 0.45);
+}
+.dw-end-card h1 {
+  margin: 0;
+  font:
+    700 36px/1.1 'Fraunces Variable',
+    serif;
+  color: var(--accent);
+}
+.dw-end-card p {
+  margin: 0;
+  color: var(--stone-ink-2);
+  line-height: 1.45;
+}

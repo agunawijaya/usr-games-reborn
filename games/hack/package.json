@@ -1,0 +1,20 @@
+{
+  "name": "@usr-games/game-hack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deepwick: one lantern, forty floors down. Inspired by hack (Jay Fenlason 1982; Andries Brouwer, CWI Amsterdam 1985).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5301 --strictPort",
+    "hero": "playwright test -c . --grep @hero",
+    "e2e": "playwright test -c ."
+  },
+  "dependencies": {
+    "@usr-games/kit": "workspace:*",
+    "three": "0.169.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.169.0"
+  }
+}

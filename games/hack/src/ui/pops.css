@@ -1,0 +1,31 @@
+.dw-pops {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+.dw-pop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font:
+    800 26px/1 'Atkinson Hyperlegible Next',
+    system-ui,
+    sans-serif;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.6),
+    0 0 12px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+.dw-pop-dealt {
+  color: #ffd27a;
+}
+.dw-pop-taken {
+  color: #ff6a5a;
+}
+.dw-pop-miss {
+  color: #c8beb0;
+  font-size: 18px;
+  font-weight: 700;
+}

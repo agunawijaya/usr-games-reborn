@@ -1,0 +1,17 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`replay > lands on the locked snapshot 1`] = `
+{
+  "hash": "1941c91d8e0794",
+  "hero": {
+    "hp": 27,
+    "level": 1,
+    "nutrition": 752,
+    "oil": 852,
+    "x": 71,
+    "y": 9,
+  },
+  "status": "playing",
+  "turn": 149,
+}
+`;

@@ -1,0 +1,120 @@
+/* The walk-through's coach: one calm line above the action bar, with its step and a way out. */
+.dw-coach {
+  position: absolute;
+  left: 50%;
+  bottom: 112px;
+  z-index: 4;
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 40px));
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font:
+    400 16px/1.4 'Atkinson Hyperlegible Next',
+    system-ui,
+    sans-serif;
+}
+.dw-coach.dw-night {
+  background: rgba(18, 14, 11, 0.9);
+  border: 1px solid rgba(255, 200, 130, 0.42);
+  color: #f2e8d8;
+  --accent: #ffb45e;
+  --ink-2: #c4b49c;
+}
+.dw-coach.dw-day {
+  background: rgba(248, 243, 234, 0.95);
+  border: 1px solid rgba(70, 54, 36, 0.42);
+  color: #221b15;
+  --accent: #8e4a0a;
+  --ink-2: #5a4e42;
+}
+.dw-coach p {
+  margin: 0;
+  font-weight: 700;
+}
+.dw-coach-step {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.dw-coach-skip {
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font:
+    400 13px 'Atkinson Hyperlegible Next',
+    sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.dw-coach-skip:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* The offer of the walk-through before a first run. */
+.dw-offer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+.dw-offer section {
+  width: min(460px, calc(100vw - 40px));
+  padding: 24px 26px;
+  border-radius: 14px;
+  font:
+    400 16px/1.45 'Atkinson Hyperlegible Next',
+    system-ui,
+    sans-serif;
+}
+.dw-offer.dw-night section {
+  background: #16110d;
+  color: #f2e8d8;
+  border: 1px solid rgba(255, 200, 130, 0.42);
+  --accent: #ffb45e;
+  --accent-ink: #2a1a08;
+}
+.dw-offer.dw-day section {
+  background: #f8f3ea;
+  color: #221b15;
+  border: 1px solid rgba(70, 54, 36, 0.42);
+  --accent: #8e4a0a;
+  --accent-ink: #fff8ec;
+}
+.dw-offer h2 {
+  margin: 0 0 6px;
+  font:
+    700 26px 'Fraunces Variable',
+    serif;
+  color: var(--accent);
+}
+.dw-offer .dw-offer-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.dw-offer button {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: none;
+  color: inherit;
+  font:
+    700 15px 'Atkinson Hyperlegible Next',
+    sans-serif;
+  cursor: pointer;
+}
+.dw-offer button.dw-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.dw-offer button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,134 @@
+{
+  "id": "hack",
+  "title": "Deepwick",
+  "tagline": "One lantern, forty floors down, and something watching.",
+  "teaser": "Take a lantern and a loyal dog into the old cellar, and keep going. Brick gives way to iron, iron to catacomb, catacomb to living rock, and somewhere below waits the Amulet. Every floor is new, every bottle a gamble, and the dark remembers you.",
+  "category": "stories",
+  "directory": "/usr/games/stories",
+  "players": {
+    "min": 1,
+    "max": 1
+  },
+  "sessionMinutes": [25, 60],
+  "status": "shipped",
+  "accent": "#d99a3e",
+  "emblem": "M24 5v4M19 9h10l3 6H16l3-6ZM16 15h16v17a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4ZM24 21c-2 3-2 5 0 7c2-2 2-4 0-7ZM14 40h20",
+  "inspiredBy": {
+    "program": "hack",
+    "originalTitle": "hack",
+    "uiTitle": "hack",
+    "year": 1982
+  },
+  "daily": true,
+  "kind": "native",
+  "build": {
+    "kind": "native"
+  },
+  "manPage": {
+    "synopsis": "deepwick — descend by lantern light through cellar, works, catacomb and cave, lift the Amulet, and climb back out alive.",
+    "description": "Jay Fenlason wrote hack in 1982 with Kenny Woodland, Mike Thome and Jon Payne; Andries Brouwer at CWI Amsterdam rebuilt it into the ancestor of a whole family of dungeon games. Deepwick keeps its rules — the floors, the monsters, the unknown bottles, the long climb home — and redraws them as a lantern-lit descent, with a short Expedition, the full forty-floor Classic and a Daily Dungeon.",
+    "seeAlso": ["adventure", "phantasia", "battlestar"]
+  },
+  "howToPlay": [
+    "Click a tile, or use the arrow keys or hjklyubn, to walk; walk into a monster to fight.",
+    "Keep the lantern oiled and yourself fed; unknown bottles, scrolls, wands and rings name themselves when used.",
+    "Lift the Amulet on the deepest floor and climb back out into daylight. Esc pauses."
+  ],
+  "cronGoals": [
+    {
+      "id": "floors",
+      "stat": "floorsReached",
+      "label": "Walk down {n} floors in Deepwick",
+      "min": 8,
+      "max": 30
+    },
+    {
+      "id": "names",
+      "stat": "identified",
+      "label": "Learn the true names of {n} things in Deepwick",
+      "min": 3,
+      "max": 8
+    },
+    {
+      "id": "dailies",
+      "stat": "dailyRuns",
+      "label": "Play {n} Daily Dungeons in Deepwick",
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "packages": [
+    {
+      "id": "first-steps",
+      "title": "First steps",
+      "description": "Walk down to the second floor.",
+      "tier": "core"
+    },
+    {
+      "id": "deep-5",
+      "title": "Five down",
+      "description": "Reach the fifth floor.",
+      "tier": "core"
+    },
+    {
+      "id": "deep-10",
+      "title": "Ten down",
+      "description": "Reach the tenth floor.",
+      "tier": "extra"
+    },
+    {
+      "id": "the-twelfth",
+      "title": "The twelfth",
+      "description": "Reach the last floor of an Expedition.",
+      "tier": "extra"
+    },
+    {
+      "id": "abyss-40",
+      "title": "Bottom of the world",
+      "description": "Reach the fortieth floor in Classic.",
+      "tier": "rare"
+    },
+    {
+      "id": "all-sorts",
+      "title": "All sorts",
+      "description": "Learn the true name of a potion, a scroll, a wand and a ring.",
+      "tier": "core"
+    },
+    {
+      "id": "best-friend",
+      "title": "Best friend",
+      "description": "Bring your pet home safe.",
+      "tier": "core"
+    },
+    {
+      "id": "the-amulet",
+      "title": "The Amulet",
+      "description": "Pick up the Amulet of Yendor.",
+      "tier": "rare"
+    },
+    {
+      "id": "out-alive",
+      "title": "Out alive",
+      "description": "Climb out into daylight with the Amulet.",
+      "tier": "rare"
+    },
+    {
+      "id": "ghost-hunter",
+      "title": "Ghost hunter",
+      "description": "Lay your own ghost to rest.",
+      "tier": "extra"
+    },
+    {
+      "id": "lights-out",
+      "title": "Lights out",
+      "description": "Leave a floor with your lantern burnt dry.",
+      "tier": "extra"
+    },
+    {
+      "id": "daily-regular",
+      "title": "Daily regular",
+      "description": "Finish three Daily Dungeons, in your own time.",
+      "tier": "core"
+    }
+  ]
+}
