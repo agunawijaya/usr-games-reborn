@@ -1,8 +1,10 @@
 import './fonts';
+import { mountGame } from './game-host';
 import { SCENE_NAMES, stageScene } from './hero-scenes';
 
 /**
- * The workbench page. `?scene=hero-play&look=study` stages one scene with the real engine,
+ * The workbench page. `?game` plays the whole game outside the Hall (see `game-host.ts`);
+ * `?scene=hero-play&look=study` stages one scene with the real engine,
  * renderer and panels, frozen at `time` seconds (or moving with `live=1`), then sets
  * `window.__sceneReady` for the screenshot runs. `chrome=0` hides the stand-in for the Hall's
  * Pause pill.
@@ -39,6 +41,11 @@ async function main(): Promise<void> {
     ].map((font) => document.fonts.load(font)),
   );
   const app = document.getElementById('app')!;
+  if (params.has('game')) {
+    mountGame(app);
+    window.__sceneReady = true;
+    return;
+  }
   const name = params.get('scene') ?? 'hero-play';
   if (!SCENE_NAMES.includes(name)) {
     app.textContent = `Unknown scene “${name}”. Try: ${SCENE_NAMES.join(', ')}`;

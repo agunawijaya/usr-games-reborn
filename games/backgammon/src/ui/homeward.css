@@ -35,6 +35,15 @@
   --hw-bad: #a3241a;
   --hw-shadow: 0 12px 30px rgba(80, 50, 20, 0.2), 0 2px 6px rgba(80, 50, 20, 0.14);
   --hw-key: rgba(43, 29, 18, 0.08);
+  --hw-button: #fffdf8;
+  --hw-button-edge: rgba(110, 78, 44, 0.55);
+  --hw-button-ledge: rgba(110, 78, 44, 0.4);
+  --hw-accent-ledge: #6b2814;
+  --hw-disabled: rgba(91, 70, 51, 0.05);
+  --hw-disabled-edge: rgba(91, 70, 51, 0.5);
+  --hw-disabled-ink: #6b5644;
+  --hw-tip: #2b1d12;
+  --hw-tip-ink: #fff8f0;
 }
 
 .hw-app[data-look='study'] {
@@ -55,6 +64,19 @@
   --hw-bad: #ff9a8a;
   --hw-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.5);
   --hw-key: rgba(246, 231, 207, 0.1);
+  --hw-button: #2c1a0f;
+  --hw-button-edge: rgba(217, 165, 72, 0.55);
+  --hw-button-ledge: rgba(0, 0, 0, 0.55);
+  --hw-accent-ledge: #8a6224;
+  --hw-disabled: rgba(246, 231, 207, 0.03);
+  --hw-disabled-edge: rgba(216, 194, 160, 0.42);
+  --hw-disabled-ink: #bfa988;
+  --hw-tip: #f6e7cf;
+  --hw-tip-ink: #26150a;
+}
+
+.hw-app [hidden] {
+  display: none !important;
 }
 
 .hw-app canvas.hw-table {
@@ -264,7 +286,7 @@
   margin-top: 4px;
 }
 
-/* The record of the game: every turn in the 1980 notation, newest at the bottom. */
+/* The record of the game: every turn in the 1980 notation, read from the top, newest last. */
 .hw-log {
   flex: 1;
   min-height: 0;
@@ -286,13 +308,19 @@
 .hw-log__list {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   flex: 1;
+  min-height: 0;
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow: hidden;
-  /* Older turns slide out of sight at the top. */
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hw-panel-edge) transparent;
+}
+
+/* Once older turns scroll out of sight, a fade at the top says there is more above. */
+.hw-log__list.has-more {
   mask-image: linear-gradient(to bottom, transparent 0, #000 30px);
 }
 
@@ -323,8 +351,13 @@
   font: 600 17px var(--hw-mono);
 }
 
-/* Buttons. */
+/*
+ * Buttons have three states that never look alike: enabled (solid, raised on a ledge),
+ * disabled (flat, dashed outline, a reason on hover or focus) and pressed (sunk onto the ledge).
+ * Every label reaches 4.5:1 on its own fill in both rooms, the disabled ones included.
+ */
 .hw-button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -336,25 +369,74 @@
     system-ui,
     sans-serif;
   color: var(--hw-ink);
-  background: var(--hw-panel-strong);
-  border: 1.5px solid var(--hw-panel-edge);
+  background: var(--hw-button);
+  border: 1.5px solid var(--hw-button-edge);
   border-radius: 14px;
+  box-shadow: 0 3px 0 var(--hw-button-ledge);
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out;
 }
 
-.hw-button:hover:not(:disabled) {
+.hw-button:hover:not([aria-disabled='true']) {
   border-color: var(--hw-accent);
 }
 
-.hw-button:disabled {
-  cursor: default;
-  opacity: 0.5;
+.hw-button:active:not([aria-disabled='true']),
+.hw-button.is-pressed {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--hw-button-ledge);
+}
+
+.hw-button[aria-disabled='true'] {
+  color: var(--hw-disabled-ink);
+  background: var(--hw-disabled);
+  border: 1.5px dashed var(--hw-disabled-edge);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.hw-button[aria-disabled='true'] .hw-key {
+  background: transparent;
+  border-style: dashed;
+}
+
+/* The reason a button is disabled, shown above it on hover or keyboard focus. */
+.hw-button[data-reason]:hover::after,
+.hw-button[data-reason]:focus-visible::after {
+  content: attr(data-reason);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 7px 12px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--hw-tip-ink);
+  background: var(--hw-tip);
+  border-radius: 8px;
+  box-shadow: var(--hw-shadow);
+  pointer-events: none;
 }
 
 .hw-button--primary {
   color: var(--hw-accent-ink);
   background: var(--hw-accent);
   border-color: var(--hw-accent);
+  box-shadow: 0 3px 0 var(--hw-accent-ledge);
+}
+
+.hw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .hw-button--coach {
@@ -374,15 +456,26 @@
   border: 1px solid var(--hw-panel-edge);
 }
 
-.hw-button--primary .hw-key {
-  background: rgba(255, 255, 255, 0.18);
+.hw-button--primary:not([aria-disabled='true']) .hw-key {
+  background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.35);
 }
 
 .hw-actions {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr;
+  display: flex;
   gap: 10px;
+  /* Keeps the buttons and your card at the foot of the column, whatever sits above. */
+  margin-top: auto;
+}
+
+.hw-actions > .hw-button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 14px;
+}
+
+.hw-actions > .hw-button--primary {
+  flex-grow: 1.4;
 }
 
 /* The Notation box: the 1980 move language, typed. */
@@ -427,6 +520,70 @@
   padding: 3px 8px;
   border: 1px dashed var(--hw-panel-edge);
   border-radius: 8px;
+}
+
+/* A plain-words answer under the Notation box: what is wrong, or what is left to play. */
+.hw-notation__message {
+  min-height: 0;
+  margin: 8px 0 0;
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--hw-ink-2);
+}
+
+.hw-notation__message:empty {
+  display: none;
+}
+
+.hw-notation__message[data-tone='error'] {
+  color: var(--hw-bad);
+  font-weight: 700;
+}
+
+.hw-notation.is-idle input {
+  border-style: dashed;
+  color: var(--hw-ink-2);
+}
+
+/* A card over the board that waits for an answer: a cube offer, a game's end, a question. */
+.hw-banner {
+  position: absolute;
+  left: 910px;
+  top: 540px;
+  transform: translate(-50%, -50%);
+  width: 560px;
+  box-sizing: border-box;
+  padding: 26px 30px 24px;
+  text-align: center;
+  background: var(--hw-panel-strong);
+  border: 2px solid var(--hw-accent);
+}
+
+.hw-banner__title {
+  margin: 0;
+  font-family: var(--hw-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.hw-banner__detail {
+  margin: 10px 0 0;
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--hw-ink-2);
+}
+
+.hw-banner__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.hw-banner__actions .hw-button {
+  min-width: 150px;
 }
 
 /* The score pad: the match, kept in pencil (café) or ink (study). */

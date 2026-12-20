@@ -1,0 +1,134 @@
+{
+  "id": "backgammon",
+  "title": "Homeward",
+  "tagline": "Race your fifteen home. Learn every trick on the way.",
+  "teaser": "The 5,000-year-old race game, with a coach at your elbow. Roll, move, hit, build your walls, and bring all fifteen home before your rival. Born on Berkeley terminals in 1980 with its own tutor — now the tutor plays the board with you.",
+  "category": "board",
+  "directory": "/usr/games/board",
+  "players": {
+    "min": 1,
+    "max": 2
+  },
+  "sessionMinutes": [5, 20],
+  "status": "shipped",
+  "accent": "#c25b37",
+  "emblem": "M5 43L11 19L17 43M19 43L25 19L31 43M33 14a6 6 0 1 0 12 0a6 6 0 1 0-12 0M39 26v15M34 36l5 5l5-5",
+  "inspiredBy": {
+    "program": "backgammon",
+    "originalTitle": "backgammon",
+    "uiTitle": "the 1980 Berkeley backgammon and its tutor",
+    "year": 1980
+  },
+  "daily": true,
+  "kind": "native",
+  "build": {
+    "kind": "native"
+  },
+  "manPage": {
+    "synopsis": "homeward — the race game with a coach at your elbow: matches against three opponents, nine lessons, a table for two and a Daily Position.",
+    "description": "The Berkeley backgammon of 1980 came with its own teacher, teachgammon, and could keep the rules for two people at one terminal. Its brain weighed a handful of human ideas — the chance of being hit, protected points, the man farthest back — one at a time, with a dash of chance. Homeward keeps that 1980 player as the Gamekeeper, matched move for move against its C source, and its tiny move language in a Notation box; around them it builds a Coach that explains every move in plain words, nine lessons on the real board, matches with the cube as match points only, and one best-move problem a day.",
+    "seeAlso": ["gomoku", "cribbage", "pig"]
+  },
+  "howToPlay": [
+    "Roll, then move one checker per die; doubles are played four times.",
+    "A lone checker can be hit and sent to the bar; two or more hold the point.",
+    "Bring all fifteen into your home board, then bear them off before your rival."
+  ],
+  "cronGoals": [
+    {
+      "id": "games-won",
+      "stat": "gamesWon",
+      "label": "Win {n} games of Homeward",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "id": "checkers-home",
+      "stat": "checkersHome",
+      "label": "Bear {n} checkers off",
+      "min": 30,
+      "max": 90
+    },
+    {
+      "id": "lessons",
+      "stat": "lessonsDone",
+      "label": "Finish {n} Homeward lessons",
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "packages": [
+    {
+      "id": "first-win",
+      "title": "Home first",
+      "description": "Win a game against any opponent.",
+      "tier": "core"
+    },
+    {
+      "id": "gammon",
+      "title": "Gammon",
+      "description": "Win before your rival bears a single checker off.",
+      "tier": "core"
+    },
+    {
+      "id": "backgammon",
+      "title": "Backgammon!",
+      "description": "Win a gammon with a rival checker still on the bar or in your home board.",
+      "tier": "extra"
+    },
+    {
+      "id": "graduate",
+      "title": "Graduate",
+      "description": "Finish all nine lessons in Learn.",
+      "tier": "core"
+    },
+    {
+      "id": "prime-builder",
+      "title": "Wall builder",
+      "description": "Hold six points in a row: a full prime.",
+      "tier": "core"
+    },
+    {
+      "id": "closeout",
+      "title": "Closed shop",
+      "description": "Make all six points of your home board with a rival checker on the bar.",
+      "tier": "extra"
+    },
+    {
+      "id": "bar-escape",
+      "title": "Through the gap",
+      "description": "Come in from the bar against a home board with five points made.",
+      "tier": "core"
+    },
+    {
+      "id": "comeback",
+      "title": "Long way home",
+      "description": "Win a game after trailing the race by 60 pips or more.",
+      "tier": "rare"
+    },
+    {
+      "id": "cube-master",
+      "title": "Cube master",
+      "description": "Win a doubled game in a match.",
+      "tier": "extra"
+    },
+    {
+      "id": "notation-native",
+      "title": "Notation native",
+      "description": "Win a game moving only by typed 1980 notation.",
+      "tier": "extra"
+    },
+    {
+      "id": "beat-champion",
+      "title": "Champion’s match",
+      "description": "Win a match against the Champion.",
+      "tier": "rare"
+    },
+    {
+      "id": "daily-regular",
+      "title": "Café regular",
+      "description": "Solve the Daily Position on seven different days.",
+      "tier": "core"
+    }
+  ]
+}

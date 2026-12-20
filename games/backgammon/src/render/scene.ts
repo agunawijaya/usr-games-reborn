@@ -138,13 +138,22 @@ export class TableView {
   private board: BoardLayer | null = null;
   private sprites: CheckerSprites | null = null;
   private cachedLook: Look | null = null;
+  /** A size fixed by the caller (posters), instead of the canvas's place on the page. */
+  private fixed: { width: number; height: number; scale: number } | null = null;
 
-  constructor(host: HTMLElement) {
+  constructor(host: HTMLElement | null) {
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'hw-table';
     this.canvas.setAttribute('aria-hidden', 'true');
-    host.prepend(this.canvas);
+    host?.prepend(this.canvas);
     this.ctx = this.canvas.getContext('2d')!;
+  }
+
+  /** A table drawn off the page at a set size, for key art. */
+  static offscreen(width: number, height: number, scale: number): TableView {
+    const view = new TableView(null);
+    view.fixed = { width, height, scale };
+    return view;
   }
 
   /** The sheet's place in the window, for the panels to follow. */
@@ -167,10 +176,10 @@ export class TableView {
   }
 
   private ensureSize(): void {
-    const rect = this.canvas.getBoundingClientRect();
+    const rect = this.fixed ?? this.canvas.getBoundingClientRect();
     const width = Math.max(1, Math.round(rect.width));
     const height = Math.max(1, Math.round(rect.height));
-    const scale = Math.min(2, window.devicePixelRatio || 1);
+    const scale = this.fixed?.scale ?? Math.min(2, window.devicePixelRatio || 1);
     if (width !== this.width || height !== this.height || scale !== this.scale) {
       this.width = width;
       this.height = height;

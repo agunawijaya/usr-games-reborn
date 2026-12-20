@@ -1,4 +1,10 @@
-import { createChampion, createGamekeeper, createStrategist, type Level, type Mind } from '../src/engine/ai/minds';
+import {
+  createChampion,
+  createGamekeeper,
+  createStrategist,
+  type Level,
+  type Mind,
+} from '../src/engine/ai/minds';
 import { loadNet, type StoredNet } from '../src/engine/ai/net';
 import { headToHead } from '../src/engine/autoplay';
 import stored from '../src/engine/ai/weights.json' with { type: 'json' };

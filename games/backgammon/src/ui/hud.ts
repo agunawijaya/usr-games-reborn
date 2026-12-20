@@ -12,7 +12,11 @@ export interface PlayerCard {
 }
 
 export interface CoachNote {
+  /** The card's voice: the Coach, the Teacher in Learn, the Gamekeeper at a two-player table. */
+  readonly title?: string;
   readonly on: boolean;
+  /** The small state label beside the title; `On`/`Off` by default. */
+  readonly state?: string;
   /** Whether "What would the coach do?" makes sense now (your turn, dice rolled). */
   readonly askable: boolean;
   readonly lead: string;
@@ -25,7 +29,8 @@ export interface ActionButton {
   readonly label: string;
   readonly key: string;
   readonly primary?: boolean;
-  readonly disabled?: boolean;
+  /** Why the button cannot be used now; a button with a reason is disabled. */
+  readonly reason?: string;
 }
 
 export interface ScorePad {
@@ -47,10 +52,26 @@ export interface HudState {
   readonly you: PlayerCard;
   readonly coach: CoachNote | null;
   readonly log: readonly LogLine[];
-  readonly notation: { text: string; hints: readonly string[]; visible: boolean };
+  readonly notation: {
+    text: string;
+    hints: readonly string[];
+    visible: boolean;
+    /** A plain-words answer to what was typed: what is wrong, or what is left to play. */
+    message?: { text: string; tone: 'error' | 'info' };
+    /** True while typing would do nothing (not your turn). */
+    idle?: boolean;
+  };
   readonly actions: readonly ActionButton[];
   readonly pad: ScorePad | null;
   readonly callout: { text: string; detail?: string; x: number; y: number } | null;
+  /** A card over the board that waits for an answer: a cube offer, a game's end, a question. */
+  readonly banner?: Banner | null;
+}
+
+export interface Banner {
+  readonly title: string;
+  readonly detail?: string;
+  readonly actions: readonly ActionButton[];
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(
@@ -75,6 +96,8 @@ export class Hud {
   private readonly actions: HTMLElement;
   private readonly pad: HTMLElement;
   private readonly callout: HTMLElement;
+  private readonly banner: HTMLElement;
+  private readonly notationMessage: HTMLElement;
 
   constructor(
     sheet: HTMLElement,
@@ -96,7 +119,14 @@ export class Hud {
     this.notationInput.autocomplete = 'off';
     this.notationInput.spellcheck = false;
     this.notationInput.placeholder = '13-8 or 13/5';
-    this.notation.append(label, this.notationInput, element('ul', 'hw-notation__hints'));
+    this.notationMessage = element('p', 'hw-notation__message');
+    this.notationMessage.setAttribute('aria-live', 'polite');
+    this.notation.append(
+      label,
+      this.notationInput,
+      this.notationMessage,
+      element('ul', 'hw-notation__hints'),
+    );
     this.actions = element('div', 'hw-actions');
     this.you = element('section', 'hw-panel hw-player');
     this.you.setAttribute('aria-label', 'You');
@@ -105,7 +135,10 @@ export class Hud {
     this.pad.setAttribute('aria-label', 'Match score');
     this.callout = element('div', 'hw-callout');
     this.callout.setAttribute('role', 'status');
-    sheet.append(this.side, this.pad, this.callout);
+    this.banner = element('section', 'hw-panel hw-banner');
+    this.banner.setAttribute('role', 'dialog');
+    this.banner.dataset.testid = 'hw-banner';
+    sheet.append(this.side, this.pad, this.callout, this.banner);
   }
 
   update(state: HudState): void {
@@ -116,6 +149,10 @@ export class Hud {
     this.notation.hidden = !state.notation.visible;
     if (document.activeElement !== this.notationInput)
       this.notationInput.value = state.notation.text;
+    this.notationInput.readOnly = state.notation.idle ?? false;
+    this.notation.classList.toggle('is-idle', state.notation.idle ?? false);
+    this.notationMessage.textContent = state.notation.message?.text ?? '';
+    this.notationMessage.dataset.tone = state.notation.message?.tone ?? 'info';
     const hints = this.notation.querySelector('ul')!;
     hints.replaceChildren(...state.notation.hints.map((hint) => element('li', '', hint)));
     this.fillActions(state.actions);
@@ -126,6 +163,30 @@ export class Hud {
       if (state.callout.detail) this.callout.append(element('small', '', state.callout.detail));
       this.callout.style.left = `${state.callout.x}px`;
       this.callout.style.top = `${state.callout.y}px`;
+    }
+    this.fillBanner(state.banner ?? null);
+  }
+
+  private fillBanner(banner: Banner | null): void {
+    const was = this.banner.dataset.title;
+    this.banner.hidden = !banner;
+    if (!banner) {
+      delete this.banner.dataset.title;
+      return;
+    }
+    const title = element('h2', 'hw-banner__title', banner.title);
+    title.id = 'hw-banner-title';
+    this.banner.setAttribute('aria-labelledby', title.id);
+    const buttons = element('div', 'hw-banner__actions');
+    buttons.append(...banner.actions.map((action) => this.button(action)));
+    this.banner.replaceChildren(title);
+    if (banner.detail) this.banner.append(element('p', 'hw-banner__detail', banner.detail));
+    this.banner.append(buttons);
+    // A new question takes the keyboard focus, so Enter answers it straight away.
+    if (was !== banner.title) {
+      this.banner.dataset.title = banner.title;
+      const first = buttons.querySelector<HTMLButtonElement>('button:not([aria-disabled="true"])');
+      first?.focus({ preventScroll: true });
     }
   }
 
@@ -150,8 +211,8 @@ export class Hud {
     if (!note) return;
     const head = element('div', 'hw-coach__head');
     head.append(
-      element('h2', 'hw-coach__title', 'Coach'),
-      element('span', 'hw-coach__state', note.on ? 'On' : 'Off'),
+      element('h2', 'hw-coach__title', note.title ?? 'Coach'),
+      element('span', 'hw-coach__state', note.state ?? (note.on ? 'On' : 'Off')),
     );
     const facts = element('ul', 'hw-coach__facts');
     for (const fact of note.facts) {
@@ -188,20 +249,35 @@ export class Hud {
       list.append(row);
     }
     this.log.replaceChildren(element('h2', 'hw-log__title', 'Moves'), list);
+    // An empty record is dead space: lessons and the Daily have none, so the panel goes.
+    this.log.hidden = lines.length === 0;
+    // The list reads from the top, newest last; once it overflows, the newest stays in view
+    // and a fade at the top says there is more above.
+    requestAnimationFrame(() => {
+      list.scrollTop = list.scrollHeight;
+      list.classList.toggle('has-more', list.scrollHeight > list.clientHeight + 1);
+    });
   }
 
   private fillActions(actions: readonly ActionButton[]): void {
-    this.actions.replaceChildren(
-      ...actions.map((action) => {
-        const button = element('button', `hw-button${action.primary ? ' hw-button--primary' : ''}`);
-        button.type = 'button';
-        button.disabled = action.disabled ?? false;
-        button.dataset.testid = `hw-${action.id}`;
-        button.append(document.createTextNode(action.label), element('span', 'hw-key', action.key));
-        button.addEventListener('click', () => this.onAction(action.id));
-        return button;
-      }),
-    );
+    this.actions.replaceChildren(...actions.map((action) => this.button(action)));
+  }
+
+  private button(action: ActionButton): HTMLButtonElement {
+    const button = element('button', `hw-button${action.primary ? ' hw-button--primary' : ''}`);
+    button.type = 'button';
+    button.dataset.testid = `hw-${action.id}`;
+    button.append(document.createTextNode(action.label), element('span', 'hw-key', action.key));
+    if (action.reason) {
+      // Still focusable, so keyboard players can reach the reason as well as mouse players.
+      button.setAttribute('aria-disabled', 'true');
+      button.dataset.reason = action.reason;
+      button.append(element('span', 'hw-sr', `: ${action.reason}`));
+    }
+    button.addEventListener('click', () => {
+      if (!action.reason) this.onAction(action.id);
+    });
+    return button;
   }
 
   private fillPad(pad: ScorePad | null): void {

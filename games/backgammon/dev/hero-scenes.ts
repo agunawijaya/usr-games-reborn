@@ -104,8 +104,14 @@ function play(dark: boolean): Staging {
       ],
       notation: { text: '13/', visible: true, hints: ['13/3', '13/5', '13/35'] },
       actions: [
-        { id: 'undo', label: 'Undo', key: 'Z', disabled: true },
-        { id: 'confirm', label: 'Confirm', key: 'Enter', primary: true, disabled: true },
+        { id: 'undo', label: 'Undo', key: 'Z', reason: 'Nothing moved yet' },
+        {
+          id: 'confirm',
+          label: 'Confirm',
+          key: 'Enter',
+          primary: true,
+          reason: 'Play your 5 and 3 first',
+        },
       ],
       pad: {
         title: 'Match to 5',
@@ -167,8 +173,14 @@ function rolling(dark: boolean, seed: string): Staging {
       ],
       notation: { text: '', visible: true, hints: [] },
       actions: [
-        { id: 'double', label: 'Double', key: 'D', disabled: true },
-        { id: 'roll', label: 'Roll', key: 'Space', primary: true, disabled: true },
+        { id: 'double', label: 'Double', key: 'D', reason: 'The dice are already rolling' },
+        {
+          id: 'roll',
+          label: 'Roll',
+          key: 'Space',
+          primary: true,
+          reason: 'The dice are rolling',
+        },
       ],
       pad: {
         title: 'Match to 7',

@@ -1,0 +1,510 @@
+/*
+ * The game menu, its pages and the results card, on the same 1920 × 1080 sheet as the table
+ * panels. The table stays in view behind them: on the menu a soft veil fades it toward the
+ * card on the right, so the board still reads as the game's front door.
+ */
+
+.hw-app[data-mode='title'] .hw-side,
+.hw-app[data-mode='title'] .hw-pad,
+.hw-app[data-mode='title'] .hw-banner,
+.hw-app[data-mode='title'] .hw-callout,
+.hw-app[data-mode='page'] .hw-side,
+.hw-app[data-mode='page'] .hw-pad,
+.hw-app[data-mode='page'] .hw-banner,
+.hw-app[data-mode='page'] .hw-callout {
+  display: none !important;
+}
+
+.hw-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+
+.hw-app[data-look='cafe'] .hw-veil {
+  background: linear-gradient(
+    to right,
+    rgba(250, 244, 233, 0.1) 0%,
+    rgba(250, 244, 233, 0.55) 52%,
+    rgba(250, 244, 233, 0.88) 100%
+  );
+}
+
+.hw-app[data-look='study'] .hw-veil {
+  background: linear-gradient(
+    to right,
+    rgba(10, 6, 4, 0.15) 0%,
+    rgba(10, 6, 4, 0.6) 52%,
+    rgba(10, 6, 4, 0.88) 100%
+  );
+}
+
+.hw-app[data-mode='title'] .hw-veil,
+.hw-app[data-mode='page'] .hw-veil {
+  opacity: 1;
+}
+
+.hw-demo .hw-veil {
+  display: none;
+}
+
+/* —— the menu card and pages —— */
+
+.hw-screen {
+  position: absolute;
+  left: 1060px;
+  top: 96px;
+  width: 780px;
+  max-height: 900px;
+  box-sizing: border-box;
+  padding: 40px 44px 34px;
+  overflow-y: auto;
+  background: var(--hw-panel-strong);
+  border: 1px solid var(--hw-panel-edge);
+  border-radius: 24px;
+  box-shadow: var(--hw-shadow);
+}
+
+.hw-page--wide {
+  left: 700px;
+  width: 1140px;
+}
+
+.hw-title__name {
+  margin: 0;
+  font-family: var(--hw-display);
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--hw-accent);
+}
+
+.hw-title__tagline {
+  margin: 12px 0 26px;
+  font-family: var(--hw-display);
+  font-size: 25px;
+  font-weight: 500;
+  color: var(--hw-ink-2);
+}
+
+.hw-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hw-menu__item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 20px;
+  text-align: left;
+  font: inherit;
+  color: var(--hw-ink);
+  background: var(--hw-button);
+  border: 1.5px solid var(--hw-panel-edge);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--hw-button-ledge);
+  cursor: pointer;
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out,
+    border-color 120ms;
+}
+
+.hw-menu__item:hover,
+.hw-menu__item.is-lead {
+  border-color: var(--hw-accent);
+}
+
+.hw-menu__item.is-lead {
+  box-shadow:
+    0 3px 0 var(--hw-button-ledge),
+    0 0 0 3px var(--hw-accent-soft);
+}
+
+.hw-menu__item:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--hw-button-ledge);
+}
+
+.hw-menu__label {
+  grid-column: 1;
+  font-family: var(--hw-display);
+  font-size: 27px;
+  font-weight: 650;
+}
+
+.hw-menu__line {
+  grid-column: 1;
+  margin-top: 2px;
+  font-size: 18px;
+  color: var(--hw-ink-2);
+}
+
+.hw-menu__item .hw-key {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.hw-title__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.hw-title__record {
+  margin: 0;
+  font-size: 17px;
+  color: var(--hw-ink-2);
+}
+
+.hw-title__small {
+  display: flex;
+  gap: 8px;
+}
+
+.hw-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font:
+    700 18px 'Atkinson Hyperlegible Next',
+    system-ui,
+    sans-serif;
+  color: var(--hw-ink);
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hw-link:hover {
+  border-color: var(--hw-panel-edge);
+}
+
+.hw-page__title {
+  margin: 12px 0 8px;
+  font-family: var(--hw-display);
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.hw-page__lead {
+  margin: 0 0 18px;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--hw-ink-2);
+}
+
+.hw-page__date {
+  margin: 0 0 14px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--hw-accent);
+}
+
+.hw-page__today {
+  margin: 0 0 6px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.hw-page__small {
+  margin: 0 0 18px;
+  font-size: 17px;
+  color: var(--hw-ink-2);
+}
+
+.hw-page__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.hw-page__go {
+  width: 100%;
+  margin-top: 22px;
+  font-size: 22px;
+  min-height: 60px;
+}
+
+/* Radio choices drawn as cards; the native input stays for keyboards and screen readers. */
+.hw-choices {
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hw-choices legend {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hw-ink-2);
+}
+
+.hw-choice {
+  position: relative;
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  background: var(--hw-button);
+  border: 1.5px solid var(--hw-panel-edge);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.hw-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hw-choice:has(input:checked) {
+  border: 2.5px solid var(--hw-accent);
+  background: var(--hw-accent-soft);
+}
+
+.hw-choice:has(input:focus-visible) {
+  outline: 3px solid var(--hw-focus);
+  outline-offset: 3px;
+}
+
+.hw-choice__label {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.hw-choice__line {
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--hw-ink-2);
+}
+
+.hw-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hw-toggle {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1.5px solid var(--hw-panel-edge);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.hw-toggle input {
+  grid-row: 1 / span 2;
+  width: 26px;
+  height: 26px;
+  accent-color: var(--hw-accent);
+}
+
+.hw-toggle__label {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.hw-toggle__line {
+  font-size: 16px;
+  color: var(--hw-ink-2);
+}
+
+.hw-toggle:has(input:disabled) {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+/* The lesson list: nine cards in three rows. */
+.hw-lessons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hw-lesson {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  font: inherit;
+  color: var(--hw-ink);
+  background: var(--hw-button);
+  border: 1.5px solid var(--hw-panel-edge);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--hw-button-ledge);
+  cursor: pointer;
+}
+
+.hw-lesson.is-lead,
+.hw-lesson:hover {
+  border-color: var(--hw-accent);
+}
+
+.hw-lesson__number {
+  grid-row: 1 / span 2;
+  font: 700 36px var(--hw-display);
+  color: var(--hw-accent);
+}
+
+.hw-lesson__title {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.hw-lesson__blurb {
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--hw-ink-2);
+}
+
+.hw-lesson__done {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hw-good);
+}
+
+/* How to play. */
+.hw-help {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+}
+
+.hw-help h2 {
+  margin: 0 0 6px;
+  font-family: var(--hw-display);
+  font-size: 25px;
+}
+
+.hw-help p {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--hw-ink-2);
+}
+
+.hw-controls {
+  border-collapse: collapse;
+  font-size: 17px;
+}
+
+.hw-controls caption {
+  text-align: left;
+  font-family: var(--hw-display);
+  font-size: 25px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.hw-controls th,
+.hw-controls td {
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--hw-paper-line);
+}
+
+.hw-controls th {
+  white-space: nowrap;
+  font: 600 16px var(--hw-mono);
+}
+
+.hw-controls td {
+  color: var(--hw-ink-2);
+}
+
+/* —— the results card —— */
+
+.hw-results {
+  position: absolute;
+  left: 910px;
+  top: 540px;
+  transform: translate(-50%, -50%);
+  width: 680px;
+  box-sizing: border-box;
+  padding: 34px 38px 30px;
+  background: var(--hw-panel-strong);
+  border: 2px solid var(--hw-accent);
+  border-radius: 24px;
+}
+
+.hw-results__title {
+  margin: 0;
+  font-family: var(--hw-display);
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.hw-results__subtitle {
+  margin: 8px 0 16px;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--hw-ink-2);
+}
+
+.hw-results__lines,
+.hw-results__receipt {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.hw-results__receipt {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--hw-accent-soft);
+  font-weight: 700;
+}
+
+.hw-results__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* —— the attract-mode demo: the table alone —— */
+
+.hw-demo .hw-sheet {
+  display: none;
+}
