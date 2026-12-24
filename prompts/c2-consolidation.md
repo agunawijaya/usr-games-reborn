@@ -1,14 +1,14 @@
 # Prompt C2 — Consolidation: the whole collection, audited and tidied
 
-> **ON HOLD until 21 (Colossal Cave) and 23 (phantasia) are shipped and committed.** Then run it in
-> Claude Code from `E:\Projects\usr-games-reborn` **alone**; no other session may run.
+> **READY (2026-12-20).** All 40 Hall entries are shipped, including Underfold (21), Deepwick (22) and
+> Ringward (23), and no placeholders are left. Run it in Claude Code from
+> `E:\Projects\usr-games-reborn` **alone**; no other session may run. Issue numbers were checked against
+> KNOWN-ISSUES on 2026-12-20: #1–#66, none newer.
 > **This session owns `packages/kit`, `packages/bridge`, `apps/hall`, `scripts/`, the root config, and
 > the integration glue inside every game in this run.**
 > Recommended: **Claude Opus 5.5, effort `xhigh`, as director**. Delegate the per-game audits and the
 > mechanical fixes per CLAUDE.md "Crew and efficiency" (§8).
 > Two **owner checkpoints**: after the audit (§3) and after the look fixes (§5).
-> Draft written 2026-12-19. Before running, the architect refreshes the issue numbers against
-> `docs/KNOWN-ISSUES.md`.
 
 ## 0. Read first
 1. `CLAUDE.md` (13 hard rules + "Crew and efficiency"), `AGENTS.md`,
