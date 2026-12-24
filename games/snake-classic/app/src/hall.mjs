@@ -6,6 +6,7 @@
 // the original counted it), being caught is a loss, and leaving mid-flight is not reported.
 
 const handlers = { pause: () => {}, resume: () => {}, motion: () => {} };
+const soundHandlers = { designed: 1, follow: () => {}, heard: null };
 let reducedMotion = null;
 const hall =
   globalThis.UsrGamesBridge?.connectToHall({
@@ -16,6 +17,10 @@ const hall =
     onReducedMotion: (reduced) => {
       reducedMotion = reduced;
       handlers.motion(reduced);
+    },
+    onSound: (sound) => {
+      soundHandlers.heard = sound;
+      soundHandlers.follow(globalThis.UsrGamesBridge.soundLevel(sound, soundHandlers.designed));
     },
   }) ?? null;
 const installed = new Set();
@@ -31,6 +36,19 @@ export function followHall(pause, resume, motion) {
   handlers.resume = resume;
   handlers.motion = motion;
   if (reducedMotion !== null) motion(reducedMotion);
+}
+
+/**
+ * `follow(level)` hears the Hall's mute and volume as the game's master gain: `designed` is the
+ * gain at the Hall's default volume, the slider scales it, mute makes it 0. Called at once if the
+ * Hall has already spoken, then on every change.
+ * @param {(level: number) => void} follow
+ * @param {number} designed
+ */
+export function onHallSound(follow, designed) {
+  soundHandlers.follow = follow;
+  soundHandlers.designed = designed;
+  if (soundHandlers.heard) follow(globalThis.UsrGamesBridge.soundLevel(soundHandlers.heard, designed));
 }
 
 /** The report's "Back to the Hall". */

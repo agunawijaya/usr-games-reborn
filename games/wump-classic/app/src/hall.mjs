@@ -21,6 +21,11 @@ const hall =
       hallSound = sound;
       setSoundLevel(globalThis.UsrGamesBridge.soundLevel(sound));
     },
+    // index.html reads this every frame to calm the mist, spores, wind and flicker, and
+    // desk.css to drop its transitions; with no word from the Hall both follow the system.
+    onReducedMotion: (reduced) => {
+      document.documentElement.dataset.motion = reduced ? 'reduce' : 'full';
+    },
   }) ?? null;
 const installed = new Set();
 const XP_SLAIN = 10;

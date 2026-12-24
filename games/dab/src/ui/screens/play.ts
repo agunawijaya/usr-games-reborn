@@ -124,6 +124,7 @@ class PlayScreen {
       get pauseItems() {
         return pauseItems();
       },
+      kind: 'play',
       onKey: (event) => this.onKey(event),
       onLook: (_look, reducedMotion) => {
         this.timeline.reducedMotion = reducedMotion;
@@ -168,6 +169,20 @@ class PlayScreen {
         spec: { ...this.setup.spec, seed: `${this.setup.spec.seed}+` },
       }),
     );
+  }
+
+  /** Asks only when lines are on the board: a fresh or finished puzzle has nothing to lose. */
+  private async resetPuzzle() {
+    if (this.match.turns.length > 0 && !this.match.over) {
+      const reset = await this.app.context.confirm({
+        title: 'Start this puzzle again?',
+        body: "This puzzle's lines are cleared.",
+        confirm: 'Start again',
+        cancel: 'Keep playing',
+      });
+      if (!reset) return;
+    }
+    this.restart();
   }
 
   private get humanToMove(): boolean {
@@ -698,6 +713,8 @@ class PlayScreen {
     });
     this.layer.replaceChildren(card);
     this.positionCard(card);
+    // The card is a page to the Hall: Escape is ours and goes back to the game menu.
+    this.app.context.setScreen('page');
   }
 
   private resultsModel(
@@ -858,6 +875,10 @@ class PlayScreen {
       this.layer.querySelector<HTMLButtonElement>(`[data-choice="${choice}"]`)?.click();
       return true;
     };
+    if (key === 'escape') {
+      this.app.go.title();
+      return true;
+    }
     if (key === 'r') return click('again');
     if (key === 'h') return click('hall');
     if (key === 'n' && this.layer.querySelector('[data-choice="next"]')) return click('next');
@@ -1020,7 +1041,7 @@ class PlayScreen {
         label: 'Show a hint',
         run: () => ((this.hint = true), this.renderHud()),
       });
-      items.push({ id: 'reset', label: 'Reset the puzzle', run: () => this.restart() });
+      items.push({ id: 'reset', label: 'Reset the puzzle', run: () => void this.resetPuzzle() });
     }
     return items;
   }

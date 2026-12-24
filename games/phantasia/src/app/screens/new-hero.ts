@@ -70,6 +70,13 @@ export class NewHeroScreen {
   private reroll = 0;
   private hero: Adventurer;
   private destroyed = false;
+  /** A page: the Hall leaves Escape to the screen, which steps back to the title. */
+  private readonly onKey = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.repeat) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.handlers.back();
+  };
   private readonly cameraAt = new Vector3();
   private readonly lookAt = new Vector3();
   private readonly cameraGoal = new Vector3();
@@ -94,6 +101,7 @@ export class NewHeroScreen {
     this.root.className = 'rw-hud rw-newhero';
     host.append(this.root);
     this.draw();
+    window.addEventListener('keydown', this.onKey, true);
     stage.onFrame((now, delta) => {
       if (!this.destroyed) this.frame(now, delta);
     });
@@ -294,6 +302,7 @@ export class NewHeroScreen {
 
   destroy(): void {
     this.destroyed = true;
+    window.removeEventListener('keydown', this.onKey, true);
     this.root.remove();
   }
 }

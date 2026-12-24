@@ -565,6 +565,9 @@ export class PlaySession {
     this.dropHint();
     const card = resultsCard(model);
     this.screen.overlay.append(card);
+    // The card is modal, so the bar behind it must not take Tab while it is up.
+    const bar = this.screen.root.querySelector<HTMLElement>('.snk-bar');
+    if (bar) bar.inert = true;
     (card.querySelector('.snk-results__title') as HTMLElement | null)?.focus();
   }
 

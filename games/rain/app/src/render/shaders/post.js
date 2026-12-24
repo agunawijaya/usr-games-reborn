@@ -66,6 +66,8 @@ uniform float uTime;
 uniform vec2 uRes;
 uniform float uGrain;
 uniform float uFade;   // 0..1 fade from black on start
+uniform float uDay;    // the grey afternoon: no filmic curve or night grade, a gentle vignette
+uniform vec3 uPaper;   // the page colour a day look fades up from
 
 vec3 aces(vec3 x) {
   // Narkowicz's fit of the ACES filmic curve
@@ -76,6 +78,15 @@ void main() {
   vec3 c = texture(uScene, vUv).rgb;
   if (uBloomOn > 0.5) c += texture(uBloom, vUv).rgb * uBloomAmt;
   c *= uExposure;
+  if (uDay > 0.5) {
+    vec2 dq = vUv - 0.5;
+    dq.x *= uRes.x / uRes.y;
+    c = clamp(c, 0.0, 1.0) * (1.0 - 0.12 * smoothstep(0.4, 1.1, length(dq)));
+    c = pow(c, vec3(1.0 / 2.2));
+    c += (hash12(gl_FragCoord.xy + fract(uTime * 13.7) * 311.0) - 0.5) * uGrain * 0.5;
+    o = vec4(mix(uPaper, c, uFade), 1.0);
+    return;
+  }
   // a cool night grade: lift blues in the shadows, keep warm lights warm
   float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(c, c * vec3(0.86, 0.96, 1.12), smoothstep(0.25, 0.0, lum) * 0.6);

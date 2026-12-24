@@ -67,6 +67,4 @@ html, body, #root { margin: 0; height: 100%; background: #02050b; overflow: hidd
 .rr-nogl .rr-card { max-width: 480px; text-align: left; line-height: 1.5; font-size: 16px; }
 .rr-nogl .rr-logo { margin-bottom: 10px; }
 
-@media (prefers-reduced-motion: reduce) {
-}
 @media (max-width: 760px) { .rr-sub { display: none; } .rr-stats { gap: 10px; padding: 8px 10px; } .rr-stat b { font-size: 18px; } }

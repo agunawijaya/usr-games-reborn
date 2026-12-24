@@ -63,7 +63,9 @@ stateDiagram-v2
   Dogfight --> EndDialog: the shared clock runs out
   Playing --> EndDialog: you win, die or quit
   Playing --> Title: New on the top bar
-  EndDialog --> Title: Play again, or Hall of fame
+  EndDialog --> Playing: Play again
+  EndDialog --> Title: High scores, or Escape
+  EndDialog --> [*]: Game menu, or Back to the Hall (through the bridge)
 ```
 
 `Title` is the native `<dialog id="dlg-title">`; closing it in any way starts a game (its `close`

@@ -33,6 +33,9 @@ const soundListeners = new Set<SoundListener>();
 const DESIGNED_LEVEL = sfx.level;
 let hallPaused = false;
 let hallSoundOn: boolean | null = null;
+let motionHeard: () => void = () => undefined;
+/** How long a framed game waits for the Hall's reduced-motion answer before it carries on without. */
+const MOTION_WAIT_MS = 1000;
 
 const hall = connectToHall({
   id: 'robots',
@@ -45,6 +48,17 @@ const hall = connectToHall({
 });
 const loadedAt = performance.now();
 const installed = new Set<string>();
+
+/**
+ * Settles once the Hall's reduced-motion setting has reached the game (at once on its own, or
+ * when the Hall stays silent). The opening's star hold and beam-in read that setting as they
+ * start, so App.tsx waits for this before it mounts the game.
+ */
+export const hallMotionKnown = new Promise<void>((resolve) => {
+  motionHeard = resolve;
+  if (!hall.hosted) resolve();
+  else setTimeout(resolve, MOTION_WAIT_MS);
+});
 
 function setHallPaused(paused: boolean): void {
   hallPaused = paused;
@@ -68,10 +82,20 @@ function followHallSound(sound: SoundSettings): void {
   soundListeners.forEach((l) => l(on));
 }
 
-/** The game reads `quality.reducedMotion` as it goes; the attribute mirrors its CSS rules. */
+// The Hall's "sound on" arrives before any key or click, so the audio context may have been made
+// while the browser still keeps it suspended; the player's first gesture wakes it.
+function wakeSound(): void {
+  if (sfx.on && !hallPaused && sfx.ctx?.state === 'suspended') void sfx.ctx.resume();
+}
+addEventListener('pointerdown', wakeSound, true);
+addEventListener('keydown', wakeSound, true);
+
+/** The game reads `quality.reducedMotion` as it goes; the attributes mirror its CSS rules. */
 function followHallMotion(reduced: boolean): void {
   quality.reducedMotion = reduced;
   document.documentElement.toggleAttribute('data-reduced-motion', reduced);
+  document.documentElement.dataset.motion = reduced ? 'reduce' : 'full';
+  motionHeard();
 }
 
 export function onHallPause(listener: PauseListener): () => void {

@@ -20,6 +20,7 @@ const script = (name: string, file: string): Step => ({
 });
 
 export const STEPS: readonly Step[] = [
+  script('progression model', 'sim-collection.ts'),
   { name: 'lint', packageName: 'eslint', args: ['.'] },
   script('typecheck', 'typecheck.ts'),
   { name: 'unit tests', packageName: 'vitest', args: ['run'] },

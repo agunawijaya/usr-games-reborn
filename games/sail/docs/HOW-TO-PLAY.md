@@ -40,7 +40,7 @@ above it: both edit the same orders. Keys are the game’s own and cannot be rem
 | Turn the camera (pan on the chart)          | ← ↑ → ↓                                                                      | Drag                                                     |
 | Zoom                                        | + / −                                                                        | The wheel                                                |
 | Look at another ship, or your own           | 1–9, 0                                                                       | Click the ship                                           |
-| Give up your command                        | Type `Q` or `quit` on the command line                                       | —                                                        |
+| Give up your command                        | Type `Q` or `quit` on the command line (it asks first)                       | —                                                        |
 | Open a page of the game menu                | S Sea Service, D Daily Engagement, H Historical Actions, R Service Record, M Midshipman’s School | The five cards                                           |
 | Move between the menu’s buttons             | Arrow keys (Tab works too), then Enter                                       | —                                                        |
 | Back to the game menu from one of its pages | Esc                                                                          | ← Game menu                                              |
@@ -52,9 +52,9 @@ above it: both edit the same orders. Keys are the game’s own and cannot be rem
 `b0`, `F1` and the like are a ship’s mark, shown on its label, in The Fleet and in the log: the
 first letter of its nation (a capital when it carries full sails) and a number. A `!`, `~` or `#` in
 place of the letter means the ship has struck, is sinking, or is on fire. You can also name a ship
-by the start of its name. Mind the difference between the keys: Q on its own switches the quality
-and reloads the page (your battle is kept), while `Q` typed on the command line gives up your
-command.
+by the start of its name. Mind the difference between the keys: Q on its own offers to switch the quality
+(it reloads the page and asks first; your battle is kept), while `Q` typed on the command line offers to
+give up your command; both ask before they do it.
 
 The ? button in the top bar opens the Ship’s Manual: every number and mark on the battle screen in
 plain words. Rest the pointer on a value, or reach it with Tab, and its line appears beside it; the
@@ -152,10 +152,10 @@ When a ship is lost in the deciding turn, the camera stays on the wreck, her boa
 until she is gone; then the battle report shows the result, your points, the battle’s commendations earned ★ or missed ☆
 (a “new” tag marks a star earned for the first time), what opened or changed in your career, and
 the top ten. It offers the way on first (the next action of the Sea Service, or the daily
-engagement’s share line), then Fight it again (the same plan: the same scenario, ship and seed),
+engagement’s share line), then Play again (the same plan: the same scenario, ship and seed),
 Game menu, Back to the Hall and Look around, which closes the
-screen so you can study the last scene. From there, the Hall’s Game menu brings back the scenario
-list.
+screen so you can study the last scene. From there, the Game menu button in the top bar (or the
+Hall’s own) brings back the scenario list.
 
 ## Modes
 

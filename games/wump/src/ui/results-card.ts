@@ -3,8 +3,8 @@ import { h, keycap } from './dom';
 /**
  * The calm card at the end of an expedition. It sits over the chamber and leaves the map in view,
  * because the map now shows where everything really was. Actions follow the collection's order:
- * Play again (R) · Game menu · Back to the Hall (H), with the game's own extras (Next cave, Share)
- * after them.
+ * Play again (R) · Game menu · Back to the Hall (H), with the way on (Next cave) before them and
+ * the game's other extras (Share) after.
  */
 
 export interface ResultsAction {

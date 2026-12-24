@@ -98,6 +98,35 @@ test.describe('The Rune Gates in the Hall', () => {
     await expect(frame.locator('#modal-shoot')).not.toHaveClass(/open/);
   });
 
+  test('closed dialogs are out of the Tab order and the gates are focusable buttons', async ({
+    page,
+  }) => {
+    const frame = await openGame(page);
+    await beginCareerDelve(page);
+    await expect(frame.locator('#btn-shoot-modal')).toBeVisible();
+    // Every closed dialog is hidden, so none of its controls can take focus.
+    await expect(frame.locator('.modal-backdrop:not(.open)')).toHaveCount(5);
+    for (const dialog of await frame.locator('.modal-backdrop').all()) {
+      await expect(dialog).toHaveCSS('visibility', 'hidden');
+    }
+    const gate = frame.getByRole('button', { name: /gate to room/ });
+    await expect(gate).toHaveCount(3);
+    // Take a gate whose chamber holds no pit, bats or wumpus, by keyboard alone.
+    const calmGate = await inGame<number>(
+      page,
+      `window.game.cave[window.game.playerLoc].findIndex((r) =>
+        !window.game.pits.has(r) && !window.game.bats.has(r) && r !== window.game.wumpusLoc)`,
+    );
+    const target = await inGame<number>(
+      page,
+      `window.game.cave[window.game.playerLoc][${calmGate}]`,
+    );
+    await gate.nth(calmGate).focus();
+    await expect(gate.nth(calmGate)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => inGame<number>(page, 'window.game.playerLoc')).toBe(target);
+  });
+
   test('Escape closes How to play without leaving for the Hall', async ({ page }) => {
     const frame = await openGame(page);
     await frame.getByRole('button', { name: /How to play/ }).click();

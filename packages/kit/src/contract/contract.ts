@@ -65,6 +65,27 @@ export interface AppearanceState {
   reducedMotion: boolean;
 }
 
+/**
+ * The kind of screen a native game is showing, which decides what the Hall does with Escape:
+ * - `title`: the game menu. Escape leaves for the Hall; only "← Back to the Hall" shows.
+ * - `page`: anything reached from the menu that is not a round in progress (records, help,
+ *   set-up, the game's own results card). Escape is the game's: it should go back and call
+ *   `preventDefault()`. If it doesn't, the Hall returns to the game menu. No Pause pill, no
+ *   "Leave this round?" question, and a hidden tab pauses nothing.
+ * - `play`: a round in progress. Escape pauses, and leaving asks first.
+ */
+export type GameScreen = 'title' | 'page' | 'play';
+
+/** A question for `GameContext.confirm`: short title, one sentence of body, two answers. */
+export interface ConfirmQuestion {
+  title: string;
+  body: string;
+  /** The answer that goes ahead, such as "Start over". */
+  confirm: string;
+  /** The answer that keeps things as they are, such as "Keep playing". */
+  cancel: string;
+}
+
 export interface GameContext {
   gameId: string;
   settings(): Settings;
@@ -91,7 +112,18 @@ export interface GameContext {
   onResume(listener: () => void): () => void;
   /** Lets the Hall know the game is on its own title screen, where Escape leaves. */
   setOnTitleScreen(onTitle: boolean): void;
+  /**
+   * Tells the Hall which kind of screen is showing (see `GameScreen`). `setOnTitleScreen(true)`
+   * is `setScreen('title')` and `setOnTitleScreen(false)` is `setScreen('play')`.
+   */
+  setScreen(screen: GameScreen): void;
   openSettings(): void;
+  /**
+   * Asks a yes-or-no question in the Hall's own dialog, with the safe answer (`cancel`) focused
+   * and Escape meaning no; resolves true only when the player confirms. Use it before anything
+   * that loses progress: a restart, a new game over a saved one, leaving a round.
+   */
+  confirm(question: ConfirmQuestion): Promise<boolean>;
   /** Asks the player to confirm, then removes this game's saves. */
   forgetData(): Promise<boolean>;
   navigate(to: 'game-menu' | 'hall'): void;

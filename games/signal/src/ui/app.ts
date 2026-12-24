@@ -23,6 +23,10 @@ export interface Screen {
   readonly element: HTMLElement;
   /** True on the game menu, where Escape takes the player back to the Hall. */
   readonly onTitle?: boolean;
+  /** True on screens that are not a round in progress; Escape there steps back (`back`). */
+  readonly page?: boolean;
+  /** Where Escape goes from a page; the game menu when a page does not say. */
+  stepBack?(): void;
   pauseItems?(): PauseMenuItem[];
   layout?(frame: DesignFrame): void;
   paint(ctx: CanvasRenderingContext2D, frame: DesignFrame, pal: DeskPalette, time: number): void;
@@ -152,7 +156,7 @@ export class App {
     const screen = factory(this);
     this.screen = screen;
     this.layer.append(screen.element);
-    this.context.setOnTitleScreen(screen.onTitle === true);
+    this.context.setScreen(screen.onTitle ? 'title' : screen.page ? 'page' : 'play');
     this.refreshPauseItems();
     screen.layout?.(this.canvas.frame);
     this.paint();
@@ -232,6 +236,13 @@ export class App {
     if (this.paused || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey)
       return;
     if (phase === 'down') this.sounds.unlock();
+    if (phase === 'down' && event.key === 'Escape' && this.screen?.page && !inField(event)) {
+      // On a page the Hall leaves Escape to the game: step back.
+      event.preventDefault();
+      if (this.screen.stepBack) this.screen.stepBack();
+      else this.go.title();
+      return;
+    }
     const handled = phase === 'down' ? this.screen?.onKey?.(event) : this.screen?.onKeyUp?.(event);
     if (handled) event.preventDefault();
   }

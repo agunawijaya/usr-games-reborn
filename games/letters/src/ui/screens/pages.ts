@@ -43,6 +43,7 @@ function page(
   app.board.setTrace([]);
   return {
     element,
+    page: true,
     onLook: (palette, reducedMotion) => applyLook(element, palette, reducedMotion),
     focus: () => back.focus({ preventScroll: true }),
   };

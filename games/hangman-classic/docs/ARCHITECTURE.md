@@ -87,6 +87,20 @@ stateDiagram-v2
 | The life-support monitors and their readings per miss            | `src/art/void.mjs`      | `GASES` (readings, caution and danger limits), `showGasLevels`           |
 | Bat flight paths, barrel bob, ripples, short-window layout       | `index.html` (CSS)      | `batFlight1–4`, `barrelBob`, `floodRipple`, `@media (max-height: 860px)` |
 
+## Where sounds are defined
+
+`app/src/sound.mjs` holds every cue as a WebAudio recipe (oscillators, filtered noise, envelopes;
+no samples, no files), one voice per room: the pluck for a right letter, the muted note and trap
+hint for a wrong one, the arpeggio for a solved word and the two falling notes for a lost room.
+`app/src/synth.mjs` is the voice box under it: the `AudioContext` is made on the first key, click
+or touch; the master gain is 0.25 at the Hall's default volume (the Hall's volume scales it, its
+mute makes it 0); the Hall's pause, the pause card (`gallows:hold`) and a hidden tab suspend the
+context; a cue repeated inside its gap, or one asked for while sixteen voices still ring, is
+dropped. The page announces `gallows:guess` (theme, hit, letters found, solved) next to the
+existing `gallows:end`, `gallows:hold` and `gallows:start`; `bindSounds` listens to them. Cues are
+400 ms or less except the lost room's two notes (about 0.55 s). Tests: `app/tests/sound.test.mjs`
+on a fake `AudioContext` (`tests/fake-audio.mjs`).
+
 ## Hall integration
 
 - **Results**: `hall.result` once per cipher, `win` or `loss`, score 50 + 10 per mistake in hand,
@@ -95,6 +109,8 @@ stateDiagram-v2
   the rooms escaped, kept under `usr-games:hangman-classic:escaped`.
 - **Pause**: the Hall's pause and a hidden tab add `is-paused` to the page (every CSS animation
   holds), pause the SVG animations and stop the streamers.
+- **Sound**: `onSound` becomes the master gain through `onHallSound` (`designed` 0.25 at the Hall's
+  default volume); the Hall's pause holds the synth too. Reduced motion does not touch sound.
 - **Reduced motion**: the Hall's setting or the system's adds `reduced-motion`: no animation in
   the rooms, no bats, no streamers, no falling sand; the panic keeps its poses without motion.
 - **Poster**: `poster.mjs` composes the Pirate's Hold into an SVG image, draws it on a canvas and

@@ -263,4 +263,73 @@ test.describe('the Hall’s sound, motion and pause', () => {
   });
 });
 
+test.describe('questions before anything is lost, and the way on after a battle', () => {
+  const frameStillLoaded = (page: Page) => inGame<boolean>(page, 'window.__stillHere === true');
+
+  test('Q outside the command line asks first and never reloads the page unasked', async ({
+    page,
+  }) => {
+    await runInHall(page, game.id);
+    await waitForGame(page, game.ready);
+    await setSail(page);
+    await inGame(page, 'window.__stillHere = true; document.activeElement.blur()');
+    await page.keyboard.press('q');
+    const frame = gameFrame(page);
+    await expect(frame.getByRole('alertdialog')).toBeVisible();
+    await expect(frame.getByRole('button', { name: 'Keep playing' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(frame.getByRole('alertdialog')).toBeHidden();
+    expect(await frameStillLoaded(page)).toBe(true);
+  });
+
+  test('typed quit asks before giving up; then Look around leaves a Game menu button', async ({
+    page,
+  }) => {
+    await runInHall(page, game.id);
+    await waitForGame(page, game.ready);
+    await setSail(page);
+    const frame = gameFrame(page);
+    const cmd = frame.locator('#cmd');
+    await cmd.fill('quit');
+    await cmd.press('Enter');
+    await expect(frame.getByRole('alertdialog')).toBeVisible();
+    await frame.getByRole('button', { name: 'Keep playing' }).click();
+    expect(await inGame(page, 'window.__game.st.over')).toBe(false);
+
+    await cmd.fill('quit');
+    await cmd.press('Enter');
+    await frame.getByRole('button', { name: 'Give up' }).click();
+    await expect(frame.getByRole('heading', { name: 'Command relinquished' })).toBeVisible({
+      timeout: 15_000,
+    });
+    // The report follows the results order: Play again, Game menu, Back to the Hall, Look around.
+    const labels = await frame.locator('[data-report]').allInnerTexts();
+    expect(labels.map((label) => label.replace(/^\S+\s+/, '').trim())).toEqual([
+      'Play again',
+      'Game menu',
+      'Back to the Hall',
+      'Look around',
+    ]);
+    await expect(frame.locator('#btnNew')).toBeHidden();
+    await frame.locator('[data-report="look"]').click();
+    await expect(frame.locator('#btnNew')).toBeVisible();
+    await frame.locator('#btnNew').click();
+    await expect(frame.locator('#menu [data-deck="menu"]')).toBeVisible();
+    await expect(frame.locator('#btnNew')).toBeHidden();
+  });
+
+  test('Tabbing into the frame reaches the open game menu before the top bar', async ({ page }) => {
+    await runInHall(page, game.id);
+    await waitForGame(page, game.ready);
+    const focusInStrip = () =>
+      page.evaluate(() => !!document.activeElement?.closest('[data-testid="pl-strip"]'));
+    for (let presses = 0; presses < 40 && !(await focusInStrip()); presses++)
+      await page.keyboard.press('Shift+Tab');
+    expect(await focusInStrip()).toBe(true);
+    for (let presses = 0; presses < 40 && (await focusInStrip()); presses++)
+      await page.keyboard.press('Tab');
+    expect(await inGame(page, "!!document.activeElement?.closest('#menu')")).toBe(true);
+  });
+});
+
 describeWaysOut(game);

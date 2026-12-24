@@ -7,6 +7,7 @@ import {
   dailySeed,
   DEFAULT_SETTINGS,
   type GameContext,
+  type GameScreen,
   localDateKey,
   type PauseMenuItem,
   shareText,
@@ -56,7 +57,7 @@ export function mountGame(host: HTMLElement): void {
   const appearanceListeners = new Set<(state: AppearanceState) => void>();
   const pauseListeners = new Set<() => void>();
   const resumeListeners = new Set<() => void>();
-  let onTitle = false;
+  let screen: GameScreen = 'play';
   let paused = false;
   let items: readonly PauseMenuItem[] = [];
   window.__tdItems = () => items;
@@ -139,10 +140,15 @@ export function mountGame(host: HTMLElement): void {
       return () => resumeListeners.delete(listener);
     },
     setOnTitleScreen(value) {
-      onTitle = value;
-      corner.hidden = !value;
-      pauseButton.hidden = value;
+      context.setScreen(value ? 'title' : 'play');
     },
+    setScreen(next) {
+      screen = next;
+      const title = next === 'title';
+      corner.hidden = !title;
+      pauseButton.hidden = title;
+    },
+    confirm: async (question) => window.confirm(`${question.title}\n${question.body}`),
     openSettings: () => console.warn('[workbench] Hall settings would open here'),
     forgetData: async () => true,
     navigate: (to) => {
@@ -155,11 +161,13 @@ export function mountGame(host: HTMLElement): void {
   window.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     if ((event.target as HTMLElement | null)?.closest('input')) return;
-    if (onTitle) {
+    if (screen === 'title') {
       event.preventDefault();
       log.push({ kind: 'navigate', value: 'hall' });
       return;
     }
+    // On a page Escape is the game's to take; nothing here claims it.
+    if (screen === 'page') return;
     if (document.querySelector('.td-page, .td-results, .td-backdrop')) return;
     event.preventDefault();
     togglePause();

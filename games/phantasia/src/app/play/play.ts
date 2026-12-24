@@ -279,6 +279,7 @@ export class PlayController {
     this.sageWelcome?.destroy();
     window.removeEventListener('keydown', this.onKeyDown, true);
     this.scene?.dispose();
+    this.hud.fight(null);
     this.overlay.remove();
     this.stage.scene = null;
   }
@@ -287,7 +288,6 @@ export class PlayController {
 
   setAppearance(appearance: Appearance): void {
     this.settings = { ...this.settings, appearance };
-    document.body.dataset.look = appearance;
     this.scene.ring.setAppearance(appearance);
     const night = appearance === 'dark';
     this.scene.setNight(night);

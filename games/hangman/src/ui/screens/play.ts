@@ -47,6 +47,9 @@ type View = 'playing' | 'moment' | 'card' | 'secret' | 'results';
 
 const TITLE = 'Before the Tide';
 
+/** How long the results card ignores R and H, so letters typed in the last moment never choose. */
+const RESULTS_KEY_GUARD_MS = 600;
+
 export function playScreen(spec: PlaySpec): ScreenFactory {
   return (app) => new PlayScreen(app, spec);
 }
@@ -61,6 +64,7 @@ class PlayScreen implements Screen {
   private momentTimer = 0;
   private layout: BeachLayout;
   private reported = false;
+  private resultsShownAt = 0;
   private receipt: ResultReceipt | null = null;
   private dailyFirst = false;
   /** Castle sections already gone when the word in play began (only a Tide run carries any). */
@@ -92,6 +96,11 @@ class PlayScreen implements Screen {
     else this.render();
   }
 
+  /** The results card is a page: Escape steps back to the game menu and leaving it asks nothing. */
+  get page(): boolean {
+    return this.view === 'results';
+  }
+
   get pauseItems(): PauseMenuItem[] {
     if (
       (this.session.mode === 'beach' || this.session.mode === 'classic') &&
@@ -113,6 +122,9 @@ class PlayScreen implements Screen {
 
   onKey(event: KeyboardEvent): boolean {
     if (this.view === 'results') {
+      if (event.repeat || performance.now() - this.resultsShownAt < RESULTS_KEY_GUARD_MS) {
+        return event.code === 'KeyR' || event.code === 'KeyH';
+      }
       if (event.code === 'KeyR') return this.click('[data-choice="again"]');
       if (event.code === 'KeyH') return this.click('[data-choice="hall"]');
       return false;
@@ -508,6 +520,8 @@ class PlayScreen implements Screen {
 
   private showResults() {
     this.view = 'results';
+    this.resultsShownAt = performance.now();
+    this.app.context.setScreen('page');
     this.finishSession();
     const s = this.session;
     const rows: [string, string][] = [];

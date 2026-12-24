@@ -43,6 +43,17 @@ is unseeded. On glibc the opposite holds: unseeded means seed 1, so a
 session replays identically for a given terminal size. That section was
 corrected (and `about.md`’s “Known Bugs” note clarified).
 
+## Sunlit shallows (the Hall's light appearance)
+
+In the Hall's light appearance the same eight species crawl over pale wet sand in a lagoon at
+midday, seen from above through clear water. The abyss is the Hall's dark appearance and the
+default when the page is opened on its own. Colours live in one place, `src/render/look.js`
+(`DAY`, the classic view's `CLASSIC` and the logbook's `MARKS`); the species' day colours sit in
+`src/render/species.js`. The renderer takes `look: 'night' | 'day'`: by day the graph skips the
+light map, the bloom and the marine snow, draws a soft shadow under each worm, and the composite
+only adds grain. The Hall's appearance reaches the page before its first paint (index.html reads
+the frame's colour scheme) and again over the bridge (`hall.js`).
+
 ## Known limitations
 
 - The modern view fades `-t` trails (by design); the permanent dots are

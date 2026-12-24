@@ -8,6 +8,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import process from 'node:process';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TYPES = {
@@ -38,5 +39,5 @@ export function startServer(port = 5295, root = join(here, '..', 'app')) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === normalize(process.argv[1])) {
   const port = +(process.argv[2] || process.env.ROBOTS_CLASSIC_PORT || 5295);
-  startServer(port).then(() => console.log(`Pied Type: http://localhost:${port}/`));
+  startServer(port).then(() => process.stdout.write(`Pied Type: http://localhost:${port}/\n`));
 }

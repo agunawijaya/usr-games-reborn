@@ -251,6 +251,7 @@ export function setupScreen(mode: SetupMode) {
     app.board.setTrace([]);
     return {
       element,
+      page: true,
       onLook: (palette, reducedMotion) => applyLook(element, palette, reducedMotion),
       focus: () =>
         element.querySelector<HTMLInputElement>('input:checked')?.focus({ preventScroll: true }),

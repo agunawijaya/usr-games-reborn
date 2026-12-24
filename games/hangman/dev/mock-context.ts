@@ -95,6 +95,15 @@ export function mockContext(
       onTitle = value;
       render();
     },
+    setScreen(screen) {
+      onTitle = screen === 'title';
+      render();
+    },
+    // Agrees to every question unless the page is opened with ?confirm=no.
+    confirm: async (question) => {
+      log(`confirm ${question.title}`);
+      return params.get('confirm') !== 'no';
+    },
     openSettings: () => log('open settings'),
     forgetData: async () => {
       log('forget data');

@@ -373,6 +373,11 @@
   opacity: 0.85;
 }
 
+/* Day only: the dimmed line on the pink button fell to 3.6:1; at full strength it clears 4.5:1. */
+:is(.nn-titlescreen, .nn-app)[data-look='bed'] .nn-menu .is-primary button small {
+  opacity: 1;
+}
+
 .nn-titlescreen__credit {
   margin: 6px 0 0;
   color: var(--nn-ink-2);
@@ -1102,4 +1107,12 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* The Hall's own motion setting, which can differ from the system's. */
+:root[data-motion='reduce'] .nn-play *,
+:root[data-motion='reduce'] .nn-page *,
+:root[data-motion='reduce'] .nn-titlescreen * {
+  transition: none !important;
+  animation: none !important;
 }

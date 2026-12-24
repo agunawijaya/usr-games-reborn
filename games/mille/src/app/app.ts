@@ -78,6 +78,9 @@ export class DetourApp {
   private current: Current | null = null;
   private run: Run | null = null;
   private cardKeys: ((event: KeyboardEvent) => void) | null = null;
+  /** When the Hall's pause began (null while playing), and the paused time not yet taken off. */
+  private pausedAt: number | null = null;
+  private pausedMs = 0;
   private readonly stops: (() => void)[] = [];
 
   constructor(
@@ -92,9 +95,18 @@ export class DetourApp {
     this.stops.push(
       context.onAppearanceChange(() => this.onLook()),
       context.onSettingsChange(() => context.audio.refresh()),
-      context.onPause(() => this.table?.pause()),
-      context.onResume(() => this.table?.resume()),
+      context.onPause(() => {
+        this.pausedAt = performance.now();
+        this.table?.pause();
+      }),
+      context.onResume(() => {
+        if (this.pausedAt !== null) this.pausedMs += performance.now() - this.pausedAt;
+        this.pausedAt = null;
+        this.table?.resume();
+      }),
     );
+    window.addEventListener('keydown', this.onPageEscape);
+    this.stops.push(() => window.removeEventListener('keydown', this.onPageEscape));
     this.showTitle();
   }
 
@@ -139,12 +151,20 @@ export class DetourApp {
 
   // —— pages ——
 
+  /** Escape on a page goes back to the game menu; the Hall leaves that to the game. */
+  private readonly onPageEscape = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return;
+    if (!this.screen || this.screen.isTitle || this.table || this.card) return;
+    event.preventDefault();
+    this.showTitle();
+  };
+
   private show(screen: Screen): void {
     this.clear();
     this.screen = screen;
     this.root.append(screen.element);
     this.root.classList.toggle('is-page', !screen.isTitle);
-    this.context.setOnTitleScreen(screen.isTitle);
+    this.context.setScreen(screen.isTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     this.backdrop.canvas.hidden = false;
     this.backdrop.set(this.look(), this.backdropRoute());
@@ -373,7 +393,9 @@ export class DetourApp {
     this.backdrop.stop();
     this.backdrop.canvas.hidden = true;
     this.root.classList.remove('is-page');
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
+    this.pausedMs = 0;
+    this.pausedAt = null;
     const teams = current.match.config.teams;
     let since = performance.now();
     this.table = new Table(this.root, current.match, {
@@ -387,7 +409,11 @@ export class DetourApp {
       drivers: this.drivers,
       onProgress: (match) => {
         const now = performance.now();
-        current.playedMs += now - since;
+        // Time behind the Hall's pause menu, or a hidden tab, is not time played.
+        const pausedFor = this.pausedMs + (this.pausedAt === null ? 0 : now - this.pausedAt);
+        current.playedMs += now - since - pausedFor;
+        this.pausedMs = 0;
+        if (this.pausedAt !== null) this.pausedAt = now;
         since = now;
         current.match = match;
         this.saves.current.save(current);
@@ -493,6 +519,7 @@ export class DetourApp {
         : { label: 'Next hand', key: 'Enter', run: () => this.dealNext(match) },
     });
     this.root.append(this.card.element);
+    this.holdTable(true);
     this.listenForCardKeys([
       {
         label: '',
@@ -504,10 +531,16 @@ export class DetourApp {
     this.card.focus();
   }
 
+  /** Keeps Tab and clicks off the table's buttons while a card sits over it. */
+  private holdTable(held: boolean): void {
+    if (this.table) this.table.element.inert = held;
+  }
+
   private dealNext(match: MatchState): void {
     this.stopCardKeys();
     this.card?.element.remove();
     this.card = null;
+    this.holdTable(false);
     nextHand(match);
     const current = this.current!;
     current.match = match;
@@ -635,8 +668,11 @@ export class DetourApp {
       actions,
     });
     this.root.append(this.card.element);
+    this.holdTable(true);
+    // The card is a page to the Hall: Escape on it is ours and goes to the game menu.
+    this.context.setScreen('page');
     this.context.pauseMenuItems([]);
-    this.listenForCardKeys(actions);
+    this.listenForCardKeys(actions, () => this.showTitle());
     this.card.focus();
   }
 
@@ -650,11 +686,17 @@ export class DetourApp {
     });
   }
 
-  private listenForCardKeys(actions: readonly ResultsAction[]): void {
+  private listenForCardKeys(actions: readonly ResultsAction[], onEscape?: () => void): void {
     this.stopCardKeys();
     const shownAt = performance.now();
     this.cardKeys = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+      if (event.key === 'Escape' && onEscape) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        onEscape();
+        return;
+      }
       // Keys still held from play must not land on the card as it appears.
       if (performance.now() - shownAt < 600) return;
       const action = actions.find((a) => a.key?.toLowerCase() === event.key.toLowerCase());

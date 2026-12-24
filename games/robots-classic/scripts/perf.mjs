@@ -4,6 +4,7 @@
 // port 5295). Prints the average fps and the 95th-percentile frame time per tier and moment.
 //   node games/robots-classic/scripts/perf.mjs [high low lite]
 import { chromium } from '@playwright/test';
+import process from 'node:process';
 
 const BASE = `http://localhost:${process.env.ROBOTS_CLASSIC_PORT ?? '5295'}/`;
 const tiers = process.argv.slice(2).length ? process.argv.slice(2) : ['high', 'low', 'lite'];
@@ -57,7 +58,7 @@ for (const quality of tiers) {
     const ext = gl?.getExtension('WEBGL_debug_renderer_info');
     return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown';
   });
-  console.log(`${quality.padEnd(5)} chain ${chainRun.fps} fps (p95 ${chainRun.p95} ms, ${chainRun.frames} frames) · death proof ${deathRun.fps} fps (p95 ${deathRun.p95} ms, ${deathRun.frames} frames) · ${gpu}`);
+  process.stdout.write(`${quality.padEnd(5)} chain ${chainRun.fps} fps (p95 ${chainRun.p95} ms, ${chainRun.frames} frames) · death proof ${deathRun.fps} fps (p95 ${deathRun.p95} ms, ${deathRun.frames} frames) · ${gpu}\n`);
   await page.close();
 }
 await browser.close();

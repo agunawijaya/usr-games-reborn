@@ -74,6 +74,11 @@ export function resultsCard(model: ResultsModel, actions: ResultsActions): HTMLE
   );
   card.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      actions.menu();
+      return;
+    }
     const key = event.key.toLowerCase();
     const run =
       key === 'r'

@@ -63,16 +63,22 @@ function demo(seed: string, appearance: AppearanceState): DemoHandle {
   });
   observer.observe(element);
   let visible = true;
-  if (!appearance.reducedMotion) auto.start();
+  let reducedMotion = appearance.reducedMotion;
+  if (!reducedMotion) auto.start();
   return {
     element,
     setAppearance(state) {
       auto.setLook(lookOf(state));
+      if (state.reducedMotion === reducedMotion) return;
+      reducedMotion = state.reducedMotion;
+      auto.setReducedMotion(reducedMotion);
+      if (reducedMotion || !visible) auto.stop();
+      else auto.start();
     },
     setVisible(next) {
       if (next === visible) return;
       visible = next;
-      if (next && !appearance.reducedMotion) auto.start();
+      if (next && !reducedMotion) auto.start();
       else auto.stop();
     },
     destroy() {

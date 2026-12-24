@@ -199,6 +199,7 @@ for (const [width, height] of [
     await openWatch(page, 'test-40');
     await page.keyboard.press('Escape');
     await page.getByTestId('pl-pause').getByRole('button', { name: 'End this watch' }).click();
+    await page.getByTestId('pl-confirm').getByRole('button', { name: 'End the watch' }).click();
     await expect(page.getByTestId('lk-results')).toBeVisible({ timeout: 15_000 });
     const card = (await page.locator('.lk-results__card').boundingBox())!;
     const main = (await page.locator('.lk-results__main').boundingBox())!;

@@ -658,6 +658,7 @@ export class PlaySession {
   takeBack(): void {
     if (!this.canTakeBack) return;
     this.screen.overlay.querySelector('.nn-results')?.remove();
+    this.setBarInert(false);
     this.ending = null;
     this.ended = false;
     this.resultsShown = false;
@@ -670,7 +671,14 @@ export class PlaySession {
     this.coach?.remove();
     const card = resultsCard(model);
     this.screen.overlay.append(card);
+    this.setBarInert(true);
     (card.querySelector('.nn-results__title') as HTMLElement | null)?.focus();
+  }
+
+  /** The card is modal, so the bar behind it must not take Tab while it is up. */
+  private setBarInert(inert: boolean): void {
+    const bar = this.screen.root.querySelector<HTMLElement>('.nn-bar');
+    if (bar) bar.inert = inert;
   }
 
   get showingResults(): boolean {

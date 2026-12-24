@@ -55,6 +55,14 @@ if (hall?.hosted && title) {
   );
 }
 
+/** True while the Hall hosts the game: only then are there a Game menu and a Hall to go back to. */
+export const inHall = Boolean(hall?.hosted);
+
+/** The end dialog's Game menu and Back to the Hall (and the R and H keys' H). */
+export function leaveFor(destination) {
+  hall?.navigate(destination);
+}
+
 let run = null;
 
 const honest = (game) => !game.cheated && !game.wiz && !run?.autoplayed;

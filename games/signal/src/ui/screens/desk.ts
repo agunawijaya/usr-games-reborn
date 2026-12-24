@@ -201,6 +201,7 @@ export const titleScreen = (app: App) => new TitleScreen(app);
 /* ------------------------------------------------------------------ the Signal Room */
 
 class RoomScreen extends DeskScreen {
+  readonly page = true;
   private chapter: number;
   private readonly log = h('section', { class: 'dd-card dd-log', 'data-testid': 'dd-log' });
   private readonly tag = h('div', { class: 'dd-tag', role: 'status' });

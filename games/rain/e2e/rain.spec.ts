@@ -107,6 +107,17 @@ test.describe('sound follows the Hall', () => {
     await expect.poll(async () => (await pondSound(page)).gain).toBeCloseTo(0.45, 2);
   });
 
+  test('listening to the pond the Hall starts earns Hear the pond, with no button pressed', async ({
+    page,
+  }) => {
+    await runInHall(page, game.id);
+    await waitForGame(page, game.ready);
+    await expect.poll(() => pondSound(page)).toMatchObject({ muted: false, state: 'running' });
+    await expect(toasts(page)).toContainText('Achievement unlocked: Hear the pond', {
+      timeout: 40_000,
+    });
+  });
+
   test('if the browser holds the sound back, the first key in the game starts it', async ({
     page,
   }) => {
@@ -186,6 +197,24 @@ test.describe('reduced motion follows the Hall', () => {
   });
 });
 
+test.describe('the look follows the Hall’s appearance', () => {
+  test('light is a grey afternoon, dark the night pond, in the page and in the pond', async ({
+    page,
+  }) => {
+    await runInHall(page, game.id, { appearance: 'light' });
+    await waitForGame(page, game.ready);
+    await expect
+      .poll(() => inGame<{ page: string; renderer: string }>(page, 'window.__rain.look()'))
+      .toEqual({ page: 'day', renderer: 'day' });
+
+    await runInHall(page, game.id, { appearance: 'dark' });
+    await waitForGame(page, game.ready);
+    await expect
+      .poll(() => inGame<{ page: string; renderer: string }>(page, 'window.__rain.look()'))
+      .toEqual({ page: 'night', renderer: 'night' });
+  });
+});
+
 test('a hidden tab freezes the pond and silences it; back in view it carries on as it was', async ({
   page,
 }) => {
@@ -235,6 +264,20 @@ test('the keyboard alone reaches the pond, crosses to the strip and back, and le
   await expect(backToHall).toBeFocused();
   await page.keyboard.press('Enter');
   await expectBackInHall(page);
+});
+
+test('a control the keyboard has focused does not fade away when the pointer rests', async ({
+  page,
+}) => {
+  const frame = await runInHall(page, game.id);
+  await waitForGame(page, game.ready);
+  await page.keyboard.press('Tab');
+  await expect(frame.locator('#sound')).toBeFocused();
+  // Past the idle fade (3.2 s) and its transition.
+  await page.waitForTimeout(5000);
+  await expect(frame.locator('body')).toHaveClass(/idle/);
+  await expect(frame.locator('#sound')).toHaveCSS('opacity', '1');
+  await expect(frame.locator('#bar')).toHaveCSS('opacity', '0');
 });
 
 test.describe('with every control hidden (H)', () => {

@@ -7,6 +7,7 @@
 
 const pauseHandlers = { pause: () => {}, resume: () => {} };
 let hallSound = null;
+let soundDesigned = 1;
 let setSoundLevel = () => {};
 let setAppearance = () => {};
 let setReducedMotion = () => {};
@@ -17,7 +18,7 @@ const hall =
     onResume: () => pauseHandlers.resume(),
     onSound: (sound) => {
       hallSound = sound;
-      setSoundLevel(globalThis.UsrGamesBridge.soundLevel(sound));
+      setSoundLevel(globalThis.UsrGamesBridge.soundLevel(sound, soundDesigned));
     },
     onReducedMotion: (reduced) => setReducedMotion(reduced),
     pauseWhenHidden: true,
@@ -40,12 +41,15 @@ export function onHallPause(pause, resume) {
 
 /**
  * `follow(level)` hears the Hall's sound as a master level for the game's mixer: once when the
- * Hall greets the game, then whenever its volume or mute changes.
+ * Hall greets the game, then whenever its volume or mute changes. `designed` is the level at the
+ * Hall's default volume (the slider scales it, mute makes it 0).
  * @param {(level: number) => void} follow
+ * @param {number} [designed]
  */
-export function onHallSound(follow) {
+export function onHallSound(follow, designed = 1) {
   setSoundLevel = follow;
-  if (hallSound) follow(globalThis.UsrGamesBridge.soundLevel(hallSound));
+  soundDesigned = designed;
+  if (hallSound) follow(globalThis.UsrGamesBridge.soundLevel(hallSound, designed));
 }
 
 /**

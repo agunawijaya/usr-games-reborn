@@ -100,14 +100,61 @@ const WIND: Patch = {
 
 export type SoundName = keyof typeof PATCHES;
 
+interface Cue {
+  name: SoundName;
+  dueAt: number;
+  timer: number;
+}
+
 export class Sounds {
   private wind: Drone | null = null;
+  private windWanted = false;
+  private suspended = false;
+  private cues = new Set<Cue>();
+  /** Cues that came due while suspended, kept with the time they still had to wait. */
+  private held: { name: SoundName; remainingMs: number }[] = [];
 
   constructor(private readonly synth: Synth) {}
 
   play(name: SoundName, delayMs = 0): void {
-    if (delayMs <= 0) this.synth.play(PATCHES[name]);
-    else window.setTimeout(() => this.synth.play(PATCHES[name]), delayMs);
+    if (this.suspended) {
+      if (delayMs > 0) this.held.push({ name, remainingMs: delayMs });
+      return;
+    }
+    if (delayMs <= 0) {
+      this.synth.play(PATCHES[name]);
+      return;
+    }
+    const cue: Cue = { name, dueAt: performance.now() + delayMs, timer: 0 };
+    cue.timer = window.setTimeout(() => {
+      this.cues.delete(cue);
+      this.synth.play(PATCHES[name]);
+    }, delayMs);
+    this.cues.add(cue);
+  }
+
+  /**
+   * The Hall's pause sheet or a hidden tab: the wind falls silent and cues still waiting for
+   * their moment are kept back, so nothing sounds over a battle nobody is watching.
+   */
+  suspend(): void {
+    if (this.suspended) return;
+    this.suspended = true;
+    const now = performance.now();
+    for (const cue of this.cues) {
+      window.clearTimeout(cue.timer);
+      this.held.push({ name: cue.name, remainingMs: Math.max(0, cue.dueAt - now) });
+    }
+    this.cues.clear();
+    this.wind?.stop(0.3);
+    this.wind = null;
+  }
+
+  resume(): void {
+    if (!this.suspended) return;
+    this.suspended = false;
+    for (const { name, remainingMs } of this.held.splice(0)) this.play(name, remainingMs);
+    if (this.windWanted) this.wind = this.synth.drone(WIND);
   }
 
   /** The turn's sounds, timed against its film: our guns first, then theirs after the move. */
@@ -131,10 +178,12 @@ export class Sounds {
   }
 
   startWind(): void {
-    if (!this.wind) this.wind = this.synth.drone(WIND);
+    this.windWanted = true;
+    if (!this.wind && !this.suspended) this.wind = this.synth.drone(WIND);
   }
 
   stopWind(): void {
+    this.windWanted = false;
     this.wind?.stop(0.8);
     this.wind = null;
   }

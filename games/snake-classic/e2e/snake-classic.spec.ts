@@ -131,6 +131,46 @@ test.describe("Talon's Shadow in the Hall", () => {
       .not.toBe(before.x);
   });
 
+  test('Esc pauses a flight, Resume carries on, and Back to the desk asks first and leaves nothing behind', async ({
+    page,
+  }) => {
+    const frame = await openGame(page);
+    await beginFlight(page, 'savanna', {});
+    await inGame(page, 'window.TalonGame.placeHead(150, 300)');
+    await page.keyboard.press('Escape');
+    const card = frame.getByTestId('pause-card');
+    await expect(card).toBeVisible();
+    await expect(frame.getByTestId('pause-resume')).toBeFocused();
+    const held = await inGame<{ x: number }>(page, 'window.TalonGame.peek().head');
+    await page.waitForTimeout(500);
+    expect((await inGame<{ x: number }>(page, 'window.TalonGame.peek().head')).x).toBe(held.x);
+    await page.keyboard.press('Escape');
+    await expect(card).toBeHidden();
+    await expect
+      .poll(async () => (await inGame<{ x: number }>(page, 'window.TalonGame.peek().head')).x)
+      .not.toBe(held.x);
+
+    await page.keyboard.press('KeyP');
+    await frame.getByTestId('pause-desk').click();
+    await expect(frame.getByTestId('pause-keep')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(frame.getByTestId('pause-resume')).toBeVisible();
+    await frame.getByTestId('pause-desk').click();
+    await frame.getByTestId('pause-leave').click();
+    await expect(frame.getByTestId('desk-region-savanna')).toBeVisible();
+    await expect(page.locator('.pl-page')).toHaveClass(/is-on-title/);
+    expect(await inGame(page, 'window.__talon.flight')).toBeNull();
+    expect(await savedGameStats(page, 'snake-classic')).toBeNull();
+  });
+
+  test('Esc on a desk page goes back to the expedition', async ({ page }) => {
+    const frame = await openGame(page);
+    await frame.getByTestId('desk-book').click();
+    await expect(frame.getByRole('heading', { name: 'Field book' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(frame.getByTestId('desk-book')).toBeVisible();
+  });
+
   test('the edges stay closed while fruit is left, and open once the field is bare', async ({
     page,
   }) => {

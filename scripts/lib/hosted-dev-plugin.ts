@@ -2,7 +2,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import type { Plugin, ViteDevServer } from 'vite';
-import { hostedEntries, readCatalog, type ResolvedEntry } from './catalog.ts';
+import { type CatalogRead, hostedEntries, readCatalog, type ResolvedEntry } from './catalog.ts';
 import {
   buildHostedViteGame,
   type BridgeFiles,
@@ -101,6 +101,8 @@ export interface PluginState {
   base: string;
   bridge: Promise<BridgeFiles> | null;
   viteBuilds: Map<string, Promise<string>>;
+  /** The catalog as last read; dropped when a manifest or the catalog index changes. */
+  catalog?: CatalogRead | null;
   /** Loads a TypeScript module; in the dev server, Vite's SSR loader. */
   importModule?: (path: string) => Promise<unknown>;
 }
@@ -140,16 +142,32 @@ async function serveBridge(state: PluginState, name: string, res: ServerResponse
   }
 }
 
+/**
+ * Reading every manifest takes seconds on a WSL checkout of a Windows drive, and a game's page
+ * asks for dozens of files, so the read is kept until the watcher reports a catalog change.
+ */
+function catalogOf(state: PluginState): CatalogRead {
+  state.catalog ??= readCatalog(state.repoRoot);
+  return state.catalog;
+}
+
+/** Drops the kept catalog when a manifest or the catalog index changes, so edits stay live. */
+function watchCatalog(server: ViteDevServer, state: PluginState): void {
+  const forget = (file: string) => {
+    if (/(?:^|[\\/])(?:manifest|catalog)\.json$/.test(file)) state.catalog = null;
+  };
+  server.watcher.on('add', forget);
+  server.watcher.on('change', forget);
+  server.watcher.on('unlink', forget);
+}
+
 async function servePlay(
   state: PluginState,
   id: string,
   rest: string,
   res: ServerResponse,
 ): Promise<void> {
-  // Re-read each time: the catalog is tiny and this keeps edits to manifests live.
-  const entry = hostedEntries(readCatalog(state.repoRoot), true).find(
-    (candidate) => candidate.id === id,
-  );
+  const entry = hostedEntries(catalogOf(state), true).find((candidate) => candidate.id === id);
   const manifest = entry?.manifest;
   if (!entry || !manifest || manifest.build.kind === 'native') {
     return send(
@@ -238,6 +256,7 @@ export function hostedGamesDevPlugin(options: { repoRoot?: string } = {}): Plugi
         importModule: (path) => server.ssrLoadModule(toPosix(path)),
       };
       watchBridgeSources(server, state);
+      watchCatalog(server, state);
       // Registered before Vite's own middlewares, so /play/ never reaches the SPA fallback.
       server.middlewares.use(createHostedMiddleware(state));
     },

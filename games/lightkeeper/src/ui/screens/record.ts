@@ -149,6 +149,7 @@ export function recordScreen(app: App): Screen {
 
   return {
     element,
+    page: true,
     focus: () =>
       element.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true }),
   };

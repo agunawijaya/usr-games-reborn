@@ -36,6 +36,8 @@ export class ReplaySession {
   readonly stage: BoardStage;
   private index: number;
   private showWeighing = true;
+  /** True from Play until Stop or the last move; the Hall's pause only holds the ticking. */
+  private playing = false;
   private timer = 0;
 
   constructor(
@@ -96,17 +98,27 @@ export class ReplaySession {
   }
 
   togglePlay(): void {
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = 0;
+    if (this.playing) {
+      this.playing = false;
+      this.stopTicking();
     } else {
       if (this.index >= this.replay.moves.length) this.index = 0;
-      this.timer = window.setInterval(() => {
-        if (this.index >= this.replay.moves.length) this.togglePlay();
-        else this.go(this.index + 1);
-      }, 900);
+      this.playing = true;
+      this.startTicking();
     }
     this.show();
+  }
+
+  private startTicking(): void {
+    this.timer = window.setInterval(() => {
+      if (this.index >= this.replay.moves.length) this.togglePlay();
+      else this.go(this.index + 1);
+    }, 900);
+  }
+
+  private stopTicking(): void {
+    clearInterval(this.timer);
+    this.timer = 0;
   }
 
   private show(): void {
@@ -158,7 +170,7 @@ export class ReplaySession {
       { class: 'ff-card__actions ff-replay__controls' },
       button('First', 'Home', () => this.go(0), this.index === 0),
       button('Back', '←', () => this.go(this.index - 1), this.index === 0),
-      button(this.timer ? 'Stop' : 'Play', 'Space', () => this.togglePlay()),
+      button(this.playing ? 'Stop' : 'Play', 'Space', () => this.togglePlay()),
       button('Next', '→', () => this.go(this.index + 1), this.index >= replay.moves.length),
       button('Last', 'End', () => this.go(replay.moves.length), this.index >= replay.moves.length),
     );
@@ -219,9 +231,13 @@ export class ReplaySession {
     );
   }
 
-  pause(): void {}
+  pause(): void {
+    this.stopTicking();
+  }
 
-  resume(): void {}
+  resume(): void {
+    if (this.playing && !this.timer) this.startTicking();
+  }
 
   setLook(look: Look): void {
     this.stage.setLook(look);
@@ -229,7 +245,7 @@ export class ReplaySession {
   }
 
   destroy(): void {
-    if (this.timer) clearInterval(this.timer);
+    this.stopTicking();
     this.stage.destroy();
   }
 }

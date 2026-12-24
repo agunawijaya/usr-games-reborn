@@ -92,8 +92,16 @@ export function mockContext(
     onPause: (listener) => (pauseListeners.add(listener), () => pauseListeners.delete(listener)),
     onResume: (listener) => (resumeListeners.add(listener), () => resumeListeners.delete(listener)),
     setOnTitleScreen(value) {
-      onTitle = value;
+      context.setScreen(value ? 'title' : 'play');
+    },
+    setScreen(next) {
+      onTitle = next === 'title';
       render();
+    },
+    // Agrees to every question unless the page is opened with ?confirm=no.
+    confirm: async (question) => {
+      log(`confirm ${question.title}`);
+      return params.get('confirm') !== 'no';
     },
     openSettings: () => log('open settings'),
     forgetData: async () => {

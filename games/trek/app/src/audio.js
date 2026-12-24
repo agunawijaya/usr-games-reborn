@@ -17,11 +17,14 @@
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
+/** The master level the game designed; the Hall's volume scales it (hall.js). */
+export const MASTER_LEVEL = 0.8;
+
 export class AudioEngine {
   constructor() {
     this.ctx = null;
     this.muted = true;
-    this.volume = 0.8;
+    this.volume = MASTER_LEVEL;
     this.lastPlay = {};
   }
 
@@ -75,9 +78,19 @@ export class AudioEngine {
     if (!m) this._init();
     if (!this.ctx) return;
     if (!m && this.ctx.state === 'suspended') this.ctx.resume();
+    this._applyLevel();
+  }
+
+  /** The master level while sound is on; the Hall's volume slider arrives here. */
+  setLevel(level) {
+    this.volume = clamp01(level);
+    if (this.ctx) this._applyLevel();
+  }
+
+  _applyLevel() {
     const now = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(now);
-    this.master.gain.setTargetAtTime(m ? 0 : this.volume, now, 0.15);
+    this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, now, 0.15);
   }
 
   // --- building blocks -----------------------------------------------------

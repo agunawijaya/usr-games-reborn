@@ -99,6 +99,8 @@ test('every way out: Back to the Hall from the menu, H from the results', async 
   await page.evaluate(() => window.__bt.play()!.lose());
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('bt-results')).toBeVisible();
+  // The card ignores keys for its first 600 ms, so a stray letter never chooses an action.
+  await page.waitForTimeout(650);
   await page.keyboard.press('KeyH');
   await expectBackInHall(page);
 });

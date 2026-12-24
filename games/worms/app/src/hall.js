@@ -6,8 +6,8 @@
 // the player did something (a key or a click), never for leaving it running, plus six small
 // packages for moments the controller already knows about.
 //
-// In the Hall the abyss follows the Hall's sound and reduced motion (followHall), and it holds
-// still, frozen and silent, while the Hall pauses or the tab is hidden, in the Hall or not.
+// In the Hall the abyss follows the Hall's sound, reduced motion and appearance (followHall), and
+// it holds still, frozen and silent, while the Hall pauses or the tab is hidden, in the Hall or not.
 
 const bridge = globalThis.UsrGamesBridge;
 /** The ambience's own master level (audio/ambience.js), which the Hall's default volume keeps. */
@@ -15,6 +15,7 @@ const AMBIENCE_LEVEL = 0.8;
 let game = null; // { audio, setMuted, setReducedMotion } from app.js, once it has built them
 let soundToApply = null; // the Hall's latest { volume, muted }, until it reaches the ambience
 let hallReducedMotion = null;
+let hallAppearance = null;
 // The bridge starts out paused, without telling, when the page opens in a hidden tab.
 let heldStill = Boolean(bridge) && document.hidden;
 let resumeAudioAfterHold = false;
@@ -25,6 +26,8 @@ const hall =
     pauseWhenHidden: true,
     onSound: (sound) => { soundToApply = sound; applyHallSound(); },
     onReducedMotion: (reduced) => { hallReducedMotion = reduced; applyHallMotion(); },
+    onHello: (hello) => { hallAppearance = hello.appearance; applyHallAppearance(); },
+    onAppearanceChange: (change) => { hallAppearance = change.appearance; applyHallAppearance(); },
     onPause: holdStill,
     onResume: carryOn,
   }) ?? null;
@@ -54,11 +57,18 @@ for (const type of ['keydown', 'pointerdown']) {
   window.addEventListener(type, reportVisit, { capture: true, passive: true });
 }
 
-/** app.js hands over its ambience and two setters once they exist. */
+/** app.js hands over its ambience and three setters once they exist. */
 export function followHall(handles) {
   game = handles;
   applyHallSound();
   applyHallMotion();
+  applyHallAppearance();
+}
+
+// The Hall's light appearance turns the abyss into sunlit shallows, its dark one is the abyss.
+// Opened on its own no appearance arrives and the abyss stays as it always was.
+function applyHallAppearance() {
+  if (game && hallAppearance) game.setAppearance(hallAppearance);
 }
 
 // Unmuted, the Hall turns the ambience on at its own volume; muted, it turns it off. The game's
@@ -74,8 +84,10 @@ function applyHallSound() {
 function applyHallMotion() {
   if (!game || hallReducedMotion === null) return;
   game.setReducedMotion(hallReducedMotion);
-  // styles.css repeats its prefers-reduced-motion rule for this attribute
+  // styles.css repeats its prefers-reduced-motion rule for this attribute, and a Hall at full
+  // motion (data-motion) wins over the system's setting
   document.documentElement.toggleAttribute('data-reduced-motion', hallReducedMotion);
+  document.documentElement.dataset.motion = hallReducedMotion ? 'reduce' : 'full';
 }
 
 function holdStill() {

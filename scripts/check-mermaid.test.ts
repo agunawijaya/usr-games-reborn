@@ -2,11 +2,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { fencedBlocks, findDiagramProblems, mermaidParser } from './check-mermaid';
 
 /**
- * Loading Mermaid inside jsdom is the slow part: about 8 s alone, several times that while the
- * whole suite runs on a busy machine. It happens once, in its own hook with room to spare, so
+ * Loading Mermaid inside jsdom is the slow part: about 8 s alone, and well over two minutes while
+ * the whole suite runs on a busy laptop with the checkout on a Windows drive. It happens once, in its own hook with room to spare, so
  * the test below measures only the parsing.
  */
-const MERMAID_LOAD_MS = 120_000;
+const MERMAID_LOAD_MS = 300_000;
 
 describe('fencedBlocks', () => {
   it('finds fenced blocks with their language and opening line', () => {

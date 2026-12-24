@@ -1,6 +1,8 @@
-// The sea floor at night: sediment, ripples and pebbles, lit only by the
+// The sea floor. At night: sediment, ripples and pebbles, lit only by the
 // worms (the light map), with fog, a faint caustic shimmer near light, the
-// -f "WORM" glyph field and the -t luminescent trail.
+// -f "WORM" glyph field and the -t luminescent trail. By day (uDay = 1): the same
+// sediment as pale wet sand in the sunlit shallows, with a drifting caustic network,
+// the -f letters pressed into the sand and a tint of clear water toward the edges.
 
 import { COMMON } from './common.js';
 
@@ -21,6 +23,13 @@ uniform sampler2D uLight;   // light map (rgb), canvas-aligned
 uniform highp usampler2D uCells;  // per cell: r=ref, g=glyph(1..4 = W,O,R,M), b=trail dot
 uniform sampler2D uTimes;   // per cell: r=trail time, g=eaten time, b=trail species, a=eater species
 uniform vec3 uCore[8];
+uniform float uDay;         // 0 the abyss, 1 the sunlit shallows
+uniform vec3 uSandC;        // the day palette (render/look.js), sRGB
+uniform vec3 uDampC;
+uniform vec3 uReliefC;
+uniform vec3 uCausticC;
+uniform vec3 uWaterC;
+uniform vec3 uPlanktonC;
 out vec4 outColor;
 
 ${COMMON}
@@ -71,9 +80,122 @@ float sediment(vec2 g) {
   return dunes * 0.5 + ripple * 0.3 + lumps * 0.2;
 }
 
+// Sunlight through a rippled surface: thin bright ridges where two drifting noise fields cross
+// their mid-level, the way a caustic network looks. p is in screen-relative units, t is slow.
+float causticNet(vec2 p, float t) {
+  vec2 w = vec2(vnoise2(p * 0.6 + vec2(t * 0.6, 3.0)), vnoise2(p * 0.6 + vec2(7.0, -t * 0.5)));
+  vec2 q = p + (w - 0.5) * 1.8;
+  float a = vnoise2(q + vec2(t, 0.6 * t));
+  float b = vnoise2(q * 1.31 + vec2(-0.8 * t, t) + 31.0);
+  float ra = 1.0 - abs(a * 2.0 - 1.0);
+  float rb = 1.0 - abs(b * 2.0 - 1.0);
+  return pow(ra, 11.0) + pow(rb, 11.0) * 0.9 + 0.3 * pow(ra * rb, 2.5);
+}
+
+// The floor in sunlight. Everything is sRGB and goes to the screen as written.
+vec3 dayFloor(vec2 px, vec2 g) {
+  vec2 vc = (gl_FragCoord.xy / uRes - 0.5) * vec2(uRes.x / uRes.y, 1.0);
+  float edge = smoothstep(0.42, 1.05, length(vc));
+
+  // sand: ripple marks lit from the upper left, broad lumps, grain
+  float h = sediment(g);
+  float hx = sediment(g + vec2(0.1, 0.0)) - h;
+  float hy = sediment(g + vec2(0.0, 0.1)) - h;
+  float slope = clamp((hx + hy) * 22.0, -1.0, 1.0);
+  vec3 col = uSandC;
+  col = mix(col, uReliefC, smoothstep(0.0, 1.0, -slope) * 0.65);
+  col += (vec3(1.0, 0.97, 0.88) - col) * smoothstep(0.0, 1.0, slope) * 0.30;
+  float grain = hash12(floor(px * 0.75)) * 0.5 + 0.5 * vnoise2(g * 3.3);
+  col *= 0.965 + 0.07 * grain;
+  col *= 0.97 + 0.06 * fbm2(g * 0.018 + 40.0);
+
+  // a few patches where the sand is still wet: darker and a little richer
+  float damp = smoothstep(0.58, 0.76, fbm2(g * 0.021 + 60.0));
+  col = mix(col, uDampC, damp * 0.7);
+
+  // sparse pebbles
+  vec2 cp = g * 0.9;
+  vec2 ci = floor(cp);
+  for (int j = -1; j <= 1; j++)
+  for (int i = -1; i <= 1; i++) {
+    vec2 c = ci + vec2(i, j);
+    vec4 hh = hash42(c + 11.0);
+    if (hh.w > 0.035) continue;
+    vec2 o = c + 0.2 + 0.6 * hh.xy;
+    float r = 0.07 + 0.2 * hh.z * hh.z;
+    float pd = length(cp - o);
+    float pm = smoothstep(r, r * 0.35, pd);
+    float lit = smoothstep(r, 0.0, length(cp - o + vec2(0.06, 0.06) * r * 3.0));
+    col = mix(col, uReliefC, pm * 0.3);
+    col += lit * pm * 0.07;
+  }
+
+  // burrows: a dark wet hole with a paler raised rim
+  vec2 bp = g * 0.28;
+  vec2 bi = floor(bp);
+  float burrow = 0.0, brim = 0.0;
+  for (int j = -1; j <= 1; j++)
+  for (int i = -1; i <= 1; i++) {
+    vec2 c = bi + vec2(i, j);
+    vec4 hh = hash42(c + 71.0);
+    if (hh.w > 0.22) continue;
+    float d = length(bp - (c + 0.25 + 0.5 * hh.xy)) / (0.05 + 0.05 * hh.z);
+    burrow = max(burrow, smoothstep(1.0, 0.55, d));
+    brim = max(brim, exp(-pow((d - 1.25) / 0.35, 2.0)));
+  }
+  col = mix(col, uDampC * 0.8, burrow * 0.6);
+  col = mix(col, min(col * 1.08 + 0.02, 1.0), brim * 0.8);
+
+  // the -f field: letters pressed into the sand, breathing a little darker and lighter
+  if (uFieldOn > 0.5) {
+    ivec2 c = ivec2(floor(g));
+    if (c.x >= 0 && c.y >= 0 && c.x < int(uGrid.x) && c.y < int(uGrid.y)) {
+      uvec4 cell = texelFetch(uCells, c, 0);
+      vec4 tt = texelFetch(uTimes, c, 0);
+      vec2 p = fract(g);
+      if (cell.g > 0u) {
+        float d = glyph(int(cell.g), p);
+        float stroke = smoothstep(0.065, 0.025, d);
+        float breathe = 0.7 + 0.3 * smoothstep(0.25, 0.8, fbm2(g * 0.06 + vec2(uTime * 0.05, -uTime * 0.03)));
+        col = mix(col, uPlanktonC, stroke * 0.62 * breathe);
+      } else if (tt.g >= 0.0) {
+        // eaten: the letter lifts out of the sand in a flash of light and scatters
+        float age = uNow - tt.g;
+        if (age < 2.5) {
+          int code = int(mod(float(c.y * int(uGrid.x) + c.x), 4.0)) + 1;
+          float erode = step(age / 2.5, hash12(floor(p * 9.0) + vec2(c)));
+          float d = glyph(code, p + (hash12(vec2(c)) - 0.5) * age * 0.08);
+          float stroke = smoothstep(0.07, 0.02, d) * erode;
+          col = mix(col, uCausticC, stroke * exp(-age * 1.2));
+        }
+      }
+    }
+  }
+
+  // the home burrow: every worm enters at (0, bottom), worms.c:304-309
+  vec2 home = vec2(0.5, uGrid.y - 0.5);
+  float dh = length(g - home);
+  float vent = exp(-pow((dh - 1.25) / 0.45, 2.0));
+  col = mix(col, min(col * 1.06 + 0.02, 1.0), vent * 0.8);
+  col = mix(col, uDampC * 0.5, smoothstep(1.1, 0.5, dh));
+
+  // sunlight through the surface: a slow network that thins out toward the deeper edges
+  vec2 sp = px / uRes.y;
+  float t = uTime * 0.06;
+  float net = causticNet(sp * 8.0, t) + 0.45 * causticNet(sp * 15.0 + 9.0, t * 1.4);
+  float glow = smoothstep(0.3, 0.75, vnoise2(sp * 3.2 + vec2(t * 1.5, 5.0)));
+  float light = clamp(net * 0.75 + glow * 0.08, 0.0, 1.0) * (1.0 - edge * 0.5);
+  col = mix(col, uCausticC, light * 0.9);
+
+  // clear water takes over toward the edges
+  col = mix(col, uWaterC, edge * 0.72);
+  return col;
+}
+
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);          // y down
   vec2 g = (px - uOrigin) / uCell;                                  // grid units
+  if (uDay > 0.5) { outColor = vec4(dayFloor(px, g), 1.0); return; }
   vec2 uvL = gl_FragCoord.xy / uRes;
   vec3 L = texture(uLight, uvL).rgb;                                // bioluminescence reaching the floor
   float Ly = dot(L, vec3(0.3, 0.55, 0.15));

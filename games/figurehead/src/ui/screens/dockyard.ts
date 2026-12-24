@@ -90,6 +90,7 @@ export function dockyardScreen(app: App): Screen {
   );
   return {
     element,
+    page: true,
     onKey(event) {
       const n = Number(event.key);
       if (n >= 1 && n <= offer.length) {

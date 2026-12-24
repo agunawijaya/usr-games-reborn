@@ -144,5 +144,4 @@ holding an idle group (each stage's own motion), and a stage can show or hide dr
 ## Open questions
 
 - A light appearance (the port is dark only).
-- Sound: the port has none.
 - The boss-weakness round the port designed but never built.

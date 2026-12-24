@@ -3,7 +3,7 @@ import { runInHall } from '../../../packages/bridge/testing/hall';
 
 /**
  * The player's safe zones for native games (docs/ARCHITECTURE.md, "The player's safe zones"),
- * checked against the six native games in every Hall style, by day and by night: on a game's own
+ * checked against the native games listed in START, in every Hall style, by day and by night: on a game's own
  * menu there is no Pause pill; in play the pill sits inside the top-right 220 × 64 px, the toasts
  * stack in the bottom-left 64 px up and at most 400 px wide, and no text or control of the game
  * lies under either. Each game is started its own way, so a game that changes its menu may need
@@ -58,12 +58,10 @@ const START: Record<string, (page: Page) => Promise<void>> = {
 };
 
 /**
- * Known exceptions, each with its KNOWN-ISSUES row: Hush the Wumpus keeps its room card (and, on
- * a short screen, its tip card) in the bottom-left corner, where the toasts stack (#49).
+ * Known exceptions, each with its KNOWN-ISSUES row and a pattern as narrow as the element it
+ * excuses. None today: Hush the Wumpus moved its room and tip cards clear of the toasts in C2 (#49).
  */
-const UNDER_TOASTS_ALLOWED: Record<string, RegExp> = {
-  wump: /^(span|strong)\.(hw-room__|hw-coach__|)/,
-};
+const UNDER_TOASTS_ALLOWED: Record<string, RegExp> = {};
 
 /** Three toasts as the player draws them, so the stack's real size and place are measured. */
 async function showThreeToasts(page: Page) {

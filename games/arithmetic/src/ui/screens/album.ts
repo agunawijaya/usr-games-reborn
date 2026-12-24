@@ -121,6 +121,7 @@ export const albumScreen: ScreenFactory = (app: App): Screen => {
   return {
     element: root,
     layout: 'menu',
+    page: true,
     onLayout: layout,
     focus: () => filters.querySelector<HTMLElement>('button')?.focus(),
   };
@@ -174,5 +175,5 @@ export const trainingScreen: ScreenFactory = (app: App): Screen => {
     'ns-training-screen',
   );
   app.setScene({ kind: 'ready' });
-  return { element: root, layout: 'menu', onLayout: layout };
+  return { element: root, layout: 'menu', page: true, onLayout: layout };
 };

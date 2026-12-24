@@ -1,12 +1,14 @@
 import {
   type AppearanceState,
   composeShare,
+  type ConfirmQuestion,
   createSaveSlot,
   dailyNumber,
   dailySeed,
   forgetScope,
   type GameContext,
   type GameResult,
+  type GameScreen,
   type PauseMenuItem,
   paletteOf,
   type Settings,
@@ -28,8 +30,9 @@ export interface ContextHooks {
   onResult(update: ProgressionUpdate, result: GameResult): void;
   onPackageInstalled(update: ProgressionUpdate): void;
   setPauseItems(items: readonly PauseMenuItem[]): void;
-  setOnTitleScreen(onTitle: boolean): void;
+  setScreen(screen: GameScreen): void;
   openSettings(): void;
+  confirm(question: ConfirmQuestion): Promise<boolean>;
   confirmForget(): Promise<boolean>;
   navigate(to: 'game-menu' | 'hall'): void;
 }
@@ -152,8 +155,10 @@ export function createGameContext(
     pauseMenuItems: (items) => hooks.setPauseItems(items),
     onPause: (listener) => listen(pauseListeners, listener),
     onResume: (listener) => listen(resumeListeners, listener),
-    setOnTitleScreen: (onTitle) => hooks.setOnTitleScreen(onTitle),
+    setOnTitleScreen: (onTitle) => hooks.setScreen(onTitle ? 'title' : 'play'),
+    setScreen: (screen) => hooks.setScreen(screen),
     openSettings: () => hooks.openSettings(),
+    confirm: (question) => hooks.confirm(question),
     async forgetData() {
       if (!(await hooks.confirmForget())) return false;
       forgetScope(store.storage, gameId);

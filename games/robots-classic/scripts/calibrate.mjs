@@ -11,12 +11,15 @@
 // Real-time (-r) cannot be played by a bot that thinks between keys, so job 9 is calibrated in
 // turn mode with the same seed: the forme layouts are identical, only the clock differs.
 
+import process from 'node:process';
 import { advance, newGame } from '../app/src/engine/game.js';
 import { hint } from '../app/src/engine/hints.js';
 import { JOBS } from '../app/src/desk/career.mjs';
 import { noteTurn, startRun, summarize } from '../app/src/desk/run.mjs';
 
 const TURN_CAP = 1500;
+
+const print = (line) => process.stdout.write(`${line}\n`);
 
 /** Plays one game with the planner; stops at `stopAfter` formes cleared, death, or the turn cap. */
 export function playBot(options, stopAfter) {
@@ -64,11 +67,11 @@ function main(argv) {
       ? tryJob(job, [job.options.seed])
       : tryJob(job, seeds);
     if (!row) {
-      console.log(`${String(job.number).padStart(2)} ${job.id}: NO SEED delivers (tried ${seeds.length})`);
+      print(`${String(job.number).padStart(2)} ${job.id}: NO SEED delivers (tried ${seeds.length})`);
       continue;
     }
     const g = row.atGoal;
-    console.log(
+    print(
       `${String(job.number).padStart(2)} ${job.id.padEnd(14)} seed ${String(row.seed).padStart(3)}  goal ${job.goal.formes}  ` +
       `formes ${row.formes}${row.died ? ' (then died)' : ''}  turns@goal ${row.turns}  ` +
       `tele ${g.teleports} chain ${g.maxChain} waitB ${g.waitBonuses} pie ${g.pieWrecks} stays ${g.stays} score ${g.score}`,

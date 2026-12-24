@@ -9,7 +9,7 @@ the escape, the landing, the dogfight, the first night, the charms and the weddi
 
 The game declares a victory only through the original’s own final act at the throne, which is
 violent (see the [note on content](ABOUT.md#a-note-on-content)). A game can also end when you die,
-when the dogfight clock runs out, or when you type `quit`.
+when the dogfight clock runs out, or when you type `quit` and confirm.
 
 ## Starting a game
 
@@ -55,7 +55,7 @@ and cannot be remapped from the Hall.
 | How to play                              | F1                                                                 | Help                                      |
 | Close a panel or dialog                  | Esc                                                                | × or the dialog’s button                  |
 | Leave for the Hall from the title dialog | Esc                                                                | ← Back to the Hall on the Hall’s strip    |
-| Leave for the Hall during a game         | Type `quit`, close the end dialog, then Esc; or the browser’s Back | ← Back to the Hall on the Hall’s strip    |
+| Leave for the Hall during a game         | Esc, then Tab to the strip; or the browser’s Back                  | ← Back to the Hall on the Hall’s strip    |
 | Start again from the Hall’s strip        | —                                                                  | Game menu on the Hall’s strip, then Leave |
 
 ### Dogfight keys

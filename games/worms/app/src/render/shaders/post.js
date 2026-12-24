@@ -81,6 +81,7 @@ uniform vec2 uRes;
 uniform float uBloomAmt;
 uniform float uTime;
 uniform float uExposure;
+uniform float uDay;
 out vec4 outColor;
 
 vec3 aces(vec3 x) {
@@ -97,6 +98,13 @@ float hash12(vec2 p) {
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
+  if (uDay > 0.5) {
+    // the day scene is already sRGB: no tone map, no bloom, only a little grain against banding
+    vec3 d = texture(uScene, uv).rgb;
+    d += (hash12(gl_FragCoord.xy + fract(uTime * 13.0) * 317.0) - 0.5) * (1.5 / 255.0);
+    outColor = vec4(clamp(d, 0.0, 1.0), 1.0);
+    return;
+  }
   vec3 c = texture(uScene, uv).rgb;
   vec3 b = texture(uBloom, uv).rgb;
   vec3 l = texture(uLight, uv).rgb;

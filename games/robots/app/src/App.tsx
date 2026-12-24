@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Game } from './Game';
+import { hallMotionKnown } from './hall';
 import { quality } from './fx/store';
 
 // Without WebGL there is no scene to draw: say so, and say how to fix it,
@@ -16,5 +18,12 @@ function NoWebGL() {
 }
 
 export function App() {
-  return quality.webgl ? <Game /> : <NoWebGL />;
+  // The opening reads the reduced-motion setting as it starts, so inside the Hall the game waits
+  // for the Hall's answer (a few milliseconds) rather than start with the system's value.
+  const [motionKnown, setMotionKnown] = useState(false);
+  useEffect(() => {
+    void hallMotionKnown.then(() => setMotionKnown(true));
+  }, []);
+  if (!quality.webgl) return <NoWebGL />;
+  return motionKnown ? <Game /> : null;
 }

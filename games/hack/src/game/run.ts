@@ -140,6 +140,8 @@ export interface Run {
   dispose(): void;
 }
 
+/** How long the results card ignores R and H after it appears. */
+const RESULTS_KEY_GUARD_MS = 600;
 const STEP_SECONDS = 0.16;
 const SHARE_LABELS: Record<ShareOutcome, string> = {
   shared: 'Shared',
@@ -197,6 +199,8 @@ export function startRun(options: RunOptions): Run {
   let bagSelected = 0;
   let labelling = false;
   let ended = false;
+  /** When the results card appeared; R and H just after it are keys meant for the cellar (h walks left). */
+  let resultsShownAt = 0;
   let paused = false;
   let stepSeconds = options.stepSeconds ?? STEP_SECONDS;
   let gentle = options.gentle ?? false;
@@ -1065,6 +1069,7 @@ export function startRun(options: RunOptions): Run {
 
   function wireResults(result: RunResult): void {
     const results = host.querySelector<HTMLElement>('.dw-results');
+    resultsShownAt = performance.now();
     results?.querySelector<HTMLButtonElement>('.dw-primary')?.focus();
     results?.addEventListener('click', (event) => {
       const go = (event.target as HTMLElement).closest<HTMLElement>('[data-go]')?.dataset.go;
@@ -1114,6 +1119,7 @@ export function startRun(options: RunOptions): Run {
     if (paused) return;
     if (ended) {
       if (!host.querySelector('.dw-results')) return;
+      if (event.repeat || performance.now() - resultsShownAt < RESULTS_KEY_GUARD_MS) return;
       if (event.key === 'r' || event.key === 'R') options.onNavigate('again');
       if (event.key === 'h' || event.key === 'H') options.onNavigate('hall');
       return;

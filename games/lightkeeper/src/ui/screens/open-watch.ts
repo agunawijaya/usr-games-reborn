@@ -170,6 +170,7 @@ export function openWatchScreen(app: App): Screen {
 
   return {
     element,
+    page: true,
     onKey(event) {
       if (event.key === 'Enter' && document.activeElement === code) {
         begin();

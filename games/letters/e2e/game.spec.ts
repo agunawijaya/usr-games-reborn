@@ -143,6 +143,7 @@ test('the reveal reports the round to the Hall and offers the ways out', async (
     log.some((line) => line.startsWith('result ') && line.includes('"presentation":"game"')),
   ).toBe(true);
   expect(log).toContain('package first-chain');
+  await page.waitForTimeout(650);
   await page.keyboard.press('h');
   expect(await page.evaluate(LOG)).toContain('navigate hall');
   await page.keyboard.press('r');

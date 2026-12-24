@@ -292,6 +292,23 @@ test.describe('native games', () => {
     await expect(page.getByTestId('pl-pause-button')).toBeVisible();
   });
 
+  test('Escape on a game’s page steps back inside the game, and leaving it asks nothing', async ({
+    page,
+  }) => {
+    await openPlayer(page, 'fixture-native');
+    await page.getByTestId('fx-records').click();
+    await expect(page.getByTestId('fx-records-page')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('fx-title')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Paused' })).toHaveCount(0);
+    // From a page the pill's Game menu goes straight back: no round is lost.
+    await page.getByTestId('fx-records').click();
+    await page.getByTestId('pl-pause-button').click();
+    await page.getByTestId('pl-pause').getByRole('button', { name: 'Game menu' }).click();
+    await expect(page.getByRole('dialog', { name: 'Leave this round?' })).toHaveCount(0);
+    await expect(page.getByTestId('fx-title')).toBeVisible();
+  });
+
   test('How to play and Settings open inside the pause menu', async ({ page }) => {
     await openPlayer(page, 'fixture-native');
     await page.getByTestId('fx-start').click();

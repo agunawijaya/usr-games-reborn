@@ -7,8 +7,24 @@ export const LESSON_IDS = [
   'gunnery', 'rake', 'repair', 'close-action', 'weather', 'graduation',
 ];
 
+/**
+ * Where the game's page lives under the suite's base address: nothing on its own server (see
+ * local.config.ts), `/play/sail` in the Hall's dev server (the config says so in its metadata).
+ */
+function gamePathOf(metadata: Record<string, unknown>): string {
+  return typeof metadata.gamePath === 'string' ? metadata.gamePath : '';
+}
+
 /** Every spec fails on a page error or a console error, whatever else it checks. */
 export const test = base.extend<{ errors: string[] }>({
+  // The specs go to the game with root-relative addresses ("/?lesson=…"); under the Hall's server
+  // those are placed in the game's own folder, so the same specs run in both setups.
+  page: async ({ page }, use, testInfo) => {
+    const gamePath = gamePathOf(testInfo.config.metadata);
+    const goto = page.goto.bind(page);
+    page.goto = (url, options) => goto(url.startsWith('/') ? `${gamePath}${url}` : url, options);
+    await use(page);
+  },
   errors: [
     async ({ page }, use) => {
       const errors: string[] = [];
@@ -41,6 +57,18 @@ export function schoolSave(passed: string[], graduated = false) {
   const lessons = Object.fromEntries(passed.map((id) => [id, { passed: true, anchors: [false, false, false], tries: 1 }]));
   return { [SCHOOL_KEY]: JSON.stringify({ v: 1, data: { lessons, graduated } }) };
 }
+/**
+ * The first lieutenant's counsel for the player's ship, as the orders to give. The game's own
+ * module has no types and lives beside the page, so it is imported from the page's address.
+ */
+export function counselOrders(page: Page): Promise<Orders> {
+  return page.evaluate(async () => {
+    const module = await import(/* @vite-ignore */ new URL('src/career/counsel.js', document.baseURI).href);
+    const { __game } = window as unknown as { __game: { st: unknown } };
+    return module.counsel(__game.st, 0)?.orders ?? {};
+  });
+}
+
 export const LESSONS_1_TO_12 = LESSON_IDS.slice(0, 12);
 export const LESSONS_1_TO_8 = LESSON_IDS.slice(0, 8);
 
@@ -118,7 +146,7 @@ function typedLines(o: Orders): string[] {
   for (const [s, w] of Object.entries(o.load ?? {})) lines.push(`ld ${SIDE[s as 'L']} ${SHOT[w as 'round']}`);
   if (o.repair) lines.push(`rp ${o.repair[0]}`);
   if (o.grapple) lines.push(`g ${o.grapple.target}${o.grapple.action === 'u' ? ' u' : ''}`);
-  if (o.unfoul != null) lines.push(`u ${o.unfoul}`);
+  if (o.unfoul !== undefined && o.unfoul !== null) lines.push(`u ${o.unfoul}`);
   if (o.board) lines.push(`b ${o.board.target} ${o.board.sections}`);
   if (o.move) lines.push(o.move);
   return lines;
@@ -136,7 +164,7 @@ async function giveButtons(page: Page, o: Orders, notes: string[]) {
   for (const [s, w] of Object.entries(o.load ?? {})) await page.locator(`#orders [data-load="${s}:${w}"]`).click();
   if (o.repair) await page.locator(`#orders [data-repair="${o.repair}"]`).click();
   if (o.grapple) await page.locator(`#orders [data-grap="${o.grapple.target}:${o.grapple.action}"]`).click();
-  if (o.unfoul != null) await clickOrType(page, `#orders [data-unfoul="${o.unfoul}"]`, `u ${o.unfoul}`, notes);
+  if (o.unfoul !== undefined && o.unfoul !== null) await clickOrType(page, `#orders [data-unfoul="${o.unfoul}"]`, `u ${o.unfoul}`, notes);
   if (o.board) await page.locator(`#orders [data-board="${o.board.target}:${o.board.sections}"]`).click();
   for (const ch of o.move ?? '') await page.locator(`#orders [data-helm="${ch}"]`).click();
 }

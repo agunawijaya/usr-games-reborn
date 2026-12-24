@@ -2,7 +2,6 @@
  * Ringward's interface. Panels are painted parchment by day and deep indigo by night, each
  * designed on its own. The painting carries the screen; the interface keeps to its edges.
  */
-body[data-look='light'],
 .rw-root[data-look='light'] {
   --rw-panel: rgba(250, 244, 229, 0.9);
   --rw-panel-strong: rgba(252, 248, 238, 0.97);
@@ -28,7 +27,6 @@ body[data-look='light'],
   --rw-veil: rgba(58, 44, 24, 0.26);
 }
 
-body[data-look='dark'],
 .rw-root[data-look='dark'] {
   --rw-panel: rgba(16, 20, 36, 0.84);
   --rw-panel-strong: rgba(20, 25, 44, 0.96);

@@ -5,6 +5,10 @@
 //   bloom                bright pass, dual-filter down/up chain
 //   composite            ACES tone map, in-water scatter, grain, dither
 //
+// By day (s.look === 'day', the Hall's light appearance) the graph is shorter: no light map and
+// no bloom, because nothing glows. The floor is lit sand, each worm gets a soft shadow under it,
+// and the composite only adds grain. Colours: look.js.
+//
 // The engine world is read, never written. Cell data (ref counts, field
 // letters, trail dots, event times) is uploaded once per engine step.
 
@@ -13,15 +17,23 @@ import {
   createTarget, drawFullscreen, bindTarget, clearTarget, createCellTexture, disposeTarget,
 } from './gl.js';
 import { FLOOR } from './shaders/floor.js';
-import { WORM_VS, WORM_FS, LIGHT_FS, TRAIL_FS } from './shaders/worm.js';
+import { WORM_VS, WORM_FS, LIGHT_FS, TRAIL_FS, SHADOW_FS } from './shaders/worm.js';
 import { BLUR_FS, PREFILTER_FS, DOWN_FS, UP_FS, COMPOSITE_FS, SNOW_VS, SNOW_FS } from './shaders/post.js';
 import { slidingPath, writeRibbon, writeTrail, FLOATS_PER_VERTEX } from './geometry.js';
 import { SPECIES, speciesOf } from './species.js';
+import { DAY, rgb } from './look.js';
 import { bodyCells } from '../engine/worms.js';
 
 /** True if a WebGL renderer string names a CPU rasteriser rather than a GPU. */
 export function looksSoftware(name) {
   return /swiftshader|llvmpipe|softpipe|software|basic render|lavapipe/i.test(name || '');
+}
+
+/** A species' day colours as shader-ready sRGB triples, worked out once. */
+const dayCache = new Map();
+function dayColours(species) {
+  if (!dayCache.has(species)) dayCache.set(species, { body: rgb(species.day.body), hi: rgb(species.day.hi) });
+  return dayCache.get(species);
 }
 
 const GLYPH = { 87: 1, 79: 2, 82: 3, 77: 4 }; // W O R M
@@ -51,6 +63,7 @@ export class WormRenderer {
       composite: startProgram(gl, COMPOSITE_FS, 'composite'),
       snow: startProgram(gl, SNOW_FS, 'snow', SNOW_VS),
       trail: startProgram(gl, TRAIL_FS, 'trail', WORM_VS),
+      shadow: startProgram(gl, SHADOW_FS, 'shadow', WORM_VS),
     };
     this.p = null;
 
@@ -207,7 +220,7 @@ export class WormRenderer {
   /**
    * s = { width, height, dpr (device px per css px, already quality-scaled),
    *       cell (css px), origin [x, y] (css px), f (step fraction), time,
-   *       high, motion, glow, bloom, exposure, field, trail }
+   *       high, motion, glow, bloom, exposure, field, trail, look ('night' | 'day') }
    */
   render(s) {
     if (!this.ready() || !this.world) return false;
@@ -224,6 +237,7 @@ export class WormRenderer {
     const origin = [s.origin[0] * s.dpr, s.origin[1] * s.dpr];
     const w = this.world;
     const anim = s.animTime ?? s.time;   // frozen under reduced motion
+    const day = s.look === 'day';
 
     // ---- ribbons (CPU) ----
     const draws = [];
@@ -271,7 +285,10 @@ export class WormRenderer {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
     gl.bufferData(gl.ARRAY_BUFFER, this.verts.subarray(0, o), gl.DYNAMIC_DRAW);
 
-    const common = { uCanvas: [W, H], uOrigin: origin, uCell: cell, uTime: anim, uGrid: [w.cols, w.rows] };
+    const common = {
+      uCanvas: [W, H], uOrigin: origin, uCell: cell, uTime: anim, uGrid: [w.cols, w.rows],
+      uDay: day ? 1 : 0, uShift: [0, 0],
+    };
     const bindTex = (p, name, unit, tex) => {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -285,7 +302,7 @@ export class WormRenderer {
       gl.bindVertexArray(this.vao);
       for (const d of list) {
         setUniforms(gl, p, {
-          uCoreC: d.sp.core, uRimC: d.sp.rim, uRings: d.sp.rings, uPulse: d.sp.pulse, uPhase: d.n * 1.7,
+          uCoreC: day ? dayColours(d.sp).body : d.sp.core, uRimC: day ? dayColours(d.sp).hi : d.sp.rim, uRings: d.sp.rings, uPulse: d.sp.pulse, uPhase: d.n * 1.7,
           uSpeciesLight: d.sp.width * d.sp.width,   // thin worms cast less light
         });
         if (p.loc.uPattern) gl.uniform1i(p.loc.uPattern, d.sp.pattern);
@@ -294,30 +311,32 @@ export class WormRenderer {
       gl.bindVertexArray(null);
     };
 
-    // ---- 1. light map ----
-    clearTarget(gl, T.lightA);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
-    const lightRadius = 4.8 * cell / 4;   // px in the quarter-res target
-    drawWorms(this.p.light, {
-      uWidthMul: 0.0, uWidthAdd: 0.0, uPointSize: Math.min(lightRadius * 2, 255),
-      uDensity: 0.06 / spc, uRes: [T.lightA.w, T.lightA.h],
-    }, gl.POINTS);
-    // fresh trails cast a little light on the sediment too
-    if (trailDraws.length) {
-      drawWorms(this.p.trail, { uWidthMul: 7.0, uWidthAdd: 0.0, uPointSize: 1, uGain: 0.05, uRes: [T.lightA.w, T.lightA.h] }, gl.TRIANGLE_STRIP, trailDraws);
-    }
-    gl.disable(gl.BLEND);
-    const blur = (src, dst, dx, dy) => {
-      bindTarget(gl, dst);
-      gl.useProgram(this.p.blur.prog);
-      bindTex(this.p.blur, 'uSrc', 0, src.tex);
-      setUniforms(gl, this.p.blur, { uDir: [dx / src.w, dy / src.h] });
-      drawFullscreen(gl);
-    };
-    for (let k = 0; k < (s.high ? 2 : 1); k++) {
-      blur(T.lightA, T.lightB, 1, 0);
-      blur(T.lightB, T.lightA, 0, 1);
+    // ---- 1. light map (the abyss only: by day nothing casts light) ----
+    if (!day) {
+      clearTarget(gl, T.lightA);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      const lightRadius = 4.8 * cell / 4;   // px in the quarter-res target
+      drawWorms(this.p.light, {
+        uWidthMul: 0.0, uWidthAdd: 0.0, uPointSize: Math.min(lightRadius * 2, 255),
+        uDensity: 0.06 / spc, uRes: [T.lightA.w, T.lightA.h],
+      }, gl.POINTS);
+      // fresh trails cast a little light on the sediment too
+      if (trailDraws.length) {
+        drawWorms(this.p.trail, { uWidthMul: 7.0, uWidthAdd: 0.0, uPointSize: 1, uGain: 0.05, uRes: [T.lightA.w, T.lightA.h] }, gl.TRIANGLE_STRIP, trailDraws);
+      }
+      gl.disable(gl.BLEND);
+      const blur = (src, dst, dx, dy) => {
+        bindTarget(gl, dst);
+        gl.useProgram(this.p.blur.prog);
+        bindTex(this.p.blur, 'uSrc', 0, src.tex);
+        setUniforms(gl, this.p.blur, { uDir: [dx / src.w, dy / src.h] });
+        drawFullscreen(gl);
+      };
+      for (let k = 0; k < (s.high ? 2 : 1); k++) {
+        blur(T.lightA, T.lightB, 1, 0);
+        blur(T.lightB, T.lightA, 0, 1);
+      }
     }
 
     // ---- 2. scene ----
@@ -327,6 +346,9 @@ export class WormRenderer {
     setUniforms(gl, pf, {
       uRes: [W, H], uOrigin: origin, uCell: cell, uGrid: [w.cols, w.rows], uTime: anim, uNow: s.time,
       uHigh: s.high ? 1 : 0, uTrailOn: s.trail ? 1 : 0, uFieldOn: s.field ? 1 : 0,
+      uDay: day ? 1 : 0,
+      uSandC: DAY.sand, uDampC: DAY.damp, uReliefC: DAY.relief, uCausticC: DAY.caustic,
+      uWaterC: DAY.water, uPlanktonC: DAY.plankton,
     });
     gl.uniform3fv(pf.loc.uCore, new Float32Array(SPECIES.flatMap((x) => x.core)));
     bindTex(pf, 'uLight', 0, T.lightA.tex);
@@ -336,45 +358,59 @@ export class WormRenderer {
 
     gl.enable(gl.BLEND);
     if (trailDraws.length) {
-      gl.blendFunc(gl.ONE, gl.ONE);
-      drawWorms(this.p.trail, { uWidthMul: 1.0, uWidthAdd: 0.0, uPointSize: 1, uGain: 0.55, uRes: [W, H] }, gl.TRIANGLE_STRIP, trailDraws);
+      // night: light added to the floor; day: a groove laid over the sand
+      gl.blendFunc(...(day ? [gl.ONE, gl.ONE_MINUS_SRC_ALPHA] : [gl.ONE, gl.ONE]));
+      drawWorms(this.p.trail, {
+        uWidthMul: 1.0, uWidthAdd: 0.0, uPointSize: 1, uGain: day ? 0.2 : 0.55, uRes: [W, H], uGrooveC: DAY.groove,
+      }, gl.TRIANGLE_STRIP, trailDraws);
+    }
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (day) {
+      drawWorms(this.p.shadow, {
+        uWidthMul: 1.4, uWidthAdd: 0.0, uPointSize: 1, uRes: [W, H],
+        uShift: [0.3, 0.42], uShadowC: DAY.shadow, uShadowAlpha: 0.3,
+      });
     }
     // bodies: premultiplied, translucent tissue + emission
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     drawWorms(this.p.worm, { uWidthMul: 1.0, uWidthAdd: 0.0, uPointSize: 1, uRes: [W, H], uGlow: s.glow });
     // marine snow, additive, above everything
-    gl.blendFunc(gl.ONE, gl.ONE);
-    const ps = this.p.snow;
-    gl.useProgram(ps.prog);
-    setUniforms(gl, ps, { uCanvas: [W, H], uTime: anim, uDpr: s.dpr, uMotion: s.motion ? 1 : 0 });
-    bindTex(ps, 'uLight', 0, T.lightA.tex);
-    gl.bindVertexArray(this.snowVao);
-    gl.drawArrays(gl.POINTS, 0, this.snowCount);
-    gl.bindVertexArray(null);
+    if (!day) {
+      gl.blendFunc(gl.ONE, gl.ONE);
+      const ps = this.p.snow;
+      gl.useProgram(ps.prog);
+      setUniforms(gl, ps, { uCanvas: [W, H], uTime: anim, uDpr: s.dpr, uMotion: s.motion ? 1 : 0 });
+      bindTex(ps, 'uLight', 0, T.lightA.tex);
+      gl.bindVertexArray(this.snowVao);
+      gl.drawArrays(gl.POINTS, 0, this.snowCount);
+      gl.bindVertexArray(null);
+    }
     gl.disable(gl.BLEND);
 
-    // ---- 3. bloom ----
-    bindTarget(gl, T.mips[0]);
-    gl.useProgram(this.p.prefilter.prog);
-    bindTex(this.p.prefilter, 'uSrc', 0, T.scene.tex);
-    setUniforms(gl, this.p.prefilter, { uThreshold: 0.35 });
-    drawFullscreen(gl);
-    for (let i = 1; i < T.mips.length; i++) {
-      bindTarget(gl, T.mips[i]);
-      gl.useProgram(this.p.down.prog);
-      bindTex(this.p.down, 'uSrc', 0, T.mips[i - 1].tex);
+    // ---- 3. bloom (the abyss only) ----
+    if (!day) {
+      bindTarget(gl, T.mips[0]);
+      gl.useProgram(this.p.prefilter.prog);
+      bindTex(this.p.prefilter, 'uSrc', 0, T.scene.tex);
+      setUniforms(gl, this.p.prefilter, { uThreshold: 0.35 });
       drawFullscreen(gl);
+      for (let i = 1; i < T.mips.length; i++) {
+        bindTarget(gl, T.mips[i]);
+        gl.useProgram(this.p.down.prog);
+        bindTex(this.p.down, 'uSrc', 0, T.mips[i - 1].tex);
+        drawFullscreen(gl);
+      }
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      for (let i = T.mips.length - 1; i > 0; i--) {
+        bindTarget(gl, T.mips[i - 1]);
+        gl.useProgram(this.p.up.prog);
+        bindTex(this.p.up, 'uSrc', 0, T.mips[i].tex);
+        setUniforms(gl, this.p.up, { uWeight: 1.0 });
+        drawFullscreen(gl);
+      }
+      gl.disable(gl.BLEND);
     }
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
-    for (let i = T.mips.length - 1; i > 0; i--) {
-      bindTarget(gl, T.mips[i - 1]);
-      gl.useProgram(this.p.up.prog);
-      bindTex(this.p.up, 'uSrc', 0, T.mips[i].tex);
-      setUniforms(gl, this.p.up, { uWeight: 1.0 });
-      drawFullscreen(gl);
-    }
-    gl.disable(gl.BLEND);
 
     // ---- 4. composite ----
     bindTarget(gl, null, W, H);
@@ -383,7 +419,7 @@ export class WormRenderer {
     bindTex(pc, 'uScene', 0, T.scene.tex);
     bindTex(pc, 'uBloom', 1, T.mips[0].tex);
     bindTex(pc, 'uLight', 2, T.lightA.tex);
-    setUniforms(gl, pc, { uRes: [W, H], uBloomAmt: s.bloom, uTime: s.time, uExposure: s.exposure });
+    setUniforms(gl, pc, { uRes: [W, H], uBloomAmt: s.bloom, uTime: s.time, uExposure: s.exposure, uDay: day ? 1 : 0 });
     drawFullscreen(gl);
     return true;
   }

@@ -3,12 +3,9 @@
  * results card, and the small things that float over play (the path label, numbers, the coach).
  * They share the HUD's parchment by day and indigo by night (ringward.css), each designed.
  */
-:root {
+.rw-root {
   --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
   --font-ui: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
-}
-
-.rw-root {
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -89,7 +86,6 @@
   );
 }
 
-body[data-look='light'] .rw-title::before,
 .rw-root[data-look='light'] .rw-title::before {
   background: linear-gradient(
     90deg,

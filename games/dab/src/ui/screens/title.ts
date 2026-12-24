@@ -143,7 +143,7 @@ export function titleScreen(app: App): Screen {
 
   return {
     element,
-    onTitle: true,
+    kind: 'title',
     onLook(look, reducedMotion) {
       attract?.setLook(look, reducedMotion);
     },

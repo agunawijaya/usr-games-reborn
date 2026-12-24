@@ -1,4 +1,4 @@
-import type { GameContext, GameResult, PauseMenuItem } from '@usr-games/kit';
+import type { ConfirmQuestion, GameContext, GameResult, PauseMenuItem } from '@usr-games/kit';
 import { opponentById, OPPONENTS, type OpponentId } from '../engine/opponents';
 import { packagesForGame, packagesForPuzzles, PACKAGES } from '../modes/packages';
 import { dailyPuzzle, PUZZLES } from '../modes/puzzles';
@@ -45,6 +45,30 @@ type Again =
   | { kind: 'puzzle'; run: PuzzleRun }
   | { kind: 'league'; match: LeagueMatch }
   | { kind: 'tutorial' };
+
+/** What the Hall asks before a session that is not a game of yours is left unfinished. */
+function leaveQuestion(session: LeagueSession | ReplaySession | TutorialSession): ConfirmQuestion {
+  if (session instanceof LeagueSession)
+    return {
+      title: 'Leave this match?',
+      body: 'The bots stop here and this match will not count.',
+      confirm: 'Leave',
+      cancel: 'Keep watching',
+    };
+  if (session instanceof ReplaySession)
+    return {
+      title: 'Leave this replay?',
+      body: 'The replay and the results card behind it close.',
+      confirm: 'Leave',
+      cancel: 'Keep watching',
+    };
+  return {
+    title: 'Leave the tutorial?',
+    body: 'You can start it again from the game menu.',
+    confirm: 'Leave',
+    cancel: 'Keep learning',
+  };
+}
 
 export class FivefoldApp {
   private readonly root: HTMLElement;
@@ -126,7 +150,7 @@ export class FivefoldApp {
     this.screen = screen;
     this.root.append(screen.element);
     screen.mounted?.();
-    this.context.setOnTitleScreen(screen.isTitle === true);
+    this.context.setScreen(screen.isTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     screen.focus?.();
   }
@@ -358,7 +382,7 @@ export class FivefoldApp {
     void this.context.audio.resume();
     this.session = session;
     if (again) this.again = again;
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.refreshPauseItems();
   }
 
@@ -448,7 +472,7 @@ export class FivefoldApp {
     parked.stage.screen.root.hidden = false;
     this.refreshPauseItems();
     parked.stage.screen.root.querySelector<HTMLElement>('.ff-results h2')?.focus();
-    this.listenForResultsKeys();
+    this.onResultsShown();
   }
 
   /**
@@ -484,7 +508,12 @@ export class FivefoldApp {
         });
     } else if (session instanceof PuzzleSession) {
       items.push(
-        { id: 'try-again', label: 'Try again', shortcut: 'R', run: () => session.tryAgain() },
+        {
+          id: 'try-again',
+          label: 'Try again',
+          shortcut: 'R',
+          run: () => void this.tryPuzzleAgain(session),
+        },
         {
           id: 'show-me',
           label: 'Show me the answer',
@@ -505,20 +534,37 @@ export class FivefoldApp {
     this.context.pauseMenuItems(items);
   }
 
+  /** Asks only when moves would be lost: a fresh try, or a solved puzzle, needs no question. */
+  private async tryPuzzleAgain(session: PuzzleSession): Promise<void> {
+    if (session.hasMoves) {
+      const again = await this.context.confirm({
+        title: 'Start this puzzle again?',
+        body: "This try's moves are cleared.",
+        confirm: 'Start again',
+        cancel: 'Keep playing',
+      });
+      if (!again || this.session !== session) return;
+    }
+    session.tryAgain();
+  }
+
   private async leaveSession(): Promise<void> {
     const session = this.session;
     if (!session) return;
-    if (!(session instanceof GameSession) || session.isOver) {
+    if (session.isOver || session instanceof PuzzleSession) {
       this.showTitle();
       return;
     }
     session.pause();
-    const leave = await session.confirm({
-      title: 'Leave this game?',
-      body: 'The board clears and this game will not count.',
-      confirm: 'Leave',
-      cancel: 'Keep playing',
-    });
+    const leave =
+      session instanceof GameSession
+        ? await session.confirm({
+            title: 'Leave this game?',
+            body: 'The board clears and this game will not count.',
+            confirm: 'Leave',
+            cancel: 'Keep playing',
+          })
+        : await this.context.confirm(leaveQuestion(session));
     if (this.session !== session) return;
     if (leave) this.showTitle();
     else session.resume();
@@ -684,7 +730,7 @@ export class FivefoldApp {
     }
     this.lastResults = { model, summary };
     session.showResults(model);
-    this.listenForResultsKeys();
+    this.onResultsShown();
   }
 
   private facts(summary: GameSummary, won: boolean, yourMoves: number) {
@@ -774,7 +820,7 @@ export class FivefoldApp {
       mood: 'won',
       actions,
     });
-    this.listenForResultsKeys();
+    this.onResultsShown();
   }
 
   private finishTutorial(): void {
@@ -806,7 +852,7 @@ export class FivefoldApp {
       mood: 'won',
       actions,
     });
-    this.listenForResultsKeys();
+    this.onResultsShown();
   }
 
   private finishLeague(outcome: LeagueOutcome): void {
@@ -830,6 +876,12 @@ export class FivefoldApp {
       mood: 'won',
       actions: this.baseActions(() => this.playAgain(), 'Watch another'),
     });
+    this.onResultsShown();
+  }
+
+  /** A results card is a page to the Hall: Escape is ours, and nothing is running behind it. */
+  private onResultsShown(): void {
+    this.context.setScreen('page');
     this.listenForResultsKeys();
   }
 

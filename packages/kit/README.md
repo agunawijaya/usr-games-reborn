@@ -277,8 +277,32 @@ procedural poster from the emblem and accent. Hosted games send a still over the
 `GameContext` offers `gameId`, `settings()`, `appearance()` (theme, appearance, tokens, your legible
 accent, reduced motion), `onAppearanceChange`, `onSettingsChange`, `audio`, `save(...)`, `daily`
 (`number()`, `seed()`, `dateKey()`), `reportResult`, `installPackage(id)`, `share`,
-`pauseMenuItems`, `onPause`, `onResume`, `setOnTitleScreen`, `openSettings`, `forgetData` and
-`navigate('game-menu' | 'hall')`.
+`pauseMenuItems`, `onPause`, `onResume`, `setOnTitleScreen`, `setScreen`, `confirm`,
+`openSettings`, `forgetData` and `navigate('game-menu' | 'hall')`.
+
+**Which screen is showing** decides what Escape does in the Hall (`setScreen`, C2):
+
+| `setScreen(…)` | Use it for                                                         | Escape                                                                                                     | Hall chrome                                                                                              |
+| -------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `'title'`      | the game menu (same as `setOnTitleScreen(true)`)                   | leaves for the Hall                                                                                        | "← Back to the Hall" only                                                                                |
+| `'page'`       | records, help, settings, set-up, maps, the game's own results card | the game's: step back and call `event.preventDefault()`; unclaimed, the Hall remounts the game at its menu | Pause pill without its Esc hint; Game menu and Back to the Hall ask nothing; a hidden tab pauses nothing |
+| `'play'`       | a round in progress (same as `setOnTitleScreen(false)`)            | opens the pause menu                                                                                       | Pause pill; leaving asks "Leave this round?"                                                             |
+
+**Before anything that loses progress** (a restart, a new game over a saved one, giving up), ask
+with `context.confirm({ title, body, confirm, cancel })`: the Hall's own dialog, the safe answer
+focused and Escape meaning no. It resolves `true` only when the player confirms.
+
+```ts
+if (
+  await context.confirm({
+    title: 'Start this room again?',
+    body: 'The moves you made here are cleared.',
+    confirm: 'Start again',
+    cancel: 'Keep playing',
+  })
+)
+  restartRoom();
+```
 
 `GameResult`: `outcome` (`win` · `loss` · `draw` · `complete` · `quit`), `score?`, `stats?`
 (counters such as `{ planesLanded: 12 }`), `xpEvents?` (`{ id, xp }`), `daily?`,

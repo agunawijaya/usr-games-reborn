@@ -15,7 +15,9 @@ import { remains, REMAINS } from './art/remains.mjs';
 import { apis, deity, lotusTorch, mummy, sarcophagus, sphinx } from './art/tomb.mjs';
 import { waterSurface } from './art/water.mjs';
 import { astronaut, bridge, showGasLevels, spaceBackdrop, spaceplane, trussStation, wheelStation } from './art/void.mjs';
-import { hostedInHall, offerPoster, onHallMotion, onHallPause, reportCipher } from './hall.mjs';
+import { hostedInHall, leaveForHall, offerPoster, onHallMotion, onHallPause, onHallSound, reportCipher, setOnTitle } from './hall.mjs';
+import { bindSounds, sounds, synth } from './sound.mjs';
+import { MASTER_AT_HALL_DEFAULT } from './synth.mjs';
 
 const painters = {
   captain, holdWall, wallTorch, barrel, chest,
@@ -40,6 +42,8 @@ const root = document.documentElement;
 const motionQuery = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 let reduced = Boolean(motionQuery?.matches);
 let paused = false;
+// The player's own pause (the pause card, or a question asked over a round) holds the rooms still too.
+let held = false;
 
 const arcs = startArcs({
   scene: document.querySelector('.scene-lab'),
@@ -49,8 +53,8 @@ const arcs = startArcs({
 
 function applyMotion() {
   root.classList.toggle('reduced-motion', reduced);
-  root.classList.toggle('is-paused', paused);
-  const still = reduced || paused;
+  root.classList.toggle('is-paused', paused || held);
+  const still = reduced || paused || held;
   for (const svgEl of document.querySelectorAll('svg')) {
     if (still) svgEl.pauseAnimations?.();
     else svgEl.unpauseAnimations?.();
@@ -68,20 +72,45 @@ onHallMotion((value) => {
 onHallPause(
   () => {
     paused = true;
+    synth.hold('hall', true);
     applyMotion();
   },
   () => {
     paused = false;
+    synth.hold('hall', false);
     applyMotion();
   },
 );
 applyMotion();
 
+// —— sound: quiet by default, follows the Hall's mute and volume, never touched by reduced motion ——
+synth.setLevel(MASTER_AT_HALL_DEFAULT);
+onHallSound((level) => synth.setLevel(level), MASTER_AT_HALL_DEFAULT);
+synth.unlockOnGesture();
+bindSounds(document, sounds, synth);
+
 // —— the Hall hears every cipher ——
 let startedAt = performance.now();
+let heldSince = null;
 document.addEventListener('gallows:start', () => {
   startedAt = performance.now();
 });
+// Time spent on the pause card is not time spent on the cipher.
+document.addEventListener('gallows:hold', (event) => {
+  held = event.detail.held;
+  if (held) heldSince = performance.now();
+  else if (heldSince !== null) {
+    startedAt += performance.now() - heldSince;
+    heldSince = null;
+  }
+  applyMotion();
+});
+
+// —— the game menu: Escape on the start card leads back to the Hall ——
+if (hostedInHall) root.dataset.hosted = 'true';
+document.addEventListener('gallows:screen', (event) => setOnTitle(event.detail.title));
+document.addEventListener('gallows:leave', leaveForHall);
+setOnTitle(globalThis.__gallows?.screen === 'title');
 document.addEventListener('gallows:end', (event) => {
   reportCipher(event.detail, (performance.now() - startedAt) / 1000);
 });

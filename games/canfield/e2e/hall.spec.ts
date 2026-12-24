@@ -75,6 +75,43 @@ test.describe('Thirteen Down in the Hall @game', () => {
     await expectBackInHall(page);
   });
 
+  test('Escape on a page and on the results card goes back to the game menu', async ({ page }) => {
+    await openGame(page);
+    await page.getByTestId('td-menu-new').click();
+    await expect(page.getByTestId('td-deal-go')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('td-title')).toBeVisible();
+    await expect(page.getByTestId('pl-pause')).toHaveCount(0);
+
+    await newDeal(page);
+    await endDeal(page);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('td-title')).toBeVisible();
+    await expect(page.getByTestId('pl-pause')).toHaveCount(0);
+  });
+
+  test('a new deal over an unfinished one asks first, and Keep playing leaves it alone', async ({
+    page,
+  }) => {
+    await openGame(page);
+    await newDeal(page);
+    // One move, so the deal is saved and waits to be continued.
+    await page.keyboard.press('d');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('pl-pause').getByRole('button', { name: 'Game menu' }).click();
+    await page.getByTestId('pl-confirm').getByRole('button', { name: 'Leave' }).click();
+    await expect(page.getByTestId('td-menu-continue')).toBeVisible();
+
+    await page.getByTestId('td-menu-new').click();
+    await page.getByTestId('td-deal-go').click();
+    const question = page.getByTestId('pl-confirm');
+    await expect(question).toContainText('Start a new deal?');
+    await question.getByRole('button', { name: 'Keep playing' }).click();
+    await expect(page.getByTestId('td-deal-go')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('td-menu-continue')).toBeVisible();
+  });
+
   test('Play again deals afresh without leaving', async ({ page }) => {
     await openGame(page);
     await newDeal(page);

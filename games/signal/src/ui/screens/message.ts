@@ -256,9 +256,24 @@ class MessageScreen implements Screen {
     }
   }
 
+  /**
+   * The telegram before a message and the results after it are pages: nothing is at risk there, so
+   * Escape steps back and leaving asks nothing. Between machines the message is half done.
+   */
+  get page(): boolean {
+    return this.view === 'brief' || this.view === 'results';
+  }
+
+  stepBack() {
+    if (this.view === 'brief' && this.spec.kind === 'campaign')
+      this.app.go.room(this.spec.chapter?.number);
+    else this.app.go.title();
+  }
+
   /** Over a telegram card, the working cards step back so only the card speaks. */
   private setView(view: View) {
     this.view = view;
+    this.app.context.setScreen(this.page ? 'page' : 'play');
     const working = view === 'working';
     this.stationLayer.hidden = !working;
     this.answer.hidden = !working;
@@ -614,9 +629,20 @@ class MessageScreen implements Screen {
       items.push({
         id: 'room',
         label: 'Back to the desk',
-        run: () => this.app.go.room(this.spec.chapter?.number),
+        run: () => void this.leaveForDesk(),
       });
     return items;
+  }
+
+  /** Leaving a message half done drops it, so the Hall's own dialog asks first. */
+  private async leaveForDesk() {
+    const leave = await this.app.context.confirm({
+      title: 'Leave this message?',
+      body: 'Your copy so far is cleared. The message waits for you at the desk.',
+      confirm: 'Back to the desk',
+      cancel: 'Keep working',
+    });
+    if (leave) this.app.go.room(this.spec.chapter?.number);
   }
 
   layout(frame: DesignFrame) {

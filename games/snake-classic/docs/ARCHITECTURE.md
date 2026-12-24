@@ -201,6 +201,19 @@ waking or rousing the bird and quickening its dives, choosing where fruit may gr
 over the field, and finishing the game. The desk keeps each challenge’s best and stars in the
 saved progress and reports a complete session to the Hall.
 
+## Where sounds are defined
+
+`app/src/sound.mjs` holds every cue as a WebAudio recipe (oscillators, filtered noise, envelopes;
+no samples, no files): the grass-rustle bed, fruit, the shadow's whoosh and the dive's whistle, the
+peck, the shed, the escape, the catch. `app/src/synth.mjs` is the voice box under it: the
+`AudioContext` is made on the first key, click or touch; the master gain is 0.25 at the Hall's
+default volume (the Hall's volume scales it, its mute makes it 0); the Hall's pause, the player's
+own pause and a hidden tab suspend the context; a cue repeated inside its gap, or one asked for
+while sixteen voices still ring, is dropped. The desk subscribes `sounds.onEvent` to
+`TalonGame.on`, sets the goal count at the start of a flight and holds the synth with `applyHold`.
+Cues are 400 ms or less except the bird's whoosh (the length of its lock and dive). Tests:
+`app/tests/sound.test.mjs` on a fake `AudioContext` (`tests/fake-audio.mjs`).
+
 ## Opening
 
 The page’s HTML holds the desk’s opening card (the title and a bar) and the stylesheet, so the
@@ -222,7 +235,9 @@ arrives it takes the card’s place.
   its briefing and its report are not title screens.
 - **Pause and motion.** The Hall’s pause (and a hidden tab, `pauseWhenHidden`) freezes the page’s
   loop and stops the flight’s clock; reduced motion skips the fruit, catch and strike sprays,
-  keeping the strike’s ring, and stills the reeds. The game has no sound.
+  keeping the strike’s ring, and stills the reeds. The same hold suspends the sound.
+- **Sound.** `onSound` becomes the master gain through `onHallSound` (`designed` 0.25); see
+  Where sounds are defined. Reduced motion does not touch it.
 - **Key art.** The scene behind the desk, three seconds after it opens, the bird circling.
 - **Saves.** `usr-games:snake-classic:progress` at version 1; the page’s own
   `usr-games:snake-classic:best` (its overall best escape when opened outside the desk’s control).

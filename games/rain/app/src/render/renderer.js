@@ -14,6 +14,7 @@ import { SCENE_FS, ENV_FS, MAX_LAMPS } from './shaders/scene.js';
 import { DOWN_FS, UP_FS, COMPOSITE_FS } from './shaders/post.js';
 import { createPond, WAVE_SPEED } from './geometry.js';
 import { createParticles } from './particles.js';
+import { setLookUniforms } from './looks.js';
 
 export const PROFILES = {
   high: { grid: 'high', scale: 1.0, oct: 6, bloom: 5, maxPixels: 2560 * 1440, env: [1024, 384], envEvery: 1, skyEnv: false, streaks: 1 },
@@ -99,6 +100,7 @@ export async function createRenderer(canvas, opts = {}) {
     fade: 0,
     lamps: null,
     moon: null,
+    look: 'night',
   };
 
   function profile() { return PROFILES[R.profileName]; }
@@ -178,6 +180,14 @@ export async function createRenderer(canvas, opts = {}) {
     R.profileName = name;
     R.width = 0;
     R.height = 0;
+  };
+
+  // 'night' or 'day' (looks.js). The environment map holds the old look's sky, so redraw it.
+  R.setLook = (name) => {
+    const look = name === 'day' ? 'day' : 'night';
+    if (look === R.look) return;
+    R.look = look;
+    R.envAge = Infinity;
   };
 
   // One stage of one drop (ADR-003), at world position (x, z).
@@ -313,6 +323,7 @@ export async function createRenderer(canvas, opts = {}) {
     gl.uniform4fv(L.uLampCol, R.lamps.slice(0, n).flatMap((l) => [...l.col, l.rad]));
     gl.uniform1fv(L.uLampAz, R.lamps.slice(0, n).map((l) => Math.atan2(l.dir[0], l.dir[2])));
     gl.uniform1f(L.uMoonAz, Math.atan2(R.moon[0], R.moon[2]));
+    setLookUniforms(gl, L, R.look);
   }
 
   function drawBloom() {
@@ -352,13 +363,14 @@ export async function createRenderer(canvas, opts = {}) {
     const L = P.comp.loc;
     useTexture(gl, 0, R.hdr.tex, L.uScene);
     useTexture(gl, 1, (R.bloom[0] || R.hdr).tex, L.uBloom);
-    gl.uniform1f(L.uBloomOn, R.bloom.length ? 1 : 0);
+    gl.uniform1f(L.uBloomOn, R.bloom.length && R.look === 'night' ? 1 : 0);
     gl.uniform1f(L.uBloomAmt, 0.22);
-    gl.uniform1f(L.uExposure, params.exposure ?? 1.6);
+    gl.uniform1f(L.uExposure, params.exposure ?? (R.look === 'day' ? 1 : 1.6));
     gl.uniform1f(L.uTime, t);
     gl.uniform2f(L.uRes, R.width, R.height);
     gl.uniform1f(L.uGrain, 0.018);
     gl.uniform1f(L.uFade, R.fade);
+    setLookUniforms(gl, L, R.look);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -378,7 +390,9 @@ export async function createRenderer(canvas, opts = {}) {
     if (!skip.has('scene')) drawScene(t, cam, params);
     if (!skip.has('particles')) particles.draw(R, cam, t, dt, { ...params, streaks: (params.streaks ?? 1) * profile().streaks });
     gl.bindVertexArray(vao);
-    if (!skip.has('bloom')) drawBloom();
+    // a bright overcast would bloom everywhere, so the day look has none
+    const bloom = !skip.has('bloom') && R.look === 'night';
+    if (bloom) drawBloom();
     composite(t, params);
   };
 

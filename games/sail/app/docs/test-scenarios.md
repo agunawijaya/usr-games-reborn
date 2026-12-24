@@ -83,7 +83,7 @@ before committing; after the turn the ship ends there (unless a
 collision stops it). *Manual.*
 
 ### P-08 — Quality toggle
-`Q` reloads at Low quality and resumes the same battle.
+`Q` (or the High/Low button) asks first, then reloads at Low quality and resumes the same battle.
 *Manual:* the turn counter and positions are unchanged after the reload.
 
 ### P-09 — Reduced motion
@@ -94,7 +94,7 @@ shorter cinematics. *Manual.*
 *Automated:* `npm run check:raster`.
 
 ### P-12 — Close action, repair, defeat, quit (browser)
-Grapple → board → capture → Victory → "Fight it again"; three turns of
+Grapple → board → capture → Victory → "Play again"; three turns of
 repair restore 2 hull; repair refused with busy hands; the Unfoul button
 appears and `u a0` frees the ships; losing the ship shows Defeat →
 "New battle" returns to the menu; `Q` shows "Command relinquished".

@@ -41,7 +41,7 @@ export function reportButtons(plan, st, summary, hosted) {
   else if (next) buttons.push({ key: 'N', label: `Next: ${next.title}`, action: 'next', primary: true });
   buttons.push({
     key: 'R',
-    label: plan.mode === 'free' ? 'Fight it again' : won ? 'Fight it again' : 'Try again',
+    label: 'Play again',
     action: 'again',
     primary: buttons.length === 0,
   });

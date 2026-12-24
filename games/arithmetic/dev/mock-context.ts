@@ -7,7 +7,9 @@ import {
   dailyNumber,
   dailySeed,
   DEFAULT_SETTINGS,
+  type ConfirmQuestion,
   type GameContext,
+  type GameScreen,
   type GameResult,
   localDateKey,
   memoryStorage,
@@ -46,6 +48,7 @@ export function mockContext(
   const resumeListeners = new Set<() => void>();
   let items: PauseMenuItem[] = [];
   let onTitle = false;
+  let screen: GameScreen = 'play';
   const strip = document.createElement('div');
   strip.style.cssText =
     'position:fixed;inset:10px 16px auto 16px;z-index:20;display:flex;pointer-events:none';
@@ -97,10 +100,56 @@ export function mockContext(
     document.body.append(menu);
     (card.firstElementChild as HTMLElement).focus();
   };
+  // The Hall's own question: the game is out of reach, the safe answer is focused, Escape is no.
+  let answerQuestion: ((yes: boolean) => void) | null = null;
+  const ask = (question: ConfirmQuestion) =>
+    new Promise<boolean>((resolve) => {
+      const card = document.createElement('div');
+      card.setAttribute('role', 'alertdialog');
+      card.setAttribute('aria-modal', 'true');
+      card.setAttribute('aria-label', question.title);
+      card.style.cssText =
+        "position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,0.45);font:600 17px 'Atkinson Hyperlegible Next',system-ui,sans-serif";
+      const body = document.createElement('div');
+      body.style.cssText =
+        'display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:14px;background:#fff;color:#123446;max-width:360px';
+      const heading = document.createElement('h2');
+      heading.textContent = question.title;
+      const text = document.createElement('p');
+      text.textContent = question.body;
+      const finish = (yes: boolean) => {
+        answerQuestion = null;
+        card.remove();
+        resolve(yes);
+      };
+      answerQuestion = finish;
+      const choice = (label: string, yes: boolean) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.onclick = () => finish(yes);
+        return button;
+      };
+      const keep = choice(question.cancel, false);
+      body.append(heading, text, keep, choice(question.confirm, true));
+      card.append(body);
+      document.body.append(card);
+      keep.focus();
+    });
   window.addEventListener(
     'keydown',
     (event) => {
-      if (event.key !== 'Escape') return;
+      if (answerQuestion) {
+        // Behind a question only the question hears keys; Tab and Enter still work on its buttons.
+        event.stopImmediatePropagation();
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          answerQuestion(false);
+        }
+        return;
+      }
+      // On a page Escape is the game's: it steps back itself.
+      if (event.key !== 'Escape' || (screen === 'page' && !menu)) return;
       event.stopImmediatePropagation();
       event.preventDefault();
       if (menu) resume();
@@ -144,9 +193,14 @@ export function mockContext(
     onPause: (listener) => (pauseListeners.add(listener), () => pauseListeners.delete(listener)),
     onResume: (listener) => (resumeListeners.add(listener), () => resumeListeners.delete(listener)),
     setOnTitleScreen(value) {
-      onTitle = value;
+      context.setScreen(value ? 'title' : 'play');
+    },
+    setScreen(next) {
+      screen = next;
+      onTitle = next === 'title';
       render();
     },
+    confirm: ask,
     openSettings: () => log('open settings'),
     forgetData: async () => {
       log('forget data');

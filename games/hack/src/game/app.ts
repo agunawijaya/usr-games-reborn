@@ -6,7 +6,12 @@ import { createStage, type Stage } from '../render/stage';
 import { createMenu, lookOf, type Menu, type MenuChoice } from '../ui/menu';
 import '../ui/game.css';
 import { buildBackdrop, type Backdrop } from './backdrop';
-import type { GameContext, ResultReceipt, ShareInput } from '@usr-games/kit';
+import {
+  DEFAULT_SETTINGS as KIT_DEFAULTS,
+  type GameContext,
+  type ResultReceipt,
+  type ShareInput,
+} from '@usr-games/kit';
 import { createSoundscape } from '../audio/soundscape';
 import { lookIdOf } from '../render/hero/look';
 import { openJournal, type JournalScreen } from '../ui/journal';
@@ -51,6 +56,9 @@ export interface DevOptions {
 }
 
 const SAVE_KEY = 'menu';
+
+/** The game's own sliders were set against the kit's default volume; the Hall's scales them. */
+const KIT_BASELINE_VOLUME = KIT_DEFAULTS.volume;
 
 /** Seconds per auto-walk step for each Walking speed. */
 const STEP_PACE = { slow: 0.24, normal: 0.16, fast: 0.1 } as const;
@@ -119,6 +127,7 @@ export class DeepwickApp {
     this.stage = this.makeStage();
     this.unsubscribe.push(
       context.onAppearanceChange(() => this.applyLook()),
+      context.onSettingsChange(() => this.applySettings()),
       context.onPause(() => {
         this.runHooks?.flush();
         this.sound.suspend();
@@ -163,11 +172,13 @@ export class DeepwickApp {
   /** Everything the settings decide that is not the picture quality. */
   private applySettings(): void {
     const s = this.settings;
+    // The Hall's volume and mute lead; the game's own sliders stay relative levels under them.
+    const hall = this.context.settings();
     this.sound.setSettings({
-      master: s.soundMaster,
+      master: Math.min(1, s.soundMaster * (hall.volume / KIT_BASELINE_VOLUME)),
       effects: s.soundEffects,
       ambience: s.soundAmbience,
-      muted: false,
+      muted: hall.muted,
     });
     this.host.classList.toggle('dw-no-keys', !s.keyboardLetters);
     this.run?.setPace(STEP_PACE[s.autoWalkSpeed]);
@@ -270,7 +281,7 @@ export class DeepwickApp {
   private showMenu(): void {
     this.clear();
     this.applyPendingQuality();
-    this.context.setOnTitleScreen(true);
+    this.context.setScreen('title');
     this.backdrop = buildBackdrop(this.stage, this.look());
     this.backdrop.setRole(this.choice.role);
     this.backdrop.setPet(this.choice.pet);
@@ -279,8 +290,7 @@ export class DeepwickApp {
       start: (choice) => {
         this.choice = choice;
         this.saved.save(choice);
-        if (!this.settings.tutorialSeen && !this.dev.play) this.offerTutorial();
-        else this.play();
+        void this.goDown();
       },
       continueRun: () => this.play(true),
       journal: () => this.showJournal(),
@@ -301,6 +311,21 @@ export class DeepwickApp {
         this.saved.save(choice);
       },
     });
+  }
+
+  /** A new run clears the one saved in its mode, so with a run to continue the Hall asks first. */
+  private async goDown(): Promise<void> {
+    if (this.canContinue()) {
+      const fresh = await this.context.confirm({
+        title: 'Go down again?',
+        body: 'The run you left in this mode is cleared, and a fresh one begins.',
+        confirm: 'Go down',
+        cancel: 'Keep my run',
+      });
+      if (!fresh || !this.menu) return;
+    }
+    if (!this.settings.tutorialSeen && !this.dev.play) this.offerTutorial();
+    else this.play();
   }
 
   /** Before a first run: a ninety-second walk-through, or straight down. Asked once. */
@@ -331,7 +356,7 @@ export class DeepwickApp {
   /** The walk-through: the real game on a small hand-made cellar, with a coach line. */
   private playTutorial(): void {
     this.clear();
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     let coach: Coach | null = null;
     const finish = () => {
       coach?.remove();
@@ -420,6 +445,8 @@ export class DeepwickApp {
 
   /** Hands the finished run to the Hall; a Daily also counts toward the Daily cron job. */
   private reportRun(result: RunResult): ResultReceipt {
+    // The results card that follows is a page: leaving it asks nothing, and Escape steps back.
+    this.context.setScreen('page');
     const daily = this.choice.mode === 'daily';
     return this.context.reportResult({
       outcome: result.outcome,
@@ -462,7 +489,7 @@ export class DeepwickApp {
             petName: this.choice.petName,
             onBadge: (id) => this.context.installPackage(id),
           });
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.startedAt = performance.now();
     const seed =
       this.dev.seed ??

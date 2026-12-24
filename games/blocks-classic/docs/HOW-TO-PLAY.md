@@ -17,8 +17,19 @@ with three contracts; meeting them earns seals but is never required to clear th
 | Hard drop               | Space                    |
 | Pause                   | Esc or P                 |
 
-There is no mouse or drag control for falling pieces — pieces move by discrete steps, which the
-keyboard already does precisely. The pause button in the top bar is the mouse alternative to Esc.
+There is no drag control for falling pieces — pieces move by discrete steps, which the keyboard
+already does precisely. The pause button in the top bar is the mouse alternative to Esc, and Esc
+(or P) on the pause menu resumes. On a touch screen (or a window narrower than 900 px) a row of
+controls under the well gives left, right, rotate, soft drop, hard drop and pause.
+
+## Sound
+
+Quiet on purpose, and it follows the Hall's mute and volume (it wakes on your first key or click).
+It is stone on stone: a tiny gravel tick as a block slides, a scrape as it turns, a barely-there
+tick on a soft drop, a heavy dull thunk when it lands (firmer on a hard drop), a crumbling cascade
+when rows give way (fuller for more rows), a low rumble when the rubble rises in a Flood shift, and
+a warm two-note chime when the shift is done. Pausing, or switching to another tab, silences it.
+Reduced motion does not change the sound.
 
 ## The well
 

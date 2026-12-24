@@ -64,7 +64,11 @@ test('Today’s Weather to its reckoning, in the Hall’s results order, and H l
   await page.getByTestId('fh-to-report').click();
   const after = page.getByTestId('fh-aftermath');
   await expect(after).toBeVisible();
-  await expect(after.getByRole('button')).toContainText(['Play again', 'Game menu', 'Back to the Hall']);
+  await expect(after.getByRole('button')).toContainText([
+    'Play again',
+    'Game menu',
+    'Back to the Hall',
+  ]);
   await expect.poll(() => savedGameStats(page, 'figurehead')).toMatchObject({ sessions: 1 });
   await page.keyboard.press('h');
   await expectBackInHall(page);
@@ -133,6 +137,20 @@ test('a battle left through the Game menu is kept and can be resumed', async ({ 
 test('by night the game takes its lantern look', async ({ page }) => {
   await openGame(page, 'dark');
   await expect(page.getByTestId('fh-root')).toHaveAttribute('data-look', 'night');
+});
+
+test('Escape on a page steps back to the game menu, with no pause sheet', async ({ page }) => {
+  await openGame(page);
+  await page.getByTestId('fh-menu-voyage').click();
+  await expect(page.getByTestId('fh-launch-go')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('fh-title')).toBeVisible();
+  await expect(page.getByTestId('pl-pause')).toHaveCount(0);
+  await page.keyboard.press('?');
+  await expect(page.getByTestId('fh-help')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('fh-title')).toBeVisible();
+  await expect(page.getByTestId('pl-pause')).toHaveCount(0);
 });
 
 test('Escape on the game menu goes back to the Hall', async ({ page }) => {

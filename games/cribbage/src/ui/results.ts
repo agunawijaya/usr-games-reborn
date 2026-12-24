@@ -29,6 +29,8 @@ export interface ResultsModel {
 export interface ResultsCard {
   element: HTMLElement;
   focus(): void;
+  /** Stops listening for keys; the card's owner calls it when the card goes. */
+  destroy(): void;
 }
 
 export function resultsCard(model: ResultsModel, back: () => void): ResultsCard {
@@ -91,7 +93,9 @@ export function resultsCard(model: ResultsModel, back: () => void): ResultsCard 
     h('div', { class: 'ft-results-actions' }, ...buttons),
   );
   const shownAt = performance.now();
-  element.addEventListener('keydown', (event) => {
+  // On the window, not the card: a click on the veil beside the card takes focus off it, and R and
+  // H must keep working. The Hall keeps keys from reaching here while its own dialogs are open.
+  const onKey = (event: KeyboardEvent) => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') {
       // Escape on the card goes to the game menu, before the Hall's pause menu hears it.
@@ -107,6 +111,11 @@ export function resultsCard(model: ResultsModel, back: () => void): ResultsCard 
     event.preventDefault();
     event.stopPropagation();
     action.run();
-  });
-  return { element, focus: () => heading.focus() };
+  };
+  window.addEventListener('keydown', onKey);
+  return {
+    element,
+    focus: () => heading.focus(),
+    destroy: () => window.removeEventListener('keydown', onKey),
+  };
 }

@@ -560,9 +560,13 @@ summary:focus-visible,
   width: min(460px, 100%);
 }
 
+/* A Hall at full motion (hall.mjs sets data-motion) wins over the system's setting. */
 @media (prefers-reduced-motion: reduce) {
-  .desk,
-  .desk * {
+  :root:not([data-motion='full']) :is(.desk, .desk *, .modal-backdrop, .door-hotspot, .door-hotspot *) {
     transition: none !important;
   }
+}
+
+:root[data-motion='reduce'] :is(.desk, .desk *, .modal-backdrop, .door-hotspot, .door-hotspot *) {
+  transition: none !important;
 }

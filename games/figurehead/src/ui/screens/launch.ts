@@ -13,7 +13,6 @@ import { button, h, svg } from '../dom';
  */
 
 export function launchScreen(app: App): Screen {
-  const p = PALETTES[app.look];
   const existing = app.saves.life.load();
   let figurehead: FigureheadId = 'heron';
   const suggestion =
@@ -69,7 +68,10 @@ export function launchScreen(app: App): Screen {
               picks.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
             },
           },
-          svg(figureheadSvg(fh.id, p, app.look === 'night', fh.name), 'fh-carving__art'),
+          svg(
+            figureheadSvg(fh.id, PALETTES[app.look], app.look === 'night', fh.name),
+            'fh-carving__art',
+          ),
           h('span', { class: 'fh-carving__name' }, fh.name),
           h('span', { class: 'fh-carving__line' }, fh.line),
         ),
@@ -136,6 +138,7 @@ export function launchScreen(app: App): Screen {
 
   return {
     element,
+    page: true,
     onKey(event) {
       if (event.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') {
         void launch();
@@ -147,6 +150,8 @@ export function launchScreen(app: App): Screen {
       }
       return false;
     },
+    // Only the carvings depend on the look, so the names the player has typed stay as they are.
+    onLook: drawPicks,
     focus: () => name.focus({ preventScroll: true }),
   };
 }

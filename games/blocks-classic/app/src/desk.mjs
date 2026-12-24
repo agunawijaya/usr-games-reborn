@@ -20,6 +20,8 @@ import {
 } from './hall.mjs';
 import { taskText, tasksMet } from './quests.mjs';
 import { hasReachedTarget, startRun, summarize } from './run.mjs';
+import { sounds, synth } from './sound.mjs';
+import { MASTER_AT_HALL_DEFAULT } from './synth.mjs';
 import { loadSaved, save } from './store.mjs';
 
 const play = globalThis.BrokenWellPlay;
@@ -73,11 +75,16 @@ function seals(met, total) {
 const root = h('div', { id: 'desk', class: 'desk', role: 'dialog', 'aria-modal': 'true' });
 document.getElementById('game-container').append(root);
 
+/** The live page behind the desk: out of reach of Tab and screen readers while a modal is open. */
+const pageBehind = ['top-bar', 'play-area', 'touch-controls'].map((id) => document.getElementById(id));
+const setPageBehindInert = (inert) => pageBehind.forEach((node) => node && (node.inert = inert));
+
 function show(name, panel, { menu = false } = {}) {
   root.replaceChildren(panel);
   root.className = `desk open desk--${name}`;
   root.setAttribute('aria-label', panel.dataset.label ?? 'Broken Well');
   document.body.dataset.desk = name;
+  setPageBehindInert(true);
   setOnGameMenu(menu);
   // preventScroll: a long panel (the trail of twelve shifts) must open at its top, not auto-scroll
   // down to whichever button happens to carry the initial focus.
@@ -90,6 +97,7 @@ function closeDesk() {
   root.className = 'desk';
   root.replaceChildren();
   document.body.dataset.desk = 'play';
+  setPageBehindInert(false);
   setOnGameMenu(false);
 }
 
@@ -331,6 +339,7 @@ function togglePause() {
     return;
   }
   paused = true;
+  synth.hold('game', true);
   game.paused = true;
   play.setRunning(false);
   showPauseMenu();
@@ -338,6 +347,7 @@ function togglePause() {
 
 function resumePlay() {
   paused = false;
+  synth.hold('game', false);
   const game = play.current();
   if (game) game.paused = false;
   closeDesk();
@@ -351,6 +361,8 @@ function beginRun(what, options) {
   const game = play.begin(options);
   window.game = game;
   paused = false;
+  synth.hold('game', false);
+  sounds.reset();
   closeDesk();
   play.setRunning(true);
   play.setContracts(run.tasks.map(([kind, n]) => taskText([kind, n ?? 0])));
@@ -361,6 +373,7 @@ function checkShiftEnd() {
   if (!run) return;
   const game = play.current();
   if (!game) return;
+  sounds.observe(game);
   if (game.gameOver) {
     endRun('loss');
     return;
@@ -378,6 +391,7 @@ function endRun(outcome, navigateTo) {
   }
   const game = play.current();
   play.setRunning(false);
+  if (outcome === 'win') sounds.shiftComplete();
   const summary = summarize(run, game, outcome === 'win');
   const met = tasksMet(run.tasks, summary);
   const contractsMet = met.filter(Boolean).length;
@@ -475,8 +489,22 @@ function showReport(outcome, finishedRun, summary, met, promoted, rankName, dail
 // —— keyboard, Hall sound and pause ——
 
 document.addEventListener('keydown', (event) => {
-  if (document.body.dataset.desk === 'play' && (event.key === 'Escape' || event.key === 'p' || event.key === 'P')) {
+  const desk = document.body.dataset.desk;
+  const isPauseKey = event.key === 'Escape' || event.key === 'p' || event.key === 'P';
+  if (desk === 'play' && isPauseKey) {
     togglePause();
+    return;
+  }
+  // The Pause button advertises Esc, so Esc (or P) on the pause menu resumes; on the question
+  // "Leave this shift?" it is the safe answer, back to the pause menu.
+  if (desk === 'pause' && isPauseKey) {
+    event.preventDefault();
+    resumePlay();
+    return;
+  }
+  if (desk === 'confirm' && event.key === 'Escape') {
+    event.preventDefault();
+    showPauseMenu();
     return;
   }
   if (document.body.dataset.desk === 'report') {
@@ -491,6 +519,7 @@ document.addEventListener('keydown', (event) => {
 
 onHallPause(
   () => {
+    synth.hold('hall', true);
     if (document.body.dataset.desk === 'play') {
       paused = true;
       const game = play.current();
@@ -499,6 +528,7 @@ onHallPause(
     }
   },
   () => {
+    synth.hold('hall', false);
     if (document.body.dataset.desk === 'play' && paused) {
       paused = false;
       const game = play.current();
@@ -507,7 +537,14 @@ onHallPause(
     }
   },
 );
-onHallSound((level) => play.setSoundLevel(level));
+// Quiet by default; the Hall's mute and volume move the master gain; the audio wakes on the
+// first key or click, as browsers require. Reduced motion does not touch sound.
+synth.setLevel(MASTER_AT_HALL_DEFAULT);
+synth.unlockOnGesture();
+onHallSound((level) => {
+  play.setSoundLevel(level);
+  synth.setLevel(level);
+}, MASTER_AT_HALL_DEFAULT);
 onHallReducedMotion((reduced) => play.setReducedMotion(reduced));
 if (!hostedInHall && globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
   play.setReducedMotion(true);

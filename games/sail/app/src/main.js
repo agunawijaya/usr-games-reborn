@@ -158,6 +158,7 @@ function startBattle(c, saved = null, savedLog = null) {
   if (!saved) applyStage(st);
   noteBattleStarted();
   document.body.classList.remove('nobattle');
+  $('btnNew').hidden = true;
   me = st.players[0] ?? -1;
   log = savedLog ?? (me >= 0 ? createLog(st, me) : null);
   applyAid();
@@ -289,6 +290,20 @@ function wireCommandLine(input) {
   };
 }
 
+/** Typed `quit` ends the battle for good, so it asks first; "Keep playing" is the answer in focus. */
+async function giveUpAfterAsking() {
+  const asked = st;
+  const yes = await Menu.confirm({
+    title: 'Give up this battle?',
+    body: school || practice ? 'This lesson ends here and its progress is cleared.' : 'You hand over your command and the battle ends.',
+    yes: 'Give up',
+    no: 'Keep playing',
+  });
+  if (!yes || st !== asked || st.over) return;
+  st = { ...st, over: true, result: { reason: 'quit', text: 'You have given up your command.' } };
+  endBattle();
+}
+
 function runCommand(text) {
   if (!st || me < 0) return;
   const r = E.parseCommand(st, me, text);
@@ -305,10 +320,7 @@ function runCommand(text) {
     setTimeout(() => $('cmd')?.focus(), 0);
     return;
   }
-  if (r.kind === 'quit') {
-    st = { ...st, over: true, result: { reason: 'quit', text: 'You have given up your command.' } };
-    return endBattle();
-  }
+  if (r.kind === 'quit') return giveUpAfterAsking();
   if (r.kind === 'query') {
     if (r.what === 'help') return school ? coach.show() : showManual();
     via.asked.push(r.what === 'all' ? 'identify-all' : 'identify');
@@ -472,6 +484,8 @@ function reportAction(action) {
       break;
     case 'look':
       Menu.close('end');
+      // The sea stays open to look around; this button is the way on to a new battle from here.
+      $('btnNew').hidden = false;
       break;
     case 'share': {
       const shown = $('end').querySelector('.share-line span');
@@ -535,7 +549,7 @@ const deck = createDeck({
   host: $('menu'),
   hosted: hostedInHall,
   dateKey: today,
-  open: () => { $('menu').onkeydown = null; Menu.open('menu'); },
+  open: () => { $('menu').onkeydown = null; $('btnNew').hidden = true; Menu.open('menu'); },
   onLaunch: (plan) => launch(plan),
   onHistoric: () => Menu.showScenarios((c) => startBattle(c), () => deck.show('menu')),
   onTopTen: () => Menu.showBoard(() => deck.show('menu')),
@@ -694,13 +708,29 @@ function setView(v) {
 }
 $('btnView').onclick = () => setView(view === 'tactical' ? 'orbit' : 'tactical');
 $('btnQuality').textContent = quality === 'high' ? 'High' : 'Low';
-$('btnQuality').onclick = () => {
-  store.set('broadside.quality', quality === 'high' ? 'low' : 'high');
+// Changing the drawing quality reloads the page. An ordinary battle is kept across it, a lesson or
+// the practice range is not, so anything in progress asks first.
+$('btnQuality').onclick = async () => {
+  const next = quality === 'high' ? 'low' : 'high';
+  if (st || school || practice) {
+    const body = school || practice
+      ? 'The page draws again and this lesson starts over.'
+      : st.over ? 'The page draws again and you return to the game menu.' : 'The page draws again; your battle carries on where it is.';
+    const yes = await Menu.confirm({
+      title: `Switch to ${next === 'high' ? 'High' : 'Low'} quality?`,
+      body,
+      yes: 'Switch',
+      no: 'Keep playing',
+    });
+    if (!yes) return;
+  }
+  store.set('broadside.quality', next);
   save();
   const u = new URL(location.href);
   u.searchParams.delete('quality');
   location.href = u.toString();
 };
+$('btnNew').onclick = () => showGameMenu();
 $('btnSound').onclick = () => {
   audio.start();
   audio.setMuted(!audio.muted);
@@ -939,7 +969,7 @@ function lessonPassed() {
   const anchors = lesson.anchors.map((a, i) => `<li class="${run.anchors[i] ? 'earned' : ''}"><span class="mark" aria-hidden="true">⚓︎</span> ${a.text}${result.newAnchors[i] ? ' <span class="fresh">new</span>' : ''}</li>`).join('');
   coach.finale({
     face: 'proud',
-    say: `Lesson ${lesson.number} passed${result.firstPass ? '' : ' again'}. ${run.anchors.filter(Boolean).length === 3 ? 'Every anchor, too — I could not have done it better myself.' : 'You can stay at sea and try for the anchors you missed, or take the lesson again.'}`,
+    say: `Lesson ${lesson.number} passed${result.firstPass ? '' : ' again'}. ${run.anchors.filter(Boolean).length === 3 ? 'Every anchor, too — I could not have done it better myself.' : 'You can stay at sea and try for the anchors still to earn, or take the lesson again.'}`,
     html: `<ul class="deck-orders">${anchors}</ul>`,
     actions: [
       ...(next ? [{ id: 'next', label: `Next: ${next.title}`, key: 'N', primary: true, run: () => startLesson(next.id) }] : []),

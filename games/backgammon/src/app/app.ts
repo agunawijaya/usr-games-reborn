@@ -194,7 +194,7 @@ export class HomewardApp {
     this.rerender = render ?? null;
     this.root.dataset.mode = screen.isTitle ? 'title' : 'page';
     this.stage.sheet.append(screen.element);
-    this.context.setOnTitleScreen(screen.isTitle === true);
+    this.context.setScreen(screen.isTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     this.setTableAtRest();
     screen.focus();
@@ -263,8 +263,8 @@ export class HomewardApp {
           match: () => this.showMatch(),
           learn: () => this.showLearn(),
           daily: () => this.showDaily(),
-          table: () => this.beginTable(this.tableForTwo(), this.seed()),
-          classic: () => this.beginTable(this.classicChallenge(), this.seed()),
+          table: () => void this.beginFresh(this.tableForTwo()),
+          classic: () => void this.beginFresh(this.classicChallenge()),
           help: () => this.show(helpScreen(() => this.showTitle())),
           settings: () => this.showSettings(),
         },
@@ -281,7 +281,7 @@ export class HomewardApp {
     const render = () =>
       matchScreen(this.prefs(), {
         change: (patch) => this.changePrefs(patch),
-        start: () => this.beginTable(this.matchSetup(), this.seed()),
+        start: () => void this.beginFresh(this.matchSetup()),
         back: () => this.showTitle(),
       });
     this.show(render(), render);
@@ -338,7 +338,7 @@ export class HomewardApp {
     void this.context.audio.resume();
     this.clear();
     this.root.dataset.mode = 'play';
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.context.pauseMenuItems([]);
     this.setTableAtRest();
     this.root.focus({ preventScroll: true });
@@ -406,6 +406,20 @@ export class HomewardApp {
       saved.seed,
       saved,
     );
+  }
+
+  /** A new match, table or classic game takes the saved match's place, so ask before it does. */
+  private async beginFresh(setup: ReturnType<HomewardApp['matchSetup']>): Promise<void> {
+    if (cleanTable(this.saves.table.load())) {
+      const replace = await this.context.confirm({
+        title: 'Start a new game?',
+        body: 'Your saved match will be replaced.',
+        confirm: 'Start new',
+        cancel: 'Keep my match',
+      });
+      if (!replace) return;
+    }
+    this.beginTable(setup, this.seed());
   }
 
   private beginTable(
@@ -673,6 +687,8 @@ export class HomewardApp {
       share: daily ? () => void this.shareDaily() : undefined,
     });
     this.results = card;
+    // The card is a page as far as the Hall is concerned: Escape on it goes to the game menu.
+    this.context.setScreen('page');
     this.stage.sheet.append(card);
     card.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }

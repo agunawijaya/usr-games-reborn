@@ -92,9 +92,18 @@ does.
 
 ## Where sounds are defined
 
-Nowhere yet: the fancy-web port carried no audio, and this adoption did not add any (see
-`docs/KNOWN-ISSUES.md`). The Hall's mute and volume still reach `BrokenWellPlay.setSoundLevel`
-through `onHallSound`, ready for sound to be added later.
+`app/src/sound.mjs` holds every cue as a WebAudio recipe (oscillators, filtered noise, envelopes;
+no samples, no files): move, rotate, soft drop, lock, the line-clear cascade, the flood rumble and
+the shift chime. `app/src/synth.mjs` is the voice box under it: the `AudioContext` is made on the
+first key, click or touch; the master gain is 0.25 at the Hall's default volume (the Hall's volume
+scales it, its mute makes it 0); the Hall's pause, the player's pause menu and a hidden tab suspend
+the context; a cue repeated inside its gap, or one asked for while sixteen voices still ring, is
+dropped. The engine has no event hooks and its rules are untouched, so `desk.mjs`'s
+`checkShiftEnd` (called every frame and after a hard drop) hands the live game to
+`sounds.observe`, which compares it with the last frame (`changesBetween`) and plays what changed.
+Cues are 400 ms or less except the cascade (about 0.5 s), the flood rumble (about 1 s) and the
+chime (about 1 s). Tests: `app/tests/sound.test.mjs` on a fake `AudioContext`
+(`tests/fake-audio.mjs`).
 
 ## Hall integration
 
@@ -106,8 +115,8 @@ through `onHallSound`, ready for sound to be added later.
 - **Title screen.** The game menu reports `title-screen`, so Esc there leads to the Hall; the
   pause menu's own Esc handling only fires while `data-desk="play"`.
 - **Sound, appearance and pause (bridge 1.1).** `onSound` in `hall.mjs` turns the Hall's sound
-  into a level and hands it to `desk.mjs`'s `onHallSound`, which calls
-  `BrokenWellPlay.setSoundLevel`. `onHallAppearance` sets `data-theme` on `<html>` from the Hall's
+  (designed 0.25 at the Hall's default volume) and hands it to `desk.mjs`'s `onHallSound`, which
+  sets the synth's master gain and calls `BrokenWellPlay.setSoundLevel`. `onHallAppearance` sets `data-theme` on `<html>` from the Hall's
   `hello`/`appearance-changed` payloads (or the system preference, outside the Hall); outside the
   Hall this is the only place the look is chosen. `onHallReducedMotion` turns off the rubble burst.
   `pauseWhenHidden: true` folds a hidden tab into the same pause the Hall sends.

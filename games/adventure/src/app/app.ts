@@ -172,7 +172,7 @@ export class UnderfoldApp {
   private async begin(): Promise<void> {
     if (!webglAvailable()) {
       showNotice(this.root, NO_WEBGL);
-      this.context.setOnTitleScreen(true);
+      this.context.setScreen('title');
       this.markReady();
       return;
     }
@@ -197,7 +197,7 @@ export class UnderfoldApp {
     const title = new TitleScreen({
       hasJourney: saved !== null,
       onContinue: () => saved && this.startJourney(saved.mode, saved, false),
-      onNewJourney: (mode) => this.startJourney(mode, null, true),
+      onNewJourney: (mode) => void this.startNewJourney(mode),
       onSlots: () => titleSlots.open(),
       onSettings: () => titleSettings.open(),
       onBackToHall: () => this.context.navigate('hall'),
@@ -209,14 +209,28 @@ export class UnderfoldApp {
     const titleSlots = this.slotsSheet(title.element, () => title.show());
     title.show();
     this.context.pauseMenuItems([]);
-    this.context.setOnTitleScreen(true);
+    this.context.setScreen('title');
+  }
+
+  /** A new journey replaces the saved one, so with a save in the book the Hall asks first. */
+  private async startNewJourney(mode: Mode): Promise<void> {
+    if (this.savedJourney() !== null) {
+      const replace = await this.context.confirm({
+        title: 'Start a new journey?',
+        body: 'The journey saved in this book is replaced.',
+        confirm: 'New journey',
+        cancel: 'Keep my journey',
+      });
+      if (!replace || this.destroyed) return;
+    }
+    this.startJourney(mode, null, true);
   }
 
   private startJourney(mode: Mode, journey: Journey | null, tour: boolean): void {
     this.closeJourney();
     this.title?.element.remove();
     this.title = null;
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.root.replaceChildren();
     const reducedMotion = this.reducedMotion();
 
@@ -433,6 +447,8 @@ export class UnderfoldApp {
     open.resultsTimer = window.setTimeout(
       () => {
         open.resultsTimer = null;
+        // The results card is a page: leaving it asks nothing, and Escape goes to the game menu.
+        this.context.setScreen('page');
         open.results = showResultsCard(
           this.root,
           shown,

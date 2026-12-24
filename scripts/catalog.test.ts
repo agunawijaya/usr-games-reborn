@@ -30,6 +30,7 @@ describe('the Hall catalog', () => {
 });
 
 describe('progression simulation model', () => {
+  // The model is generated (scripts/sim-collection.ts); this fails only if it was not refreshed.
   it('matches the catalog ids, directories, session lengths and daily flags exactly', () => {
     const fromCatalog = catalog.games.map(({ manifest }) => ({
       id: manifest!.id,

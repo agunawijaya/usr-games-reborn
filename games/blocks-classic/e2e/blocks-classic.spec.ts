@@ -94,6 +94,35 @@ test.describe('Broken Well in the Hall', () => {
     await expect(frame.getByRole('heading', { name: 'Paused' })).not.toBeVisible();
   });
 
+  test('Esc closes the pause menu, and the page behind it is out of reach of Tab', async ({
+    page,
+  }) => {
+    const frame = await openGame(page);
+    await beginCareerShift(page);
+    await page.keyboard.press('Escape');
+    await expect(frame.getByRole('heading', { name: 'Paused' })).toBeVisible();
+    expect(
+      await inGame<boolean>(
+        page,
+        "document.getElementById('btn-pause').closest('[inert]') !== null",
+      ),
+    ).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(frame.getByRole('heading', { name: 'Paused' })).not.toBeVisible();
+    expect(
+      await inGame<boolean>(
+        page,
+        "document.getElementById('btn-pause').closest('[inert]') === null",
+      ),
+    ).toBe(true);
+
+    await page.keyboard.press('Escape');
+    await frame.getByRole('button', { name: 'Game menu' }).click();
+    await expect(frame.getByRole('heading', { name: 'Leave this shift?' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(frame.getByRole('heading', { name: 'Paused' })).toBeVisible();
+  });
+
   test('R replays and H returns to the Hall from the report', async ({ page }) => {
     await openGame(page);
     await beginCareerShift(page);
@@ -103,6 +132,34 @@ test.describe('Broken Well in the Hall', () => {
     await clearTheShift(page);
     await page.keyboard.press('h');
     await expectBackInHall(page);
+  });
+});
+
+test.describe('touch controls', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('a narrow touch screen gets controls wired to the same moves as the keys', async ({
+    page,
+  }) => {
+    const frame = await openGame(page);
+    await beginCareerShift(page);
+    const controls = frame.locator('#touch-controls');
+    await expect(controls).toBeVisible();
+    const piece = () => inGame<{ x: number; rotation: number }>(page, 'window.game.current');
+    const start = await piece();
+    await frame.locator('[data-touch="left"]').tap();
+    expect((await piece()).x).toBe(start.x - 1);
+    await frame.locator('[data-touch="right"]').tap();
+    expect((await piece()).x).toBe(start.x);
+    await frame.locator('[data-touch="rotate"]').tap();
+    expect((await piece()).rotation).not.toBe(start.rotation);
+    const locked = await inGame<number>(page, 'window.game.piecesLocked');
+    await frame.locator('[data-touch="drop"]').tap();
+    await expect
+      .poll(() => inGame<number>(page, 'window.game.piecesLocked'))
+      .toBeGreaterThan(locked);
+    await frame.locator('[data-touch="pause"]').tap();
+    await expect(frame.getByRole('heading', { name: 'Paused' })).toBeVisible();
   });
 });
 

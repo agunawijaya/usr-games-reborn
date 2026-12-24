@@ -309,3 +309,16 @@ test.describe('the logbook', () => {
 });
 
 describeWaysOut(game);
+
+test('a control the keyboard has focused does not fade away when the pointer rests', async ({
+  page,
+}) => {
+  const frame = await runInHall(page, game.id);
+  await waitForGame(page, game.ready);
+  await page.keyboard.press('Tab');
+  await expect(frame.locator('#ui :focus-visible')).toHaveCount(1);
+  // Past the idle fade (3.2 s) and its 0.9 s transition.
+  await page.waitForTimeout(5000);
+  await expect(frame.locator('body')).toHaveClass(/idle/);
+  await expect(frame.locator('#ui')).toHaveCSS('opacity', '1');
+});

@@ -116,6 +116,7 @@ export function openScreen(app: App): Screen {
   );
   return {
     element,
+    page: true,
     onKey(event) {
       if (
         event.key === 'Enter' &&

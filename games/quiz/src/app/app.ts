@@ -155,9 +155,10 @@ export class QuizApp {
     const keys = (event: KeyboardEvent) => this.onKey(event);
     this.root.addEventListener('keydown', keys);
     this.stops.push(() => this.root.removeEventListener('keydown', keys));
-    // A key pressed while focus has fallen out of the game (onto the page) still plays.
+    // A key pressed while focus has fallen out of the game (onto the page) still plays, unless the
+    // Hall has a dialog or its pause menu open: it makes the game inert, and that key is the Hall's.
     const stray = (event: KeyboardEvent) => {
-      if (event.target === document.body) keys(event);
+      if (event.target === document.body && !this.root.closest('[inert]')) keys(event);
     };
     document.addEventListener('keydown', stray);
     this.stops.push(() => document.removeEventListener('keydown', stray));
@@ -238,7 +239,7 @@ export class QuizApp {
     this.rerender = render ?? null;
     this.root.dataset.mode = screen.isTitle ? 'title' : 'page';
     this.show.view.overlay.append(screen.element);
-    this.context.setOnTitleScreen(screen.isTitle === true);
+    this.context.setScreen(screen.isTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     screen.focus();
   }
@@ -931,7 +932,7 @@ export class QuizApp {
     this.startedAt = performance.now();
     this.show.view.element.classList.remove('is-paged');
     this.root.dataset.mode = 'play';
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.context.pauseMenuItems([]);
   }
 
@@ -1044,7 +1045,7 @@ export class QuizApp {
     this.show.sign.element.hidden = true;
     this.root.dataset.mode = 'results';
     this.show.view.element.classList.add('is-paged');
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('page');
     this.context.pauseMenuItems([]);
     const card = resultsScreen(model, () => this.showTitle());
     this.results = card;

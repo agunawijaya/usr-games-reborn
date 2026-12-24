@@ -218,6 +218,13 @@ export function playScreen(app: App, watch: WatchKind, resume: boolean): Screen 
   let endTimer = 0;
   let animationTimer = 0;
   let chimeTimer = 0;
+  // The Hall's pause sheet can open while an order is landing; what would land behind it waits.
+  let holding = false;
+  const heldWhilePaused: (() => void)[] = [];
+  const unlessPaused = (action: () => void) => () => {
+    if (holding) heldWhilePaused.push(action);
+    else action();
+  };
   /** The order whose animation is still playing: the panels and the log show it once it lands. */
   let landing: OrderOutcome | null = null;
   /** The log, one entry per order, for the full log's turn headings. */
@@ -269,12 +276,15 @@ export function playScreen(app: App, watch: WatchKind, resume: boolean): Screen 
     closeSheet();
     landing = outcome;
     window.clearTimeout(animationTimer);
-    animationTimer = window.setTimeout(land, duration * 1000 + 30);
+    animationTimer = window.setTimeout(unlessPaused(land), duration * 1000 + 30);
     refreshDock();
     refreshZoneHead();
     if (session.over) {
       window.clearTimeout(endTimer);
-      endTimer = window.setTimeout(finishWatch, duration * 1000 + (app.reducedMotion ? 300 : 900));
+      endTimer = window.setTimeout(
+        unlessPaused(finishWatch),
+        duration * 1000 + (app.reducedMotion ? 300 : 900),
+      );
     }
   }
 
@@ -1535,7 +1545,7 @@ export function playScreen(app: App, watch: WatchKind, resume: boolean): Screen 
       zoneView.play(opening.prev, opening.state, opening.beats);
     });
   }
-  if (session.over) endTimer = window.setTimeout(finishWatch, 400);
+  if (session.over) endTimer = window.setTimeout(unlessPaused(finishWatch), 400);
 
   if (import.meta.env.DEV) {
     // Workbench only: let the steady captain play through the real screen, for screenshots.
@@ -1553,6 +1563,17 @@ export function playScreen(app: App, watch: WatchKind, resume: boolean): Screen 
         return { over: session.over, gleaners: session.state.now.gleaners };
       },
     });
+  }
+
+  /** Ending scores the watch at once, so the pause menu asks before it does. */
+  async function confirmEndWatch() {
+    const end = await app.context.confirm({
+      title: 'End this watch?',
+      body: 'The watch is scored as it stands.',
+      confirm: 'End the watch',
+      cancel: 'Keep playing',
+    });
+    if (end) issue({ type: 'end-watch' });
   }
 
   const pauseItems = [
@@ -1577,7 +1598,7 @@ export function playScreen(app: App, watch: WatchKind, resume: boolean): Screen 
     {
       id: 'end-watch',
       label: 'End this watch',
-      run: () => issue({ type: 'end-watch' }),
+      run: () => void confirmEndWatch(),
     },
   ];
 
@@ -1590,12 +1611,15 @@ export function playScreen(app: App, watch: WatchKind, resume: boolean): Screen 
       chartView.setLook(look, reducedMotion);
     },
     onPause() {
+      holding = true;
       zoneView.setVisible(false);
       chartView.setVisible(false);
     },
     onResume() {
+      holding = false;
       zoneView.setVisible(true);
       chartView.setVisible(true);
+      for (const action of heldWhilePaused.splice(0)) action();
     },
     focus: () => zoneCanvas.focus({ preventScroll: true }),
     destroy() {

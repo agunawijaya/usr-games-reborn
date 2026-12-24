@@ -388,7 +388,8 @@
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .deck-card:focus-visible, .sortie-row:focus-visible, .deck-launch:focus-visible, .deck-back:focus-visible,
     .deck-hall:focus-visible, .diff-btn:focus-visible, .report-btn:focus-visible, #view-toggles button:focus-visible,
-    .panel-close:focus-visible, #help-close:focus-visible, .ovr-action:focus-visible {
+    .panel-close:focus-visible, #help-close:focus-visible, .ovr-action:focus-visible,
+    #event-log-body:focus-visible, .ref-body:focus-visible {
       outline: 2px solid var(--gold); outline-offset: 2px;
     }
 
@@ -397,13 +398,18 @@
       position: absolute; z-index: 20; width: 320px; max-height: calc(100vh - 220px);
       border-radius: 6px; font-family: 'Share Tech Mono', monospace; font-size: 12px; line-height: 1.4;
       overflow: hidden; display: flex; flex-direction: column; opacity: 0; pointer-events: none;
-      transition: transform 0.25s ease, opacity 0.25s ease;
+      /* Closed panels leave the tab order and the accessibility tree once they have faded out. */
+      visibility: hidden;
+      transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0.25s;
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     }
     #ref-panel { top: 60px; left: 20px; background: rgba(4, 8, 20, 0.9); border: 1px solid var(--panel-line); box-shadow: 0 0 25px rgba(0, 212, 255, 0.15); transform: translateX(-8px); color: var(--text); }
     #cheat-panel { top: 60px; right: 20px; background: rgba(20, 8, 8, 0.88); border: 1px solid var(--amber); box-shadow: 0 0 25px rgba(255, 177, 79, 0.18); transform: translateX(8px); color: var(--text); }
     #override-panel { z-index: 22; bottom: 100px; left: 20px; max-height: calc(100vh - 260px); background: rgba(22, 14, 4, 0.9); border: 1px solid var(--gold); box-shadow: 0 0 30px rgba(255, 215, 106, 0.22); transform: translateY(8px); color: var(--text); }
-    #ref-panel.shown, #cheat-panel.shown, #override-panel.shown { transform: none; opacity: 1; pointer-events: auto; }
+    #ref-panel.shown, #cheat-panel.shown, #override-panel.shown {
+      transform: none; opacity: 1; pointer-events: auto; visibility: visible;
+      transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s;
+    }
     #ref-panel header, #cheat-panel header, #override-panel header {
       display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--panel-line);
     }
@@ -554,8 +560,15 @@
     #nogl-note { display: none; position: absolute; top: 54px; left: 50%; transform: translateX(-50%); z-index: 16; padding: 4px 12px; border: 1px solid var(--amber); border-radius: 3px; color: #ffe2a8; background: rgba(30, 20, 4, 0.85); font-size: 11px; letter-spacing: 0.08em; }
     body.nogl #nogl-note { display: block; }
 
+    /* Reduced motion: the system's setting, and the Hall's (hall.js sets data-motion on the root,
+       "reduce" or "full", and its word wins in both directions). */
     @media (prefers-reduced-motion: reduce) {
-      #title-name, .deck-launch, #override-badge, .hint-row.priority-urgent, #top-bezel .indicator { animation: none !important; }
+      :root:not([data-motion='full']) *, :root:not([data-motion='full']) *::before, :root:not([data-motion='full']) *::after {
+        animation: none !important; transition: none !important;
+      }
+    }
+    :root[data-motion='reduce'] *, :root[data-motion='reduce'] *::before, :root[data-motion='reduce'] *::after {
+      animation: none !important; transition: none !important;
     }
   </style>
 </head>
@@ -600,21 +613,21 @@
     </div>
     <div id="nogl-note">WebGL unavailable — running the 2D fallback view. The game plays the same.</div>
 
-    <div class="hud" id="ship-status">
+    <div class="hud" id="ship-status" role="group" aria-label="Ship status">
       <h3>Ship Status</h3>
       <div id="ship-status-body"></div>
     </div>
-    <div class="hud" id="systems">
+    <div class="hud" id="systems" role="group" aria-label="Ship systems">
       <h3>Systems</h3>
       <div id="systems-body"></div>
     </div>
-    <div class="hud" id="sector-info">
+    <div class="hud" id="sector-info" role="group" aria-label="Sector contacts">
       <h3>Sector Contacts</h3>
       <div id="sector-info-body"></div>
     </div>
     <div class="hud" id="event-log">
       <h3>Bridge Log <span id="cheated-tag" title="A Captain's Override was used this mission">CHEATED</span></h3>
-      <div id="event-log-body"></div>
+      <div id="event-log-body" role="region" aria-label="Bridge log, scrollable" tabindex="0"></div>
     </div>
 
     <div class="hud" id="orders-strip"></div>
@@ -661,7 +674,7 @@
       <span class="panel-title">≡ COMMAND REFERENCE</span>
       <button id="ref-close" class="panel-close" title="Hide (\ key)">✕</button>
     </header>
-    <div class="ref-body">
+    <div class="ref-body" role="region" aria-label="Command reference, scrollable" tabindex="0">
       <div class="ref-section">
         <div class="ref-h">Weapons</div>
         <div class="ref-row"><code>phaser 500</code><span>fire phasers with N energy</span></div>
@@ -708,10 +721,10 @@
     </div>
   </aside>
 
-  <div id="help-overlay">
+  <div id="help-overlay" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div id="help-inner">
       <button id="help-close">✕ close</button>
-      <h1>TREK — How to Play</h1>
+      <h1 id="help-title">TREK — How to Play</h1>
       <div class="subtitle">Deep Space · Procedural · BSD trek(6) spiritual successor</div>
 
       <h2>The Mission</h2>

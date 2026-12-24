@@ -136,6 +136,14 @@ export function mountGame(host: HTMLElement): void {
       onTitle = value;
       corner.hidden = !value;
     },
+    setScreen(screen) {
+      onTitle = screen === 'title';
+      corner.hidden = !onTitle;
+    },
+    confirm: async (question) => {
+      console.warn('[workbench] confirm', question.title, '(answers yes)');
+      return true;
+    },
     openSettings: () => console.warn('[workbench] Hall settings would open here'),
     forgetData: async () => true,
     navigate: (to) => {

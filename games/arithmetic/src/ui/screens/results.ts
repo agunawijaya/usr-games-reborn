@@ -260,6 +260,7 @@ export function resultsScreen(summary: RunSummary): ScreenFactory {
     return {
       element: root,
       layout: 'results',
+      page: true,
       onLayout: layout,
       onKey(event) {
         const key = event.key.toLowerCase();

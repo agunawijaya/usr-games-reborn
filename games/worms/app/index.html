@@ -6,6 +6,18 @@
 <title>Abyssal Worms · BSD worms(6)</title>
 <meta name="description" content="BSD worms(6) as a bioluminescent deep-sea screensaver, rendered entirely from code. The engine reproduces the original cell for cell.">
 <meta name="theme-color" content="#02070a">
+<script>
+  // In the Hall the frame already carries the Hall's colour scheme: read it before the first
+  // paint so the sunlit look never starts as a dark flash. On its own the page stays the abyss.
+  (() => {
+    try {
+      const scheme = window.frameElement && getComputedStyle(window.frameElement).colorScheme;
+      if (scheme === 'light') document.documentElement.dataset.appearance = 'light';
+    } catch (_) {
+      // a frame from another origin: the Hall's greeting says it instead (src/hall.js)
+    }
+  })();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2302070a'/%3E%3Cpath d='M12 44c8-14 14 6 22-8s14-8 18-2' fill='none' stroke='%2334f0d2' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='52' cy='34' r='4' fill='%23d9fff7'/%3E%3C/svg%3E">
 <!-- Fonts are served from the game's own folder; until they arrive the page
      shows the system fallbacks. -->

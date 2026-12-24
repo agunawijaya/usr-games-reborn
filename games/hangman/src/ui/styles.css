@@ -622,6 +622,11 @@
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
+/* On the midday primary button 16% white lifts the pill to 4.21:1 behind white text; 12% is 4.58:1. */
+.bt[data-look='midday'] .bt-menu__item--primary .bt-menu__badge {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
 .bt-menu__detail {
   font-size: max(14px, calc(17px * var(--s)));
   opacity: 0.85;

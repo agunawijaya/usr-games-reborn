@@ -27,7 +27,12 @@ import { lookFor, type Look } from '../render/look';
 import { TableView } from '../render/scene';
 import { cardChips, h } from '../ui/dom';
 import { Hud } from '../ui/hud';
-import { type ResultsAction, resultsCard, type ResultsModel } from '../ui/results';
+import {
+  type ResultsAction,
+  type ResultsCard,
+  resultsCard,
+  type ResultsModel,
+} from '../ui/results';
 import {
   albumScreen,
   COUNTING_NAMES,
@@ -108,6 +113,7 @@ export class CribbageApp {
   private screen: Screen | null = null;
   private rerender: (() => Screen) | null = null;
   private results: HTMLElement | null = null;
+  private resultsKeys: ResultsCard | null = null;
   private director: Director | null = null;
   private trainer: TrainerRun | null = null;
   private daily: DailyRun | null = null;
@@ -251,7 +257,7 @@ export class CribbageApp {
     this.hud.sheet.hidden = true;
     this.root.dataset.mode = screen.isTitle ? 'title' : 'page';
     this.root.append(screen.element);
-    this.context.setOnTitleScreen(screen.isTitle === true);
+    this.context.setScreen(screen.isTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     this.runBackdrop();
     screen.focus();
@@ -268,6 +274,8 @@ export class CribbageApp {
   private clear(): void {
     this.results?.remove();
     this.results = null;
+    this.resultsKeys?.destroy();
+    this.resultsKeys = null;
     this.director?.stop();
     this.director = null;
     this.trainer?.stop();
@@ -338,7 +346,7 @@ export class CribbageApp {
     const render = () =>
       newGameScreen(this.prefs(), this.records(), {
         change: (patch) => this.changePrefs(patch),
-        start: () => this.newGame(),
+        start: () => void this.startNewGame(),
         back: () => this.showTitle(),
       });
     this.show(render(), render);
@@ -356,6 +364,20 @@ export class CribbageApp {
   }
 
   // —— a game ——
+
+  /** From the set-up page: a new game takes the saved one's place, so ask before it does. */
+  private async startNewGame(): Promise<void> {
+    if (savedGameFrom(this.saves.game.load())) {
+      const replace = await this.context.confirm({
+        title: 'Start a new game?',
+        body: 'Your saved game will be replaced.',
+        confirm: 'Start new',
+        cancel: 'Keep my game',
+      });
+      if (!replace) return;
+    }
+    this.newGame();
+  }
 
   private newGame(firstDealer?: Seat): void {
     const prefs = this.prefs();
@@ -389,7 +411,7 @@ export class CribbageApp {
     this.hud.sheet.hidden = false;
     this.root.dataset.mode = 'play';
     this.startedAt = performance.now();
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     const names: [string, string] = ['You', LEVEL_NAMES[level]];
     const director = new Director({
       root: this.root,
@@ -591,11 +613,12 @@ export class CribbageApp {
     this.veil.hidden = false;
     this.hud.sheet.hidden = true;
     this.root.dataset.mode = 'results';
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('page');
     this.context.pauseMenuItems([]);
     const card = resultsCard(model, () => this.showTitle());
     if (extra) card.element.querySelector('.ft-results-actions')!.before(extra);
     this.results = card.element;
+    this.resultsKeys = card;
     this.root.append(card.element);
     this.runBackdrop();
     card.focus();
@@ -609,7 +632,7 @@ export class CribbageApp {
       return this.newGame(loser);
     }
     if (this.results?.dataset.kind === 'trainer') return this.beginTrainer(this.lastTrainer);
-    this.newGame();
+    void this.startNewGame();
   }
 
   // —— the counting trainer ——
@@ -634,7 +657,7 @@ export class CribbageApp {
     this.hud.sheet.hidden = false;
     this.root.dataset.mode = 'play';
     this.startedAt = performance.now();
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.context.pauseMenuItems([]);
     const trainer = new TrainerRun({
       view: this.view,
@@ -737,7 +760,7 @@ export class CribbageApp {
     this.veil.hidden = true;
     this.hud.sheet.hidden = false;
     this.root.dataset.mode = 'play';
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.context.pauseMenuItems([]);
     const today = dailyFrom(this.saves.daily.load())[this.context.daily.dateKey()];
     const daily = new DailyRun({
@@ -787,7 +810,13 @@ export class CribbageApp {
     const best = verdict.options[0]!;
     const crib = dailyPuzzle(this.context.daily.seed()).ownCrib ? 'your crib' : 'their crib';
     const actions: ResultsAction[] = [
-      { id: 'again', label: 'Play a game', key: 'R', primary: true, run: () => this.newGame() },
+      {
+        id: 'again',
+        label: 'Play a game',
+        key: 'R',
+        primary: true,
+        run: () => void this.startNewGame(),
+      },
       { id: 'menu', label: 'Game menu', run: () => this.showTitle() },
       { id: 'hall', label: 'Back to the Hall', key: 'H', run: () => this.context.navigate('hall') },
       { id: 'share', label: 'Share', key: 'S', run: () => this.shareDaily() },

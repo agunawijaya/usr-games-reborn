@@ -40,6 +40,9 @@ export function startApp() {
     split: 0.5,
     muted: true,
     paused: false,
+    // The abyss by default; the sunlit shallows when the Hall is in its light appearance. index.html
+    // reads the Hall's frame before the first paint, and the Hall's own greeting confirms it.
+    look: document.documentElement.dataset.appearance === 'light' ? 'day' : 'night',
   };
 
   // ---- renderers ---------------------------------------------------------------
@@ -216,10 +219,18 @@ export function startApp() {
   };
   $('btn-sound').addEventListener('click', toggleSound);
 
+  function setAppearance(appearance) {
+    S.look = appearance === 'light' ? 'day' : 'night';
+    // styles.css restyles the controls from this attribute
+    document.documentElement.dataset.appearance = appearance === 'light' ? 'light' : 'dark';
+    classic.invalidate();
+  }
+
   followHall({
     audio,
     setMuted: (muted) => { S.muted = muted; audio.setMuted(muted); syncUI(); },
     setReducedMotion: (reduced) => { S.motion = !reduced; },
+    setAppearance,
   });
 
   const toggleFull = () => {
@@ -255,6 +266,7 @@ export function startApp() {
     cell: () => S.cell,
     seed: () => S.seed,
     reducedMotion: () => !S.motion,
+    look: () => S.look,
     scene: () => ({ seed: S.seed, opts: { ...S.opts }, cell: S.cell, view: S.view }),
     openScene: (scene) => {
       S.seed = scene.seed;
@@ -361,6 +373,7 @@ export function startApp() {
         width: grid.w, height: grid.h, dpr, cell: S.cell, origin: grid.origin,
         f: clamp(f, 0, 1), time: clock, animTime: anim, high: S.quality === 'high', motion: S.motion,
         glow: 1, bloom: S.quality === 'high' ? 0.85 : 0.7, exposure: 0.92, field: S.opts.field, trail: S.opts.trail,
+        look: S.look,
       });
       if (ok && !revealed) {
         revealed = true;
@@ -369,7 +382,7 @@ export function startApp() {
       if (ok && posterWanted()) offerPoster(canvas);
     }
     if (S.view !== 'modern') {
-      classic.draw(world, { width: grid.w, height: grid.h, dpr: cssDpr, cell: S.cell, origin: grid.origin });
+      classic.draw(world, { width: grid.w, height: grid.h, dpr: cssDpr, cell: S.cell, origin: grid.origin, look: S.look });
       if (!revealed && (!renderer || S.view === 'classic')) {
         revealed = true;
         $('veil').classList.add('gone');

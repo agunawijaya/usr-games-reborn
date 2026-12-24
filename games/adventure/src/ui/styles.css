@@ -452,11 +452,11 @@
   border-color: var(--ink-soft);
 }
 
-:focus {
+:where(.uf-root) :focus {
   outline: none;
 }
 
-:focus-visible {
+:where(.uf-root) :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -740,7 +740,7 @@
   display: none;
 }
 
-.visually-hidden {
+:where(.uf-root) .visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;

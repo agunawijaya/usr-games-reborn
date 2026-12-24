@@ -183,7 +183,7 @@ export class Renderer {
   /**
    * Draw the full scene.
    * s = { width, height, dpr, time, moon: {x, y, r} (CSS px, top-left origin),
-   *       elongation, illuminated, yaw, pitch, ready, hc, motion, horizon }
+   *       elongation, illuminated, yaw, pitch, ready, hc, day, motion, horizon }
    */
   render(s) {
     const gl = this.gl;
@@ -214,6 +214,7 @@ export class Renderer {
       uEncode: this.encode,
       uReady: Math.min(Math.max(s.ready, 0), 1),
       uHC: s.hc ? 1 : 0,
+      uDay: s.day ? 1 : 0,
       uMotion: s.motion ? 1 : 0,
       uHorizon: s.horizon,
       uRelief: 1.3,
@@ -226,7 +227,7 @@ export class Renderer {
    * Render a mini Moon (same shader) and return its pixels as ImageData
    * (straight alpha), ready for a 2-D canvas.
    */
-  renderMini(size, elongation, illuminated, { hc = false } = {}) {
+  renderMini(size, elongation, illuminated, { hc = false, day = false } = {}) {
     const gl = this.gl;
     if (!this.sceneProg) return null;   // still compiling
     if (!this.miniTarget || this.miniTarget.w !== size) {
@@ -252,6 +253,7 @@ export class Renderer {
       uEncode: this.encode,
       uReady: 1,
       uHC: hc ? 1 : 0,
+      uDay: day ? 1 : 0,
       uMotion: 0,
       uRelief: 1.3,
       uExposure: 1.0,

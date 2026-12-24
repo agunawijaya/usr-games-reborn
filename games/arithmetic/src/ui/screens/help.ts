@@ -111,5 +111,5 @@ export const helpScreen: ScreenFactory = (app: App): Screen => {
     'ns-help-screen',
   );
   app.setScene({ kind: 'ready' });
-  return { element: root, layout: 'menu', onLayout: layout };
+  return { element: root, layout: 'menu', page: true, onLayout: layout };
 };

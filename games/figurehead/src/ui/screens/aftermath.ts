@@ -362,6 +362,7 @@ function voyageAftermath(app: App, ending: Ending): Screen {
   draw();
   return {
     element,
+    page: true,
     onKey(event) {
       if (event.ctrlKey || event.metaKey || event.altKey) return false;
       const key = event.key.toLowerCase();
@@ -474,6 +475,7 @@ function quickAftermath(app: App, ending: Ending): Screen {
   );
   return {
     element,
+    page: true,
     onKey(event) {
       if (event.ctrlKey || event.metaKey || event.altKey) return false;
       const key = event.key.toLowerCase();

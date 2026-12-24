@@ -99,7 +99,7 @@ export class NoodleApp {
     this.screen = screen;
     this.root.append(screen.element);
     screen.mounted?.();
-    this.context.setOnTitleScreen(onTitle);
+    this.context.setScreen(onTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     screen.focus?.();
   }
@@ -257,7 +257,7 @@ export class NoodleApp {
     void this.context.audio.resume();
     this.clear();
     this.lastMode = mode;
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.session = new PlaySession(this.root, mode, {
       look: () => this.look(),
       reducedMotion: () => this.reducedMotion(),
@@ -300,8 +300,27 @@ export class NoodleApp {
       },
     });
     if (mode?.kind === 'puzzle')
-      items.push({ id: 'restart', label: 'Start the puzzle again', run: () => this.play(mode) });
+      items.push({
+        id: 'restart',
+        label: 'Start the puzzle again',
+        run: () => void this.restartPuzzle(mode),
+      });
     this.context.pauseMenuItems(items);
+  }
+
+  /** Asks only when moves would be lost: a puzzle not yet started or already over needs no question. */
+  private async restartPuzzle(mode: PlayMode): Promise<void> {
+    const session = this.session;
+    if (session && !session.isOver && session.game.status !== 'waiting') {
+      const restart = await this.context.confirm({
+        title: 'Start this puzzle again?',
+        body: "This puzzle's moves are cleared.",
+        confirm: 'Start again',
+        cancel: 'Keep playing',
+      });
+      if (!restart || this.session !== session) return;
+    }
+    this.play(mode);
   }
 
   private async leaveRun(): Promise<void> {
@@ -481,6 +500,7 @@ export class NoodleApp {
     if (receipt.xpGained > 0)
       model = { ...model, footnotes: [...(model.footnotes ?? []), `+${receipt.xpGained} XP`] };
     session.showResults(model);
+    this.context.setScreen('page');
     this.listenForResultsKeys();
   }
 
@@ -545,7 +565,7 @@ export class NoodleApp {
     const text = endingText(game.status, game.loss?.kind ?? null);
     const actions = this.baseActions();
     if (this.session?.canTakeBack)
-      actions.splice(1, 0, { label: 'Take that move back', key: 'Z', run: () => this.takeBack() });
+      actions.push({ label: 'Take that move back', key: 'Z', run: () => this.takeBack() });
     const index = PUZZLES.indexOf(puzzle);
     const next = PUZZLES[index + 1];
     if (next && stars > 0 && isPuzzleOpen(this.saves.progress.load(), index + 1))
@@ -617,6 +637,7 @@ export class NoodleApp {
 
   private takeBack(): void {
     this.stopResultsKeys();
+    this.context.setScreen('play');
     this.session?.takeBack();
   }
 

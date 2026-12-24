@@ -168,6 +168,108 @@ test.describe('Escape the Gallows in the Hall', () => {
     expect(idle).toBe('none');
   });
 
+  test('the start card is the game menu: Begin or Enter starts, and the cipher waits behind it', async ({
+    page,
+  }) => {
+    const frame = await openGame(page);
+    const card = frame.getByRole('dialog');
+    await expect(card).toContainText('Escape the Gallows');
+    await expect(frame.getByRole('button', { name: /^Begin/ })).toBeFocused();
+    await page.keyboard.press('KeyE');
+    expect(await inGame<number>(page, "document.querySelectorAll('.key:disabled').length")).toBe(0);
+    await page.keyboard.press('Enter');
+    await expect(card).toBeHidden();
+    expect(await inGame<string>(page, 'window.__gallows.screen')).toBe('play');
+  });
+
+  test('Ctrl, Alt and Cmd chords are not guesses', async ({ page }) => {
+    await openGame(page);
+    await inGame(page, 'window.__gallows.newGame()');
+    for (const chord of ['Control+KeyE', 'Alt+KeyA', 'Meta+KeyT']) await page.keyboard.press(chord);
+    expect(await inGame<number>(page, "document.querySelectorAll('.key:disabled').length")).toBe(0);
+    await page.keyboard.press('KeyE');
+    expect(await inGame<number>(page, "document.querySelectorAll('.key:disabled').length")).toBe(1);
+  });
+
+  test('Esc pauses the round, Resume goes on, and Restart and Game menu ask first', async ({
+    page,
+  }) => {
+    const frame = await openGame(page);
+    await inGame(page, 'window.__gallows.newGame()');
+    await page.keyboard.press('Escape');
+    const card = frame.getByRole('dialog');
+    await expect(card).toContainText('Paused');
+    await expect(frame.getByRole('button', { name: /^Resume/ })).toBeFocused();
+    expect(
+      await inGame<boolean>(
+        page,
+        "document.getElementById('pause-btn').closest('[inert]') !== null",
+      ),
+    ).toBe(true);
+    await page.keyboard.press('KeyE');
+    expect(await inGame<number>(page, "document.querySelectorAll('.key:disabled').length")).toBe(0);
+    await page.keyboard.press('Escape');
+    await expect(card).toBeHidden();
+
+    await frame.getByRole('button', { name: /^Pause/ }).click();
+    await frame.getByRole('button', { name: 'Restart the room' }).click();
+    await expect(card).toContainText('Start this room again?');
+    await expect(frame.getByRole('button', { name: 'Keep playing' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(card).toContainText('Paused');
+    await frame.getByRole('button', { name: 'Game menu' }).click();
+    await expect(card).toContainText('Leave this round?');
+    await frame.getByRole('button', { name: 'Game menu' }).click();
+    await expect(card).toContainText('Escape the Gallows');
+    expect(await inGame<string>(page, 'window.__gallows.screen')).toBe('title');
+  });
+
+  test('the end of a cipher offers Play again, Game menu and Back to the Hall, and Enter acts once', async ({
+    page,
+  }) => {
+    const frame = await openGame(page);
+    await inGame(page, 'window.__gallows.newGame()');
+    await expect(frame.locator('#overlay-btn')).toBeHidden();
+    expect(
+      await inGame<boolean>(
+        page,
+        "getComputedStyle(document.getElementById('overlay-btn')).visibility === 'hidden'",
+      ),
+    ).toBe(true);
+    await loseCipher(page);
+    await expect(frame.locator('#overlay.visible')).toBeVisible();
+    await expect(frame.locator('#overlay-btn')).toBeFocused();
+    await expect(frame.locator('.overlay-actions button')).toHaveText([
+      /^Play again\s+R$/,
+      'Game menu',
+      /^Back to the Hall\s+H$/,
+    ]);
+    await inGame(
+      page,
+      "window.__starts = 0; document.addEventListener('gallows:start', () => window.__starts++)",
+    );
+    await page.keyboard.press('Enter');
+    await expect(frame.locator('#overlay.visible')).toHaveCount(0);
+    expect(await inGame<number>(page, 'window.__starts')).toBe(1);
+
+    await loseCipher(page);
+    await expect(frame.locator('#overlay.visible')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(frame.getByRole('dialog')).toContainText('Escape the Gallows');
+  });
+
+  test('the cipher and the misses are announced to a screen reader', async ({ page }) => {
+    const frame = await openGame(page);
+    await inGame(page, 'window.__gallows.newGame()');
+    const target = await inGame<string>(page, 'window.__gallows.target');
+    const wrong = [...'QZXJKVWYB'].find((letter) => !target.includes(letter)) as string;
+    await page.keyboard.press(`Key${wrong}`);
+    await expect(frame.locator('#sr-status')).toContainText(`Not in the word: ${wrong}. `);
+    await expect(frame.locator('#sr-status')).toContainText('1 of 6 misses');
+    await page.keyboard.press(`Key${target[0]}`);
+    await expect(frame.locator('#sr-status')).toContainText(`Found ${target[0]}.`);
+  });
+
   test('the Hall’s pause holds every animation, and resume lets them go', async ({ page }) => {
     const frame = await openGame(page);
     await setTabHidden(page, true);
@@ -178,4 +280,4 @@ test.describe('Escape the Gallows in the Hall', () => {
   });
 });
 
-describeWaysOut({ id: 'hangman-classic', ready: READY });
+describeWaysOut({ id: 'hangman-classic', ready: READY, titleScreen: true });

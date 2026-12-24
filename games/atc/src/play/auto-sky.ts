@@ -32,6 +32,7 @@ export class AutoSky {
   private sky: Forecast;
   private readonly effects = new SkyEffects();
   private look: LookId;
+  private reducedMotion: boolean;
   private elapsed = 0;
   private time = 0;
   private frame = 0;
@@ -43,6 +44,7 @@ export class AutoSky {
     this.options = options;
     this.radar = new Radar(canvas);
     this.look = options.look;
+    this.reducedMotion = options.reducedMotion ?? false;
     this.world = this.fresh();
     this.sky = forecast(this.world);
   }
@@ -62,6 +64,10 @@ export class AutoSky {
 
   setLook(look: LookId): void {
     this.look = look;
+  }
+
+  setReducedMotion(reduced: boolean): void {
+    this.reducedMotion = reduced;
   }
 
   resize(width: number, height: number, dpr: number): void {
@@ -84,7 +90,7 @@ export class AutoSky {
       pearls: this.effects.pearls,
       bursts: [],
       drain: 0,
-      reducedMotion: this.options.reducedMotion ?? false,
+      reducedMotion: this.reducedMotion,
       showForecast: false,
     });
   }

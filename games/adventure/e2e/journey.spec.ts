@@ -379,7 +379,9 @@ async function checkResultsCardAndReplay(page: Page): Promise<void> {
   expect(results).toHaveLength(1);
   expect(results[0]).toMatchObject({ outcome: 'quit', score: score - 4 });
 
-  // Play again (R) starts a fresh journey and reports nothing more.
+  // Play again (R) starts a fresh journey and reports nothing more. The card ignores keys for
+  // its first 600 ms, so a stray letter typed at the end never chooses an action.
+  await page.waitForTimeout(650);
   await page.keyboard.press('r');
   await expect(card).toHaveCount(0);
   await page.waitForFunction(() => Boolean((window as never as HostLog).__game?.view));
@@ -414,6 +416,7 @@ test.describe('the end of a journey', () => {
     await openWorkbench(page, '?fresh&mode=storybook');
     await typeLine(page, 'no');
     await reachResultsCard(page);
+    await page.waitForTimeout(650);
     await page.keyboard.press('h');
     expect(await logged(page, 'navigate')).toEqual(['hall']);
   });

@@ -11,12 +11,12 @@ const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const SHORT = { new: 'New', 'first-quarter': '1st Q', full: 'Full', 'last-quarter': 'Last Q' };
 
 /** Paint a mini Moon for Unix time t into a canvas (CSS size px). */
-export function paintMoon(renderer, canvas, t, cssSize, { hc = false } = {}) {
+export function paintMoon(renderer, canvas, t, cssSize, { hc = false, day = false } = {}) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const size = Math.round(cssSize * dpr);
   if (canvas.width !== size) { canvas.width = size; canvas.height = size; }
   const s = phaseState(t);
-  const img = renderer.renderMini(size, s.elongation, s.illuminated, { hc });
+  const img = renderer.renderMini(size, s.elongation, s.illuminated, { hc, day });
   if (img) canvas.getContext('2d').putImageData(img, 0, 0);
 }
 
@@ -32,6 +32,7 @@ export class Calendar {
     this.year = 0;
     this.mon = 0;
     this.hc = false;
+    this.day = false;
     this.selT = 0;
     els.prev.addEventListener('click', () => this.shift(-1));
     els.next.addEventListener('click', () => this.shift(1));
@@ -107,7 +108,7 @@ export class Calendar {
       b.addEventListener('pointerenter', (e) => this.onHover(e, `<b>${this.fmt.dayLong(day.t)}</b><code>$ pom ${arg}</code><span class="meta">${day.report.sentence}</span>`));
       b.addEventListener('pointerleave', () => this.onHover(null));
       grid.append(b);
-      paintMoon(this.r, cv, day.t, 34, { hc: this.hc });
+      paintMoon(this.r, cv, day.t, 34, { hc: this.hc, day: this.day });
     }
     this.renderEvents();
   }
@@ -133,7 +134,7 @@ export class Calendar {
       b.addEventListener('click', () => this.onPick(ev.t, { exact: true }));
       li.append(b);
       events.append(li);
-      paintMoon(this.r, cv, ev.t, 28, { hc: this.hc });
+      paintMoon(this.r, cv, ev.t, 28, { hc: this.hc, day: this.day });
     }
   }
 }

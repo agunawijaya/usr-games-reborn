@@ -127,9 +127,11 @@ button.rr-mode:hover { transform: translateX(4px); border-color: #fff; }
 .rr-report-stars { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 16px; opacity: 0.6; }
 .rr-report-stars .on { opacity: 1; color: #ffd36a; }
 
+/* The system's setting, unless the Hall (which sets data-motion on the root) has been put at full
+   motion: the Hall's choice wins both ways. */
 @media (prefers-reduced-motion: reduce) {
-  .rr-hype-3, .rr-ticker p, .rr-report-wrap { animation: none !important; }
-  .rr-mode, .rr-hype-bar i { transition: none !important; }
+  :root:not([data-motion='full']) :is(.rr-hype-3, .rr-ticker p, .rr-report-wrap) { animation: none !important; }
+  :root:not([data-motion='full']) :is(.rr-mode, .rr-hype-bar i) { transition: none !important; }
 }
 /* The same, when the Hall asks for reduced motion (hall.ts sets the attribute). */
 [data-reduced-motion] :is(.rr-hype-3, .rr-ticker p, .rr-report-wrap) { animation: none !important; }

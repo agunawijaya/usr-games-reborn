@@ -2,69 +2,27 @@ import type { PackageDefinition, PackageTier } from '../../achievements/packages
 import type { Category } from '../../manifest/manifest';
 import type { GameInfo } from '../rules';
 
+import GENERATED_ROWS from './collection.generated.json';
+
 /**
- * A model of the planned collection for balance simulations: every catalog id with its
- * directory, typical session length and whether it offers a daily challenge. The Hall's
- * catalog is the source of truth; `scripts/catalog.test.ts` fails if this model drifts from it.
+ * A model of the collection for balance simulations: every catalog id with its directory,
+ * typical session length and whether it offers a daily challenge. The rows are generated from
+ * the Hall catalog and the games' manifests by `scripts/sim-collection.ts`, which `pnpm test`,
+ * `pnpm sim` and `pnpm build` run first; never edit `collection.generated.json` by hand.
  */
-type Row = [id: string, category: Category, shortest: number, longest: number, daily: boolean];
+interface GeneratedRow {
+  id: string;
+  category: Category;
+  sessionMinutes: [number, number];
+  daily: boolean;
+}
 
-const ROWS: Row[] = [
-  ['pom', 'toys', 1, 5, false],
-  ['worms', 'toys', 1, 10, true],
-  ['rain', 'toys', 1, 10, false],
-  // A second interpretation of trek: a native reborn with a career, calls and a nightly watch.
-  ['lightkeeper', 'strategy', 10, 25, true],
-  ['sail', 'strategy', 15, 40, true],
-  // A second interpretation of sail: a native reborn, one ship's life in twelve chapters.
-  ['figurehead', 'strategy', 10, 25, true],
-  ['trek', 'strategy', 15, 40, true],
-  ['hunt', 'arcade', 5, 15, false],
-  ['robots', 'arcade', 3, 10, true],
-  // A second interpretation of robots: a native reborn with rooms, rivals and a daily mess.
-  ['zoomies', 'arcade', 3, 12, true],
-  ['battlestar', 'stories', 20, 60, false],
-  ['atc', 'arcade', 5, 15, true],
-  // A second interpretation of atc: the earlier typed-radar port, with a career and Daily Traffic.
-  ['atc-classic', 'arcade', 5, 15, true],
-  ['wump', 'strategy', 3, 8, true],
-  // A second interpretation of wump: the earlier rune-gate port, with a career and a Daily Delve.
-  ['wump-classic', 'strategy', 3, 10, true],
-  ['worm', 'arcade', 2, 10, true],
-  // A second interpretation of worm: the earlier fancy-web port, with a season and a Daily Orchard.
-  ['worm-classic', 'arcade', 2, 12, true],
-  ['snake', 'arcade', 3, 10, true],
-  // A second interpretation of snake: the earlier fancy-web port, with an expedition and a Daily Flight.
-  ['snake-classic', 'arcade', 2, 10, true],
-  ['blocks', 'arcade', 3, 12, true],
-  // A second interpretation of blocks: the earlier reshaped-well port, with a career and a Daily Shift.
-  ['blocks-classic', 'arcade', 3, 15, true],
-  ['gomoku', 'board', 5, 15, true],
-  ['dab', 'board', 3, 10, true],
-  ['backgammon', 'board', 10, 25, false],
-  ['monop', 'board', 20, 60, false],
-  ['cribbage', 'cards', 10, 20, true],
-  ['canfield', 'cards', 5, 15, true],
-  ['fish', 'cards', 5, 10, false],
-  ['mille', 'cards', 15, 30, false],
-  ['pig', 'cards', 2, 5, true],
-  ['letters', 'words', 3, 6, true],
-  ['hangman', 'words', 2, 5, true],
-  ['hangman-classic', 'words', 2, 8, false],
-  ['quiz', 'words', 3, 8, true],
-  ['arithmetic', 'numbers', 2, 5, true],
-  ['signal', 'numbers', 3, 10, true],
-  ['adventure', 'stories', 20, 60, false],
-  ['hack', 'stories', 15, 60, true],
-  ['phantasia', 'stories', 15, 45, false],
-];
-
-export const PLANNED_COLLECTION: readonly GameInfo[] = ROWS.map(
-  ([id, category, shortest, longest, daily]) => ({
+export const PLANNED_COLLECTION: readonly GameInfo[] = (GENERATED_ROWS as GeneratedRow[]).map(
+  ({ id, category, sessionMinutes, daily }) => ({
     id,
     title: id,
     category,
-    sessionMinutes: [shortest, longest] as const,
+    sessionMinutes: [sessionMinutes[0], sessionMinutes[1]] as const,
     daily,
   }),
 );

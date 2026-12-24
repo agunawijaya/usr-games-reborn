@@ -1293,6 +1293,11 @@
   color: var(--chl-accent-ink);
 }
 
+/* The studio accent is a hair under 4.5:1 behind these 11px labels; this red reaches 4.59:1. */
+[data-look='studio'] .chl-mode__tag {
+  background: #d2432b;
+}
+
 .chl-more {
   display: flex;
   flex-wrap: wrap;

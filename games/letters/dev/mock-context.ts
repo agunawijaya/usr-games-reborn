@@ -9,6 +9,7 @@ import {
   DEFAULT_SETTINGS,
   type GameContext,
   type GameResult,
+  type GameScreen,
   localDateKey,
   memoryStorage,
   type PauseMenuItem,
@@ -46,7 +47,7 @@ export function mockContext(
   const pauseListeners = new Set<() => void>();
   const resumeListeners = new Set<() => void>();
   let items: PauseMenuItem[] = [];
-  let onTitle = false;
+  let screen: GameScreen = 'play';
   let paused = false;
   const strip = document.createElement('div');
   strip.style.cssText =
@@ -63,8 +64,9 @@ export function mockContext(
     const pill = document.createElement('button');
     pill.style.cssText = pillStyle;
     pill.dataset.testid = 'mock-pill';
-    pill.textContent = onTitle ? '← Back to the Hall' : paused ? 'Resume' : 'Pause · Esc';
-    pill.onclick = () => (onTitle ? log('navigate hall') : setPaused(!paused));
+    pill.textContent =
+      screen === 'title' ? '← Back to the Hall' : paused ? 'Resume' : 'Pause · Esc';
+    pill.onclick = () => (screen === 'title' ? log('navigate hall') : setPaused(!paused));
     strip.append(pill);
     if (paused) {
       for (const item of items) {
@@ -113,8 +115,17 @@ export function mockContext(
     onPause: (listener) => (pauseListeners.add(listener), () => pauseListeners.delete(listener)),
     onResume: (listener) => (resumeListeners.add(listener), () => resumeListeners.delete(listener)),
     setOnTitleScreen(value) {
-      onTitle = value;
+      screen = value ? 'title' : 'play';
       render();
+    },
+    setScreen(next) {
+      screen = next;
+      render();
+    },
+    // Agrees to every question unless the page is opened with ?confirm=no.
+    confirm: async (question) => {
+      log(`confirm ${question.title}`);
+      return params.get('confirm') !== 'no';
     },
     openSettings: () => log('open settings'),
     forgetData: async () => {
@@ -124,7 +135,7 @@ export function mockContext(
     navigate: (to) => log(`navigate ${to}`),
   };
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !onTitle) setPaused(!paused);
+    if (event.key === 'Escape' && screen === 'play') setPaused(!paused);
   });
   return { context, strip };
 }

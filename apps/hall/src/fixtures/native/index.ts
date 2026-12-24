@@ -12,9 +12,10 @@ import {
 import manifest from './manifest.json';
 
 /**
- * A tiny native game for testing the Hall's player end to end: a title screen, a round with a
- * running score, Win and Lose (buttons or W and L), one pause-menu item and two packages. It
- * uses only the kit contract, exactly as a real game would.
+ * A tiny native game for testing the Hall's player end to end: a title screen, a Records page
+ * that claims Escape to step back, a round with a running score, Win and Lose (buttons or W and
+ * L), one pause-menu item and two packages. It uses only the kit contract, exactly as a real game
+ * would.
  */
 
 const GAME_ID = 'fixture-native';
@@ -76,11 +77,20 @@ function mount(host: HTMLElement, context: GameContext): GameInstance {
 
   const bestLine = element('p', { class: 'fx-meta', 'data-testid': 'fx-best' });
   const start = button('fx-start', 'Start', undefined, true);
+  const openRecords = button('fx-records', 'Records');
+  const recordsBack = button('fx-records-back', 'Back', 'Esc');
+  const recordsScreen = element(
+    'section',
+    { class: 'fx-title', 'data-testid': 'fx-records-page' },
+    [element('h1', { class: 'fx-heading' }, ['Records']), bestLineOnPage(), recordsBack],
+  );
+  recordsScreen.hidden = true;
   const titleScreen = element('section', { class: 'fx-title', 'data-testid': 'fx-title' }, [
     emblem(),
     element('h1', { class: 'fx-heading' }, [manifest.title]),
     element('p', { class: 'fx-lede' }, [manifest.tagline]),
     start,
+    openRecords,
     element('p', { class: 'fx-meta' }, [`Daily #${context.daily.number()}`]),
     bestLine,
   ]);
@@ -101,10 +111,28 @@ function mount(host: HTMLElement, context: GameContext): GameInstance {
   ]);
   const root = element('div', { class: 'fx-root', 'data-testid': 'fx-root' }, [
     titleScreen,
+    recordsScreen,
     playScreen,
   ]);
   host.append(root);
   applyLook(root, context.appearance());
+
+  function bestLineOnPage() {
+    return element('p', { class: 'fx-meta' }, [`Best score: ${best.load().score}`]);
+  }
+
+  function showRecords(open: boolean) {
+    recordsScreen.hidden = !open;
+    titleScreen.hidden = open;
+    context.setScreen(open ? 'page' : 'title');
+    (open ? recordsBack : openRecords).focus();
+  }
+
+  function onPageKey(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || recordsScreen.hidden) return;
+    event.preventDefault();
+    showRecords(false);
+  }
 
   function render() {
     titleScreen.hidden = playing || round > 0;
@@ -174,6 +202,9 @@ function mount(host: HTMLElement, context: GameContext): GameInstance {
   }
 
   start.addEventListener('click', startRound);
+  openRecords.addEventListener('click', () => showRecords(true));
+  recordsBack.addEventListener('click', () => showRecords(false));
+  window.addEventListener('keydown', onPageKey);
   win.addEventListener('click', () => finish('win'));
   lose.addEventListener('click', () => finish('loss'));
 
@@ -210,6 +241,7 @@ function mount(host: HTMLElement, context: GameContext): GameInstance {
     unmount() {
       stopClock();
       input?.destroy();
+      window.removeEventListener('keydown', onPageKey);
       for (const stop of stops) stop();
       root.remove();
     },

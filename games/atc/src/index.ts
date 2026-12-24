@@ -68,17 +68,25 @@ function demo(seed: string, appearance: AppearanceState): DemoHandle {
   });
   observer.observe(element);
   let visible = true;
-  if (!appearance.reducedMotion) sky.start();
+  let reducedMotion = appearance.reducedMotion;
+  if (!reducedMotion) sky.start();
   return {
     element,
     setAppearance(state) {
       sky.setLook(lookOf(state));
+      sky.setReducedMotion(state.reducedMotion);
+      // The still sky stops moving at once; a sky let loose again only runs while it is on screen.
+      if (state.reducedMotion !== reducedMotion) {
+        reducedMotion = state.reducedMotion;
+        if (reducedMotion) sky.stop();
+        else if (visible) sky.start();
+      }
       sky.draw();
     },
     setVisible(next) {
       if (next === visible) return;
       visible = next;
-      if (next && !appearance.reducedMotion) sky.start();
+      if (next && !reducedMotion) sky.start();
       else sky.stop();
     },
     destroy() {

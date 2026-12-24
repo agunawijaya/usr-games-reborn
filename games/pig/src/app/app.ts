@@ -208,7 +208,7 @@ export class OinkwayApp {
     this.veil.hidden = screen.isTitle === true;
     this.root.dataset.mode = screen.isTitle ? 'title' : 'page';
     this.stage.sheet.append(screen.element);
-    this.context.setOnTitleScreen(screen.isTitle === true);
+    this.context.setScreen(screen.isTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     this.stage.set({ bales: this.prefs().game === 'dice', draw: titleScene(this.prefs().game) });
     screen.focus();
@@ -397,7 +397,7 @@ export class OinkwayApp {
     this.clear();
     this.veil.hidden = true;
     this.root.dataset.mode = 'play';
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.context.pauseMenuItems([]);
   }
 
@@ -572,7 +572,7 @@ export class OinkwayApp {
     this.run = null;
     this.veil.hidden = false;
     this.root.dataset.mode = 'results';
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('page');
     this.context.pauseMenuItems([]);
     const card = resultsCard(model, () => this.showTitle());
     this.results = card.element;

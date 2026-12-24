@@ -4,7 +4,7 @@
  * shadow (a filter on the panel itself) is not cut away with it.
  */
 
-.screen,
+:where(.uf-root) .screen,
 .hint-panel {
   --graphite: #4a4540;
   --pencil-faint: rgba(74, 69, 64, 0.35);
@@ -65,19 +65,19 @@
   --window-glow: #e59c45;
 }
 
-.screen[hidden],
-.screen [hidden] {
+:where(.uf-root) .screen[hidden],
+:where(.uf-root) .screen [hidden] {
   display: none !important;
 }
 
-.screen h1,
-.screen h2 {
+:where(.uf-root) .screen h1,
+:where(.uf-root) .screen h2 {
   font-family: var(--display);
   color: var(--ink);
   margin: 0;
 }
 
-.screen p {
+:where(.uf-root) .screen p {
   font-family: var(--serif);
   color: var(--ink);
   margin: 0;
@@ -184,9 +184,9 @@
   color: var(--ink);
 }
 
-.screen button:focus-visible,
-.screen input:focus-visible,
-.screen [tabindex]:focus-visible,
+:where(.uf-root) .screen button:focus-visible,
+:where(.uf-root) .screen input:focus-visible,
+:where(.uf-root) .screen [tabindex]:focus-visible,
 .hint-lamp:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
@@ -1090,8 +1090,8 @@
   }
 }
 
-.screen.still *,
-.screen.still,
+:where(.uf-root) .screen.still *,
+:where(.uf-root) .screen.still,
 .hint-panel.still *,
 .hint-panel.still {
   animation: none !important;
@@ -1099,8 +1099,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen *,
-  .screen,
+  :where(.uf-root) .screen *,
+  :where(.uf-root) .screen,
   .hint-panel * {
     animation: none !important;
     transition: none !important;

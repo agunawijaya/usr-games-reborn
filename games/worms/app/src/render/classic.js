@@ -2,7 +2,10 @@
 // per cell, from the engine's own screen buffer (the same bytes curses would
 // have sent). Canvas 2D text: vector glyphs, no images (port ADR-002).
 //
-// Also the automatic fallback when WebGL2 is unavailable.
+// Also the automatic fallback when WebGL2 is unavailable. In the sunlit look (s.look === 'day')
+// the same screen is dark ink on sand; the colours are in look.js.
+
+import { CLASSIC } from './look.js';
 
 export class ClassicView {
   constructor(canvas) {
@@ -20,13 +23,14 @@ export class ClassicView {
   /**
    * Paint the world's screen buffer. Only cells that changed since the last
    * call are repainted, so a step costs a few dozen fillText calls.
-   * s = { width, height, dpr, cell, origin: [x, y] } in CSS px.
+   * s = { width, height, dpr, cell, origin: [x, y], look } in CSS px; look is 'night' or 'day'.
    */
   draw(world, s) {
     const { ctx, canvas } = this;
     const W = Math.round(s.width * s.dpr);
     const H = Math.round(s.height * s.dpr);
-    const key = `${W}x${H}:${s.cell}:${world.cols}x${world.rows}`;
+    const palette = CLASSIC[s.look === 'day' ? 'day' : 'night'];
+    const key = `${W}x${H}:${s.cell}:${world.cols}x${world.rows}:${palette.screen}`;
     if (canvas.width !== W || canvas.height !== H || key !== this.key) {
       canvas.width = W;
       canvas.height = H;
@@ -38,7 +42,7 @@ export class ClassicView {
     const oy = s.origin[1] * s.dpr;
     const n = world.cols * world.rows;
     if (!this.drawn || this.drawn.length !== n) {
-      ctx.fillStyle = '#030604';
+      ctx.fillStyle = palette.screen;
       ctx.fillRect(0, 0, W, H);
       this.drawn = new Uint8Array(n).fill(0);
     }
@@ -54,11 +58,11 @@ export class ClassicView {
       this.drawn[i] = k;
       const x = ox + (i % world.cols) * cell;
       const y = oy + Math.floor(i / world.cols) * cell;
-      ctx.fillStyle = '#030604';
+      ctx.fillStyle = palette.screen;
       ctx.fillRect(x, y, cell, cell);
       if (ch !== 32) {
         // worm characters bright, the field and trail dimmer, as on a phosphor tube
-        ctx.fillStyle = worm ? '#b6ffc4' : ch === 46 ? '#4f8a5c' : '#2f6b3e';
+        ctx.fillStyle = worm ? palette.worm : ch === 46 ? palette.trail : palette.field;
         ctx.fillText(String.fromCharCode(ch), x + cell / 2, y + cell / 2 + cell * 0.04);
       }
     }

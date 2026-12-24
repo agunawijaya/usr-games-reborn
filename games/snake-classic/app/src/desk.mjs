@@ -9,10 +9,12 @@ import { challengeById, challengeRegion, challengeRules, CHALLENGES } from './ch
 import { CONTRACTS, STAMPS_IN_ALL, stampKey } from './contracts.mjs';
 import { dailyFlight, dailyNumber, dailyShareLine, localDateKey, seededRandom } from './daily.mjs';
 import { LAYOUT_NAMES } from './fences.mjs';
-import { followHall, hostedInHall, install, leaveForHall, offerPoster, reportChallenge, reportFlight, setOnDesk } from './hall.mjs';
+import { followHall, hostedInHall, install, leaveForHall, offerPoster, onHallSound, reportChallenge, reportFlight, setOnDesk } from './hall.mjs';
 import { freshProgress, recordChallenge, recordFlight } from './progress.mjs';
 import { expeditionComplete, isCleared, openRegions, REGIONS, regionById } from './regions.mjs';
 import { flightRules } from './rules.mjs';
+import { sounds, synth } from './sound.mjs';
+import { MASTER_AT_HALL_DEFAULT } from './synth.mjs';
 import { loadSaved, save } from './store.mjs';
 
 const menu = document.getElementById('deskMenu');
@@ -30,6 +32,12 @@ let flight = null;
 let runTicker = 0;
 let view = 'expedition';
 let posterSent = false;
+/** The player's own pause and the Hall's (a hidden tab, "Leave this round?") hold the flight separately. */
+let playerPaused = false;
+let hallPaused = false;
+/** Which card the pause shows: the menu, or the question before a flight is given up. */
+let pauseCard = 'menu';
+const pauseButton = document.getElementById('deskPause');
 
 /** Today's date, or the one in `?date=YYYY-MM-DD` when testing a Daily Flight. */
 function todayKey() {
@@ -81,6 +89,7 @@ function showDesk(next = 'expedition') {
   report.hidden = true;
   run.hidden = true;
   banner.hidden = true;
+  pauseButton.hidden = true;
   menu.hidden = false;
   menu.classList.remove('desk-loading');
   const today = dailyFlight(todayKey());
@@ -317,7 +326,7 @@ function helpView() {
         'A head that runs into another snake’s body ends that snake: run into a rival and you are caught; cut across a rival’s path and it may run into you, spilling what it ate.',
         'Space sheds the last third of your tail, at the cost of a third of the fruit you carry. It wriggles where it fell for a few seconds; hunters and the bird may go for it, and a rival running into it is cut off. You can shed again after fifteen seconds.',
       ),
-      part('Keys', 'W A S D or arrows: steer. Space: shed the tail. Enter: fly from the briefing. After a flight, R flies again and H goes back to the Hall. Backspace goes back to the expedition from any page; Esc on the expedition page goes back to the Hall.'),
+      part('Keys', 'W A S D or arrows: steer. Space: shed the tail. Enter: fly from the briefing. After a flight, R flies again and H goes back to the Hall. Esc or P: pause a flight. Backspace or Esc goes back to the expedition from any page; Esc on the expedition page goes back to the Hall.'),
     ),
   );
 }
@@ -413,7 +422,9 @@ function startFlight(region, dailyKey) {
   menu.hidden = true;
   report.hidden = true;
   run.hidden = false;
+  pauseButton.hidden = false;
   setOnDesk(false);
+  sounds.setGoal(daily ? Infinity : region.goal);
   subtitle.textContent = daily ? `Daily Flight #${daily.number} · ${region.name}` : `${region.name} · ${region.bird}`;
   window.TalonGame.begin({
     theme: region.theme,
@@ -452,7 +463,9 @@ function startChallenge(challenge) {
   menu.hidden = true;
   report.hidden = true;
   run.hidden = false;
+  pauseButton.hidden = false;
   setOnDesk(false);
+  sounds.setGoal(Infinity);
   subtitle.textContent = `${challenge.name} · a challenge`;
   window.TalonGame.begin({ theme: region.theme, tuning: region.tuning, rules: challengeRules(challenge), best: progress.challenges[challenge.id]?.best ?? 0 });
   say(challenge.blurb, 4000);
@@ -476,6 +489,7 @@ function endChallenge(how) {
   flight = null;
   window.clearInterval(runTicker);
   run.hidden = true;
+  pauseButton.hidden = true;
   banner.hidden = true;
   window.setTimeout(() => showChallengeReport(challenge, how, result, outcome), how === 'caught' ? 950 : 450);
 }
@@ -578,6 +592,7 @@ function endFlight(escaped, edge) {
   flight = null;
   window.clearInterval(runTicker);
   run.hidden = true;
+  pauseButton.hidden = true;
   banner.hidden = true;
   window.setTimeout(() => showReport(done, s, outcome), escaped ? 450 : 950);
 }
@@ -685,6 +700,86 @@ async function shareDaily(done, s) {
   report.querySelector('.desk-card')?.append(note);
 }
 
+// ------------------------------------------------------------------ pausing a flight
+
+/** One hold for both pauses; the flight's clock is moved on by however long it stood still. */
+function applyHold() {
+  const held = playerPaused || hallPaused;
+  window.TalonGame.setPaused(held);
+  // The context is suspended while either pause stands, so the field falls silent with the game.
+  synth.hold('player', playerPaused);
+  synth.hold('hall', hallPaused);
+  if (!flight) return;
+  if (held && flight.pausedAt === null) flight.pausedAt = performance.now();
+  else if (!held && flight.pausedAt !== null) {
+    flight.startedAt += performance.now() - flight.pausedAt;
+    flight.pausedAt = null;
+  }
+}
+
+function pauseFlight() {
+  if (!flight || playerPaused) return;
+  playerPaused = true;
+  applyHold();
+  showPauseCard('menu');
+}
+
+function closePauseCard() {
+  report.hidden = true;
+  report.replaceChildren();
+  // Focus off the Pause button, so that Space sheds the tail rather than pressing it again.
+  (document.activeElement instanceof HTMLElement ? document.activeElement : null)?.blur();
+}
+
+function resumeFlight() {
+  if (!playerPaused) return;
+  playerPaused = false;
+  pauseButton.hidden = false;
+  closePauseCard();
+  applyHold();
+}
+
+/** Gives the flight up: nothing is recorded or told to the Hall, as with leaving by the Hall's strip. */
+function backToTheDesk() {
+  const wasChallenge = Boolean(flight?.challenge);
+  sounds.fieldCloses();
+  playerPaused = false;
+  closePauseCard();
+  applyHold();
+  showDesk(wasChallenge ? 'challenges' : 'expedition');
+}
+
+function showPauseCard(which) {
+  pauseCard = which;
+  pauseButton.hidden = true;
+  const body =
+    which === 'confirm'
+      ? [
+          el('h2', { id: 'desk-pause-title' }, 'Back to the desk?'),
+          el('p', { class: 'desk-small' }, 'This flight ends here and is not counted.'),
+          el(
+            'div',
+            { class: 'desk-row' },
+            el('button', { class: 'desk-btn desk-btn-primary', type: 'button', 'data-autofocus': true, onclick: () => showPauseCard('menu'), 'data-testid': 'pause-keep' }, 'Keep flying'),
+            el('button', { class: 'desk-btn', type: 'button', onclick: backToTheDesk, 'data-testid': 'pause-leave' }, 'Back to the desk'),
+          ),
+        ]
+      : [
+          el('h2', { id: 'desk-pause-title' }, 'Paused'),
+          el('p', { class: 'desk-small' }, subtitle.textContent),
+          el(
+            'div',
+            { class: 'desk-row' },
+            el('button', { class: 'desk-btn desk-btn-primary', type: 'button', 'data-autofocus': true, onclick: resumeFlight, 'data-testid': 'pause-resume' }, 'Resume ', el('kbd', {}, 'Esc')),
+            el('button', { class: 'desk-btn', type: 'button', onclick: () => showPauseCard('confirm'), 'data-testid': 'pause-desk' }, 'Back to the desk'),
+          ),
+        ];
+  const card = el('section', { class: 'desk-card desk-pause', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'desk-pause-title', 'data-testid': 'pause-card' }, ...body);
+  report.replaceChildren(card);
+  report.hidden = false;
+  requestAnimationFrame(() => card.querySelector('[data-autofocus]')?.focus());
+}
+
 // ------------------------------------------------------------------ wiring
 
 function onGameEvent(event) {
@@ -753,6 +848,20 @@ function onGameEvent(event) {
 
 function onKey(event) {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (playerPaused) {
+    const key = event.key.toLowerCase();
+    if (key === 'escape' || (key === 'p' && pauseCard === 'menu')) {
+      event.preventDefault();
+      if (pauseCard === 'confirm') showPauseCard('menu');
+      else resumeFlight();
+    }
+    return;
+  }
+  if (flight && report.hidden && (event.key === 'Escape' || event.key.toLowerCase() === 'p')) {
+    event.preventDefault();
+    pauseFlight();
+    return;
+  }
   if (flight && event.code === 'Space') {
     event.preventDefault();
     window.TalonGame.shedTail();
@@ -769,7 +878,8 @@ function onKey(event) {
     return;
   }
   if (!menu.hidden) {
-    if (event.key === 'Backspace' && view !== 'expedition') {
+    if ((event.key === 'Backspace' || event.key === 'Escape') && view !== 'expedition') {
+      // On the expedition page itself Escape is left alone: there it leads back to the Hall.
       event.preventDefault();
       showDesk();
     } else if (event.key === 'Enter' && view.startsWith('chal:') && !(event.target instanceof HTMLButtonElement)) {
@@ -784,20 +894,24 @@ function onKey(event) {
 
 function start() {
   window.TalonGame.on(onGameEvent);
+  // Quiet by default; the Hall's mute and volume move the master gain; the audio wakes on the
+  // first key or click, as browsers require.
+  synth.setLevel(MASTER_AT_HALL_DEFAULT);
+  onHallSound((level) => synth.setLevel(level), MASTER_AT_HALL_DEFAULT);
+  synth.unlockOnGesture();
+  window.TalonGame.on((event) => sounds.onEvent(event));
   followHall(
     () => {
-      window.TalonGame.setPaused(true);
-      if (flight && flight.pausedAt === null) flight.pausedAt = performance.now();
+      hallPaused = true;
+      applyHold();
     },
     () => {
-      window.TalonGame.setPaused(false);
-      if (flight && flight.pausedAt !== null) {
-        flight.startedAt += performance.now() - flight.pausedAt;
-        flight.pausedAt = null;
-      }
+      hallPaused = false;
+      applyHold();
     },
     (reduced) => window.TalonGame.setReducedMotion(reduced),
   );
+  pauseButton.addEventListener('click', pauseFlight);
   document.addEventListener('keydown', onKey);
   showDesk();
   window.__talon = {

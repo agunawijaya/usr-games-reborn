@@ -34,6 +34,7 @@ function page(app: App, title: string, testId: string, ...body: (HTMLElement | n
   );
   return {
     element: h('div', { class: 'bt-setup' }, card),
+    page: true,
     focus: () => card.querySelector<HTMLButtonElement>('[data-choice="menu"]')?.focus(),
   };
 }

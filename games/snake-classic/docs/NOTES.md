@@ -177,7 +177,9 @@ The page itself loads nothing from outside: no fonts, no images, no scripts.
 
 - One look: a light gallery frame round the field (listed in `docs/KNOWN-ISSUES.md`); the regions
   bring night scenes, but there is no dark frame.
-- The game has no sound, as built; the Hall’s sound settings have nothing to drive.
+- Sound is new (KNOWN-ISSUES #50): a quiet synthesised set, no music. The rustle bed is meant to be
+  barely there; if the owner finds it too faint or too present, `level` in `sound.mjs`'s `rustle` is
+  the one number to move.
 - The Hall’s toasts stack over the bottom-right of the desk and the report at 1280 × 720 for a
   few seconds after a first escape.
 - At 1280 × 720 the page’s hint line under the contract chips sits just below the frame’s fold.

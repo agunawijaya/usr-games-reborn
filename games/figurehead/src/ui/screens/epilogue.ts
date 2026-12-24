@@ -75,6 +75,7 @@ export function epilogueScreen(app: App): Screen {
   );
   return {
     element,
+    page: true,
     onKey(event) {
       if (event.key === 'Enter') {
         app.go.launch();

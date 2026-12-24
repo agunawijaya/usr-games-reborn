@@ -92,8 +92,15 @@ export function mockContext(
     onPause: (listener) => (pauseListeners.add(listener), () => pauseListeners.delete(listener)),
     onResume: (listener) => (resumeListeners.add(listener), () => resumeListeners.delete(listener)),
     setOnTitleScreen(value) {
-      onTitle = value;
+      context.setScreen(value ? 'title' : 'play');
+    },
+    setScreen(screen) {
+      onTitle = screen === 'title';
       render();
+    },
+    confirm: async (question) => {
+      log(`confirm ${question.title}`);
+      return window.confirm(`${question.title}\n${question.body}`);
     },
     openSettings: () => log('open settings'),
     forgetData: async () => {

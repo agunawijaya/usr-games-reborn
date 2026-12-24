@@ -233,12 +233,44 @@ class PlayScreen {
       {
         id: 'restart',
         label: this.mode.kind === 'night' ? 'Start the night again' : 'Restart the room',
-        run: () => this.restart(),
+        run: () => void this.restartAfterAsking(),
       },
     ];
     if (this.mode.kind === 'house')
-      items.push({ id: 'house', label: 'House map', run: () => this.app.go.house() });
+      items.push({ id: 'house', label: 'House map', run: () => void this.leaveForHouseMap() });
     return items;
+  }
+
+  /** Once the results are showing there is nothing left in the room to lose. */
+  private roomInProgress(): boolean {
+    return !this.resultsPane;
+  }
+
+  private async restartAfterAsking() {
+    const night = this.mode.kind === 'night';
+    if (this.roomInProgress()) {
+      const again = await this.app.context.confirm({
+        title: night ? 'Start the night again?' : 'Start this room again?',
+        body: night ? 'This night’s waves are cleared.' : 'This room’s moves are cleared.',
+        confirm: 'Start again',
+        cancel: 'Keep playing',
+      });
+      if (!again) return;
+    }
+    this.restart();
+  }
+
+  private async leaveForHouseMap() {
+    if (this.roomInProgress()) {
+      const leave = await this.app.context.confirm({
+        title: 'Go to the house map?',
+        body: 'This room’s moves are cleared.',
+        confirm: 'Go to the map',
+        cancel: 'Keep playing',
+      });
+      if (!leave) return;
+    }
+    this.app.go.house();
   }
 
   private restart() {
@@ -254,6 +286,11 @@ class PlayScreen {
     // Any key lands the room-cleared payoff at once.
     if (this.view.celebrating) {
       this.view.skipCelebration();
+      return true;
+    }
+    // A finished room is a page: Escape steps back to the game menu, as the Hall expects.
+    if (event.key === 'Escape' && this.resultsPane) {
+      this.app.go.title();
       return true;
     }
     if (this.overlay) return this.overlayKey(event);
@@ -767,6 +804,9 @@ class PlayScreen {
   private openOverlay(element: HTMLElement) {
     this.closeOverlay();
     this.overlay = element;
+    // The intro and wave cards are modal: the board and the panel stay out of Tab's reach.
+    this.canvas.inert = true;
+    this.panel.element.inert = true;
     this.board.append(element);
     const first =
       element.querySelector<HTMLElement>('[data-autofocus]') ??
@@ -777,10 +817,13 @@ class PlayScreen {
   private closeOverlay() {
     this.overlay?.remove();
     this.overlay = null;
+    this.canvas.inert = false;
+    this.panel.element.inert = false;
     if (this.resultsPane) {
       this.resultsPane = null;
       this.playElement.classList.remove('is-results');
       this.panel.element.hidden = false;
+      this.app.context.setScreen('play');
     }
   }
 
@@ -793,6 +836,7 @@ class PlayScreen {
     this.playElement.append(pane);
     this.resultsPane = pane;
     this.overlay = pane;
+    this.app.context.setScreen('page');
     const first =
       pane.querySelector<HTMLElement>('[data-autofocus]') ??
       pane.querySelector<HTMLElement>('button');

@@ -313,6 +313,19 @@ test('a game left part-way can be continued', async ({ page }) => {
   await page.reload();
   await page.waitForFunction(() => window.__ft !== undefined);
   await expect(page.getByTestId('ft-menu-continue')).toBeVisible();
+  // A new game over the saved one asks first; keeping the saved game leaves the page as it was.
+  const asked: string[] = [];
+  page.once('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.getByTestId('ft-menu-new').click();
+  await page.getByTestId('ft-start').click();
+  await expect.poll(() => asked.length).toBe(1);
+  expect(asked[0]).toContain('saved game');
+  await expect(page.getByTestId('ft-start')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('ft-menu-continue')).toBeVisible();
   await page.getByTestId('ft-menu-continue').click();
   await waitForPhase(page, ['play', 'next-hand', 'busy']);
   expect(await page.evaluate(() => window.__ft!.state()!.scores)).toEqual(scores);
@@ -347,6 +360,8 @@ test('every way out', async ({ page }) => {
   }
   await waitForPhase(page, ['results']);
   await page.waitForTimeout(700);
+  // A click beside the card takes focus off it; the card's keys must still answer.
+  await page.mouse.click(4, 4);
   await page.keyboard.press('h');
   expect(await log()).toEqual(['hall', 'hall']);
   // The game menu tells the Hall it is the title screen; play does not.
@@ -364,13 +379,17 @@ test('reduced motion: a hand plays through with cards put in place', async ({ pa
     const now = await waitForPhase(page, ['lay-away', 'play', 'next-hand', 'results']);
     if (now === 'next-hand' || now === 'results') break;
     await page.evaluate(() => window.__ft!.act(window.__ft!.best()));
-    await page.waitForFunction((before) => window.__ft!.phase() !== before, now, { timeout: 30_000 });
+    await page.waitForFunction((before) => window.__ft!.phase() !== before, now, {
+      timeout: 30_000,
+    });
   }
   expect(['next-hand', 'results']).toContain(await phase(page));
 });
 
 for (const appearance of ['light', 'dark'] as const) {
-  test(`no serious accessibility problems on the main screens (${appearance})`, async ({ page }) => {
+  test(`no serious accessibility problems on the main screens (${appearance})`, async ({
+    page,
+  }) => {
     await page.goto(`/?game&fresh=1&appearance=${appearance}&chrome=0`);
     await page.waitForFunction(() => window.__ft !== undefined);
     const check = async (where: string) => {
@@ -378,8 +397,14 @@ for (const appearance of ['light', 'dark'] as const) {
         .include('.ft-app')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
-      const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-      expect(serious.map((v) => `${where}: ${v.id} ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+      const serious = results.violations.filter(
+        (v) => v.impact === 'serious' || v.impact === 'critical',
+      );
+      expect(
+        serious.map(
+          (v) => `${where}: ${v.id} ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+      ).toEqual([]);
     };
     await check('game menu');
     await page.getByTestId('ft-menu-new').click();

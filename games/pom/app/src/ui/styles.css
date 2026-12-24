@@ -556,6 +556,70 @@ kbd { padding: 1px 6px; border: 1px solid var(--line-2); border-radius: 5px; fon
 }
 .nogl[hidden] { display: none; }
 
+/* --------------------------------------------------------------- the day */
+/* The Hall's light appearance: the same lake on a clear afternoon. Dark ink on translucent
+   paper panels, a deep blue accent. High contrast (below) still wins when it is on. */
+body.day:not(.hc) {
+  --ink: #1c2733;
+  --ink-2: #2b394a;
+  --muted: #46566a;
+  --faint: rgba(28, 39, 51, 0.55);
+  --accent: #1f4e8c;
+  --accent-ink: #ffffff;
+  --line: rgba(28, 39, 51, 0.16);
+  --line-2: rgba(28, 39, 51, 0.32);
+  --glass: rgba(246, 249, 252, 0.82);
+  --glass-2: rgba(248, 250, 253, 0.94);
+  --warn: #8a4b00;
+  --shadow-text: none;
+  --paper-shadow: 0 8px 28px rgba(28, 56, 92, 0.16), 0 1px 3px rgba(28, 56, 92, 0.12);
+}
+body.day:not(.hc) #veil { background: #9fc1e0; }
+body.day:not(.hc) #veil span, body.day:not(.hc) #veil small { color: #1c2733; }
+/* the title and the readout sit straight on the sky, so each gets its own paper */
+body.day:not(.hc) .brand,
+body.day:not(.hc) .readout {
+  margin: -12px -20px;
+  padding: 12px 20px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  box-shadow: var(--paper-shadow);
+  -webkit-backdrop-filter: blur(10px) saturate(115%);
+  backdrop-filter: blur(10px) saturate(115%);
+}
+/* border-box: widen by the panel's padding so the text keeps the width it had without one */
+body.day:not(.hc) .readout { padding-bottom: 16px; max-width: calc(min(460px, 38vw) + 40px); }
+@media (min-width: 761px) {
+  body.day:not(.hc).cal-open .readout { max-width: calc(min(400px, 30vw) + 40px); }
+}
+body.day:not(.hc) .icon-btn,
+body.day:not(.hc) .pill,
+body.day:not(.hc) .step { box-shadow: 0 2px 10px rgba(28, 56, 92, 0.14); }
+body.day:not(.hc) .icon-btn:hover,
+body.day:not(.hc) .pill:hover,
+body.day:not(.hc) .step:hover { background: rgba(255, 255, 255, 0.96); }
+body.day:not(.hc) .icon-btn[aria-pressed='true'],
+body.day:not(.hc) .pill[aria-pressed='true'] { background: rgba(31, 78, 140, 0.12); border-color: rgba(31, 78, 140, 0.55); }
+body.day:not(.hc) .dock,
+body.day:not(.hc) .drawer { box-shadow: var(--paper-shadow); }
+body.day:not(.hc) .tip { box-shadow: 0 10px 30px rgba(28, 56, 92, 0.22); }
+body.day:not(.hc) .tick.week { background: rgba(28, 39, 51, 0.42); }
+body.day:not(.hc) .tick-moon::after { background: rgba(31, 78, 140, 0.55); }
+body.day:not(.hc) .scrub-thumb::before { box-shadow: 0 0 10px rgba(31, 78, 140, 0.4); }
+body.day:not(.hc) .scrub-thumb::after { box-shadow: 0 0 0 4px rgba(31, 78, 140, 0.16), 0 0 12px rgba(31, 78, 140, 0.35); }
+body.day:not(.hc) .field { background: rgba(255, 255, 255, 0.62); }
+body.day:not(.hc) .field:focus-within { border-color: rgba(31, 78, 140, 0.6); box-shadow: 0 0 0 3px rgba(31, 78, 140, 0.14); }
+body.day:not(.hc) .field input { color-scheme: light; }
+body.day:not(.hc) .field-pom input::placeholder { color: #4f5f73; }
+body.day:not(.hc) .cal-day:hover,
+body.day:not(.hc) .events li button:hover { background: rgba(28, 39, 51, 0.07); }
+body.day:not(.hc) .cal-day.sel { border-color: rgba(31, 78, 140, 0.55); background: rgba(31, 78, 140, 0.08); }
+body.day:not(.hc) kbd { background: rgba(28, 39, 51, 0.06); }
+body.day:not(.hc) .help { background: rgba(28, 56, 92, 0.32); }
+body.day:not(.hc) .help-card { box-shadow: 0 24px 60px rgba(28, 56, 92, 0.28); }
+body.day:not(.hc) .nogl { background: radial-gradient(circle at 68% 36%, #dde8f0 0, #9fc1e0 62%); }
+
 /* ---------------------------------------------------------- high contrast */
 body.hc {
   --ink: #ffffff;
@@ -575,13 +639,16 @@ body.hc .icon-btn, body.hc .pill, body.hc .step, body.hc .field, body.hc .dock, 
   backdrop-filter: none;
 }
 body.hc .readout { background: #000; padding: 14px 16px; border: 2px solid #fff; border-radius: 12px; }
+body.hc.day .brand { margin: -12px -20px; padding: 12px 20px; background: #000; border: 2px solid #fff; border-radius: 12px; }
+body.hc.day .icon-btn[aria-pressed='true'], body.hc.day .pill[aria-pressed='true'] { background: #000; }
 body.hc .stats dd, body.hc .phase { font-weight: 600; }
 body.hc .scrub-thumb::before, body.hc .scrub-thumb::after { box-shadow: none; }
 body.hc :focus-visible { outline: 3px solid #ffd400; outline-offset: 3px; }
 
 /* --------------------------------------------------------- reduced motion */
+/* A Hall at full motion (hall.js sets data-motion) wins over the system's setting. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  :root:not([data-motion='full']) *, :root:not([data-motion='full']) *::before, :root:not([data-motion='full']) *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
 body.still *, body.still *::before, body.still *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 

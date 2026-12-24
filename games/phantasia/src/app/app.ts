@@ -120,6 +120,7 @@ export class RingwardApp {
   private startedAt = 0;
   private readonly sound: RingwardSound;
   private run: Run | null = null;
+  private hallPaused = false;
 
   constructor(
     private readonly host: HTMLElement,
@@ -148,16 +149,25 @@ export class RingwardApp {
     this.stops.push(context.onAppearanceChange(() => this.applyAppearance()));
     this.stops.push(
       context.onPause(() => {
+        this.hallPaused = true;
         this.play?.setPaused(true);
         this.sound.pause();
       }),
     );
     this.stops.push(
       context.onResume(() => {
+        this.hallPaused = false;
         this.play?.setPaused(false);
         this.sound.resume();
       }),
     );
+    // The Hall only pauses a hidden tab in play; the title's music must go quiet there too.
+    const onVisibility = () => {
+      if (document.hidden) this.sound.pause();
+      else if (!this.hallPaused) this.sound.resume();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    this.stops.push(() => document.removeEventListener('visibilitychange', onVisibility));
     this.stage.start();
     if (dev.quickStart) this.quickStart(dev.quickStart);
     else this.showTitle();
@@ -188,7 +198,6 @@ export class RingwardApp {
 
   private applyAppearance(): void {
     const appearance = this.appearance;
-    document.body.dataset.look = appearance;
     this.host.dataset.look = appearance;
     this.screen?.setAppearance?.(appearance);
     this.play?.setAppearance(appearance);
@@ -210,7 +219,7 @@ export class RingwardApp {
 
   showTitle(): void {
     this.clear();
-    this.context.setOnTitleScreen(true);
+    this.context.setScreen('title');
     this.sound.setScene('heartland', this.appearance);
     const saved = this.session.saved();
     this.screen = new TitleScreen(
@@ -236,7 +245,7 @@ export class RingwardApp {
   /** The new-hero screen for a saga, a quest of the player's own, or the day's quest. */
   private showNewHero(kind: 'saga' | 'quest' | 'daily'): void {
     this.clear();
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('page');
     // Everyone who plays the day's quest rolls from the same seed: the same realm, goal and dice.
     const seed = kind === 'daily' ? this.context.daily.seed() : (this.dev.seed ?? freshSeed());
     const kicker =
@@ -254,13 +263,35 @@ export class RingwardApp {
       kind === 'saga' && !this.preferences.load().tutorialSeen,
       {
         begin: (hero, sagaSeed, tutorial, word) =>
-          kind === 'saga'
-            ? this.begin(hero, sagaSeed, tutorial, word)
-            : this.beginQuest(hero, sagaSeed, kind === 'daily', word),
+          void this.beginAfterAsking(kind, () =>
+            kind === 'saga'
+              ? this.begin(hero, sagaSeed, tutorial, word)
+              : this.beginQuest(hero, sagaSeed, kind === 'daily', word),
+          ),
         back: () => this.showTitle(),
       },
       kicker,
     );
+  }
+
+  /** Beginning replaces whatever is saved in the same slot, so with one there the Hall asks first. */
+  private async beginAfterAsking(
+    kind: 'saga' | 'quest' | 'daily',
+    begin: () => void,
+  ): Promise<void> {
+    const saga = kind === 'saga';
+    if (this.session.saved(saga ? 'saga' : 'quest')) {
+      const shown = this.screen;
+      const replace = await this.context.confirm({
+        title: saga ? 'Begin a new saga?' : 'Begin a new quest?',
+        body: saga ? 'The saga you left here is replaced.' : 'The quest you left here is replaced.',
+        confirm: saga ? 'New saga' : 'New quest',
+        cancel: saga ? 'Keep my saga' : 'Keep my quest',
+      });
+      // The player may have left the screen (the Hall, a remount) while the question was open.
+      if (!replace || this.screen !== shown) return;
+    }
+    begin();
   }
 
   private beginQuest(hero: Adventurer, seed: string, daily: boolean, word: RulerWord): void {
@@ -279,7 +310,7 @@ export class RingwardApp {
 
   private showHallOfHeroes(): void {
     this.clear();
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('page');
     this.screen = new HallOfHeroesScreen(
       this.host,
       this.session.hall().records,
@@ -326,7 +357,7 @@ export class RingwardApp {
   private startPlay(tutorial: boolean, daily: number | null = null): void {
     this.clear();
     this.syncGentleStart();
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.startedAt = performance.now();
     const state = this.session.state!;
     this.run = {

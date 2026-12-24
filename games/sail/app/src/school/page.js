@@ -70,7 +70,7 @@ export function schoolPage(selectedId) {
     <div class="school-intro">
       <div class="school-portrait">${portrait(school.graduated ? 'proud' : 'calm')}</div>
       <p>${school.graduated
-        ? 'You passed out of the School. The lessons are still here whenever you want them, and every anchor you missed is still waiting.'
+        ? 'You passed out of the School. The lessons are still here whenever you want them, and every anchor still to earn is waiting.'
         : 'Thirteen short lessons, each a small sea of its own. Take them in order if you are new; open any of them whenever you like. Each lesson shows you the button and the typed command for every order.'}</p>
     </div>
     <div class="service">

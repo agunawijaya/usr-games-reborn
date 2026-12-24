@@ -28,6 +28,49 @@ export function open(id) {
 }
 export function close(id) { $(id).classList.remove('open'); }
 
+/**
+ * A question over the game, in the game's own style, for the things that would lose a battle or a
+ * lesson. The safe answer has the focus and Escape means no; the Hall's bridge never sees that
+ * Escape as a way home. Resolves to true only when the player agrees.
+ */
+export function confirm({ title, body, yes, no }) {
+  const el = $('ask');
+  const before = document.activeElement;
+  el.innerHTML = `<div class="panel rivets ask">
+    <h2 id="askTitle">${esc(title)}</h2>
+    <p id="askBody">${esc(body)}</p>
+    <p class="ask-actions"><button class="btn primary" data-ask="no">${esc(no)}</button> <button class="btn" data-ask="yes">${esc(yes)}</button></p>
+  </div>`;
+  return new Promise((resolve) => {
+    const answer = (value) => {
+      el.onclick = el.onkeydown = null;
+      close('ask');
+      if (before?.isConnected) before.focus();
+      resolve(value);
+    };
+    el.onclick = (e) => {
+      const b = e.target.closest('[data-ask]');
+      if (b) answer(b.dataset.ask === 'yes');
+    };
+    el.onkeydown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        answer(false);
+      } else if (e.key === 'Tab') {
+        // Two buttons: the focus goes round between them and never behind the question.
+        const [first, last] = el.querySelectorAll('button');
+        const edge = e.shiftKey ? first : last;
+        if (document.activeElement === edge) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      }
+    };
+    open('ask');
+  });
+}
+
 // Escape on a page behind the game menu goes back a step; the key is marked as used so the
 // Hall's bridge does not take it as a trip home.
 function backOnEscape(el, onBack) {

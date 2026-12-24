@@ -21,6 +21,11 @@ export interface Screen {
   readonly element: HTMLElement;
   /** True on the game menu, where Escape takes the player back to the Hall. */
   readonly onTitle?: boolean;
+  /**
+   * True on screens that are not a room in progress (the house map, records, help). The Hall
+   * leaves Escape to the game there and the app steps back to the game menu.
+   */
+  readonly page?: boolean;
   readonly pauseItems?: readonly PauseMenuItem[];
   /** Returns true when the key was used. */
   onKey?(event: KeyboardEvent): boolean;
@@ -100,7 +105,7 @@ export class App {
     const screen = factory(this);
     this.screen = screen;
     this.root.append(screen.element);
-    this.context.setOnTitleScreen(screen.onTitle === true);
+    this.context.setScreen(screen.onTitle ? 'title' : screen.page ? 'page' : 'play');
     this.context.pauseMenuItems([...(screen.pauseItems ?? [])]);
     requestAnimationFrame(() => {
       if (this.screen === screen) screen.focus?.();
@@ -141,12 +146,19 @@ export class App {
   private onKey(event: KeyboardEvent) {
     if (this.paused || event.defaultPrevented) return;
     const target = event.target as HTMLElement | null;
-    if (
+    const typing =
       target &&
-      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
-    )
+      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+    // Escape still steps a page back from inside a text field; every other key is the field's.
+    if (typing && event.key !== 'Escape') return;
+    if (this.screen?.onKey?.(event)) {
+      event.preventDefault();
       return;
-    if (this.screen?.onKey?.(event)) event.preventDefault();
+    }
+    if (event.key === 'Escape' && this.screen?.page) {
+      event.preventDefault();
+      this.go.title();
+    }
   }
 
   destroy() {

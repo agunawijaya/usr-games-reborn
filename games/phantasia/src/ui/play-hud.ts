@@ -233,7 +233,8 @@ export class PlayHud {
 
   fight(view: FightView | null): void {
     const on = view !== null;
-    document.body.classList.toggle('rw-fighting', on);
+    // On the game's own root, so a fight never marks the Hall's page.
+    this.root.closest('.rw-root')?.classList.toggle('rw-fighting', on);
     this.foeBox.hidden = !on;
     this.turnsBox.hidden = !on;
     this.cardsBox.hidden = !on;

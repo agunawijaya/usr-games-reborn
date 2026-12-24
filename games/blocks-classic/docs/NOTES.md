@@ -80,10 +80,11 @@ renderer, which the kit's `pnpm sim` already treats as comfortably inside budget
 
 ## Deviations from the brief, and why
 
-- The fancy-web port's on-screen touch controls were not rebuilt (keyboard-first per hard rule 5;
-  listed in `docs/KNOWN-ISSUES.md` as a gap, same treatment `wump-classic` gave its own gaps).
-- No sound was added. The original port had none either; the Hall's sound hooks are wired and
-  ready (`onHallSound`) but there is nothing to turn the level on.
+- The fancy-web port's on-screen touch controls were first left out (keyboard-first per hard rule 5);
+  the consolidation pass rebuilt them in this game's own look (a row of stone tablets under the well,
+  shown on coarse pointers and narrow windows only, wired to the same engine actions as the keys).
+- Sound arrived with the consolidation pass (KNOWN-ISSUES #53): a quiet synthesised set (stone on
+  stone), no music, no samples. The original port had none.
 - The visual density is deliberately lower than `wump-classic`'s five-layer, hand-drawn cave scene:
   one well canvas plus a small particle burst, in keeping with the genre (a falling-blocks well
   reads clearly with far less scenery than an exploration game needs).

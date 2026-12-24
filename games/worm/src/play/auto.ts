@@ -36,7 +36,7 @@ export class AutoGarden {
     private readonly bed: AutoBed,
     private look: Look,
     private readonly seed: string,
-    private readonly options: { grid?: boolean; reducedMotion?: boolean } = {},
+    private options: { grid?: boolean; reducedMotion?: boolean } = {},
   ) {
     this.game = this.fresh();
     // A few moves in, so the very first frame already has a noodle on the go.
@@ -87,6 +87,12 @@ export class AutoGarden {
 
   setLook(look: Look): void {
     this.look = look;
+    this.draw();
+  }
+
+  /** For a demo that has to follow the Hall's motion setting while it is on screen. */
+  setReducedMotion(reducedMotion: boolean): void {
+    this.options = { ...this.options, reducedMotion };
     this.draw();
   }
 

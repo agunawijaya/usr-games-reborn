@@ -119,6 +119,11 @@
   /* overlays: title, menus, end screen, help */
   .overlay { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(8,14,20,.35), rgba(8,14,20,.85)); }
   .overlay.open { display: flex; }
+  #ask { z-index: 30; }
+  .ask { max-width: 440px; }
+  .ask h2 { margin: 0 0 8px; }
+  .ask p { margin: 0 0 14px; }
+  .ask .ask-actions { display: flex; gap: 8px; justify-content: flex-end; margin: 0; }
   .overlay .panel { position: relative; max-width: min(980px, 94vw); max-height: 90vh; overflow-y: auto; padding: 18px 22px; }
   .overlay h1 { margin: 0; font-size: 34px; letter-spacing: .04em; }
   .overlay .tag { color: var(--ink-soft); margin: 2px 0 14px; font-style: italic; }
@@ -379,6 +384,11 @@
 <script type="importmap">{ "imports": { "three": "./src/vendor/three.module.js" } }</script>
 </head>
 <body class="nobattle">
+<!-- The overlays come first in the document so that Tab from outside the frame reaches an open menu before the top bar behind it; closed they are display:none. -->
+<div id="menu" class="overlay open" role="dialog" aria-modal="true" aria-labelledby="menuTitle"></div>
+<div id="help" class="overlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle"></div>
+<div id="end" class="overlay" role="dialog" aria-modal="true" aria-labelledby="endTitle"></div>
+<div id="ask" class="overlay" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askBody"></div>
 <canvas id="scene" aria-label="3D view of the battle" role="img"></canvas>
 <div id="labels" aria-hidden="true"></div>
 
@@ -390,6 +400,7 @@
   <button class="btn" id="btnSound" aria-pressed="false" title="Sound (M)">Sound</button>
   <button class="btn" id="btnAid" aria-pressed="false" title="Gunnery aid: the hit-chance gauge in battle (G)">Aid</button>
   <button class="btn" id="btnHelp" title="Help (?)">?</button>
+  <button class="btn" id="btnNew" title="Back to the game menu, to begin a new battle" hidden>Game menu</button>
 </header>
 
 <section id="slate" class="panel rivets" aria-label="Your ship"></section>
@@ -406,9 +417,6 @@
 <div id="cine" aria-hidden="true"><div id="caption"></div><div id="skiphint">Space — skip</div></div>
 <div id="status" class="sr-only" aria-live="assertive"></div>
 
-<div id="menu" class="overlay open" role="dialog" aria-modal="true" aria-labelledby="menuTitle"></div>
-<div id="help" class="overlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle"></div>
-<div id="end" class="overlay" role="dialog" aria-modal="true" aria-labelledby="endTitle"></div>
 <div id="fps"></div>
 <noscript><p style="color:#fff;padding:20px">Broadside needs JavaScript and WebGL2.</p></noscript>
 <!-- /usr/games Reborn: the bridge to the Hall (a harmless no-op when opened on its own). -->

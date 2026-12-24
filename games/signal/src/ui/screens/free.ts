@@ -12,6 +12,7 @@ import { messageScreen } from './message';
  * and the flags, practice at every machine, and the printer as a toy.
  */
 class FreeScreen extends DeskScreen {
+  readonly page = true;
   private readonly panel = h('section', {
     class: 'dd-card dd-free',
     'aria-label': 'Free desk',

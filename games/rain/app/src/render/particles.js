@@ -13,6 +13,7 @@
 //            ages of each drop (ADR-003's table)
 import { startProgram, ready, finishProgram } from './gl.js';
 import { MAX_LAMPS } from './shaders/scene.js';
+import { setLookUniforms } from './looks.js';
 
 const MAX_CPU = 12000;
 const FLOATS = 12; // p0.xyz width | p1.xyz light | rgb soft
@@ -21,6 +22,7 @@ export const SHUTTER = 1 / 55; // s, a cinematic 180-degree shutter
 const GRAVITY = 9.81;
 const FOCUS = 6.0;
 const APERTURE = 0.018; // m: sets the circle of confusion
+const DAY_COVER = 13; // see SEG_FS
 
 const COMMON_VS = /* glsl */ `
 uniform vec3 uCamPos;
@@ -35,6 +37,7 @@ uniform int uLampCount;
 uniform vec3 uLampDir[${MAX_LAMPS}];
 uniform vec4 uLampCol[${MAX_LAMPS}];
 uniform vec3 uMoon;
+uniform float uDay;
 out vec2 vQ;      // x: across (-1..1), y: along (0 head .. 1 tail)
 out vec3 vCol;
 out float vSoft;
@@ -46,6 +49,8 @@ vec3 toCam(vec3 p) {
 
 // light falling on a drop from the lanterns and the moon, seen from here
 vec3 dropLight(vec3 p) {
+  // by day the drops are not lit from anywhere in particular: the look decides their colour
+  if (uDay > 0.5) return vec3(1.0);
   vec3 dir = normalize(p - uCamPos);
   float az = atan(dir.x, dir.z);
   // mostly unlit; drops toward the moon are backlit and glow
@@ -156,10 +161,22 @@ in vec2 vQ;
 in vec3 vCol;
 in float vSoft;
 out vec4 o;
+uniform float uDay;
+uniform vec3 uStreak;
+uniform vec3 uCrown;
+// how much of the light a day streak keeps as cover (alpha); sets how soft the rain reads
+const float DAY_COVER = ${DAY_COVER.toFixed(1)};
 void main() {
   float across = exp(-vQ.x * vQ.x * 3.0);
   // the head (newest end) is brightest; the blur fades toward the tail
   float along = smoothstep(0.0, 0.12, vQ.y) * mix(1.0, 0.45, vQ.y) * smoothstep(1.0, 0.85, vQ.y);
+  if (uDay > 0.5) {
+    // against a bright sky rain is a veil, not light: grey streaks laid over the scene (the
+    // caller blends with ONE, ONE_MINUS_SRC_ALPHA), pale where the splash throws droplets up
+    float cover = 1.0 - exp(-vCol.g * across * mix(along, 1.0, vSoft) * DAY_COVER);
+    o = vec4((vSoft > 0.0 ? uCrown : uStreak) * cover, cover);
+    return;
+  }
   o = vec4(vCol * across * mix(along, 1.0, vSoft), 1.0);
 }
 `;
@@ -254,7 +271,8 @@ export async function createParticles(ctx) {
     const landed = update(dt);
     for (const [x, z] of landed) R.impulse(3, x, z, 0.25);
     let n = 0;
-    const fallLight = 7.0;
+    // (a day streak is grey cover, not light, so the engine's own drops need less of it)
+    const fallLight = R.look === 'day' ? 3.2 : 7.0;
     for (const [x, z, s] of params.falling || []) {
       if (n >= MAX_CPU) break;
       const y = FALL_SPEED * Math.max(s, 0);
@@ -269,7 +287,9 @@ export async function createParticles(ctx) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.hdr.fb);
     gl.viewport(0, 0, R.hdr.w, R.hdr.h);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
+    // night rain is added light; day rain is grey laid over the bright scene
+    if (R.look === 'day') gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    else gl.blendFunc(gl.ONE, gl.ONE);
     gl.bindVertexArray(vao);
 
     const common = (P) => {
@@ -287,6 +307,7 @@ export async function createParticles(ctx) {
       gl.uniform3fv(L.uLampDir, R.lamps.slice(0, k).flatMap((l) => l.dir));
       gl.uniform4fv(L.uLampCol, R.lamps.slice(0, k).flatMap((l) => [...l.col, l.rad]));
       gl.uniform3fv(L.uMoon, R.moon);
+      setLookUniforms(gl, L, R.look);
     };
 
     const ambient = Math.round(ambientCount(params.rain) * (params.streaks ?? 1));

@@ -176,6 +176,8 @@ test('every way out: Back to the Hall, the game menu, play again', async ({ page
   const results = page.getByTestId('bt-results');
   await expect(results).toContainText('Tide average');
   await expect(results).toContainText('9.000');
+  // The card ignores keys for its first 600 ms, so a stray letter never chooses an action.
+  await page.waitForTimeout(650);
   await page.keyboard.press('KeyR');
   await expect(page.getByTestId('bt-keys')).toBeVisible();
   await lose(page);
@@ -187,6 +189,8 @@ test('every way out: Back to the Hall, the game menu, play again', async ({ page
   await expect(page.getByTestId('bt-coach')).toContainText('Try E');
   await solve(page);
   await page.keyboard.press('Enter');
+  // The card ignores keys for its first 600 ms, so a stray letter never chooses an action.
+  await page.waitForTimeout(650);
   await page.keyboard.press('KeyH');
   await expect.poll(() => log(page)).toContainEqual('navigate hall');
 });

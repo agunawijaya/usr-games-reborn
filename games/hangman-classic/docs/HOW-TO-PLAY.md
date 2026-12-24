@@ -32,14 +32,32 @@ mistakes; the sixth ends the room.
 | ---------------------- | -------- | ----------------------------- | ---------- |
 | Guess a letter         | A–Z      | Click the letter on the board | no         |
 | Choose a room          | —        | The buttons above the room    | no         |
-| Next cipher, try again | Enter    | The button on the overlay     | no         |
-| Pause, leave           | Esc      | The Hall's strip              | no         |
+| Begin                  | Enter    | The Begin button              | no         |
+| Next cipher, play again | Enter or R | The buttons on the overlay | no         |
+| Game menu              | Esc (at the end of a cipher) | The Game menu button | no |
+| Back to the Hall       | H (on the start card and the overlay), Esc on the start card | The Back to the Hall button, or the Hall's strip | no |
+| Pause                  | Esc or P | The Pause button              | no         |
+
+The game opens on a start card for the room (its game menu). Esc or P during a cipher opens a
+pause card: Resume, Restart the room, or Game menu, the last two asking first. Ctrl, Alt and
+Cmd chords are never read as guesses.
 
 ## Settings
 
 The game follows the Hall's settings: reduced motion keeps every room still (no bats, streamers
 or falling sand; the captain and the court still show how afraid they are, standing still in
-each pose), and the Hall's pause holds every animation where it is. The game has no sound.
+each pose), and the Hall's pause holds every animation where it is.
+
+## Sound
+
+Quiet on purpose, and it follows the Hall's mute and volume (it wakes on your first key or click).
+Each room has its own voice. A right letter is a soft pluck that climbs a little with every letter
+found (the hold: a wooden knock; the lab: a glass tink; the tomb: a dry clay tap; the crypt: a low
+bell; the bridge: a short blip). A wrong letter is a short low muted note with a hint of the trap
+(water sloshing, a hiss of gas, sand trickling, a candle guttering, one soft alarm chirp). Solving
+the word runs the room's pluck upward; losing the room is two slow falling notes, gentle on
+purpose. The pause card, the Hall's pause and a hidden tab silence it. Reduced motion does not
+change the sound.
 
 ## Scoring
 

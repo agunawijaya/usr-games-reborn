@@ -15,6 +15,7 @@ import { button, h, place } from '../dom';
  */
 abstract class PageScreen implements Screen {
   readonly element = h('div', { class: 'dd-screen dd-page' });
+  readonly page = true;
   protected readonly card = h('section', { class: 'dd-card dd-page__card' });
   private readonly scene = new DeskScene();
 

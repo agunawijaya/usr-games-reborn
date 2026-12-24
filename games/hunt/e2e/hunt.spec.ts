@@ -6,6 +6,7 @@ import {
   inGame,
   runInHall,
   savedGameStats,
+  setTabHidden,
   waitForGame,
   watchForeignRequests,
 } from '../../../packages/bridge/testing/hall';
@@ -298,6 +299,46 @@ test.describe('sound follows the Hall', () => {
     const frame = await openHunt(page, { volume: 0.175 });
     await startFreeMatch(frame);
     await expect.poll(() => gain(page)).toBeCloseTo(0.4, 2);
+  });
+});
+
+test.describe('the Hall’s pause', () => {
+  const matchStep = (page: Page) => inGame<number>(page, 'window.__hunt.g.step');
+  const contextState = (page: Page) =>
+    inGame<string | null>(page, 'window.__hunt.audio.ctx?.state ?? null');
+
+  test('a hidden tab holds the match still and silences the arena', async ({ page }) => {
+    const frame = await openHunt(page);
+    await startFreeMatch(frame);
+    await expect.poll(() => contextState(page)).toBe('running');
+    await expect.poll(() => matchStep(page)).toBeGreaterThan(5);
+
+    await setTabHidden(page, true);
+    await expect.poll(() => contextState(page)).toBe('suspended');
+    const held = await matchStep(page);
+    await page.waitForTimeout(1500);
+    expect(await matchStep(page)).toBe(held);
+    // The game's own pause menu stays out of it: that one belongs to the player.
+    await expect(frame.locator('#pause')).not.toHaveClass(/\bon\b/);
+
+    await setTabHidden(page, false);
+    await expect.poll(() => contextState(page)).toBe('running');
+    await expect.poll(() => matchStep(page)).toBeGreaterThan(held);
+  });
+
+  test('resuming leaves the player’s own pause in place', async ({ page }) => {
+    const frame = await openHunt(page);
+    await startFreeMatch(frame);
+    await expect.poll(() => matchStep(page)).toBeGreaterThan(5);
+    await page.keyboard.press('Escape');
+    await expect(frame.locator('#pause')).toHaveClass(/\bon\b/);
+
+    await setTabHidden(page, true);
+    await setTabHidden(page, false);
+    const held = await matchStep(page);
+    await page.waitForTimeout(1000);
+    expect(await matchStep(page)).toBe(held);
+    await expect(frame.locator('#pause')).toHaveClass(/\bon\b/);
   });
 });
 

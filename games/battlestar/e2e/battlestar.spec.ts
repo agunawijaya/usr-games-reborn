@@ -3,6 +3,7 @@ import {
   describeWaysOut,
   expectBackInHall,
   expectStripAboveFrame,
+  frameReloaded,
   gameFrame,
   inGame,
   runInHall,
@@ -36,9 +37,53 @@ test('quitting a game reports it to the Hall', async ({ page }) => {
   await expect(page.locator('.pl-page')).not.toHaveClass(/is-on-title/);
   await frame.locator('#cmd').fill('quit');
   await frame.locator('#cmd').press('Enter');
+  await frame.locator('#dlg-confirm button[value="end"]').click();
   await expect
     .poll(() => savedGameStats(page, game.id), { timeout: 15_000 })
     .toMatchObject({ sessions: 1, completed: 0 });
+});
+
+test.describe('the end dialog follows the results order', () => {
+  async function endTheGame(page: Page) {
+    const frame = await runInHall(page, game.id);
+    await waitForGame(page, game.ready);
+    await frame.locator('#b-start').click();
+    await frame.locator('#cmd').fill('quit');
+    await frame.locator('#cmd').press('Enter');
+    await frame.locator('#dlg-confirm button[value="end"]').click();
+    await expect(frame.locator('#dlg-end')).toHaveAttribute('open', '', { timeout: 10_000 });
+    return frame;
+  }
+
+  test('offers Play again, Game menu and Back to the Hall, in that order', async ({ page }) => {
+    const frame = await endTheGame(page);
+    await expect(frame.locator('#dlg-end menu button:visible')).toHaveText([
+      'Play again (R)',
+      'Game menu',
+      'Back to the Hall (H)',
+      'High scores',
+    ]);
+  });
+
+  test('H goes back to the Hall', async ({ page }) => {
+    await endTheGame(page);
+    await page.keyboard.press('h');
+    await expectBackInHall(page);
+  });
+
+  test('R starts another game and Game menu reloads the game at its menu', async ({ page }) => {
+    const frame = await endTheGame(page);
+    await page.keyboard.press('r');
+    await expect(frame.locator('#dlg-end')).not.toHaveAttribute('open', '');
+    await expect.poll(() => inGame<boolean>(page, 'window.__bs.game.ourtime === 0')).toBe(true);
+    await frame.locator('#cmd').fill('quit');
+    await frame.locator('#cmd').press('Enter');
+    await frame.locator('#dlg-confirm button[value="end"]').click();
+    await expect(frame.locator('#dlg-end')).toHaveAttribute('open', '', { timeout: 10_000 });
+    const reloaded = frameReloaded(page, game.id);
+    await frame.locator('#dlg-end button[value="menu"]').click();
+    await reloaded;
+  });
 });
 
 test.describe('the Hall’s sound, motion and pause', () => {
@@ -230,13 +275,35 @@ test.describe('the Hall’s sound, motion and pause', () => {
     await expect(page.locator('.pl-page')).not.toHaveClass(/is-on-title/);
     await expect.poll(focusOn('cmd')).toBe(true);
 
-    // In play the command line keeps Tab for completing words; "quit" ends the game, Escape closes
-    // its last word, and Escape on the title that follows leads home.
+    // In play the command line keeps Tab for completing words, so Escape is the way out of it:
+    // Shift+Tab then reaches the strip, and the way back lands in the game again.
+    await page.keyboard.press('Escape');
+    await expect.poll(focusOn('cmd')).toBe(false);
+    await pressUntil('Shift+Tab', focusInStrip);
+    await expect(page.locator('.pl-strip__hall')).toBeFocused();
+    await pressUntil('Tab', async () => !(await focusInStrip()));
+
+    // "quit" asks first, with the safe answer focused; the second time it ends the game.
+    await inGame(page, "document.getElementById('cmd').focus()");
     await page.keyboard.type('quit');
     await page.keyboard.press('Enter');
-    await expect(gameFrame(page).locator('#dlg-end')).toHaveAttribute('open', '', {
-      timeout: 10_000,
-    });
+    const confirm = gameFrame(page).locator('#dlg-confirm');
+    await expect(confirm).toHaveAttribute('open', '');
+    await expect(confirm.locator('button[value="stay"]')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(confirm).not.toHaveAttribute('open', '');
+    await expect.poll(focusOn('cmd')).toBe(true);
+
+    await page.keyboard.type('quit');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(confirm.locator('button[value="end"]')).toBeFocused();
+    await page.keyboard.press('Enter');
+    const endDialog = gameFrame(page).locator('#dlg-end');
+    await expect(endDialog).toHaveAttribute('open', '', { timeout: 10_000 });
+    await expect(endDialog.locator('button[value="new"]')).toBeFocused();
+
+    // The end dialog's Escape closes it onto the title; Escape on the title leads home.
     await page.keyboard.press('Escape');
     await expect(page.locator('.pl-page')).toHaveClass(/is-on-title/);
     await page.keyboard.press('Escape');

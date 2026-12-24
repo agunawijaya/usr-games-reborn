@@ -11,7 +11,7 @@ import { Renderer, sunVector, surfaceRotation } from '../render/renderer.js';
 import { featureAt } from '../render/features.js';
 import { Calendar, paintMoon } from './calendar.js';
 import {
-  followHallMotion, noteMomentVisited, notePomAnswered, noteTimelapseFinished, noteTimelapseStarted, offerPoster,
+  followHallMotion, followHallAppearance, isHeldStill, runningNow, noteMomentVisited, notePomAnswered, noteTimelapseFinished, noteTimelapseStarted, offerPoster,
   posterWanted,
 } from '../hall.js';
 
@@ -75,6 +75,7 @@ export function startApp() {
     yaw: 0, pitch: 0, drag: null,
     hc: qs.get('hc') === '1' || media('(prefers-contrast: more)'),
     motion: qs.get('motion') !== '0' && !media('(prefers-reduced-motion: reduce)'),
+    day: qs.get('look') === 'day',   // the Moon by day; the Hall's appearance takes over once hosted
     calendar: false,
     moonX: null,
     ready: 0,
@@ -116,6 +117,7 @@ export function startApp() {
     if (r.ok) { S.t = r.t; S.live = false; S.anchor = r.t; }
   }
   if (S.hc) document.body.classList.add('hc');
+  if (S.day) document.body.classList.add('day');
   if (!S.motion) document.body.classList.add('still');
 
   // ---- layout --------------------------------------------------------------
@@ -150,7 +152,7 @@ export function startApp() {
     const target = t;
     if (animate && S.motion && Math.abs(target - S.t) > HOUR) {
       const span = Math.abs(target - S.t);
-      S.anim = { from: S.t, to: target, start: performance.now(), dur: clamp(420 + Math.log10(span / HOUR) * 260, 420, 1500) };
+      S.anim = { from: S.t, to: target, start: runningNow(), dur: clamp(420 + Math.log10(span / HOUR) * 260, 420, 1500) };
     } else {
       S.anim = null;
       S.t = target;
@@ -162,7 +164,7 @@ export function startApp() {
     stopLapse();
     const t = nowSec();
     if (S.motion && Math.abs(t - S.t) > HOUR) {
-      S.anim = { from: S.t, to: t, start: performance.now(), dur: 900, toLive: true };
+      S.anim = { from: S.t, to: t, start: runningNow(), dur: 900, toLive: true };
     } else {
       S.anim = null;
       S.t = t;
@@ -179,7 +181,7 @@ export function startApp() {
   function startLapse() {
     S.anim = null;
     S.live = false;
-    S.lapse = { from: S.t, start: performance.now() };
+    S.lapse = { from: S.t, start: runningNow() };
     S.anchor = S.t + (SYNODIC_MONTH * DAY) / 2;
     $('btn-play').setAttribute('aria-pressed', 'true');
     noteTimelapseStarted();
@@ -263,6 +265,16 @@ export function startApp() {
   $('btn-contrast').addEventListener('click', () => setHC(!S.hc));
   $('btn-contrast').setAttribute('aria-pressed', String(S.hc));
 
+  // /usr/games Reborn: light appearance in the Hall is the Moon by day, dark is the night.
+  function setDay(on) {
+    if (S.day === on) return;
+    S.day = on;
+    document.body.classList.toggle('day', on);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', on ? '#9fc1e0' : '#05070d');
+    if (calendar) { calendar.day = on; if (S.calendar) calendar.render(); }
+    S.lastTicks = '';
+  }
+
   const help = $('help');
   const openHelp = (on) => { help.hidden = !on; if (on) $('help-close').focus(); };
   $('btn-help').addEventListener('click', () => openHelp(true));
@@ -292,6 +304,7 @@ export function startApp() {
       getNow: nowSec,
     });
     calendar.hc = S.hc;
+    calendar.day = S.day;
   }
 
   // ---- the Moon: hover to name features, drag to rock it ------------------------
@@ -377,13 +390,13 @@ export function startApp() {
     if (!scrubbing) return;
     scrubbing = false;
     // glide the window so the chosen moment returns to centre
-    S.anchorAnim = { from: S.anchor, to: S.t, start: performance.now(), dur: S.motion ? 500 : 1 };
+    S.anchorAnim = { from: S.anchor, to: S.t, start: runningNow(), dur: S.motion ? 500 : 1 };
   };
   track.addEventListener('pointerup', endScrub);
   track.addEventListener('pointercancel', endScrub);
 
   function buildTicks() {
-    const key = `${Math.round(S.anchor / HOUR)}|${S.hc}|${track.clientWidth}|${renderer?.baked}`;
+    const key = `${Math.round(S.anchor / HOUR)}|${S.hc}|${S.day}|${track.clientWidth}|${renderer?.baked}`;
     if (key === S.lastTicks) return;
     S.lastTicks = key;
     ticks.replaceChildren();
@@ -421,7 +434,7 @@ export function startApp() {
       const cv = document.createElement('canvas');
       el.append(cv);
       ticks.append(el);
-      paintMoon(renderer, cv, ev.t, 18, { hc: S.hc });
+      paintMoon(renderer, cv, ev.t, 18, { hc: S.hc, day: S.day });
     }
   }
 
@@ -499,7 +512,7 @@ export function startApp() {
   }
 
   // ---- frame loop -----------------------------------------------------------------
-  let last = performance.now();
+  let last = runningNow();
   let clock = 0;
   // adaptive resolution: shrink the drawing buffer if frames run long
   let resScale = lite ? 0.5 : 1;
@@ -520,8 +533,14 @@ export function startApp() {
     document.body.classList.toggle('still', !S.motion);
   }
   function frame() {
+    // Held by the Hall (its "Leave this round?" question, a hidden tab): draw nothing, and keep
+    // the one clock stopped so nothing has moved on when play resumes.
+    if (isHeldStill()) {
+      requestAnimationFrame(frame);
+      return;
+    }
     // one clock for everything (rAF timestamps can lag performance.now())
-    const ms = performance.now();
+    const ms = runningNow();
     const dt = clamp((ms - last) / 1000, 0, 0.1);
     last = ms;
     if (shaderMotion) clock += dt;
@@ -592,7 +611,7 @@ export function startApp() {
     const liveNow = S.live && !S.anim;
     const drawKey = shaderMotion || !renderer?.baked ? '' : [
       liveNow ? Math.floor(S.t / 60) : S.t, S.yaw, S.pitch, S.moonX.toFixed(1), L.r, L.y, L.horizon,
-      w, h, S.hc, S.ready, resScale, devicePixelRatio,
+      w, h, S.hc, S.day, S.ready, resScale, devicePixelRatio,
     ].join('|');
     if (renderer && (drawKey === '' || drawKey !== lastDrawKey)) {
       lastDrawKey = drawKey;
@@ -602,12 +621,12 @@ export function startApp() {
         width: w, height: h, dpr: Math.min(devicePixelRatio || 1, 2) * resScale, time: clock,
         moon: { x: S.moonX, y: L.y, r: L.r },
         elongation: st.elongation, illuminated: st.illuminated,
-        yaw: S.yaw, pitch: S.pitch, ready: S.ready, hc: S.hc, motion: shaderMotion, horizon: L.horizon,
+        yaw: S.yaw, pitch: S.pitch, ready: S.ready, hc: S.hc, day: S.day, motion: shaderMotion, horizon: L.horizon,
       };
       // /usr/games Reborn: once, a full Moon for the Hall's key art, then this frame as usual,
-      // all in one task so the player never sees the stand-in.
+      // all in one task so the player never sees the stand-in. The key art is always the night.
       if (S.ready >= 1 && posterWanted()) {
-        renderer.render({ ...view, elongation: 180, illuminated: 1, yaw: 0, pitch: 0 });
+        renderer.render({ ...view, elongation: 180, illuminated: 1, yaw: 0, pitch: 0, day: false });
         offerPoster(canvas);
       }
       renderer.render(view);
@@ -631,5 +650,6 @@ export function startApp() {
   updateText(true);
   requestAnimationFrame(frame);
   followHallMotion(setReducedMotion);
+  followHallAppearance((appearance) => setDay(appearance === 'light'));
   window.__seleneApp = { S, goTo, goNow, startLapse, stopLapse, setCalendar, setHC, renderer };
 }

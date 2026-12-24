@@ -179,6 +179,10 @@ export function createPlayScreen(
     },
     setOverlay(card) {
       overlay.replaceChildren(...(card ? [card] : []));
+      // A results card is modal: nothing behind it (the bar, the board) may take Tab.
+      const modal = card?.classList.contains('ff-results') ?? false;
+      for (const child of root.children)
+        if (child !== overlay && child instanceof HTMLElement) child.inert = modal;
       card?.querySelector<HTMLElement>('h2, button')?.focus();
     },
     setLook(next) {

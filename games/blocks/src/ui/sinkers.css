@@ -6,7 +6,8 @@
   --snk-bar-edge: #b9e6ee;
   --snk-ink: #0b3443;
   --snk-ink-2: #3c6877;
-  --snk-accent: #0f8fb0;
+  /* Day: white on this teal reads 4.6:1 (the old #0f8fb0 gave 3.8:1, under AA for 16px text). */
+  --snk-accent: #0c7f9e;
   --snk-accent-ink: #ffffff;
   --snk-chip: #dcf5f8;
   --snk-panel: rgba(244, 254, 255, 0.94);
@@ -308,6 +309,11 @@
 .snk-menu .is-primary button small {
   color: inherit;
   opacity: 0.85;
+}
+
+/* Day only: the dimmed line on the teal button fell to 3.1:1; at full strength it matches the label. */
+:is(.snk-titlescreen, .snk-app)[data-look='sunlit'] .snk-menu .is-primary button small {
+  opacity: 1;
 }
 
 .snk-titlescreen__credit {
@@ -1049,4 +1055,12 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* The Hall's own motion setting, which can differ from the system's. */
+:root[data-motion='reduce'] .snk-play *,
+:root[data-motion='reduce'] .snk-page *,
+:root[data-motion='reduce'] .snk-titlescreen * {
+  transition: none !important;
+  animation: none !important;
 }

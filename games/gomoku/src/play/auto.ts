@@ -41,7 +41,7 @@ export class AutoBoard {
     canvas: HTMLCanvasElement,
     private look: Look,
     private readonly seed: string,
-    private readonly reducedMotion: boolean,
+    private reducedMotion: boolean,
   ) {
     this.view = new BoardView(canvas, look);
     this.newGame();
@@ -125,6 +125,12 @@ export class AutoBoard {
     this.draw();
     this.frame = requestAnimationFrame(this.tick);
   };
+
+  /** For a demo that has to follow the Hall's motion setting while it is on screen. */
+  setReducedMotion(reducedMotion: boolean): void {
+    this.reducedMotion = reducedMotion;
+    this.draw();
+  }
 
   start(): void {
     if (this.running || this.reducedMotion) return;

@@ -182,6 +182,7 @@ export class PlaySession {
   private drag: Drag | null = null;
   private radial: HTMLElement | null = null;
   private radialTimer = 0;
+  private endTimer = 0;
   private directTarget: number | null = null;
   private tilt = 0;
   private tiltTarget = 0;
@@ -467,7 +468,7 @@ export class PlaySession {
       leftHolds: this.leftHolds,
     };
     const delay = outcome === 'lost' && !this.host.reducedMotion() ? 1400 : 500;
-    window.setTimeout(() => this.host.onEnd(summary), delay);
+    this.endTimer = window.setTimeout(() => this.host.onEnd(summary), delay);
   }
 
   private mostBeaconPasses(): number {
@@ -1277,6 +1278,8 @@ export class PlaySession {
 
   destroy(): void {
     cancelAnimationFrame(this.frame);
+    // A sky left in the half second before its card must not report into the next one.
+    window.clearTimeout(this.endTimer);
     window.clearTimeout(this.radialTimer);
     window.clearTimeout(this.tiltKeyTimer);
     this.host.sound.hum(false);

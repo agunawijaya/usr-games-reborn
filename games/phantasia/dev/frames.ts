@@ -1,4 +1,4 @@
-import '../src/ui/styles.css';
+import './frames/page.css';
 import '../src/ui/ringward.css';
 import './frames/frames.css';
 import './fonts';
@@ -43,6 +43,9 @@ document.body.dataset.look = appearance;
 document.body.dataset.frame = name;
 
 const app = document.getElementById('app')!;
+// The game's styles hang on its own root, not on the body, so the page wears the root too.
+app.classList.add('rw-root');
+app.dataset.look = appearance;
 const host = document.createElement('main');
 host.className = 'stage';
 const overlay = document.createElement('div');

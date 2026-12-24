@@ -23,9 +23,10 @@ the field, out of the bird's reach, and the flight ends once all of it has left.
 | In flight           | `W` `A` `S` `D` or arrows | Steer the snake; it never stops, and turns smoothly |
 | In flight           | the way you came          | The snake swings round in a U                       |
 | In flight           | `Space`                   | Shed the last third of the tail as a decoy          |
+| In flight           | `Esc` or `P`              | Pause: Resume, or Back to the desk (the flight is lost) |
 | A region’s briefing | `Enter`                   | Fly                                                 |
 | A challenge’s card  | `Enter`                   | Play                                                |
-| Desk pages          | `Backspace`               | Back to the expedition                              |
+| Desk pages          | `Backspace` or `Esc`      | Back to the expedition                              |
 | The report          | `R`                       | Fly the same region (or challenge) again            |
 | The report          | `H`                       | Back to the Hall (inside the Hall)                  |
 | The expedition desk | `Esc`                     | Back to the Hall (inside the Hall)                  |
@@ -155,6 +156,15 @@ good (24 in all). The kinds:
 | Calm     | Escape with 5 fruit before the bird has locked on 4 times         |
 | Outeat   | Bring home more fruit than the rivals eat between them            |
 | Decoy    | Let the bird carry off a rival, then escape with at least 6 fruit |
+
+## Sound
+
+Quiet on purpose, and it follows the Hall's mute and volume (it wakes on your first key or click).
+A soft grass rustle breathes under a flight; fruit is a round wooden "tok" (with a higher ring when
+you reach the region's goal); the bird's shadow comes on as a low airy whoosh that swells as it
+nears, and its dive is a falling whistle; a peck is a dry click, shedding the tail a quick paper
+rip, getting away a rising three-note pluck, and being caught a soft muffled thud. Pausing, or
+switching to another tab, silences it all. Reduced motion does not change the sound.
 
 ## The field book and the records
 

@@ -61,6 +61,9 @@ function demo(seed: string, appearance: AppearanceState): DemoHandle {
     element,
     setAppearance(state) {
       board.setLook(lookOf(state));
+      board.setReducedMotion(state.reducedMotion);
+      if (state.reducedMotion || !visible) board.stop();
+      else board.start();
     },
     setVisible(next) {
       if (next === visible) return;

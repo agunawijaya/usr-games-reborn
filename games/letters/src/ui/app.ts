@@ -27,6 +27,8 @@ export interface Screen {
   readonly element: HTMLElement;
   /** True on the game menu, where Escape takes the player back to the Hall. */
   readonly onTitle?: boolean;
+  /** True on screens that are not a round in progress (set-up, records, help, the reveal). */
+  readonly page?: boolean;
   readonly pauseItems?: readonly PauseMenuItem[];
   /** Returns true when the key was used. */
   onKey?(event: KeyboardEvent): boolean;
@@ -103,10 +105,13 @@ export class App {
       context.onAppearanceChange((state) => this.onAppearance(state)),
       context.onPause(() => {
         this.paused = true;
+        this.board.setVisible(false);
         this.screen?.onPause?.();
       }),
       context.onResume(() => {
         this.paused = false;
+        // The tab may have been hidden while paused; that handler left the loop off.
+        this.board.setVisible(!document.hidden);
         this.screen?.onResume?.();
       }),
     );
@@ -122,7 +127,7 @@ export class App {
     const screen = factory(this);
     this.screen = screen;
     this.layer.append(screen.element);
-    this.context.setOnTitleScreen(screen.onTitle === true);
+    this.context.setScreen(screen.onTitle ? 'title' : screen.page ? 'page' : 'play');
     this.context.pauseMenuItems([...(screen.pauseItems ?? [])]);
     requestAnimationFrame(() => {
       if (this.screen === screen) screen.focus?.();
@@ -170,6 +175,12 @@ export class App {
 
   private onKey(event: KeyboardEvent) {
     if (this.paused || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    if (event.key === 'Escape' && this.screen?.page) {
+      // On a page the Hall leaves Escape to the game: step back to the game menu.
+      event.preventDefault();
+      this.go.title();
       return;
     }
     const target = event.target as HTMLElement | null;

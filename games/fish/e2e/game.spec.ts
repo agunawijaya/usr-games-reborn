@@ -43,6 +43,8 @@ test('the game menu offers every mode and says it is the title screen', async ({
   }
   const entries = await log(page);
   expect(entries.filter((e) => e.kind === 'title').at(-1)?.value).toBe(true);
+  // The pond's label belongs to a role, which axe asks for.
+  await expect(page.locator('.gf-pond')).toHaveAttribute('role', 'img');
 });
 
 test('a Quick game by mouse: choose a rival, click a rank, play to the results', async ({
@@ -196,6 +198,8 @@ test('every way out: Escape on the menu leaves, H on the results goes to the Hal
   await page.getByTestId('gf-quick-start').click();
   await playToTheEnd(page);
   await page.waitForTimeout(700);
+  // A click beside the card takes focus off it; the card's keys must still answer.
+  await page.mouse.click(4, 4);
   await page.keyboard.press('h');
   const navigations = (await log(page)).filter((e) => e.kind === 'navigate').map((e) => e.value);
   expect(navigations.at(-1)).toBe('hall');

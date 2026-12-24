@@ -141,6 +141,8 @@ export function briefingScreen(app: App, mode: Mode): Screen {
 
   return {
     element,
+    page: true,
+    back: () => (mode.kind === 'voyage' ? app.go.voyage() : app.go.title()),
     onKey(event) {
       if (event.key === 'Enter') {
         start();

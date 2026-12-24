@@ -243,7 +243,10 @@ test.describe('the Daily, the campaign and the ways out', () => {
     await expect(page.getByTestId('mock-pause')).toBeVisible();
     await page.getByRole('button', { name: 'Start this block again' }).click();
     await expect(page.getByRole('alertdialog')).toBeVisible();
-    await page.getByRole('button', { name: 'Keep playing' }).click();
+    // Behind the question the board's keys are out of reach.
+    await page.keyboard.press('5');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await finishEvent(page);
     await expect(page.getByTestId('ns-results')).toBeVisible({ timeout: 10_000 });
     await page.keyboard.press('h');

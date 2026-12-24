@@ -66,7 +66,7 @@ Pockets_.
 | Players         | 1                                                     |
 | Session         | 2–10 minutes                                          |
 | Daily challenge | yes                                                   |
-| Sound           | none (the port was built silent)                      |
+| Sound           | quiet synthesised cues, no music                      |
 | Inspired by     | `snake` (1980), the Berkeley snake-and-treasure chase |
 
 ## More

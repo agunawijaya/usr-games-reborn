@@ -1408,3 +1408,14 @@
     opacity: 0.8;
   }
 }
+
+/* The Hall's own motion setting, which can differ from the system's. */
+:root[data-motion='reduce'] .ff-switch__track,
+:root[data-motion='reduce'] .ff-switch__track::after {
+  transition: none;
+}
+
+:root[data-motion='reduce'] .ff-thinking__dots i {
+  animation: none;
+  opacity: 0.8;
+}

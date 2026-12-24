@@ -1,5 +1,6 @@
 // The scene: night sky, far shore, lanterns, mist, and the pond that
-// reflects them through the ripple field. Linear HDR out (tone-mapped in
+// reflects them through the ripple field. With uDay set it is a grey afternoon instead: the
+// same pond under a bright overcast, no lanterns, moon or stars (palette: ../looks.js). Linear HDR out (tone-mapped in
 // post.js). Every pixel is a function here (ADR-002); the only textures are
 // computed ones: the simulation state, and an environment map of the sky
 // that this same code renders each frame (ENV_FS) so that reflections do
@@ -55,6 +56,16 @@ uniform vec3 uLampDir[${MAX_LAMPS}];
 uniform vec4 uLampCol[${MAX_LAMPS}]; // rgb (linear, pre-multiplied by power), radius (rad)
 uniform float uLampAz[${MAX_LAMPS}];  // their azimuths, precomputed
 uniform float uMoonAz;
+
+// the day look (uDay = 1); at 0 none of these is read and the night is exactly as it was
+uniform float uDay;
+uniform vec3 uSkyHorizon;
+uniform vec3 uSkyHigh;
+uniform vec3 uWaterFar;
+uniform vec3 uWaterNear;
+uniform vec3 uBankTree;
+uniform vec3 uBankStone;
+uniform vec3 uRingRim;
 
 // ---------------------------------------------------------------- sky
 const vec3 ZENITH = vec3(0.0012, 0.0020, 0.0050);
@@ -148,13 +159,26 @@ float clouds(vec3 d, out float lit) {
   float daz = atan(d.x, d.z) - atan(uMoon.x, uMoon.z);
   float del = d.y - uMoon.y;
   float gap = exp(-(daz * daz) / 0.09 - (del * del) / 0.012);
-  cover -= 0.16 * gap * (0.4 + 1.2 * fbm(p * 1.3 + 2.0, 4));
+  cover -= 0.16 * gap * (0.4 + 1.2 * fbm(p * 1.3 + 2.0, 4)) * (1.0 - uDay);
   float dens = smoothstep(0.34, 0.66, cover);
   lit = smoothstep(0.62, 0.36, cover); // thin edges catch the moon
   return dens;
 }
 
+// An even overcast: brightest toward the far bank, deeper overhead, with the cloud layer's
+// billows showing only as a slow tonal mottling (the reflection must stay a calm sheen).
+vec3 daySky(vec3 d) {
+  float el = max(d.y, 0.0);
+  vec3 col = mix(uSkyHorizon, uSkyHigh, smoothstep(0.0, 0.6, el));
+  float lit;
+  float dens = clouds(d, lit) * smoothstep(-0.005, 0.12, d.y);
+  col *= mix(1.035, 0.915, dens);
+  col += vec3(0.05) * lit * dens * (1.0 - smoothstep(0.0, 0.5, el));
+  return col;
+}
+
 vec3 sky(vec3 d, bool reflected) {
+  if (uDay > 0.5) return daySky(d);
   float el = d.y;
   float az = atan(d.x, d.z);
   vec3 col = mix(HORIZON, ZENITH, smoothstep(-0.02, 0.35, el));
@@ -202,9 +226,15 @@ vec3 sky(vec3 d, bool reflected) {
 
 // the bank beyond the water: trees in silhouette, softened by mist
 vec3 bank(vec3 d) {
-  // nearly black; the lower trunks greyed by mist off the water
   float base = -uCamPos.y / uShore;
   float low = exp(-(d.y - base) / 0.006);
+  if (uDay > 0.5) {
+    // sage woods, the lower trunks washed toward wet stone by mist; crowns a little uneven
+    float leaves = fbm(vec2(atan(d.x, d.z) * 210.0, d.y * 520.0), 2);
+    vec3 woods = uBankTree * (0.86 + 0.28 * leaves);
+    return mix(woods, uBankStone, 0.12 + 0.6 * low);
+  }
+  // nearly black; the lower trunks greyed by mist off the water
   return mix(vec3(0.0009, 0.0011, 0.0017), HORIZON * 0.9, 0.25 + 0.45 * low);
 }
 
@@ -217,7 +247,7 @@ vec3 environment(vec3 d, bool reflected) {
   // mist lying on the far water, lit warm near the lanterns
   float band = exp(-abs(d.y + 0.001) / 0.006);
   float drift = 0.5 + 0.5 * fbm(vec2(az * 9.0 + uTime * 0.012, d.y * 160.0), 3);
-  vec3 mist = HORIZON * 1.25 + lampHaze(d) * 0.35;
+  vec3 mist = uDay > 0.5 ? uSkyHorizon : HORIZON * 1.25 + lampHaze(d) * 0.35;
   c = mix(c, mist, clamp(band * drift * (0.35 + 0.3 * uRain), 0.0, 0.8));
   return c;
 }
@@ -307,9 +337,9 @@ void main() {
   if (d.y >= bankEl) {
     // (low: the sky comes from the map, except around the moon, whose
     // disc is too small for it)
-    bool nearMoon = dot(d, uMoon) > cos(uMoonR * 4.0);
+    bool nearMoon = uDay < 0.5 && dot(d, uMoon) > cos(uMoonR * 4.0);
     vec3 sk = uSkyEnv > 0.5 && !nearMoon ? envSample(d) : environment(d, false);
-    outColor = vec4(sk + lampGlow(d, 1.0), 1.0);
+    outColor = vec4(sk + (uDay > 0.5 ? vec3(0.0) : lampGlow(d, 1.0)), 1.0);
     return;
   }
 
@@ -327,6 +357,7 @@ void main() {
   float beyond = max(smoothstep(uTermFar * 0.97, uTermFar * 1.12, r),
                      smoothstep(uTermAz * 1.0, uTermAz * 1.08, abs(az)));
   slope += ambientSlope(xz, foot) * beyond;
+  vec2 ringSlope = slope; // the rings alone, before the far shimmer and the breath of wind
   // far away, rain breaks the mirror into horizontal shimmer; sampled in
   // (azimuth, log distance) so its grain is never finer than the pixels
   vec2 sh = vec2(az * 220.0, log(r) * 70.0 - uTime * 0.6);
@@ -348,16 +379,34 @@ void main() {
   float sp = vnoise(gp) * vnoise(gp * 2.3 + 5.0);
   float sparkle = smoothstep(0.18, 0.55, sp) * 1.4 + 0.08;
   float rAz = atan(R.x, R.z);
-  vec3 refl = envSample(R) + lampReflection(rAz, R.y, spread, sparkle);
-  float mg = glints(rAz, R.y, uMoonAz, uMoon.y, 0.02, spread * 1.3, sparkle);
-  refl += vec3(0.62, 0.64, 0.7) * mg * 0.9;
+  vec3 refl = envSample(R);
   // the water itself: nearly black, a trace of peat-brown green
   vec3 body = vec3(0.0006, 0.0010, 0.0010);
+  if (uDay > 0.5) {
+    body = mix(uWaterNear, uWaterFar, smoothstep(1.2, 22.0, t));
+  } else {
+    refl += lampReflection(rAz, R.y, spread, sparkle);
+    float mg = glints(rAz, R.y, uMoonAz, uMoon.y, 0.02, spread * 1.3, sparkle);
+    refl += vec3(0.62, 0.64, 0.7) * mg * 0.9;
+  }
   vec3 col = mix(body, refl, F);
+
+  if (uDay > 0.5) {
+    // Relief: light comes from the whole sky, so a ring is where the surface steepens (a darker
+    // line) and the flank that turns away from the camera shows the bright sky (a thin rim on
+    // its far side). Rings smaller than a pixel are already averaged away in the slope.
+    float steep = length(ringSlope);
+    float line = 1.0 - exp(-steep * 6.5);
+    float rim = clamp(-ringSlope.y * 8.0, 0.0, 1.0);
+    col *= 1.0 - 0.42 * line;
+    col = mix(col, uRingRim, rim * 0.42 * (1.0 - 0.5 * line));
+  }
 
   // mist over the water, thicker with distance and with rain
   float fog = 1.0 - exp(-t / mix(140.0, 70.0, uRain));
-  vec3 mist = HORIZON * 1.2 + lampHaze(normalize(vec3(d.x, 0.004, d.z))) * 0.5 * smoothstep(25.0, 150.0, t);
+  vec3 mist = uDay > 0.5
+    ? uSkyHorizon
+    : HORIZON * 1.2 + lampHaze(normalize(vec3(d.x, 0.004, d.z))) * 0.5 * smoothstep(25.0, 150.0, t);
   col = mix(col, mist, fog * 0.7);
   outColor = vec4(col, 1.0);
 }

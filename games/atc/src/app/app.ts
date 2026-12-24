@@ -1,7 +1,7 @@
 import { createSynth, type GameContext, type GameResult, localDateKey } from '@usr-games/kit';
 import type { Arena } from '../engine/arena';
 import type { LookId } from '../render/look';
-import { dailyQuarters, dailySky } from '../modes/daily';
+import { dailyQuarters, dailyShareText, dailySky } from '../modes/daily';
 import { emojiGrid } from '@usr-games/kit';
 import type { Puzzle } from '../modes/puzzles';
 import { SHIFTS, type ShiftDefinition, starCount, starsFor, type Stars } from '../modes/shifts';
@@ -59,6 +59,8 @@ export class SkyloomApp {
   /** The remappable keys, rebuilt whenever the Hall's bindings change. */
   private keys: SkyKeys;
   private readonly stops: (() => void)[] = [];
+  /** While the Hall's pause sheet is open, Escape belongs to the sheet. */
+  private hallPaused = false;
   private readonly escape = (event: KeyboardEvent) => this.onEscape(event);
 
   constructor(
@@ -81,8 +83,14 @@ export class SkyloomApp {
         this.keys = createSkyKeys(context.settings().bindings.atc);
         this.session?.refreshKeys();
       }),
-      context.onPause(() => this.session?.pause()),
-      context.onResume(() => this.session?.resume()),
+      context.onPause(() => {
+        this.hallPaused = true;
+        this.session?.pause();
+      }),
+      context.onResume(() => {
+        this.hallPaused = false;
+        this.session?.resume();
+      }),
     );
     window.addEventListener('keydown', this.escape, true);
     this.stops.push(() => window.removeEventListener('keydown', this.escape, true));
@@ -116,7 +124,7 @@ export class SkyloomApp {
     this.clear();
     this.screen = screen;
     this.root.append(screen.element);
-    this.context.setOnTitleScreen(onTitle);
+    this.context.setScreen(onTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     (screen.focus ?? screen.element).focus?.();
   }
@@ -132,12 +140,16 @@ export class SkyloomApp {
     this.screen = null;
   }
 
-  /** Escape on a page goes back to the game menu; on the title the Hall takes it. */
+  /**
+   * Escape on a page or a finished sky's card goes back to the game menu. The Hall leaves the key
+   * to the game on a page and only needs it claimed; on the title it takes the key itself. Heard
+   * in the capture phase so the workbench host, which also pauses on Escape, sees it claimed.
+   */
   private onEscape(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || this.session || !this.screen || event.defaultPrevented) return;
-    if (this.screen.element.classList.contains('sk-titlescreen')) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || this.hallPaused) return;
+    const onPage = this.card !== null || (this.session === null && this.screen !== null);
+    if (!onPage || this.screen?.element.classList.contains('sk-titlescreen')) return;
     event.preventDefault();
-    event.stopImmediatePropagation();
     this.showTitle();
   }
 
@@ -248,7 +260,7 @@ export class SkyloomApp {
   play(mode: SkyMode): void {
     this.clear();
     this.lastMode = mode;
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.session = new PlaySession(this.root, mode, {
       look: () => this.look(),
       reducedMotion: () => this.reducedMotion(),
@@ -523,6 +535,7 @@ export class SkyloomApp {
     if (mode.kind === 'endless' && summary.outcome === 'lost')
       this.keepEndless(mode.arena, summary);
     this.card = card;
+    this.context.setScreen('page');
     this.session!.screen.root.append(card.element);
     card.focus?.focus();
   }
@@ -571,10 +584,8 @@ export class SkyloomApp {
             nearMissTicks: summary.nearMissTicks,
             longestString: summary.longestString,
           };
-          void import('../modes/daily').then(({ dailyShareText }) =>
-            this.context.share(
-              dailyShareText(sky, result, this.context.settings().colorBlindPalette),
-            ),
+          void this.context.share(
+            dailyShareText(sky, result, this.context.settings().colorBlindPalette),
           );
         }
         break;

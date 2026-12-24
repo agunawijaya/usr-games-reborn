@@ -125,6 +125,7 @@ class PlayScreen {
     const pauseItems = () => this.pauseItems();
     this.screen = {
       element: this.element,
+      kind: 'play',
       // A getter, so the Hall's pause menu always shows the preview's current state.
       get pauseItems() {
         return pauseItems();
@@ -632,6 +633,11 @@ class PlayScreen {
         }
         return false;
       case 'results':
+        // The card is a page for the Hall: Escape is ours and goes back to the game menu.
+        if (key === 'escape') {
+          this.app.go.title();
+          return true;
+        }
         if (key === 'r') return this.click('[data-choice="again"]');
         if (key === 'h') return this.click('[data-choice="hall"]');
         return false;
@@ -1187,6 +1193,7 @@ class PlayScreen {
       ),
     );
     this.showCard(card, 'results', 'aside');
+    this.app.context.setScreen('page');
   }
 
   private playAgain() {

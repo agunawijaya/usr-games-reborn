@@ -462,6 +462,14 @@
   }
 }
 
+/* The Hall's own motion setting, set on the root by the app, can differ from the system's. */
+.fp[data-motion='reduce'] *,
+.fp[data-motion='reduce'] *::before,
+.fp[data-motion='reduce'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 /* ------------------------------------------------------------------ screens */
 
 .fp-title,
@@ -632,6 +640,12 @@
 
 .fp-play canvas {
   outline: none;
+}
+
+/* Keys are read on the window, but the canvas is what holds focus, so it shows where that is. */
+.fp-play canvas:focus-visible {
+  outline: 3px solid var(--fp-focus);
+  outline-offset: -6px;
 }
 
 .fp-compact .fp-side {

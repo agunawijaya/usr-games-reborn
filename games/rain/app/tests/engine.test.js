@@ -27,11 +27,13 @@ test('random() reproduces glibc (2.39) for the default seed and for srandom(42)'
 
 // /usr/games Reborn: the captures lived beside the game in the earlier project and were not
 // adopted with it. Put 01-start.txt, 02-midgame.txt and 03-end.txt in tests/fixtures/captures/
-// to run this test again; until then it is skipped (docs/KNOWN-ISSUES.md).
+// to run this test again; until then it is skipped (docs/KNOWN-ISSUES.md #12).
 const captures = join(here, 'fixtures', 'captures');
 
 test('the frames captured from the original binary are reproduced exactly', {
-  skip: existsSync(captures) ? false : 'the captures of the original binary were not adopted',
+  skip: existsSync(captures)
+    ? false
+    : 'captures of the original binary not adopted (tests/fixtures/captures/ is absent), see KNOWN-ISSUES #12',
 }, () => {
   // media/0N-*.txt were captured from the real rain (built from the BSD
   // source, 80x24 tmux pane, -d 120) by docs/scripts/capture-screenshots.sh.

@@ -155,6 +155,7 @@ export function briefingScreen(app: App, watch: WatchKind): Screen {
 
   return {
     element,
+    page: true,
     onKey(event) {
       if (event.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') {
         begin();

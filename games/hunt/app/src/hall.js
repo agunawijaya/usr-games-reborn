@@ -15,13 +15,18 @@ import { scoreboard } from './engine/match.js';
 
 let hallSound = null; // the Hall's latest { volume, muted }
 let hallReducedMotion = null;
-let gameHandles = null; // { audio, soundSwitch, renderer }, once main.js has built them
+let hallPaused = false;
+let silencedByPause = false; // the pause suspended a running audio context, so resuming wakes it
+let gameHandles = null; // { audio, soundSwitch, renderer, holdMatch }, once main.js has built them
 
 const hall =
   globalThis.UsrGamesBridge?.connectToHall({
     id: 'hunt',
     onSound: (sound) => { hallSound = sound; applyHallSound(); },
     onReducedMotion: (reduced) => { hallReducedMotion = reduced; applyHallMotion(); },
+    pauseWhenHidden: true,
+    onPause: () => { hallPaused = true; applyHallPause(); },
+    onResume: () => { hallPaused = false; applyHallPause(); },
   }) ?? null;
 const installed = new Set();
 const WALL_BREAKER_CHARGE = 49; // a 7×7 charge
@@ -169,15 +174,16 @@ export function offerPoster(canvas) {
 const SWITCHED_ON_GAIN = 0.8;
 
 /** main.js hands over what the Hall's settings act on, once the renderer is built (or null). */
-export function followHall({ audio, soundSwitch, renderer }) {
+export function followHall({ audio, soundSwitch, renderer, holdMatch }) {
   if (!hall?.hosted) return;
-  gameHandles = { audio, soundSwitch, renderer };
+  gameHandles = { audio, soundSwitch, renderer, holdMatch };
   // The browser lets an AudioContext start only from a gesture; on its own that gesture is the
   // SOUND switch, here it is the player's first click or key in the frame.
   addEventListener('pointerdown', wakeSound, true);
   addEventListener('keydown', wakeSound, true);
   applyHallSound();
   applyHallMotion();
+  applyHallPause();
 }
 
 function applyHallSound() {
@@ -196,7 +202,7 @@ function applyHallSound() {
 
 function wakeSound() {
   const { audio } = gameHandles;
-  if (audio.muted || audio.ctx?.state === 'running') return;
+  if (hallPaused || audio.muted || audio.ctx?.state === 'running') return;
   if (!audio.ctx) audio.init();
   if (audio.ctx.state === 'suspended') audio.ctx.resume();
   applyHallSound();
@@ -208,5 +214,22 @@ function wakeSound() {
 function applyHallMotion() {
   if (gameHandles?.renderer && hallReducedMotion !== null) {
     gameHandles.renderer.reduced = hallReducedMotion;
+  }
+}
+
+// The Hall's pause (its tab hidden, or its own question over the game) holds the match still and
+// suspends the audio context, which silences the arena hum along with everything else. A pause
+// that arrives before main.js has handed over its handles is applied when they arrive.
+function applyHallPause() {
+  if (!gameHandles) return;
+  const { audio, holdMatch } = gameHandles;
+  holdMatch(hallPaused);
+  if (!audio.ctx) return;
+  if (hallPaused && audio.ctx.state === 'running') {
+    silencedByPause = true;
+    audio.ctx.suspend();
+  } else if (!hallPaused && silencedByPause) {
+    silencedByPause = false;
+    audio.ctx.resume();
   }
 }

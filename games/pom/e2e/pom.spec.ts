@@ -9,6 +9,7 @@ import {
   revealStrip,
   runInHall,
   savedGameStats,
+  setTabHidden,
   toasts,
   waitForGame,
   watchForeignRequests,
@@ -65,6 +66,26 @@ test('a timelapse watched to the end installs A whole lunation', async ({ page }
   await runInHall(page, 'pom');
   await waitForGame(page, BAKED);
   await page.keyboard.press('Space');
+  await expect(toasts(page)).toContainText('Achievement unlocked: A whole lunation', {
+    timeout: 40_000,
+  });
+});
+
+test('a hidden tab holds the timelapse where it was, and it carries on from there', async ({
+  page,
+}) => {
+  await runInHall(page, 'pom');
+  await waitForGame(page, BAKED);
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(1500);
+  await setTabHidden(page, true);
+  const heldAt = await inGame<number>(page, 'window.__seleneApp.S.t');
+  // Longer than the whole timelapse (14 s of the wall clock) would have needed to finish.
+  await page.waitForTimeout(16_000);
+  expect(await inGame<number>(page, 'window.__seleneApp.S.t')).toBe(heldAt);
+  expect(await inGame<boolean>(page, 'Boolean(window.__seleneApp.S.lapse)')).toBe(true);
+
+  await setTabHidden(page, false);
   await expect(toasts(page)).toContainText('Achievement unlocked: A whole lunation', {
     timeout: 40_000,
   });
@@ -153,6 +174,27 @@ test('keyboard alone: travel and play a timelapse, step out to the strip and bac
   await expect(hallLink).toBeFocused();
   await page.keyboard.press('Enter');
   await expectBackInHall(page);
+});
+
+test.describe('the Hall’s appearance', () => {
+  /** Selene's day look is a class on the body (src/ui/app.js) that the stylesheet and the shader follow. */
+  const look = (page: Page) =>
+    inGame<{ bodyDay: boolean; stateDay: boolean }>(
+      page,
+      `({ bodyDay: document.body.classList.contains('day'), stateDay: window.__seleneApp.S.day })`,
+    );
+
+  test('a light Hall shows the Moon by day', async ({ page }) => {
+    await runInHall(page, 'pom', { appearance: 'light' });
+    await waitForGame(page, BAKED);
+    await expect.poll(() => look(page)).toEqual({ bodyDay: true, stateDay: true });
+  });
+
+  test('a dark Hall keeps the night', async ({ page }) => {
+    await runInHall(page, 'pom', { appearance: 'dark' });
+    await waitForGame(page, BAKED);
+    expect(await look(page)).toEqual({ bodyDay: false, stateDay: false });
+  });
 });
 
 test.describe('the ways out', () => {

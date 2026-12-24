@@ -41,6 +41,11 @@ export default tseslint.config(
     rules: { 'no-console': 'off' },
   },
   {
+    // Browser specs read adopted games' untyped live state through test handles (`window.__game`).
+    files: ['games/*/e2e/**'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
+  },
+  {
     // The fixture games are plain browser scripts, exactly as a hosted game would be.
     files: ['packages/bridge/fixture/**/*.js'],
     languageOptions: {

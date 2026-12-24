@@ -49,16 +49,23 @@ function demo(seed: string, appearance: AppearanceState): DemoHandle {
   const observer = new ResizeObserver(() => cave.draw(performance.now() / 1000));
   observer.observe(element);
   let visible = true;
-  if (!appearance.reducedMotion) cave.start();
+  let reducedMotion = appearance.reducedMotion;
+  if (!reducedMotion) cave.start();
   return {
     element,
     setAppearance(state) {
       cave.setLook(lookOf(state));
+      // The still cave stops at once; a cave let loose again only moves while it is on screen.
+      if (state.reducedMotion !== reducedMotion) {
+        reducedMotion = state.reducedMotion;
+        if (reducedMotion) cave.stop();
+        else if (visible) cave.start();
+      }
     },
     setVisible(next) {
       if (next === visible) return;
       visible = next;
-      if (next && !appearance.reducedMotion) cave.start();
+      if (next && !reducedMotion) cave.start();
       else cave.stop();
     },
     destroy() {

@@ -21,6 +21,13 @@ export interface Screen {
   readonly element: HTMLElement;
   /** True on the game menu, where Escape takes the player back to the Hall. */
   readonly onTitle?: boolean;
+  /**
+   * True on every screen that is not a battle in progress (briefings, the voyage chart, logs,
+   * results). The Hall leaves Escape to the game there; it steps back through `back`, or to the
+   * game menu when a page has no better place to go.
+   */
+  readonly page?: boolean;
+  back?(): void;
   readonly pauseItems?: readonly PauseMenuItem[];
   /** Returns true when the key was used. */
   onKey?(event: KeyboardEvent): boolean;
@@ -90,10 +97,12 @@ export class App {
       context.onAppearanceChange((state) => this.onAppearance(state)),
       context.onPause(() => {
         this.paused = true;
+        this.sounds.suspend();
         this.screen?.onPause?.();
       }),
       context.onResume(() => {
         this.paused = false;
+        this.sounds.resume();
         this.screen?.onResume?.();
       }),
     );
@@ -109,7 +118,7 @@ export class App {
     const screen = factory(this);
     this.screen = screen;
     this.root.append(screen.element);
-    this.context.setOnTitleScreen(screen.onTitle === true);
+    this.context.setScreen(screen.onTitle ? 'title' : screen.page ? 'page' : 'play');
     this.context.pauseMenuItems([...(screen.pauseItems ?? [])]);
     requestAnimationFrame(() => {
       if (this.screen === screen) screen.focus?.();
@@ -143,17 +152,26 @@ export class App {
   private onKey(event: KeyboardEvent): void {
     if (this.paused || event.defaultPrevented) return;
     const target = event.target as HTMLElement | null;
-    if (
+    const typing =
       target &&
-      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
-    )
+      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+    // Escape still steps a page back from inside a text field; every other key is the field's.
+    if (typing && event.key !== 'Escape') return;
+    if (this.screen?.onKey?.(event)) {
+      event.preventDefault();
       return;
-    if (this.screen?.onKey?.(event)) event.preventDefault();
+    }
+    if (event.key === 'Escape' && this.screen?.page) {
+      event.preventDefault();
+      if (this.screen.back) this.screen.back();
+      else this.go.title();
+    }
   }
 
   destroy(): void {
     this.screen?.destroy?.();
     this.screen = null;
+    this.sounds.suspend();
     for (const stop of this.stops) stop();
     this.root.remove();
   }

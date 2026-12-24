@@ -324,6 +324,7 @@ export function labScreen(app: App): Screen {
   );
   return {
     element,
+    page: true,
     focus: () => slots.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true }),
     onLook: (look, reducedMotion) => view.setOptions({ look, reducedMotion }),
     onKey(event) {

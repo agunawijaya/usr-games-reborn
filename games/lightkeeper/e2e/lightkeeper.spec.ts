@@ -82,6 +82,7 @@ test('the pause menu ends a watch, the results follow the Hall order, and H leav
     'Back to the Hall',
   ]);
   await pause.getByRole('button', { name: 'End this watch' }).click();
+  await page.getByTestId('pl-confirm').getByRole('button', { name: 'End the watch' }).click();
   const results = page.getByTestId('lk-results');
   await expect(results).toBeVisible({ timeout: 15_000 });
   await expect(results.getByRole('button')).toContainText([
@@ -108,6 +109,18 @@ test('a watch left half done can be resumed from the game menu', async ({ page }
   await expect(page.getByTestId('lk-menu-resume')).toContainText('Resume the watch');
   await page.getByTestId('lk-menu-resume').click();
   await expect(page.getByTestId('lk-log')).toContainText('Shield lowered.');
+});
+
+test('Escape on a page steps back to the game menu, with no pause sheet', async ({ page }) => {
+  await openGame(page);
+  await page.getByTestId('lk-menu-help').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('lk-title')).toBeVisible();
+  await expect(page.getByTestId('pl-pause')).toHaveCount(0);
+  await page.getByTestId('lk-menu-open').click();
+  await page.getByRole('radio', { name: /Cadet/ }).focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('lk-title')).toBeVisible();
 });
 
 test('Escape on the game menu goes back to the Hall', async ({ page }) => {

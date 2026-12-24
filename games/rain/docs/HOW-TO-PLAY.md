@@ -90,7 +90,7 @@ None. Rain on Still Water is a toy.
 
 | Package            | How to earn it                                                                              |
 | ------------------ | ------------------------------------------------------------------------------------------- |
-| `hear-the-pond`    | Turn the sound on yourself, with the Sound button or M.                                     |
+| `hear-the-pond`    | Turn the sound on with the Sound button or M, or simply listen to the pond for a while.     |
 | `nine-six-hundred` | Let it rain at 9600-baud pace: press 0 or pick 9600 baud.                                   |
 | `downpour`         | Turn the rain up to 10 ms between frames or less: Downpour, Deluge or the slider’s far end. |
 | `side-by-side`     | Switch to the split view.                                                                   |

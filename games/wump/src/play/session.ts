@@ -34,7 +34,7 @@ import {
 } from '../ui/play-screen';
 import type { ResultsModel } from '../ui/results-card';
 import { createRideScreen, type RideScreen } from '../ui/ride-screen';
-import type { CaveSound } from './sound';
+import type { CaveSound, CaveSoundName } from './sound';
 import { chamberFor, eventLine, flightLine, mapFor, senseLine } from './views';
 
 /**
@@ -140,6 +140,12 @@ export function titleOf(mode: ExpeditionMode): { chapter: string; cave: string }
   }
 }
 
+interface PendingCue {
+  name: CaveSoundName;
+  dueAt: number;
+  timer: number;
+}
+
 export class PlaySession {
   readonly screen: PlayScreen;
   readonly expedition: Expedition;
@@ -154,6 +160,8 @@ export class PlaySession {
   private cursor: number | null = null;
   private mapView = false;
   private paused = false;
+  private readonly pendingCues = new Set<PendingCue>();
+  private heldCues: { name: CaveSoundName; remainingMs: number }[] = [];
   private frameId = 0;
   private dartsThrown = 0;
   private lastFlight: DartFlight | null = null;
@@ -216,18 +224,37 @@ export class PlaySession {
 
   // —— pause and teardown ——
 
+  /** A sound that follows a move after a beat; a pause holds it for the time it had left. */
+  private cueLater(name: CaveSoundName, delayMs: number): void {
+    const cue: PendingCue = { name, dueAt: performance.now() + delayMs, timer: 0 };
+    cue.timer = window.setTimeout(() => {
+      this.pendingCues.delete(cue);
+      this.host.sound.play(name);
+    }, delayMs);
+    this.pendingCues.add(cue);
+  }
+
   pause(): void {
     this.paused = true;
     this.host.sound.stopAmbience();
+    const now = performance.now();
+    for (const cue of this.pendingCues) {
+      window.clearTimeout(cue.timer);
+      this.heldCues.push({ name: cue.name, remainingMs: Math.max(0, cue.dueAt - now) });
+    }
+    this.pendingCues.clear();
   }
 
   resume(): void {
     this.paused = false;
+    for (const { name, remainingMs } of this.heldCues.splice(0)) this.cueLater(name, remainingMs);
     if (!this.isOver) this.host.sound.startAmbience();
     this.loop();
   }
 
   destroy(): void {
+    for (const cue of this.pendingCues) window.clearTimeout(cue.timer);
+    this.pendingCues.clear();
     cancelAnimationFrame(this.frameId);
     window.removeEventListener('keydown', this.keydown, true);
     this.host.sound.stopAmbience();
@@ -545,9 +572,9 @@ export class PlaySession {
     }
     if (event.kind === 'walked' || event.kind === 'carried') {
       const s = sense(this.expedition);
-      if (s.pit) window.setTimeout(() => sound.play('draft'), 260);
-      if (s.bats) window.setTimeout(() => sound.play('flutter'), 520);
-      if (s.wumpus > 0) window.setTimeout(() => sound.play('whiff'), 780);
+      if (s.pit) this.cueLater('draft', 260);
+      if (s.bats) this.cueLater('flutter', 520);
+      if (s.wumpus > 0) this.cueLater('whiff', 780);
     }
   }
 
@@ -876,7 +903,7 @@ export class PlaySession {
     const hushed = ending.kind === 'hushed';
     this.host.sound.stopAmbience();
     this.host.sound.play(hushed ? 'lullaby' : 'lost');
-    if (hushed) window.setTimeout(() => this.host.sound.play('snore'), 1400);
+    if (hushed) this.cueLater('snore', 1400);
     const duration = this.host.reducedMotion() ? 10 : hushed ? 3200 : 1800;
     this.ending = {
       kind: hushed ? 'hushed' : 'lost',

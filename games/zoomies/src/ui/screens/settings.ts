@@ -176,6 +176,7 @@ export function settingsScreen(app: App): Screen {
   );
   return {
     element,
+    page: true,
     focus: () => back.focus({ preventScroll: true }),
     onLook: () => render(),
     onKey(event) {

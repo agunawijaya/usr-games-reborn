@@ -75,11 +75,17 @@ export async function runInHall(
     });
   }, settings);
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-style', settings.style);
+  // A cold dev server compiles the Hall and the game on first visit, which can take far longer
+  // than an assertion's default wait on a busy laptop; once it answers, the rest is quick.
+  const coldStart = { timeout: HALL_COLD_START_MS };
+  await expect(page.locator('html')).toHaveAttribute('data-style', settings.style, coldStart);
   await page.goto(`/#/run/${id}`);
-  await expect(page.locator('html')).toHaveAttribute('data-style', 'player');
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'player', coldStart);
   return gameFrame(page);
 }
+
+/** How long the Hall may take to show its first page on a cold dev server. */
+export const HALL_COLD_START_MS = 90_000;
 
 export function gameFrame(page: Page): FrameLocator {
   return page.frameLocator('[data-testid="pl-frame"]');

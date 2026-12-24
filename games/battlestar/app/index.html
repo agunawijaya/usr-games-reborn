@@ -37,7 +37,7 @@
     </div>
     <div id="where" aria-live="polite"><span id="where-room">—</span><span id="where-time"></span></div>
     <div id="badges"><span id="badge-override" hidden>OVERRIDE ACTIVE</span><span id="badge-wizard" hidden>WIZARD</span></div>
-    <nav id="tools" aria-label="Game menu">
+    <nav id="tools" aria-label="Tools">
       <button id="btn-hints" title="Hints (`)" aria-keyshortcuts="`"><svg><use href="#i-hint"/></svg><span>Hints</span></button>
       <button id="btn-override" title="Override panel (Shift+`)" aria-keyshortcuts="Shift+`"><svg><use href="#i-override"/></svg><span>Override</span></button>
       <button id="btn-map" title="World map (Ctrl+M)"><svg><use href="#i-map"/></svg><span>Map</span></button>
@@ -78,7 +78,8 @@
       <div id="log" role="log" aria-live="polite" tabindex="0"></div>
       <form id="cmdline" autocomplete="off">
         <label id="prompt" for="cmd">&gt;-:</label>
-        <input id="cmd" name="cmd" spellcheck="false" autocapitalize="off" aria-label="Command">
+        <input id="cmd" name="cmd" spellcheck="false" autocapitalize="off" aria-label="Command" aria-describedby="cmd-hint">
+        <span id="cmd-hint">Tab completes · Esc leaves the line</span>
         <div id="suggest" aria-live="polite"></div>
       </form>
     </section>
@@ -229,7 +230,23 @@
   <form method="dialog">
     <h1 id="end-title"></h1>
     <pre id="end-text"></pre>
-    <menu><button value="scores">Hall of fame</button><button value="new" class="primary">Play again</button></menu>
+    <menu>
+      <button value="new" class="primary" autofocus>Play again (R)</button>
+      <button value="menu" class="hosted-only" hidden>Game menu</button>
+      <button value="hall" class="hosted-only" hidden>Back to the Hall (H)</button>
+      <button value="scores">High scores</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="dlg-confirm" class="dlg">
+  <form method="dialog">
+    <h1 id="confirm-title">End this game?</h1>
+    <p id="confirm-body" class="fine">Ending it clears the saved place you would continue from.</p>
+    <menu>
+      <button value="stay" class="primary" autofocus>Keep playing</button>
+      <button value="end">End the game</button>
+    </menu>
   </form>
 </dialog>
 

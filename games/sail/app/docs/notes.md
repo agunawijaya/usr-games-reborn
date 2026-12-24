@@ -58,7 +58,7 @@ The critique → fix loop, in the order problems appeared:
 ## 2026-09-24 — Browser flows and 17 more scenarios
 
 - New `scripts/ui-flows.mjs` drives the UI through close action
-  (grapple → board → capture → victory → "Fight it again"), repair,
+  (grapple → board → capture → victory → "Play again"), repair,
   unfoul, defeat → "New battle", and quitting. It found a real bug: after
   a turn the command line already has focus, so the `/` shortcut was
   typed into it and `/u a0` was rejected. Fixed in the input handler and

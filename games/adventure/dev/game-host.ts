@@ -8,6 +8,7 @@ import {
   dailySeed,
   DEFAULT_SETTINGS,
   type GameContext,
+  type GameScreen,
   localDateKey,
   memoryStorage,
   type PauseMenuItem,
@@ -96,6 +97,7 @@ export function mountGame(host: HTMLElement): void {
   const resumeListeners = new Set<() => void>();
   media.addEventListener('change', () => appearanceListeners.forEach((l) => l(appearance())));
   let onTitle = false;
+  let screen: GameScreen = 'play';
   let paused = false;
   let items: readonly PauseMenuItem[] = [];
   window.__ugItems = () => items;
@@ -176,9 +178,18 @@ export function mountGame(host: HTMLElement): void {
       return () => resumeListeners.delete(listener);
     },
     setOnTitleScreen(value) {
-      onTitle = value;
-      pauseButton.hidden = value;
-      log.push({ kind: 'title', value });
+      context.setScreen(value ? 'title' : 'play');
+    },
+    setScreen(next) {
+      screen = next;
+      onTitle = next === 'title';
+      pauseButton.hidden = onTitle;
+      log.push({ kind: 'title', value: onTitle });
+    },
+    // The workbench agrees to every question unless the page is opened with ?confirm=no.
+    confirm: async (question) => {
+      log.push({ kind: 'confirm', value: question.title });
+      return params.get('confirm') !== 'no';
     },
     openSettings: () => console.warn('[workbench] Hall settings would open here'),
     // The Hall asks and then removes every key under the game's scope; the workbench just removes.
@@ -199,6 +210,8 @@ export function mountGame(host: HTMLElement): void {
   // play and leaves from the title; the game's own panels catch it first.
   window.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
+    // On a page Escape is the game's: it steps back itself.
+    if (screen === 'page') return;
     event.preventDefault();
     if (onTitle) {
       log.push({ kind: 'navigate', value: 'hall' });

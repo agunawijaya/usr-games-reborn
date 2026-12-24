@@ -103,6 +103,14 @@ export function mockContext(
       onTitle = value;
       render();
     },
+    setScreen(screen) {
+      onTitle = screen === 'title';
+      render();
+    },
+    confirm: async (question) => {
+      log(`confirm "${question.title}" (workbench answers yes)`);
+      return true;
+    },
     openSettings: () => log('open settings'),
     forgetData: async () => {
       log('forget data');

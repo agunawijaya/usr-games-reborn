@@ -47,14 +47,15 @@ function menuItem(item: Item): HTMLButtonElement {
 /** Letter keys pick items; Escape goes back when the page has somewhere to go back to. */
 function page(element: HTMLElement, back: (() => void) | null, isTitle = false): Screen {
   element.addEventListener('keydown', (event) => {
-    const target = event.target as HTMLElement;
-    if (target.closest('input, select')) return;
+    // Escape goes first: a radio or switch has focus on most pages and must not swallow it.
     if (event.key === 'Escape' && back) {
       event.preventDefault();
       event.stopPropagation();
       back();
       return;
     }
+    const target = event.target as HTMLElement;
+    if (target.closest('input, select')) return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
     const item = element.querySelector<HTMLButtonElement>(
       `[data-key="${event.key.toLowerCase()}"]`,

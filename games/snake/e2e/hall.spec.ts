@@ -98,6 +98,28 @@ test.describe('the ways out', () => {
     await expect(page.getByTestId('fp-title')).toBeVisible();
   });
 
+  test('Escape on a page steps back to the game menu instead of pausing', async ({ page }) => {
+    await openGame(page);
+    await page.getByRole('button', { name: 'Records' }).click();
+    await expect(page.getByRole('heading', { name: 'Records' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('fp-title')).toBeVisible();
+    await expect(page.getByTestId('pl-pause')).toBeHidden();
+  });
+
+  test('Escape on the results goes to the game menu', async ({ page }) => {
+    await openGame(page);
+    await startRun(page);
+    await doorEast(page, 120);
+    await page.keyboard.press('ArrowRight');
+    await page.getByTestId('fp-door').waitFor();
+    await page.keyboard.press('KeyB');
+    await expect(page.getByTestId('fp-results')).toBeVisible({ timeout: 10_000 });
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('fp-title')).toBeVisible();
+    await expect(page.getByTestId('pl-pause')).toBeHidden();
+  });
+
   test('H on the results goes back to the Hall', async ({ page }) => {
     await openGame(page);
     await startRun(page);

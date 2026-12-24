@@ -36,10 +36,10 @@ function page(
   return { element, focus: () => back.focus() };
 }
 
-/** Backspace goes back to the game menu from any page (Escape belongs to the Hall). */
+/** Escape and Backspace go back to the game menu from any page; claiming Escape keeps the Hall out. */
 function backKey(app: App) {
   return (event: KeyboardEvent) => {
-    if (event.key !== 'Backspace') return false;
+    if (event.key !== 'Backspace' && event.key !== 'Escape') return false;
     app.go.title();
     return true;
   };
@@ -91,6 +91,7 @@ export function ladderScreen(app: App): Screen {
   );
   return {
     element,
+    kind: 'page',
     focus: () =>
       element
         .querySelector<HTMLButtonElement>('.dx-rung-next, .dx-rung:not([disabled])')
@@ -142,6 +143,7 @@ export function puzzlesScreen(app: App): Screen {
   );
   return {
     element,
+    kind: 'page',
     focus: () =>
       element.querySelector<HTMLButtonElement>('.dx-puzzle:not(.dx-puzzle-solved)')?.focus() ??
       focus(),
@@ -303,7 +305,7 @@ export function customSetupScreen(app: App): Screen {
       ),
     ),
   );
-  return { element, focus, onKey: backKey(app) };
+  return { element, kind: 'page', focus, onKey: backKey(app) };
 }
 
 export function localSetupScreen(app: App): Screen {
@@ -376,7 +378,7 @@ export function localSetupScreen(app: App): Screen {
       ),
     ),
   );
-  return { element, focus, onKey: backKey(app) };
+  return { element, kind: 'page', focus, onKey: backKey(app) };
 }
 
 export function recordsScreen(app: App): Screen {
@@ -447,7 +449,7 @@ export function recordsScreen(app: App): Screen {
       ),
     ),
   );
-  return { element, focus, onKey: backKey(app) };
+  return { element, kind: 'page', focus, onKey: backKey(app) };
 }
 
 export function helpScreen(app: App): Screen {
@@ -526,7 +528,7 @@ export function helpScreen(app: App): Screen {
       ),
     ),
   );
-  return { element, focus, onKey: backKey(app) };
+  return { element, kind: 'page', focus, onKey: backKey(app) };
 }
 
 export function settingsScreen(app: App): Screen {
@@ -576,5 +578,5 @@ export function settingsScreen(app: App): Screen {
       ),
     ),
   );
-  return { element, focus, onKey: backKey(app) };
+  return { element, kind: 'page', focus, onKey: backKey(app) };
 }

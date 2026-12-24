@@ -156,6 +156,7 @@ export const settingsScreen: ScreenFactory = (app: App): Screen => {
   return {
     element: root,
     layout: 'menu',
+    page: true,
     onLayout: layout,
     focus: () => root.querySelector<HTMLElement>('.ns-theme')?.focus(),
   };

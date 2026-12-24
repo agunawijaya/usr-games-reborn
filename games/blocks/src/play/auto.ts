@@ -34,7 +34,7 @@ export class AutoTank {
     private readonly view: TankView,
     private look: Look,
     private readonly seed: string,
-    private readonly options: { reducedMotion?: boolean; level?: number } = {},
+    private options: { reducedMotion?: boolean; level?: number } = {},
   ) {
     this.game = this.fresh();
     // A tank already part-way through, so the very first frame has something to show.
@@ -81,6 +81,12 @@ export class AutoTank {
 
   setLook(look: Look): void {
     this.look = look;
+    this.draw();
+  }
+
+  /** For a demo that has to follow the Hall's motion setting while it is on screen. */
+  setReducedMotion(reducedMotion: boolean): void {
+    this.options = { ...this.options, reducedMotion };
     this.draw();
   }
 

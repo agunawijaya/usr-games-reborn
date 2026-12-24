@@ -2,6 +2,9 @@ import type { ResultsSummary } from '../../meta/results';
 import { packageTitle } from '../../meta/packages';
 import { applyMotionPreference, button, el, focusSoon, svgEl } from './dom';
 
+/** How long the card ignores R and H after it appears. */
+const KEY_GUARD_MS = 600;
+
 export interface ResultsActions {
   playAgain(): void;
   gameMenu(): void;
@@ -107,8 +110,11 @@ export function showResultsCard(
   leaf.append(buttons);
   card.append(leaf);
 
+  const shownAt = performance.now();
   const onKey = (event: KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+    // Keys typed into the command line just before the end must not choose an action here.
+    if (event.repeat || performance.now() - shownAt < KEY_GUARD_MS) return;
     if (event.key === 'r' || event.key === 'R') {
       event.preventDefault();
       actions.playAgain();

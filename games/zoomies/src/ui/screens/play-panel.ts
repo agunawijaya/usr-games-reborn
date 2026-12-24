@@ -34,7 +34,7 @@ export class PlayPanel {
   readonly element: HTMLElement;
   private turn = h('span', { class: 'zm-counter__value', dataset: { testid: 'zm-turn' } });
   private left = h('span', { class: 'zm-counter__value', dataset: { testid: 'zm-left' } });
-  private leftPips = h('span', { class: 'zm-pips', dataset: { testid: 'zm-pips' } });
+  private leftPips = h('span', { class: 'zm-pips', role: 'img', dataset: { testid: 'zm-pips' } });
   private third = h('span', { class: 'zm-counter__value' });
   private thirdLabel = h('span', { class: 'zm-counter__label' });
   private thirdPips = h('span', { class: 'zm-pips', 'aria-hidden': 'true' });

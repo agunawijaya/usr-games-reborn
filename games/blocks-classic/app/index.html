@@ -150,6 +150,41 @@
     #play-area { flex-direction: column; }
     #side-panel { width: 100%; max-width: 320px; flex-direction: row; }
   }
+
+  /* Touch controls: stone tablets under the well, for coarse pointers and narrow screens only. A
+     keyboard-and-mouse desktop never sees them. */
+  #touch-controls {
+    display: none;
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    gap: 8px;
+    justify-content: center;
+    padding: 4px 12px 14px;
+  }
+  @media (pointer: coarse), (max-width: 900px) {
+    #touch-controls { display: flex; }
+  }
+  .bw-touch-btn {
+    flex: 1 1 0;
+    max-width: 72px;
+    min-height: 56px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    color: var(--lamp-gold);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bw-touch-btn span { display: block; margin-top: 4px; font-size: 0.6rem; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-dim); }
+  .bw-touch-btn.is-down { border-color: var(--lamp-gold); box-shadow: 0 0 10px var(--lamp-glow); }
 </style>
 </head>
 <body data-desk="menu">
@@ -179,6 +214,14 @@
           <ul class="bw-contract-list" id="hud-contracts"></ul>
         </div>
       </div>
+    </div>
+    <div id="touch-controls" role="group" aria-label="Touch controls">
+      <button class="bw-touch-btn" type="button" data-touch="left" aria-label="Move left">&#9664;<span>Left</span></button>
+      <button class="bw-touch-btn" type="button" data-touch="right" aria-label="Move right">&#9654;<span>Right</span></button>
+      <button class="bw-touch-btn" type="button" data-touch="rotate" aria-label="Rotate">&#10227;<span>Rotate</span></button>
+      <button class="bw-touch-btn" type="button" data-touch="down" aria-label="Soft drop">&#9660;<span>Soft</span></button>
+      <button class="bw-touch-btn" type="button" data-touch="drop" aria-label="Hard drop">&#10515;<span>Drop</span></button>
+      <button class="bw-touch-btn" type="button" data-touch="pause" aria-label="Pause">&#10074;&#10074;<span>Pause</span></button>
     </div>
   </div>
 
@@ -298,17 +341,13 @@
       requestAnimationFrame(loop);
     }
 
-    function handleKey(e, isDown) {
-      if (!game || document.body.dataset.desk !== 'play') return;
-      const key = e.key;
-      if (isDown && (key === 'ArrowLeft' || key === 'a' || key === 'A')) game.move(-1);
-      if (isDown && (key === 'ArrowRight' || key === 'd' || key === 'D')) game.move(1);
-      if (key === 'ArrowLeft' || key === 'a' || key === 'A') { game.setKey('left', isDown); e.preventDefault(); }
-      if (key === 'ArrowRight' || key === 'd' || key === 'D') { game.setKey('right', isDown); e.preventDefault(); }
-      if (key === 'ArrowDown' || key === 's' || key === 'S') { game.setKey('down', isDown); e.preventDefault(); }
-      if (isDown && (key === 'ArrowUp' || key === 'w' || key === 'W' || key === 'x' || key === 'X')) { game.rotate(1); e.preventDefault(); }
-      if (isDown && (key === 'z' || key === 'Z')) { game.rotate(-1); e.preventDefault(); }
-      if (isDown && key === ' ') {
+    // The engine actions the keys and the touch controls share.
+    const actions = {
+      left(isDown) { if (isDown) game.move(-1); game.setKey('left', isDown); },
+      right(isDown) { if (isDown) game.move(1); game.setKey('right', isDown); },
+      down(isDown) { game.setKey('down', isDown); },
+      rotate(direction) { game.rotate(direction); },
+      hardDrop() {
         game.hardDrop();
         if (game.clearedRowsLastLock && game.clearedRowsLastLock.length > 0) {
           spawnClearParticles(game.clearedRowsLastLock);
@@ -316,13 +355,53 @@
         }
         updateHUD();
         window.BrokenWellDesk?.checkShiftEnd();
-        e.preventDefault();
-      }
+      },
+    };
+
+    function handleKey(e, isDown) {
+      if (!game || document.body.dataset.desk !== 'play') return;
+      const key = e.key;
+      if (key === 'ArrowLeft' || key === 'a' || key === 'A') { actions.left(isDown); e.preventDefault(); }
+      if (key === 'ArrowRight' || key === 'd' || key === 'D') { actions.right(isDown); e.preventDefault(); }
+      if (key === 'ArrowDown' || key === 's' || key === 'S') { actions.down(isDown); e.preventDefault(); }
+      if (isDown && (key === 'ArrowUp' || key === 'w' || key === 'W' || key === 'x' || key === 'X')) { actions.rotate(1); e.preventDefault(); }
+      if (isDown && (key === 'z' || key === 'Z')) { actions.rotate(-1); e.preventDefault(); }
+      if (isDown && key === ' ') { actions.hardDrop(); e.preventDefault(); }
       // P and Esc are handled once, by desk.mjs's own document-level listener.
     }
     window.addEventListener('keydown', (e) => handleKey(e, true));
     window.addEventListener('keyup', (e) => handleKey(e, false));
     document.getElementById('btn-pause').addEventListener('click', () => window.BrokenWellDesk?.togglePause());
+
+    // Touch controls: a finger on Left, Right or Soft holds the key down; the rest act once.
+    // Pointer capture keeps a held finger on its control when it drifts, and a cancel lets go.
+    const touchPlayable = () => game && !game.paused && !game.gameOver && document.body.dataset.desk === 'play';
+    for (const control of document.querySelectorAll('[data-touch]')) {
+      const kind = control.dataset.touch;
+      const held = kind === 'left' || kind === 'right' || kind === 'down';
+      const tap = { rotate: () => actions.rotate(1), drop: actions.hardDrop, pause: () => window.BrokenWellDesk?.togglePause() }[kind];
+      const release = () => {
+        if (!control.classList.contains('is-down')) return;
+        control.classList.remove('is-down');
+        if (game) actions[kind](false);
+      };
+      control.addEventListener('pointerdown', (e) => {
+        if (!touchPlayable() && kind !== 'pause') return;
+        e.preventDefault();
+        control.setPointerCapture?.(e.pointerId);
+        if (held) {
+          control.classList.add('is-down');
+          actions[kind](true);
+        } else tap();
+      });
+      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) control.addEventListener(name, release);
+      // A keyboard press on a focused control arrives as a click without a pointer: one step.
+      control.addEventListener('click', (e) => {
+        if (e.detail !== 0 || !touchPlayable()) return;
+        if (held) { actions[kind](true); actions[kind](false); } else tap();
+      });
+      control.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
 
     // --- The game menu's way in (src/desk.mjs) ---
     window.BrokenWellPlay = {

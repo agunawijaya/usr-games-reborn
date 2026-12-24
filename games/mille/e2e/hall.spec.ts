@@ -80,6 +80,37 @@ test.describe('Detour in the Hall @game', () => {
     expect(foreign()).toEqual([]);
   });
 
+  test('Escape on a page of the game menu goes back to the menu, not to the Hall’s pause', async ({
+    page,
+  }) => {
+    await openGame(page);
+    await page.getByRole('button', { name: /Quick hand/ }).click();
+    await expect(page.locator('.dt-start')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dt-title')).toBeVisible();
+    await expect(page.getByTestId('pl-pause')).toHaveCount(0);
+  });
+
+  test('a card over the table keeps Tab off the hand, and Escape on the results goes to the menu', async ({
+    page,
+  }) => {
+    await openGame(page);
+    await quickHand(page);
+    await page.evaluate(() =>
+      (
+        window as unknown as { __dtTable: { setAutoplay(on: boolean): void } }
+      ).__dtTable.setAutoplay(true),
+    );
+    await expect(page.locator('.dt-sheet')).toBeVisible({ timeout: 120_000 });
+    await expect(page.locator('.dt-table')).toHaveJSProperty('inert', true);
+    await page.getByRole('button', { name: /See the result/ }).click();
+    await expect(page.locator('.dt-results')).toBeVisible();
+    await expect(page.locator('.dt-table')).toHaveJSProperty('inert', true);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dt-title')).toBeVisible();
+    await expect(page.getByTestId('pl-pause')).toHaveCount(0);
+  });
+
   test('Play again deals afresh without leaving', async ({ page }) => {
     await openGame(page);
     await quickHand(page);

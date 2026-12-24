@@ -9,6 +9,8 @@ import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { Buffer } from 'node:buffer';
+import process from 'node:process';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -127,7 +129,7 @@ for (const name of wanted) {
     } else await page.screenshot({ path: file });
     await page.close();
     if (errors.length) console.error(`  ! ${name}-${theme}: ${errors.join(' | ')}`);
-    console.log(`  -> ${file}`);
+    process.stdout.write(`  -> ${file}\n`);
   }
 }
 await browser.close();

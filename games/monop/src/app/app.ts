@@ -107,6 +107,8 @@ export class DeedsApp {
   private readonly unsubscribe: (() => void)[] = [];
   private orbitStart = performance.now();
   private paused = false;
+  // True while a question from the Hall is open, so the keys meant for it stay off the table.
+  private asking = false;
   private lastResult: { share?: () => void } = {};
   /** Until when a second press starts a fresh game over the one in progress. */
   private confirmUntil = 0;
@@ -320,7 +322,7 @@ export class DeedsApp {
     }
     this.screen = screen;
     this.page = render();
-    this.context.setOnTitleScreen(true);
+    this.context.setScreen(screen === 'menu' ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     const target =
       (keep && this.page.querySelector<HTMLElement>(keep)) ||
@@ -844,7 +846,7 @@ export class DeedsApp {
       },
       onOver: (session) => this.showResults(session),
     });
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.pauseItems();
     this.play.start();
   }
@@ -889,9 +891,34 @@ export class DeedsApp {
     items.push({
       id: 'restart',
       label: this.spec.kind === 'scenario' ? 'Restart the scenario' : 'New game (this one ends)',
-      run: () => this.startGame(this.again(this.spec!)),
+      run: () => void this.restartAfterAsking(),
     });
     this.context.pauseMenuItems(items);
+  }
+
+  /** The pause menu's restart ends the game on the table, so it asks first, as the menu path does. */
+  private async restartAfterAsking(): Promise<void> {
+    const spec = this.spec;
+    if (!spec) return;
+    const scenario = spec.kind === 'scenario';
+    this.asking = true;
+    const go = await this.context.confirm(
+      scenario
+        ? {
+            title: 'Restart the scenario?',
+            body: 'This attempt ends and the scenario starts again from its opening.',
+            confirm: 'Restart',
+            cancel: 'Keep playing',
+          }
+        : {
+            title: 'Start a new game?',
+            body: `${this.label(spec)} is still in progress. A new game takes its place.`,
+            confirm: 'Start new game',
+            cancel: 'Keep playing',
+          },
+    );
+    this.asking = false;
+    if (go && this.spec === spec) this.startGame(this.again(spec));
   }
 
   // —— the recap ——
@@ -1063,6 +1090,7 @@ export class DeedsApp {
       share: Boolean(spec.daily && this.career.dailies[spec.daily.dateKey]),
     });
     this.lastResult = spec.daily ? { share: () => this.shareDaily() } : {};
+    this.context.setScreen('page');
     this.context.pauseMenuItems([]);
     this.page.querySelector<HTMLElement>('[data-act="again"]')?.focus();
   }
@@ -1185,7 +1213,14 @@ export class DeedsApp {
 
   private readonly onKey = (event: KeyboardEvent): void => {
     this.sound.wake();
-    if (this.paused || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey)
+    if (
+      this.paused ||
+      this.asking ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
       return;
     if (this.screen === 'play') {
       if (this.play?.handleKey(event)) event.preventDefault();
@@ -1197,7 +1232,7 @@ export class DeedsApp {
     const onButton = focused instanceof HTMLButtonElement && this.root.contains(focused);
     const inField = focused instanceof HTMLSelectElement || focused instanceof HTMLInputElement;
     const handled = (): void => event.preventDefault();
-    if (this.screen !== 'menu' && this.screen !== 'results' && key === 'Escape') {
+    if (this.screen !== 'menu' && key === 'Escape') {
       handled();
       return this.showMenu();
     }

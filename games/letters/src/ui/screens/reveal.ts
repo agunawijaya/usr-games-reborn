@@ -16,6 +16,9 @@ import type { App, Screen, ScreenFactory } from '../app';
 import { h, text } from '../dom';
 import { type RevealList, type RevealSummary, RevealView } from '../reveal-view';
 
+/** How long the card ignores R and H after it appears. */
+const KEY_GUARD_MS = 600;
+
 /**
  * After the bell: the round is filed in the records and the word book, reported to the Hall,
  * and shown as the reveal. Play again deals a fresh board for the same plan (the Daily Grid
@@ -54,10 +57,18 @@ export function revealScreen(
     );
     app.sounds.reveal();
     addNotes(app, view.notes, plan, outcome, receipt);
+    const shownAt = performance.now();
     const screen: Screen = {
       element: view.element,
+      page: true,
       onKey: (event) => {
         const key = event.key.toLowerCase();
+        // Letters typed just before the bell must not choose an action on the card.
+        if (
+          (key === 'r' || key === 'h') &&
+          (event.repeat || performance.now() - shownAt < KEY_GUARD_MS)
+        )
+          return true;
         if (key === 'r') again();
         else if (key === 'h') app.context.navigate('hall');
         else return false;

@@ -117,7 +117,7 @@ export function titleScreen(app: App): Screen {
   let typed = '';
   return {
     element,
-    onTitle: true,
+    kind: 'title',
     onKey(event) {
       if (event.key.length !== 1) return false;
       typed = (typed + event.key.toLowerCase()).slice(-4);

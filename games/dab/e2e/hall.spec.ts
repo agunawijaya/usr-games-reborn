@@ -88,6 +88,25 @@ test.describe('the ways out', () => {
     await expect(page.getByTestId('dx-title')).toBeVisible();
   });
 
+  test('Escape on a page steps back to the game menu instead of pausing', async ({ page }) => {
+    await openGame(page);
+    await page.getByRole('button', { name: 'Records' }).click();
+    await expect(page.getByRole('heading', { name: 'Records' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('dx-title')).toBeVisible();
+    await expect(page.getByTestId('pl-pause')).toBeHidden();
+  });
+
+  test('Escape on the results goes to the game menu', async ({ page }) => {
+    await openGame(page);
+    await startFirstMatch(page);
+    await playWell(page);
+    await expect(page.getByTestId('dx-results')).toBeVisible({ timeout: 15_000 });
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('dx-title')).toBeVisible();
+    await expect(page.getByTestId('pl-pause')).toBeHidden();
+  });
+
   test('H on the results goes back to the Hall', async ({ page }) => {
     await openGame(page);
     await startFirstMatch(page);

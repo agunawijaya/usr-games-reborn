@@ -29,9 +29,10 @@ function page(
   return { element, focus: () => back.focus() };
 }
 
+/** Escape claims the key so the Hall leaves the page to us; Backspace keeps working as before. */
 function backOnEscape(app: App) {
   return (event: KeyboardEvent) => {
-    if (event.key !== 'Backspace') return false;
+    if (event.key !== 'Backspace' && event.key !== 'Escape') return false;
     app.go.title();
     return true;
   };
@@ -115,7 +116,7 @@ export function recordsScreen(app: App): Screen {
       ),
     ),
   );
-  return { element, focus, onKey: backOnEscape(app) };
+  return { element, kind: 'page', focus, onKey: backOnEscape(app) };
 }
 
 export function helpScreen(app: App): Screen {
@@ -161,7 +162,7 @@ export function helpScreen(app: App): Screen {
       ),
     ),
   );
-  return { element, focus, onKey: backOnEscape(app) };
+  return { element, kind: 'page', focus, onKey: backOnEscape(app) };
 }
 
 export function settingsScreen(app: App): Screen {
@@ -258,5 +259,5 @@ export function settingsScreen(app: App): Screen {
       ),
     ),
   );
-  return { element, focus, onKey: backOnEscape(app) };
+  return { element, kind: 'page', focus, onKey: backOnEscape(app) };
 }

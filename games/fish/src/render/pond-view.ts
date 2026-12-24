@@ -104,6 +104,8 @@ export class PondView {
     this.element.style.cssText = 'position:absolute;inset:0;overflow:hidden;outline:none';
     // Focusable so the game has the keyboard when play begins; the panels carry the words.
     this.element.tabIndex = -1;
+    // A label needs a role to belong to; the panels around the pond carry the real words.
+    this.element.setAttribute('role', 'img');
     this.element.setAttribute('aria-label', 'The pond');
     this.back = document.createElement('canvas');
     this.live = document.createElement('canvas');

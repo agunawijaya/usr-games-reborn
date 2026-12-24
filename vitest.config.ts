@@ -2,6 +2,9 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    // Half the cores: starting a worker per core at once timed out on the laptop (C2), and the
+    // crew's rule is one heavy job at a time with room left for everything else.
+    maxWorkers: '50%',
     projects: [
       'packages/kit',
       'packages/bridge',

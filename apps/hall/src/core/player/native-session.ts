@@ -1,4 +1,4 @@
-import type { GameInstance, GameResult, PauseMenuItem } from '@usr-games/kit';
+import type { GameInstance, GameResult, GameScreen, PauseMenuItem } from '@usr-games/kit';
 import type { ProgressionUpdate } from '@usr-games/kit/progression';
 import type { CatalogEntry } from '../../catalog/catalog';
 import type { HallStore } from '../../store/hall-store';
@@ -17,10 +17,11 @@ import { LABELS, type Wording } from './wording';
 
 /**
  * Runs a native game: mounts its module on a full-page stage with a GameContext, and wraps it
- * in the Hall's pause menu, results screen and XP toasts. Escape pauses; on the game's own
- * title screen it goes back to the Hall instead, and only "← Back to the Hall" shows there: the
- * Pause pill belongs to play. The pill and the toasts keep to the safe zones a native game
- * leaves free (see `player.css` and docs/ARCHITECTURE.md).
+ * in the Hall's pause menu, results screen and XP toasts. What Escape does follows the screen the
+ * game reports (`GameScreen`): in play it pauses; on the game's own title screen it goes back to
+ * the Hall, and only "← Back to the Hall" shows there; on a page it is the game's to handle. The
+ * Pause pill belongs to play. The pill and the toasts keep to the safe zones a native game leaves
+ * free (see `player.css` and docs/ARCHITECTURE.md).
  */
 
 export interface SessionOptions {
@@ -84,21 +85,28 @@ export function startNativeSession(options: SessionOptions): Session {
   let instance: GameInstance | null = null;
   let handle: ContextHandle | null = null;
   let gameItems: readonly PauseMenuItem[] = [];
-  let onTitle = false;
+  let screen: GameScreen = 'play';
   let paused: PauseSheet | null = null;
   let results: ResultsSheet | null = null;
   let leaving: { close(): void } | null = null;
+  // A question the game asked through `context.confirm`; while it is open the game is out of reach.
+  let asking: { close(): void } | null = null;
   let returnFocus: HTMLElement | null = null;
   let mountTicket = 0;
   let destroyed = false;
 
   function updateChrome() {
-    const overlayOpen = Boolean(paused || results);
+    const overlayOpen = Boolean(paused || results || asking);
+    const onTitle = screen === 'title';
     element.classList.toggle('is-on-title', onTitle);
+    element.classList.toggle('is-on-page', screen === 'page');
     element.classList.toggle('has-overlay', overlayOpen);
     corner.hidden = !onTitle;
-    // A game's own menu has nothing to pause: there the way out is the only chrome.
+    // A game's own menu has nothing to pause: there the way out is the only chrome. Pages keep
+    // the pill where games already leave room for it, but Escape there is the game's (player.css).
     pauseButton.hidden = onTitle;
+    if (screen === 'page') pauseButton.removeAttribute('aria-keyshortcuts');
+    else pauseButton.setAttribute('aria-keyshortcuts', 'Escape');
     // Behind a dialog the game and its buttons are out of reach, for pointers and focus alike.
     stage.inert = overlayOpen;
     chrome.inert = overlayOpen;
@@ -128,13 +136,23 @@ export function startNativeSession(options: SessionOptions): Session {
         gameItems = [...items];
         paused?.setItems(gameItems);
       },
-      setOnTitleScreen(value) {
+      setScreen(value) {
         if (!live()) return;
-        onTitle = value;
+        screen = value;
         updateChrome();
       },
       openSettings() {
         if (live()) pause('settings');
+      },
+      async confirm(question) {
+        if (!live() || asking || paused || results) return false;
+        const dialog = confirmDialog(layer, question);
+        asking = dialog;
+        updateChrome();
+        const answer = await dialog.result;
+        asking = null;
+        updateChrome();
+        return answer && live();
       },
       confirmForget: () =>
         confirmDialog(layer, {
@@ -164,7 +182,7 @@ export function startNativeSession(options: SessionOptions): Session {
     unmountGame();
     stage.replaceChildren();
     gameItems = [];
-    onTitle = false;
+    screen = 'play';
     updateChrome();
     const context = createGameContext(entry.manifest, store, hooksFor(ticket));
     handle = context;
@@ -190,7 +208,7 @@ export function startNativeSession(options: SessionOptions): Session {
           hallLink('pl-failure__link', () => options.leave()),
         ),
       );
-      onTitle = true;
+      screen = 'title';
       updateChrome();
     }
   }
@@ -198,6 +216,8 @@ export function startNativeSession(options: SessionOptions): Session {
   function closeOverlays() {
     leaving?.close();
     leaving = null;
+    asking?.close();
+    asking = null;
     paused?.destroy();
     paused = null;
     results?.destroy();
@@ -250,9 +270,9 @@ export function startNativeSession(options: SessionOptions): Session {
     }
   }
 
-  /** Leaving mid-round asks first; from the title screen or a finished round it just goes. */
+  /** Leaving mid-round asks first; from the title screen, a page or a finished round it just goes. */
   async function leaveRound(target: 'game-menu' | 'hall') {
-    if (!onTitle && !results) {
+    if (screen === 'play' && !results) {
       const dialog = confirmDialog(layer, LEAVE_ROUND);
       leaving = dialog;
       const confirmed = await dialog.result;
@@ -292,7 +312,8 @@ export function startNativeSession(options: SessionOptions): Session {
    * can keep keys meant for the Hall's dialogs away from the game underneath.
    */
   function onKeyDown(event: KeyboardEvent) {
-    if (results || paused) event.stopImmediatePropagation();
+    if (results || paused || asking) event.stopImmediatePropagation();
+    if (asking) return;
     if (event.defaultPrevented) return;
     if (results) {
       const action = !hasModifier(event) && !event.repeat ? resultsActionForKey(event.key) : null;
@@ -310,15 +331,31 @@ export function startNativeSession(options: SessionOptions): Session {
       return;
     }
     if (event.key !== 'Escape' || event.repeat || isTyping(event)) return;
+    if (screen === 'page') {
+      backFromPage(event);
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (onTitle) options.leave();
+    if (screen === 'title') options.leave();
     else pause('menu');
+  }
+
+  /**
+   * On a page Escape belongs to the game, which steps back and claims the key. Every listener has
+   * run by the time a microtask does, so a key nobody claimed takes the player to the game menu.
+   */
+  function backFromPage(event: KeyboardEvent) {
+    const ticket = mountTicket;
+    queueMicrotask(() => {
+      if (event.defaultPrevented || destroyed || ticket !== mountTicket) return;
+      if (screen === 'page' && !paused && !results) void mountGame();
+    });
   }
 
   // A hidden tab mid-round pauses, so nobody comes back to a lost game.
   function onVisibility() {
-    if (document.hidden && !onTitle && instance) pause('menu');
+    if (document.hidden && screen === 'play' && instance) pause('menu');
   }
 
   window.addEventListener('keydown', onKeyDown);

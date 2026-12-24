@@ -1132,3 +1132,8 @@
   animation: none !important;
   transition: none !important;
 }
+
+/* On a game's page Escape steps back inside the game, so the pill does not promise it. */
+.is-on-page .pl-pause .pl-kbd {
+  display: none;
+}

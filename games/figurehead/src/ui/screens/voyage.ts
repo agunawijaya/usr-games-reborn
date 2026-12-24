@@ -154,6 +154,7 @@ export function voyageScreen(app: App): Screen {
 
   return {
     element,
+    page: true,
     onKey(event) {
       if (event.ctrlKey || event.metaKey || event.altKey) return false;
       const n = Number(event.key);

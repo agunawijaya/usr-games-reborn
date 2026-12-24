@@ -1060,6 +1060,12 @@
   }
 }
 
+/* The Hall's own motion setting, which also follows the system's, reaches the game's root. */
+:root[data-motion='reduce'] .sk-app * {
+  transition: none !important;
+  animation: none !important;
+}
+
 .sk-confirm .sk-card {
   width: min(460px, 92%);
 }

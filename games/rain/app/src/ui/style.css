@@ -91,8 +91,9 @@ body[data-view="split"] .caption { display: block; }
 
 /* ------------------------------------------------------------ chrome */
 .chrome { transition: opacity var(--fade) ease, transform var(--fade) ease; }
-body.idle .chrome, body.idle .caption { opacity: 0; pointer-events: none; }
-body.idle .bar { transform: translate(-50%, 8px); }
+/* A control the keyboard has focused (or holds one) never fades: it would vanish under the player. */
+body.idle .chrome:not(:focus-visible, :has(:focus-visible)), body.idle .caption { opacity: 0; pointer-events: none; }
+body.idle .bar:not(:has(:focus-visible)) { transform: translate(-50%, 8px); }
 body.idle { cursor: none; }
 body.hidden-ui .chrome, body.hidden-ui .caption { display: none; }
 
@@ -298,6 +299,60 @@ kbd {
 }
 .notice.show { opacity: 1; }
 
+/* ------------------------------------------------------------ the grey afternoon
+   The day look (main.js sets <html data-look="day">; the Hall's light appearance asks for it).
+   Dark ink on translucent paper, over a pond that is itself light: every text is at least
+   4.5:1 on what can sit behind it. The night rules above are untouched. */
+:root[data-look="day"] {
+  --bg: #c5d0d1;
+  --ink: #1f2a2c;
+  --ink-dim: #2a3a3e;
+  --ink-strong: #131b1d;
+  --glass: rgba(245, 248, 248, 0.84);
+  --glass-hi: rgba(31, 42, 44, 0.16);
+  --line-strong: rgba(31, 42, 44, 0.62);
+  --line: rgba(31, 42, 44, 0.34);
+  --accent: #0e4b57;
+  --term-fg: #1f2a2c;
+  --term-bg: #d3dbdc;
+  --shadow: rgba(245, 248, 248, 0.75);
+  color-scheme: light;
+}
+:root[data-look="day"] #term {
+  text-shadow: none;
+  box-shadow: 0 0 0 1px rgba(31, 42, 44, 0.22);
+}
+:root[data-look="day"] .caption,
+:root[data-look="day"] #title { text-shadow: 0 0 12px var(--shadow), 0 1px 2px var(--shadow); }
+/* the way back sits over the near water, which is dark: it carries its own paper */
+:root[data-look="day"] .show-ui {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-shadow: none;
+}
+:root[data-look="day"] button:hover { background: rgba(31, 42, 44, 0.09); }
+:root[data-look="day"] button[aria-pressed="true"] { color: var(--ink-strong); border-color: var(--line-strong); }
+:root[data-look="day"] .sound[aria-pressed="false"] { box-shadow: 0 0 0 1px rgba(14, 75, 87, 0.45); }
+:root[data-look="day"] .bar { box-shadow: 0 8px 28px rgba(19, 27, 29, 0.22); }
+:root[data-look="day"] #readout code { color: var(--ink-strong); }
+:root[data-look="day"] input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, rgba(31, 42, 44, 0.62), rgba(31, 42, 44, 0.92));
+}
+:root[data-look="day"] input[type="range"]::-moz-range-track {
+  background: linear-gradient(90deg, rgba(31, 42, 44, 0.62), rgba(31, 42, 44, 0.92));
+}
+:root[data-look="day"] input[type="range"]::-webkit-slider-thumb {
+  background: var(--ink);
+  box-shadow: 0 0 0 4px rgba(31, 42, 44, 0.14);
+}
+:root[data-look="day"] input[type="range"]::-moz-range-thumb { background: var(--ink); }
+:root[data-look="day"] .panel {
+  background: rgba(245, 248, 248, 0.94);
+  box-shadow: 0 16px 48px rgba(19, 27, 29, 0.28);
+}
+:root[data-look="day"] .notice { box-shadow: 0 6px 20px rgba(19, 27, 29, 0.18); }
+
 /* ------------------------------------------------------------ small screens */
 @media (max-width: 860px) {
   .bar { flex-wrap: wrap; justify-content: center; border-radius: 16px; bottom: 10px; }
@@ -307,8 +362,9 @@ kbd {
   #title p { display: none; }
 }
 
+/* a Hall at full motion (hall.js sets data-motion) wins over the system's setting */
 @media (prefers-reduced-motion: reduce) {
-  :root { --fade: 0.01s; }
+  :root:not([data-motion='full']) { --fade: 0.01s; }
 }
 /* the same, when the Hall's own reduced-motion setting asks for it (hall.js) */
 :root[data-reduced-motion] { --fade: 0.01s; }

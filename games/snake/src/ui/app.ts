@@ -2,6 +2,7 @@ import type {
   AppearanceState,
   GameContext,
   GameResult,
+  GameScreen,
   PauseMenuItem,
   ResultReceipt,
 } from '@usr-games/kit';
@@ -17,8 +18,11 @@ import { h } from './dom';
  */
 export interface Screen {
   readonly element: HTMLElement;
-  /** True on the game menu, where Escape takes the player back to the Hall. */
-  readonly onTitle?: boolean;
+  /**
+   * What the Hall should treat this screen as: the game menu (Escape leaves for the Hall), a page
+   * (Escape is ours, and steps back) or a round in progress (Escape pauses).
+   */
+  readonly kind: GameScreen;
   readonly pauseItems?: readonly PauseMenuItem[];
   /** Returns true when the key was used. */
   onKey?(event: KeyboardEvent): boolean;
@@ -97,7 +101,7 @@ export class App {
     const screen = factory(this);
     this.screen = screen;
     this.root.append(screen.element);
-    this.context.setOnTitleScreen(screen.onTitle === true);
+    this.context.setScreen(screen.kind);
     this.context.pauseMenuItems([...(screen.pauseItems ?? [])]);
     requestAnimationFrame(() => {
       if (this.screen === screen) screen.focus?.();

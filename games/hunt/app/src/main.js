@@ -698,6 +698,16 @@ function openKeys() {
   $('keys').classList.add('on');
 }
 
+// The Hall's pause (its tab hidden, or its own question over the game) holds the match where it
+// stands. It is kept apart from the player's own pause, so that resuming never lifts that one and
+// the game's pause menu does not appear behind the Hall's question.
+let heldByHall = false;
+
+function holdForHall(on) {
+  heldByHall = on;
+  input.enabled = !on && !paused && running;
+}
+
 function setPaused(p) {
   paused = p;
   clock.paused = p;
@@ -785,7 +795,7 @@ let lowFor = 0;
 const manual = params.get('manual') === '1';
 
 function frame(dt) {
-  if (g && !paused && !frozen && !manual) {
+  if (g && !paused && !heldByHall && !frozen && !manual) {
     clock.slow = g.cheats.slowMotion ? 0.25 : 1;
     const n = advance(clock, dt);
     for (let i = 0; i < n && !frozen; i++) {
@@ -828,7 +838,7 @@ function raf(now) {
 (async () => {
   renderer = await makeRenderer();
   bindSegments();
-  followHall({ audio, soundSwitch: $('sound'), renderer });
+  followHall({ audio, soundSwitch: $('sound'), renderer, holdMatch: holdForHall });
   if (!renderer) {
     for (const seg of document.querySelectorAll('[data-opt="view"]')) for (const b of seg.querySelectorAll('button')) b.disabled = b.dataset.v !== 'classic';
   }

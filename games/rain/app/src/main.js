@@ -10,6 +10,8 @@
 //   q=low            force a quality profile (high | low)
 //   seed=1           the random() seed (the original never seeds: 1)
 //   reduced          behave as if prefers-reduced-motion were set
+//   look=day         the grey afternoon instead of the night pond (the Hall's light
+//                    appearance asks for it the same way; opened alone the pond is a night)
 //   nogl             pretend WebGL2 is missing (the fallback)
 //   skip=a,b         diagnostics: leave out render passes
 //                    (sim, env, scene, particles, bloom)
@@ -22,7 +24,7 @@ import { createClassic } from './ui/classic.js';
 import { createControls, sliderToDelay, delayToSlider } from './ui/controls.js';
 import { createAudio } from './audio/audio.js';
 import {
-  followHall, isHeldStill, noteDelay, noteSound, noteView, offerPoster, posterWanted,
+  followHall, followHallLook, isHeldStill, noteDelay, noteSound, noteView, offerPoster, posterWanted,
 } from './hall.js';
 
 const qs = new URLSearchParams(location.search);
@@ -47,6 +49,7 @@ const classic = createClassic(document.getElementById('term'));
 const canvas = document.getElementById('pond');
 
 let renderer = null;
+let look = qs.get('look') === 'day' ? 'day' : 'night';
 let view = ['modern', 'split', 'classic'].includes(qs.get('view')) ? qs.get('view') : 'modern';
 const forcedQuality = qs.get('q');
 const soundPond = createPond(16 / 9, 'low');
@@ -119,6 +122,22 @@ function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.resize(canvas.clientWidth * dpr, canvas.clientHeight * dpr);
 }
+
+// The page's own colours follow the look through <html data-look> (style.css); the pond's
+// through the renderer, which may not exist yet (boot hands it the look once it does).
+function setLook(next) {
+  look = next;
+  document.documentElement.dataset.look = look;
+  canvas.setAttribute(
+    'aria-label',
+    look === 'day'
+      ? 'A pond in the rain on a grey afternoon; each drop comes from the original program'
+      : 'A night pond in the rain; each drop comes from the original program',
+  );
+  renderer?.setLook(look);
+}
+setLook(look);
+followHallLook(setLook);
 
 // ---------------------------------------------------------------- adaptive quality
 // On a slow machine (a software rasteriser, an old laptop) drop to Low
@@ -201,8 +220,10 @@ async function boot() {
         reducedMotion,
         skip: (qs.get('skip') || '').split(',').filter(Boolean),
       });
-      if (r && !r.error) renderer = r;
-      else fallback = r.error;
+      if (r && !r.error) {
+        renderer = r;
+        renderer.setLook(look);
+      } else fallback = r.error;
     } catch (e) {
       console.error(e);
       fallback = 'renderer-error';
@@ -248,6 +269,7 @@ async function boot() {
     view: () => view,
     audio: () => ({ muted: audio.isMuted(), state: audio.state(), level: audio.level(), gain: audio.gain() }),
     reducedMotion: () => ({ loop: reducedMotion, renderer: renderer ? renderer.reducedMotion : null }),
+    look: () => ({ page: document.documentElement.dataset.look, renderer: renderer ? renderer.look : null }),
   };
   setInterval(() => {
     window.__info = {

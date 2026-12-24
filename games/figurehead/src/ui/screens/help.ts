@@ -85,6 +85,7 @@ export function helpScreen(app: App): Screen {
   );
   return {
     element,
+    page: true,
     onKey(event) {
       if (event.key === 'Escape') {
         app.go.title();

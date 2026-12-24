@@ -157,15 +157,14 @@ writing these docs and are not listed there yet.
   reloads the page.
 - Answered by prompt C1 (2026-10-02): the Hall’s pause and a hidden tab now stop the dogfight
   clock, the scene, the hint panel’s autoplay and the sound.
-- The end dialog’s “Hall of fame” button (the game’s local list of past games) and the top bar’s
-  “Game menu” label (its accessible name) echo the Hall’s own words.
+- Answered by prompt C2 (2026-12-20): the end dialog’s list is now “High scores” and the top bar’s
+  accessible name is “Tools”, so neither echoes the Hall’s own words.
 - The content decision above, and the trademark exceptions: the brand word on the top bar and
   title dialog, the series’ names in the text, and the rank titles.
-- Keyboard ways out during a game: Tab in the command line completes words instead of moving focus,
-  so a keyboard player cannot reach the Hall’s strip mid-game; they can type `quit` and press Escape
-  on the title, or use the browser’s Back. Typing `quit` ends the game at once, as in the original,
-  without the confirmation the navigation standard asks for, and clears the automatic save. The
-  end dialog does not follow the collection’s results order (no Play again on R, no Game menu, no H
-  for the Hall).
+- Answered by prompt C2 (2026-12-20): in the command line Tab still completes words, and Escape
+  leaves the line (a hint beside it says so), after which Tab moves on to the strip. Typing `quit`
+  now asks first, in a dialog of the game’s own; the engine and the parser are untouched. The end
+  dialog follows the collection’s results order (Play again (R), Game menu, Back to the Hall (H),
+  then High scores; the middle two only inside the Hall).
 - Autoplay can play a whole game to the victory; the Hall therefore ignores the rest of a game once
   it has been switched on (decided on 2026-10-01 during adoption).

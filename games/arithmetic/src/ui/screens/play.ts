@@ -32,31 +32,19 @@ export function shake(element: HTMLElement) {
   element.classList.add('ns-shake');
 }
 
-/** Asks before something that throws away progress; the safe choice has the focus. */
+/**
+ * Asks before something that throws away progress, in the Hall's own dialog: the board and its
+ * keys stay out of reach while it is open, and the safe answer has the focus.
+ */
 export function confirmLeave(app: App, question: string, onConfirm: () => void) {
-  const keep = h('button', { class: 'ns-button', type: 'button' }, 'Keep playing');
-  const go = h(
-    'button',
-    { class: 'ns-button ns-button--primary', type: 'button' },
-    'Yes, start again',
-  );
-  const dialog = h(
-    'div',
-    { class: 'ns-dialog', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': question },
-    h(
-      'div',
-      { class: 'ns-card ns-dialog__card' },
-      h('h2', { class: 'ns-card__title' }, question),
-      h('p', { class: 'ns-muted' }, 'This one starts over from the beginning.'),
-      h('div', { class: 'ns-dialog__actions' }, keep, go),
-    ),
-  );
-  const close = () => dialog.remove();
-  keep.addEventListener('click', close);
-  go.addEventListener('click', () => {
-    close();
-    onConfirm();
-  });
-  app.root.append(dialog);
-  keep.focus();
+  void app.context
+    .confirm({
+      title: question,
+      body: 'This one starts over from the beginning.',
+      confirm: 'Yes, start again',
+      cancel: 'Keep playing',
+    })
+    .then((restart) => {
+      if (restart) onConfirm();
+    });
 }

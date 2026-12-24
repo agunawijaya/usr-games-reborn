@@ -290,10 +290,11 @@
   pointer-events: none;
 }
 
+/* Top right: the bottom-left corner is where the Hall stacks its toasts (docs/KNOWN-ISSUES #49). */
 .hw-room__caption {
   position: absolute;
-  left: clamp(14px, 1.4vw, 24px);
-  bottom: clamp(12px, 1.2vw, 20px);
+  top: clamp(12px, 1.2vw, 20px);
+  right: clamp(14px, 1.4vw, 24px);
   display: grid;
   gap: 2px;
   margin: 0;
@@ -1031,7 +1032,12 @@
   bottom: clamp(12px, 1.2vw, 20px);
   display: grid;
   gap: 4px;
-  max-width: min(440px, 52%);
+  /* Never wider than the room leaves beside the Hall's toast stack, so the two do not meet. */
+  max-width: min(
+    440px,
+    52%,
+    max(240px, calc(100% - var(--pl-toast-width, 400px) - 2 * var(--pl-gutter, 20px)))
+  );
   margin: 0;
   padding: 0.8em 1em;
   border-left: 4px solid var(--hw-accent);

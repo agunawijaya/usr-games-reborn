@@ -134,6 +134,7 @@ export function deckScreen(app: App): Screen {
   calmBeach(app);
   return {
     element: h('div', { class: 'bt-setup' }, card),
+    page: true,
     onKey(event) {
       if (
         event.key !== 'Enter' ||
@@ -229,6 +230,7 @@ export function duelScreen(app: App): Screen {
   calmBeach(app);
   return {
     element: h('div', { class: 'bt-setup' }, card),
+    page: true,
     focus() {
       first.focus();
       first.select();

@@ -271,6 +271,7 @@ export function setupScreen(initial: ModeId = 'sums'): ScreenFactory {
     return {
       element: root,
       layout: 'menu',
+      page: true,
       onLayout: layout,
       onKey(event) {
         if (event.key === 'Enter' && (event.target as HTMLElement | null)?.tagName !== 'BUTTON') {

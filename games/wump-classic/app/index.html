@@ -342,11 +342,15 @@
       justify-content: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      /* Closed dialogs leave the Tab order and the screen reader's view once the fade is done. */
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0s linear 0.3s;
     }
     .modal-backdrop.open {
       opacity: 1;
       pointer-events: auto;
+      visibility: visible;
+      transition: opacity 0.3s ease, visibility 0s;
     }
 
     .modal-dialog {
@@ -473,43 +477,43 @@
       </div>
       <div class="hud-center">
         <div class="status-pill" id="pill-room">
-          <span>🏛️</span>
+          <span aria-hidden="true">🏛️</span>
           <span id="label-room">CHAMBER 1</span>
         </div>
         <div class="status-pill" id="pill-draft">
-          <span>💨</span>
+          <span aria-hidden="true">💨</span>
           <span>COLD DRAFT</span>
         </div>
         <div class="status-pill" id="pill-stench">
-          <span>👃</span>
+          <span aria-hidden="true">👃</span>
           <span>WUMPUS STENCH</span>
         </div>
         <div class="status-pill" id="pill-bats">
-          <span>🦇</span>
+          <span aria-hidden="true">🦇</span>
           <span>BAT FLUTTER</span>
         </div>
       </div>
       <div class="hud-right">
         <button class="hud-btn" id="btn-desk-menu" title="Game menu">☰ Menu</button>
-        <button class="hud-btn" id="btn-minimap" title="Minimap (M)">🗺️ Map</button>
-        <button class="hud-btn" id="btn-lore" title="Lore & Rules (H)">📜 Lore</button>
-        <button class="hud-btn" id="btn-settings" title="Settings">⚙️ Setup</button>
-        <button class="hud-btn" id="btn-audio" title="Deep-hall drone">🔊 Drone</button>
+        <button class="hud-btn" id="btn-minimap" title="Minimap (M)"><span aria-hidden="true">🗺️</span> Map</button>
+        <button class="hud-btn" id="btn-lore" title="Lore & Rules (H)"><span aria-hidden="true">📜</span> Lore</button>
+        <button class="hud-btn" id="btn-settings" title="Settings"><span aria-hidden="true">⚙️</span> Setup</button>
+        <button class="hud-btn" id="btn-audio" title="Deep-hall drone"><span aria-hidden="true">🔊</span> Drone</button>
       </div>
     </div>
 
     <!-- Tunnel Gate Hotspots -->
-    <div class="door-hotspot" id="door-left">
+    <div class="door-hotspot" id="door-left" role="button" tabindex="0">
       <div class="door-nameplate" id="label-door-left">ROOM 2</div>
-      <div class="door-prompt">KEY [1]</div>
+      <div class="door-prompt" aria-hidden="true">KEY [1]</div>
     </div>
-    <div class="door-hotspot" id="door-center">
+    <div class="door-hotspot" id="door-center" role="button" tabindex="0">
       <div class="door-nameplate" id="label-door-center">ROOM 5</div>
-      <div class="door-prompt">KEY [2]</div>
+      <div class="door-prompt" aria-hidden="true">KEY [2]</div>
     </div>
-    <div class="door-hotspot" id="door-right">
+    <div class="door-hotspot" id="door-right" role="button" tabindex="0">
       <div class="door-nameplate" id="label-door-right">ROOM 8</div>
-      <div class="door-prompt">KEY [3]</div>
+      <div class="door-prompt" aria-hidden="true">KEY [3]</div>
     </div>
 
     <!-- Banner Notifications -->
@@ -518,17 +522,17 @@
     <!-- Bottom Bar -->
     <div id="bottom-bar">
       <div class="quiver-box">
-        <div class="arrow-icon">🏹</div>
+        <div class="arrow-icon" aria-hidden="true">🏹</div>
         <div class="quiver-info">
           <div class="quiver-count" id="quiver-count">5 MAGIC ARROWS</div>
           <div class="quiver-label">CROOKED FLIGHT QUIVER</div>
         </div>
       </div>
       <div class="action-group">
-        <button class="action-btn" id="btn-move-left">◀ Move [1]</button>
-        <button class="action-btn" id="btn-move-center">▲ Move [2]</button>
-        <button class="action-btn" id="btn-move-right">Move [3] ▶</button>
-        <button class="action-btn shoot" id="btn-shoot-modal">🏹 Shoot Arrow [S]</button>
+        <button class="action-btn" id="btn-move-left"><span aria-hidden="true">◀</span> Move [1]</button>
+        <button class="action-btn" id="btn-move-center"><span aria-hidden="true">▲</span> Move [2]</button>
+        <button class="action-btn" id="btn-move-right">Move [3] <span aria-hidden="true">▶</span></button>
+        <button class="action-btn shoot" id="btn-shoot-modal"><span aria-hidden="true">🏹</span> Shoot Arrow [S]</button>
       </div>
     </div>
 
@@ -548,7 +552,7 @@
 
         <div class="modal-actions">
           <button class="hud-btn" id="btn-traj-clear">Clear Path</button>
-          <button class="action-btn shoot" id="btn-traj-fire">⚡ Release Arrow!</button>
+          <button class="action-btn shoot" id="btn-traj-fire"><span aria-hidden="true">⚡</span> Release Arrow!</button>
         </div>
       </div>
     </div>
@@ -556,7 +560,7 @@
     <!-- Outcome Modal (Victory / Defeat) -->
     <div class="modal-backdrop" id="modal-outcome">
       <div class="modal-dialog outcome-modal" id="outcome-container">
-        <div class="outcome-icon" id="outcome-icon">🏆</div>
+        <div class="outcome-icon" id="outcome-icon" aria-hidden="true">🏆</div>
         <h2 id="outcome-title">WUMPUS SLAIN!</h2>
         <p id="outcome-message">Your crooked arrow pierced the beast through the heart!</p>
         <div class="modal-actions">
@@ -653,6 +657,14 @@
 
     let W = window.innerWidth;
     let H = window.innerHeight;
+
+    // The Hall's reduced-motion setting (src/hall.mjs puts it on <html>) wins; opened on its
+    // own the game follows the system. Read every frame so a change applies at once.
+    const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function motionIsReduced() {
+      const fromHall = document.documentElement.dataset.motion;
+      return fromHall ? fromHall === 'reduce' : systemReducedMotion.matches;
+    }
 
     function resize() {
       W = window.innerWidth;
@@ -1133,7 +1145,7 @@
       // 2. The rune gate, stretched to the cave opening
       if (assets.runeGate) {
         ctx.save();
-        const pulse = 0.82 + Math.sin(Date.now() * 0.003 + (tunnelNum || 0)) * 0.18;
+        const pulse = motionIsReduced() ? 0.9 : 0.82 + Math.sin(Date.now() * 0.003 + (tunnelNum || 0)) * 0.18;
         ctx.globalAlpha = pulse;
         ctx.shadowColor = '#67e8f9';
         ctx.shadowBlur = 18;
@@ -1225,7 +1237,8 @@
       // Re-render chamber doors every frame for the pulsing luminous runes
       renderOrnateChamber();
 
-      torchFlicker = 0.95 + Math.sin(Date.now() * 0.006) * 0.05 + (Math.random() - 0.5) * 0.025;
+      const calm = motionIsReduced();
+      torchFlicker = calm ? 0.95 : 0.95 + Math.sin(Date.now() * 0.006) * 0.05 + (Math.random() - 0.5) * 0.025;
 
       const lanternGrad = overlayCtx.createRadialGradient(
         W * 0.5, H - 50, 10,
@@ -1239,7 +1252,7 @@
 
       // 1. Ground Mist (drifting along cavern floor)
       groundMist.forEach(m => {
-        m.x += m.vx;
+        if (!calm) m.x += m.vx;
         if (m.x - m.radius > W) m.x = -m.radius;
 
         const mGrad = fxCtx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.radius);
@@ -1255,8 +1268,10 @@
 
       // 2. Bioluminescent Spores (floating motes)
       spores.forEach(s => {
-        s.x += s.vx;
-        s.y += s.vy;
+        if (!calm) {
+          s.x += s.vx;
+          s.y += s.vy;
+        }
         if (s.y < 0) s.y = H;
         if (s.x < 0) s.x = W;
         if (s.x > W) s.x = 0;
@@ -1273,7 +1288,8 @@
       const cues = game.getSensoryCues(game.playerLoc);
 
       // 3. Toxic Miasma if Wumpus stench nearby
-      if (cues.stench && Math.random() < 0.45) {
+      // (calm: the stench pill in the HUD carries the cue without the rising cloud)
+      if (!calm && cues.stench && Math.random() < 0.45) {
         toxicMiasma.push({
           x: W * 0.5 + (Math.random() - 0.5) * 140,
           y: H - 240,
@@ -1308,7 +1324,8 @@
       }
 
       // 4. Fluttering Bats if bats nearby
-      if (cues.flutter && Math.random() < 0.04 && bats.length < 12) {
+      // (calm: the bat pill in the HUD carries the cue without the flying bats)
+      if (!calm && cues.flutter && Math.random() < 0.04 && bats.length < 12) {
         bats.push({
           x: W * 0.21 + (Math.random() - 0.5) * 80,
           y: H - 340,
@@ -1378,7 +1395,7 @@
         });
         const totalCycle = maxEndTime + 2000;
 
-        if (elapsed >= totalCycle) {
+        if (!calm && elapsed >= totalCycle) {
           windBurstStartTime = now;
           const tunnels = game.cave[game.playerLoc] || [];
           let dir = 'center';
@@ -1400,12 +1417,16 @@
         fxCtx.shadowBlur = 12;
 
         activeWindStrands.forEach(s => {
-          if (elapsed < s.delay) return;
+          if (!calm && elapsed < s.delay) return;
           const strElapsed = elapsed - s.delay;
           let prog = 0;
           let alpha = 0;
 
-          if (strElapsed < s.drawDuration) {
+          if (calm) {
+            // Drawn in full and held, instead of drawing itself stroke by stroke and fading.
+            prog = 1.0;
+            alpha = s.maxAlpha * 0.95;
+          } else if (strElapsed < s.drawDuration) {
             prog = strElapsed / s.drawDuration;
             alpha = Math.min(s.maxAlpha, prog * 1.5 * s.maxAlpha);
           } else if (strElapsed < s.drawDuration + s.holdDuration) {
@@ -1512,9 +1533,10 @@
       document.getElementById('hud-mode-badge').textContent = game.options.mode.toUpperCase();
 
       // Doors
-      document.getElementById('label-door-left').textContent = `ROOM ${tunnels[0] || '-'}`;
-      document.getElementById('label-door-center').textContent = `ROOM ${tunnels[1] || '-'}`;
-      document.getElementById('label-door-right').textContent = `ROOM ${tunnels[2] || '-'}`;
+      ['left', 'center', 'right'].forEach((side, i) => {
+        document.getElementById(`label-door-${side}`).textContent = `ROOM ${tunnels[i] || '-'}`;
+        document.getElementById(`door-${side}`).setAttribute('aria-label', `Take the ${side} gate to room ${tunnels[i] || 'none'}, key ${i + 1}`);
+      });
 
       // Sensory Pills
       const pillDraft = document.getElementById('pill-draft');
@@ -1729,6 +1751,14 @@
       document.getElementById('door-left').onclick = () => handlePlayerMove(game.cave[game.playerLoc][0]);
       document.getElementById('door-center').onclick = () => handlePlayerMove(game.cave[game.playerLoc][1]);
       document.getElementById('door-right').onclick = () => handlePlayerMove(game.cave[game.playerLoc][2]);
+      // The gates are role=button divs, so Enter and Space take them like a click would.
+      document.querySelectorAll('.door-hotspot').forEach((gate) => {
+        gate.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          if (!document.querySelector('.modal-backdrop.open')) gate.click();
+        });
+      });
 
       // Bottom bar buttons
       document.getElementById('btn-move-left').onclick = () => handlePlayerMove(game.cave[game.playerLoc][0]);

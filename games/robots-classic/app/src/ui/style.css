@@ -288,6 +288,11 @@ button.primary { background: var(--ink) !important; color: var(--paper) !importa
   .jobs { grid-template-columns: repeat(2, 1fr); }
   .records { grid-template-columns: 1fr; }
   #bar .job { display: none; }
+  /* The top bar has six buttons: tighter, without the Esc hint, and able to scroll sideways on the narrowest phones, so Sound and ? stay reachable. */
+  #bar { gap: 6px; padding: 0 8px; overflow-x: auto; }
+  #bar button { padding: 6px 8px; font-size: 14px; letter-spacing: 0; }
+  #b-pause kbd { display: none; }
+  .tools { gap: 4px; }
 }
 @media (max-height: 760px) {
   .menu button { padding: 4px 14px; }

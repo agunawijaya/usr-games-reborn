@@ -199,6 +199,7 @@ export function recordsScreen(app: App): Screen {
   );
   return {
     element,
+    page: true,
     focus: () => back.focus({ preventScroll: true }),
     onKey(event) {
       if (event.key === 'Backspace') {

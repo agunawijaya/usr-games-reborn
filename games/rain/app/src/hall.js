@@ -15,6 +15,8 @@ const POND_LEVEL = 0.9;
 let game = null; // { audio, setSoundOn, setReducedMotion } from main.js, once the pond is up
 let soundToApply = null; // the Hall's latest { volume, muted }, until it reaches the pond
 let hallReducedMotion = null;
+let hallLook = null; // 'night' or 'day', as the Hall's appearance asks for it
+let showLook = () => {};
 // The bridge starts out paused, without telling, when the page opens in a hidden tab.
 let heldStill = Boolean(bridge) && document.hidden;
 let resumeAudioAfterHold = false;
@@ -27,6 +29,8 @@ const hall =
     onReducedMotion: (reduced) => { hallReducedMotion = reduced; applyHallMotion(); },
     onPause: holdStill,
     onResume: carryOn,
+    onHello: (hello) => lookFor(hello.appearance),
+    onAppearanceChange: (change) => lookFor(change.appearance),
   }) ?? null;
 const openedAt = performance.now();
 const installed = new Set();
@@ -54,17 +58,48 @@ for (const type of ['keydown', 'pointerdown']) {
   window.addEventListener(type, reportVisit, { capture: true, passive: true });
 }
 
+// The Hall's light appearance is the grey afternoon, its dark appearance the night pond.
+function lookFor(appearance) {
+  hallLook = appearance === 'light' ? 'day' : 'night';
+  showLook(hallLook);
+}
+
+/** main.js gives the function that changes the pond's look; called at once if the Hall has spoken. */
+export function followHallLook(apply) {
+  showLook = apply;
+  if (hallLook !== null) apply(hallLook);
+}
+
 /** main.js hands over its audio and two setters once the pond is up. */
 export function followHall(handles) {
   game = handles;
   applyHallSound();
   applyHallMotion();
+  if (hall?.hosted) listenForThePond();
+}
+
+// In the Hall the pond is audible from the first moment, so the package cannot wait for the
+// player's own Sound button: it comes once the pond has really been heard, unmuted, with its
+// audio running and the game not held still, for this long.
+const LISTENED_SECONDS = 20;
+
+function listenForThePond() {
+  let secondsHeard = 0;
+  const timer = setInterval(() => {
+    const audible = !heldStill && !game.audio.isMuted() && game.audio.context()?.state === 'running';
+    if (!audible) return;
+    secondsHeard += 1;
+    if (secondsHeard < LISTENED_SECONDS) return;
+    install('hear-the-pond');
+    clearInterval(timer);
+  }, 1000);
 }
 
 // Unmuted, the Hall turns the rain's sound on at its own volume; muted, it turns it off. The
 // game's own sound button and M key keep working during the visit, until the Hall's sound
 // changes again. Outside the Hall no sound arrives and the pond starts silent, as it always has.
-// Only the player's own button counts towards hear-the-pond (noteSound).
+// Turning the sound on with the game's own button earns hear-the-pond at once (noteSound);
+// listening to the Hall's pond for a while earns it too (listenForThePond).
 function applyHallSound() {
   if (!game || !soundToApply || heldStill) return;
   const level = bridge.soundLevel(soundToApply, POND_LEVEL);
@@ -76,8 +111,10 @@ function applyHallSound() {
 function applyHallMotion() {
   if (!game || hallReducedMotion === null) return;
   game.setReducedMotion(hallReducedMotion);
-  // style.css repeats its prefers-reduced-motion rule for this attribute
+  // style.css repeats its prefers-reduced-motion rule for this attribute, and a Hall at full
+  // motion (data-motion) wins over the system's setting
   document.documentElement.toggleAttribute('data-reduced-motion', hallReducedMotion);
+  document.documentElement.dataset.motion = hallReducedMotion ? 'reduce' : 'full';
 }
 
 function holdStill() {

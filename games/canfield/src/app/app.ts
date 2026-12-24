@@ -213,7 +213,7 @@ export class ThirteenApp {
     this.root.append(screen.element);
     this.backdrop.hidden = false;
     this.root.classList.toggle('is-page', !screen.isTitle);
-    this.context.setOnTitleScreen(screen.isTitle === true);
+    this.context.setScreen(screen.isTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     this.paintBackdrop();
     screen.focus();
@@ -465,9 +465,23 @@ export class ThirteenApp {
     }
   }
 
+  /** Another deal ends the one in progress for good, and Bank charges are booked, so ask first. */
+  private confirmNewDeal(bank: boolean): Promise<boolean> {
+    return this.context.confirm({
+      title: 'Start a new deal?',
+      body: bank
+        ? 'The deal in progress ends, and its charges stay on your play-money balance.'
+        : 'The deal in progress ends where it stands.',
+      confirm: 'New deal',
+      cancel: 'Keep playing',
+    });
+  }
+
   private async begin(run: Run): Promise<void> {
     // Starting is a click or a key press: the moment to wake the audio.
     void this.context.audio.resume();
+    const unfinished = currentFrom(this.saves.current.load());
+    if (unfinished && !(await this.confirmNewDeal(unfinished.game.scoring === 'bank'))) return;
     this.settleAbandoned();
     this.run = run;
     this.clear();
@@ -510,7 +524,7 @@ export class ThirteenApp {
     cancelAnimationFrame(this.backdropFrame);
     this.backdrop.hidden = true;
     this.root.classList.remove('is-page');
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     const tutorial = game.source.kind === 'tutorial';
     const challenge = this.run?.kind === 'challenge' ? this.run.challenge : null;
     let announced = false;
@@ -905,6 +919,8 @@ export class ThirteenApp {
     this.results = card;
     this.root.append(card.element);
     card.focus();
+    // The card is a page to the Hall: Escape on it is ours and goes to the game menu.
+    this.context.setScreen('page');
     this.context.pauseMenuItems([]);
     this.listenForResultsKeys(actions);
     if (model.verdict)

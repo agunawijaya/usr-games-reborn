@@ -9,6 +9,7 @@ import {
   addPostcard, loadLog, logDiveFind, logSighting, logSpecies, removePostcard, saveLog,
 } from './store.js';
 import { noteDiveFinished, noteJournal, noteSighting } from '../hall.js';
+import { MARKS } from '../render/look.js';
 
 const $ = (id) => document.getElementById(id);
 const PAGES = ['sightings', 'journal', 'dive', 'postcards'];
@@ -17,7 +18,7 @@ const PAGES = ['sightings', 'journal', 'dive', 'postcards'];
  * @param {{ world: () => any, grid: () => any, cell: () => number, seed: () => number,
  *   scene: () => { seed: number, opts: any, cell: number, view: string },
  *   openScene: (scene: { seed: number, opts: any, cell?: number, view?: string }) => void,
- *   reducedMotion: () => boolean }} app
+ *   reducedMotion: () => boolean, look: () => 'night' | 'day' }} app
  */
 export function createLogbook(app) {
   let log = loadLog();
@@ -141,6 +142,8 @@ export function createLogbook(app) {
     const cell = app.cell();
     const centre = (x, y) => [g.origin[0] + (x + 0.5) * cell, g.origin[1] + (y + 0.5) * cell];
     const still = app.reducedMotion();
+    const day = app.look() === 'day';
+    const tint = MARKS[day ? 'day' : 'night'];
     const s = watch.active;
     if (s && now <= s.until) {
       const [cx, cy] = centre(s.x, s.y);
@@ -149,36 +152,48 @@ export function createLogbook(app) {
       const pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(age * 5);
       if (s.kind === 'bloom') {
         const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, cell * 4);
-        glow.addColorStop(0, `rgba(255, 240, 200, ${0.55 * fade})`);
-        glow.addColorStop(1, 'rgba(255, 240, 200, 0)');
+        glow.addColorStop(0, `rgba(${tint.glow}, ${(day ? 0.8 : 0.55) * fade})`);
+        glow.addColorStop(1, `rgba(${tint.glow}, 0)`);
         ctx.fillStyle = glow;
         ctx.beginPath();
         ctx.arc(cx, cy, cell * 4, 0, Math.PI * 2);
         ctx.fill();
       }
       const halo = ctx.createRadialGradient(cx, cy, cell * 1.2, cx, cy, cell * 3.2);
-      halo.addColorStop(0, 'rgba(160, 255, 235, 0)');
-      halo.addColorStop(0.7, `rgba(160, 255, 235, ${0.16 * fade})`);
-      halo.addColorStop(1, 'rgba(160, 255, 235, 0)');
+      halo.addColorStop(0, `rgba(${tint.halo}, 0)`);
+      halo.addColorStop(0.7, `rgba(${tint.halo}, ${(day ? 0.4 : 0.16) * fade})`);
+      halo.addColorStop(1, `rgba(${tint.halo}, 0)`);
       ctx.fillStyle = halo;
       ctx.beginPath();
       ctx.arc(cx, cy, cell * 3.2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = `rgba(215, 255, 245, ${(0.6 + 0.4 * pulse) * fade})`;
-      ctx.lineWidth = 2.5;
       ctx.setLineDash([cell * 0.5, cell * 0.35]);
       ctx.lineDashOffset = still ? 0 : -age * cell * 2;
       ctx.beginPath();
       ctx.arc(cx, cy, cell * (2.2 + 0.4 * pulse), 0, Math.PI * 2);
+      if (day) {
+        // light on sand needs an edge to be seen: a thin dark outline under the bright ring
+        ctx.strokeStyle = `rgba(${tint.outline}, ${0.85 * fade})`;
+        ctx.lineWidth = 8.5;
+        ctx.stroke();
+      }
+      ctx.strokeStyle = `rgba(${tint.ring}, ${(0.6 + 0.4 * pulse) * fade})`;
+      ctx.lineWidth = day ? 5.5 : 2.5;
       ctx.stroke();
       ctx.setLineDash([]);
     }
     if (highlight && now <= highlight.until) {
       const [cx, cy] = centre(highlight.x, highlight.y);
-      ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, (highlight.until - now) * 1.2)})`;
-      ctx.lineWidth = 1.5;
+      const fadeOut = Math.min(1, (highlight.until - now) * 1.2);
       ctx.beginPath();
       ctx.arc(cx, cy, cell * 1.6, 0, Math.PI * 2);
+      if (day) {
+        ctx.strokeStyle = `rgba(${tint.outline}, ${0.8 * fadeOut})`;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+      ctx.strokeStyle = `rgba(${tint.met}, ${fadeOut})`;
+      ctx.lineWidth = day ? 2.5 : 1.5;
       ctx.stroke();
     }
   }

@@ -18,6 +18,7 @@ uniform vec2 uCanvas;                   // canvas px (targets may be smaller)
 uniform float uWidthMul;                // 1 body, >1 light
 uniform float uWidthAdd;                // extra half width, cells
 uniform float uPointSize;               // light pass draws points
+uniform vec2 uShift;                    // grid cells: the day shadow lies this far from its worm
 out float vSide;
 out float vS;
 out float vArc;
@@ -25,7 +26,7 @@ out vec2 vGrid;
 out vec2 vNrm;
 void main() {
   float hw = aHalf * uWidthMul + uWidthAdd * step(0.001, aHalf);
-  vec2 g = aCenter + aNormal * aSide * hw;
+  vec2 g = aCenter + aNormal * aSide * hw + uShift;
   vec2 px = uOrigin + g * uCell;                              // canvas px, y down
   vec2 ndc = vec2(px.x / uCanvas.x, 1.0 - px.y / uCanvas.y) * 2.0 - 1.0;
   gl_Position = vec4(ndc, 0.0, 1.0);
@@ -52,6 +53,7 @@ uniform float uRings;
 uniform float uPulse;
 uniform float uPhase;
 uniform float uGlow;              // global emission scale
+uniform float uDay;               // 1 in the sunlit shallows: a solid, shaded body, no glow
 uniform highp usampler2D uCells;  // r = ref count
 uniform sampler2D uLight;         // light from all worms (for cross-illumination)
 uniform vec2 uGrid;
@@ -122,6 +124,29 @@ void main() {
   // the middle is a darker channel (the gut) carrying the pulse
   float fres = pow(1.0 - z, 1.8);
   float gut = smoothstep(0.32, 0.0, a);
+  if (uDay > 0.5) {
+    // The body in sunlight: opaque and shaded like a wet tube lit from the upper left, in the
+    // species' day colours (core = body, rim = a lighter tint), with a thin highlight along the lit flank.
+    vec3 sun = vec3(1.0, 0.97, 0.86);
+    float lit = 0.6 + 0.5 * max(dot(N, Ld), 0.0);
+    lit *= mix(1.0, 0.74, smoothstep(0.5, 1.0, a));
+    vec3 col = core * lit;
+    col *= mix(0.3, 1.0, stripe);
+    col *= 1.0 - 0.28 * groove;
+    col *= 1.0 - 0.14 * gut + 0.14 * gut * pulse;
+    vec3 lamp = mix(rim, sun, 0.55);
+    col = mix(col, lamp, clamp(photo, 0.0, 1.0) * 0.85);
+    col = mix(col, lamp, clamp(eyes * head, 0.0, 1.0));
+    float topLight = smoothstep(0.5, 0.92, dot(N.xy, normalize(vec2(-0.45, -0.6)))) * smoothstep(1.0, 0.7, a);
+    col = mix(col, mix(core, sun, 0.6), topLight * 0.95 + spec * 0.5);
+    ivec2 dcell = ivec2(floor(vGrid));
+    uint dref = texelFetch(uCells, clamp(dcell, ivec2(0), ivec2(uGrid) - 1), 0).r;
+    col *= dref >= 2u ? 0.82 : 1.0;
+    float dalpha = cover * (0.6 + 0.4 * tail);
+    outColor = vec4(col * dalpha, dalpha);
+    return;
+  }
+
   vec3 emit = rim * fres * 1.25 * stripe;
   emit += core * z * (0.10 + 0.14 * stripe) * (1.0 - gut * 0.6);
   emit += mix(core, vec3(1.0), 0.25) * gut * pulse * 1.3;
@@ -143,6 +168,20 @@ void main() {
   float alpha = cover * mix(0.55, 0.92, fres) * (0.5 + 0.5 * tail);
   vec3 tissue = core * 0.015 * z;
   outColor = vec4((emit + sheen) * cover + tissue * alpha, alpha);
+}`;
+
+// The soft shadow a worm throws on the sand by day: the same ribbon, shifted and widened, faint.
+export const SHADOW_FS = /* glsl */ `#version 300 es
+precision highp float;
+in float vSide;
+in float vS;
+uniform vec3 uShadowC;
+uniform float uShadowAlpha;
+out vec4 outColor;
+void main() {
+  float soft = 1.0 - smoothstep(0.3, 1.0, abs(vSide));
+  float alpha = soft * uShadowAlpha * (0.5 + 0.5 * smoothstep(0.0, 0.3, vS));
+  outColor = vec4(uShadowC * alpha, alpha);
 }`;
 
 export const LIGHT_FS = /* glsl */ `#version 300 es
@@ -179,11 +218,19 @@ in float vSide;
 in float vS;
 uniform vec3 uCoreC;
 uniform float uGain;
+uniform float uDay;
+uniform vec3 uGrooveC;          // what a trail presses into the sand by day
 out vec4 outColor;
 void main() {
   float across = exp(-vSide * vSide * 3.0);
   float age = vS;
   float fade = pow(1.0 - age, 1.6);
+  if (uDay > 0.5) {
+    // a faint groove in the sand, tinted by the species that made it
+    float alpha = across * fade * uGain;
+    outColor = vec4(mix(uGrooveC, uCoreC * 0.55, 0.45) * alpha, alpha);
+    return;
+  }
   // fresh slime glows almost white at the core, cooling to the species colour
   vec3 c = mix(uCoreC, mix(uCoreC, vec3(1.0), 0.5), across * (1.0 - age));
   outColor = vec4(c * across * fade * uGain, 0.0);

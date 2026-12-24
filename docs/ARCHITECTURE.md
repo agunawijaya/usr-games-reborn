@@ -180,6 +180,8 @@ stateDiagram-v2
   }
   Loading --> Title
   Title --> Playing: start
+  Title --> Page: records, help, set-up
+  Page --> Title: Esc or Back (the game's own)
   Playing --> Paused: Esc or pause button
   Paused --> Playing: Resume
   Paused --> Title: Game menu
@@ -242,8 +244,14 @@ flowchart TB
 | Pause pill | Inside the top-right 220 × 64 px; the pill sits 10 px down, 16 px in | `--pl-safe-pill-width`, `--pl-safe-pill-height` |
 | Toasts     | Bottom left, from 64 px above the bottom edge, at most 400 px wide   | `--pl-toast-lift`, `--pl-toast-width`           |
 
-- The pill shows only during play: on the game's own menu, which the game signals with
-  `setOnTitleScreen(true)`, only "← Back to the Hall" shows.
+- The pill shows only off the game's own menu: on the menu, which the game signals with
+  `setScreen('title')` (or `setOnTitleScreen(true)`), only "← Back to the Hall" shows. On a page
+  (`setScreen('page')`: records, help, set-up, the game's own results card) the pill stays where
+  games already leave room for it, without its Esc hint, because Escape there steps back inside the
+  game; leaving from a page asks nothing (C2). See `packages/kit/README.md`, "Which screen is
+  showing".
+- A game asks before losing progress with `context.confirm(...)`, drawn by the player in its
+  `pl-` layer like the Hall's own "Leave this round?".
 - The 64 px lift keeps toasts above a bottom bar such as a key strip. A game should keep the rest
   of its status (counters, side panels, captions) out of both zones.
 - `apps/hall/e2e/safe-zones.spec.ts` checks every native game, in every style, by day and by

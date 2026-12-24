@@ -9,3 +9,9 @@ packages:
 allowBuilds:
   # tsx runs on esbuild; its install step only verifies the platform binary.
   esbuild: true
+# The checkout is shared by WSL and Windows (the GPU fps runs use Windows Node), so keep both
+# platforms' native binaries: an install from either side must not delete the other's.
+supportedArchitectures:
+  os: [linux, win32]
+  cpu: [x64]
+  libc: [glibc]

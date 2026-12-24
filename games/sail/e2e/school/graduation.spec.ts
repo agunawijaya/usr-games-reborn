@@ -1,4 +1,4 @@
-import { expect, test, expectPassed, expectSchoolPage, LESSONS_1_TO_12, openMenu, openSchoolPage, playLesson, schoolSave, seed } from './helpers';
+import { expect, test, counselOrders, expectPassed, expectSchoolPage, LESSONS_1_TO_12, openMenu, openSchoolPage, playLesson, schoolSave, seed } from './helpers';
 
 /** Graduation opens once lessons 1 to 12 are passed, and passing it names the player a Passed Midshipman. */
 
@@ -26,12 +26,7 @@ test('Graduation unlocks with lessons 1 to 12 passed; the duel earns Passed Mids
   await page.locator('.coach-card [data-c="skip"]').click();
 
   // the duel, on the command line, with the first lieutenant's counsel for the orders
-  await playLesson(page, async () => ({
-    orders: await page.evaluate(async () => {
-      const { counsel } = await import('/src/career/counsel.js');
-      return counsel((window as any).__game.st, 0)?.orders ?? {};
-    }),
-  }), 'typed', 60);
+  await playLesson(page, async () => ({ orders: await counselOrders(page) }), 'typed', 60);
   await expectPassed(page, 13);
 
   await page.locator('[data-final="school"]').click();

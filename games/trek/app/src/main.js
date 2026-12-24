@@ -27,7 +27,8 @@ import { computeHints } from './hints.js';
 import { parseOverride, describeOverride, OVERRIDE_KEY, OVERRIDE_HELP } from './override.js';
 import { AudioEngine } from './audio.js';
 import {
-  hostedInHall, leaveForHall, noteCommand, noteMissionStarted, offerPoster, posterWanted, reportMission,
+  followHall, hallPaused, heldMs, hostedInHall, leaveForHall, noteCommand, noteMissionStarted,
+  offerPoster, posterWanted, reportMission, whenRunning,
 } from './hall.js';
 import { webglAvailable } from './render/core.js';
 import { createLog, noteOrder } from './career/orders.js';
@@ -260,7 +261,7 @@ function playEffects(effects, prev, prevHostiles) {
   const snap = snapshot(game);
   const moved = snap.quadrant.qx !== prev.qx || snap.quadrant.qy !== prev.qy;
   if ((moved && snap.quadrant.klingonCount > 0) || (!moved && prevHostiles === 0 && snap.quadrant.klingonCount > 0)) {
-    setTimeout(() => audio.play('klaxon'), moved ? dur * 0.55 * 1000 : 0);
+    setTimeout(() => whenRunning(() => audio.play('klaxon')), moved ? dur * 0.55 * 1000 : 0);
   }
   if (effects.some(e => e.type === 'lrscan')) view?.pulseScan?.();
   updateChart();
@@ -269,7 +270,8 @@ function playEffects(effects, prev, prevHostiles) {
   if (game.won || game.lost) {
     clearTimeout(endTimer);
     const delay = Math.min(4000, Math.max(500, dur * 1000 + 700));
-    endTimer = setTimeout(() => endGame(game.won, game.won ? `All Klingons destroyed at stardate ${game.stardate.toFixed(1)}` : game.lostReason), delay);
+    const reason = game.won ? `All Klingons destroyed at stardate ${game.stardate.toFixed(1)}` : game.lostReason;
+    endTimer = setTimeout(() => whenRunning(() => endGame(game.won, reason)), delay);
   }
 }
 
@@ -414,7 +416,10 @@ function onReportKey(e) {
 // Panels (same behaviour as fancy-web)
 // ---------------------------------------------------------------------------
 
-function showHelp() { helpOverlay.classList.add('shown'); }
+function showHelp() {
+  helpOverlay.classList.add('shown');
+  $('help-close').focus({ preventScroll: true });
+}
 function hideHelp() {
   helpOverlay.classList.remove('shown');
   store.set(HELP_SEEN_KEY, '1');
@@ -490,6 +495,9 @@ function onKeyDown(e) {
     onReportKey(e);
     return;
   }
+  // A button reached with Tab (Sound, Quality, Override, the view toggles) is pressed by Enter or
+  // Space like any button, not taken as the end of a command or a space in one.
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('button')) return;
   // Global shortcuts (in-game)
   if (e.key === '?') { showHelp(); e.preventDefault(); return; }
   if (e.key === '\\') { toggleRefPanel(); e.preventDefault(); return; }
@@ -594,12 +602,13 @@ function runScript(lines) {
   setTimeout(next, 150);
 }
 
-function setSound(on) {
+/** `remember` is false when the Hall set it: the stored choice is the player's own. */
+function setSound(on, remember = true) {
   audio.setMuted(!on);
   soundBtn.textContent = on ? '♪ sound on' : '♪ sound off';
   soundBtn.classList.toggle('active', on);
   soundBtn.title = on ? 'Sound is on — click to mute' : 'Sound is off — click to turn it on';
-  store.set(SOUND_KEY, on ? '1' : '0');
+  if (remember) store.set(SOUND_KEY, on ? '1' : '0');
 }
 
 function setQualityLabel() {
@@ -666,6 +675,7 @@ function glAdapter(r) {
     get fps() { return r.fps; },
     get animating() { return r.animating; },
     setQuality(name) { r.setQuality(name); },
+    setReducedMotion(reduced) { r.setReducedMotion(reduced); },
   };
 }
 
@@ -746,6 +756,17 @@ async function boot() {
   soundBtn.textContent = '♪ sound off';
   if (qs.get('sound') === '1') setSound(true);
   setQualityLabel();
+  followHall({
+    audio,
+    setSwitch: (on) => setSound(on, false),
+    setReducedMotion: (reduced) => view?.setReducedMotion?.(reduced),
+  });
+  // A context made before the first gesture inside the frame stays suspended until one arrives.
+  const wakeAudio = () => {
+    if (!hallPaused() && audio.ctx?.state === 'suspended' && !audio.muted) audio.ctx.resume();
+  };
+  document.addEventListener('pointerdown', wakeAudio, { capture: true });
+  document.addEventListener('keydown', wakeAudio, { capture: true });
   if (view.software) $('gpu-note').innerHTML = 'No GPU detected — running the <b>Low</b> profile. Everything still works; it just draws less.';
 
   window.__trek = {
@@ -761,6 +782,7 @@ async function boot() {
     profile: () => view?.profile?.name ?? '2d',
     gpu: () => view?.gpuName ?? 'none',
     get renderer() { return view?.renderer ?? null; },   // debugging / capture scripts
+    get audio() { return audio; },                       // the e2e specs read its switch and level
     chartPoint: (qx, qy) => view?.chartScreenPoint?.(qx, qy) ?? null,
   };
 
@@ -771,6 +793,9 @@ async function boot() {
   let slowSince = 0;
   function frame(t) {
     requestAnimationFrame(frame);
+    // The Hall's pause draws nothing; the held time comes off the clock so that effects in
+    // flight carry on from where they stopped.
+    if (hallPaused()) return;
     // Frame caps: a hard cap on software rasterisers, and an idle cap
     // (Lite) when nothing but ambient motion is on screen.
     let cap = view?.profile?.fpsCap || 0;
@@ -778,7 +803,7 @@ async function boot() {
     if (idle && !view.animating) cap = cap ? Math.min(cap, idle) : idle;
     if (cap && t - lastFrame < 1000 / cap - 2) return;
     lastFrame = t;
-    view.frame(t);
+    view.frame(t - heldMs());
     if (posterWanted()) offerPoster(document.body.classList.contains('nogl') ? $('fallback') : $('gl'));
     window.__trek.frames++;
     if (window.__trek.frames === 4) window.__trek.ready = true;

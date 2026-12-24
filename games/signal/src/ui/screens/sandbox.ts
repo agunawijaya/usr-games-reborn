@@ -39,6 +39,7 @@ import { button, h, place } from '../dom';
  */
 class SandboxScreen implements Screen {
   readonly element = h('div', { class: 'dd-screen dd-sandbox', 'data-testid': 'dd-sandbox' });
+  readonly page = true;
   private readonly form = h('section', { class: 'dd-card dd-make', 'aria-label': 'Make your own' });
   private readonly output = h('section', {
     class: 'dd-card dd-output',

@@ -1,8 +1,9 @@
+import type { Page } from '@playwright/test';
 import { expect, test, gameReady } from './helpers';
 
 /** The Ship's Manual from an ordinary battle: the ? button, the ? key, Escape, and the one-line tip. */
 
-async function battle(page: import('@playwright/test').Page) {
+async function battle(page: Page) {
   await page.goto('/?mission=first-command&cine=0');
   await gameReady(page);
   await page.waitForFunction(() => !!(window as any).__game.st);

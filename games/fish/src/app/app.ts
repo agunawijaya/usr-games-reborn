@@ -95,6 +95,7 @@ export class FishApp {
   private director: Director | null = null;
   private hud: Hud | null = null;
   private results: { element: HTMLElement } | null = null;
+  private resultsKeys: ((event: KeyboardEvent) => void) | null = null;
   private confirm: HTMLElement | null = null;
   private setup: MatchSetup | null = null;
   private startedAt = 0;
@@ -269,7 +270,7 @@ export class FishApp {
     this.rerender = render ?? null;
     this.veil.hidden = screen.isTitle === true;
     this.root.append(screen.element);
-    this.context.setOnTitleScreen(screen.isTitle === true);
+    this.context.setScreen(screen.isTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     this.useLayout('menu');
     this.runBackdrop();
@@ -292,6 +293,7 @@ export class FishApp {
     this.confirm = null;
     this.results?.element.remove();
     this.results = null;
+    this.stopResultsKeys();
     this.director?.stop();
     this.director = null;
     this.hud?.element.remove();
@@ -509,7 +511,7 @@ export class FishApp {
     this.veil.hidden = true;
     this.setup = setup;
     this.startedAt = performance.now();
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.useLayout('play');
     const hud = new Hud({
       chooseRival: (index) => this.director?.chooseRival(index),
@@ -773,18 +775,24 @@ export class FishApp {
     this.hud?.element.remove();
     this.hud = null;
     this.veil.hidden = false;
+    this.context.setScreen('page');
     this.context.pauseMenuItems([]);
     const card = resultsCard(model, () => this.showTitle());
     this.results = card;
     this.root.append(card.element);
-    this.listenForResultsKeys(card.element, actions);
+    this.listenForResultsKeys(actions);
     this.runBackdrop();
     card.focus();
   }
 
-  private listenForResultsKeys(element: HTMLElement, actions: readonly ResultsAction[]): void {
+  /**
+   * On the window, not the card: a click beside the card takes focus off it, and R and H must
+   * still work.
+   */
+  private listenForResultsKeys(actions: readonly ResultsAction[]): void {
+    this.stopResultsKeys();
     const shownAt = performance.now();
-    element.addEventListener('keydown', (event) => {
+    this.resultsKeys = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
       // Keys still held from the last moment of play must not land on the card.
       if (performance.now() - shownAt < 600) return;
@@ -793,7 +801,13 @@ export class FishApp {
       event.preventDefault();
       event.stopPropagation();
       action.run();
-    });
+    };
+    window.addEventListener('keydown', this.resultsKeys);
+  }
+
+  private stopResultsKeys(): void {
+    if (this.resultsKeys) window.removeEventListener('keydown', this.resultsKeys);
+    this.resultsKeys = null;
   }
 
   playAgain(): void {

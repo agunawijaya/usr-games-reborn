@@ -89,6 +89,7 @@ export function houseScreen(app: App): Screen {
   );
   return {
     element,
+    page: true,
     onLook(look) {
       for (const { canvas, room } of plans)
         paintMiniature(canvas, room.spec, room.id, look, app.coat(), 230, 74);

@@ -143,24 +143,6 @@
   white-space: nowrap;
 }
 
-/* A confirm over everything. */
-.ns-dialog {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  background: rgba(5, 10, 20, 0.45);
-}
-
-.ns-dialog__card {
-  max-width: min(560px, 90vw);
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--s) * 14px);
-}
-
-.ns-dialog__actions,
 .ns-results__actions,
 .ns-results__extra {
   display: flex;
@@ -659,7 +641,7 @@
   border-bottom: 1px solid var(--ns-panel-rim);
 }
 
-kbd {
+:where(.ns) kbd {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
   padding: 1px 6px;
   border-radius: 6px;

@@ -195,6 +195,7 @@ export function helpScreen(app: App): Screen {
   );
   return {
     element,
+    page: true,
     onLook(look) {
       for (const { subject, canvas } of icons) paintIcon(canvas, subject, look, coat, 64, 56);
     },

@@ -20,6 +20,7 @@ import { fromRepo, isMainModule } from './lib/paths';
 import { capturePosters, writePosterList } from './lib/posters';
 import { dim, green, red, yellow } from './lib/report';
 import { walkFiles } from './lib/walk';
+import { writeSimCollection } from './sim-collection';
 
 export const FIRST_LOAD_BUDGET_KB = 250;
 const DIST = fromRepo('dist');
@@ -205,6 +206,8 @@ async function main(): Promise<number> {
 
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(DIST, { recursive: true });
+  // The progression model follows the manifests; the build is one of the places it is refreshed.
+  if (writeSimCollection()) console.log(dim('Progression model refreshed from the catalog'));
 
   console.log('\nHall');
   const firstLoads = await buildHall(base, withFixtures);

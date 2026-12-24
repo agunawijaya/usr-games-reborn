@@ -3,8 +3,11 @@
 //   atmospheric halo -> procedural landscape -> filmic tone map.
 // uMode 1 renders only the Moon, centred, with alpha: the calendar's
 // mini Moons come from this exact code path.
+// uDay swaps the night for the same lake on a clear afternoon: the Moon is still
+// ray-traced by moon(), but painted over a daylight sky (see dayAbove).
 
 import { COMMON } from './common.js';
+import { dayConstants } from '../palette.js';
 
 export const SCENE = /* glsl */ `#version 300 es
 precision highp float;
@@ -30,10 +33,14 @@ uniform float uHorizon;     // base horizon height (CSS px from bottom)
 uniform float uRelief;      // normal-map exaggeration
 uniform float uExposure;
 uniform float uCosD;        // cos of pom's elongation (terminator ellipse)
+uniform float uDay;         // 1 = the Moon by day (palette.js), 0 = the night
 
 out vec4 outColor;
 
 ${COMMON}
+
+// The daylight palette, from palette.js.
+${dayConstants()}
 
 // ---------------------------------------------------------------- utilities
 vec3 aces(vec3 x) {
@@ -151,6 +158,8 @@ vec4 moon(vec2 fc, float R, vec2 C) {
   if (uHC > 0.5) {
     // high contrast: lit side pure bright, dark side a visible slate, crisp limb
     float lit = smoothstep(0.0, 0.08, mu0 * shadow);
+    // by day the caller paints the limb and the sky, so only the lit mask goes back
+    if (uDay > 0.5 && uMode < 0.5) return vec4(vec3(lit * (0.8 + 0.4 * s1.g)) * uReady, cover);
     col = mix(vec3(0.04), vec3(1.6) * (0.75 + 0.5 * s1.g), lit);
     float rim = smoothstep(1.0 - 2.5 / R, 1.0 - 1.0 / R, len);
     col = mix(col, vec3(1.2), rim);
@@ -366,12 +375,105 @@ vec3 above(vec2 pc, vec2 res) {
   return col;
 }
 
+
+// ------------------------------------------------------------------ daylight
+// A clean afternoon sky: zenith, mid, hazy horizon, and a faint warm lift on the line.
+vec3 daySky(vec2 pc, vec2 res) {
+  float t = clamp((pc.y - uHorizon) / (res.y - uHorizon), 0.0, 1.0);
+  vec3 c = mix(DAY_SKY_HORIZON, DAY_SKY_MID, smoothstep(0.0, 0.42, t));
+  c = mix(c, DAY_SKY_ZENITH, smoothstep(0.3, 1.0, t));
+  float lift = exp(-(pc.y - uHorizon) / (res.y * 0.045));
+  return mix(c, DAY_HORIZON_LIFT, 0.35 * lift);
+}
+
+// Everything above the waterline by day: sky, the Moon laid over it, and the hills
+// in aerial perspective. Called directly or through the water's mirror, like above().
+vec3 dayAbove(vec2 pc, vec2 res) {
+  float H = res.y;
+  vec2 Cc = uMoonC / uDpr;
+  float Rc = uMoonR / uDpr;
+  bool hc = uHC > 0.5;
+  vec3 sky = hc ? DAY_HC_SKY : daySky(pc, res);
+  vec3 col = sky;
+
+  // The Moon: the same lit surface, but the daylit sky is added over it, so the
+  // unlit limb vanishes into the blue and only the sunlit part reads (as chalk).
+  vec4 m = moon(pc * uDpr, uMoonR, uMoonC);
+  float ready = max(uReady, 1e-3);
+  if (hc) {
+    float lit = clamp(m.r / ready, 0.0, 1.0);
+    float len = length(pc - Cc) / Rc;
+    vec3 disc = mix(DAY_HC_LIMB, vec3(1.0), lit);
+    float rim = smoothstep(1.0 - 2.5 / uMoonR, 1.0 - 1.0 / uMoonR, len);
+    disc = mix(disc, DAY_HC_INK, rim);
+    col = mix(col, disc, m.a * uReady);
+  } else {
+    float Y = dot(m.rgb, vec3(0.3, 0.6, 0.1)) / ready;
+    float lit = smoothstep(0.012, 0.09, Y) * m.a * uReady;
+    // lower contrast than the night: the BRDF still shades it, maria settle to soft grey
+    float relief = pow(smoothstep(0.1, 0.7, Y), 0.65);   // the lift keeps thin crescents bright
+    vec3 chalk = mix(DAY_MOON_MARIA, DAY_MOON_CHALK, relief);
+    col = mix(col, chalk * 0.97 + sky * 0.03, lit);
+  }
+
+  // ---- distant range + forested headland, cooler and paler with distance ----
+  float yFar = farRidge(pc.x, H);
+  float cFar = clamp((yFar - pc.y) * uDpr + 0.5, 0.0, 1.0);
+  vec3 farCol = DAY_RIDGE_FAR * (0.96 + 0.07 * smoothstep(yFar - H * 0.05, yFar, pc.y));
+  farCol = mix(farCol, DAY_SKY_HORIZON, 0.55 * exp(-(pc.y - uHorizon) / (H * 0.014)));  // mist on the water
+  float yHead = headland(pc.x, H);
+  float cHead = clamp((yHead - pc.y) * uDpr + 0.5, 0.0, 1.0);
+  vec3 headCol = mix(DAY_RIDGE_NEAR, DAY_SKY_HORIZON, 0.22 * exp(-(pc.y - uHorizon + H * 0.03) / (H * 0.012)));
+  if (hc) {
+    col = mix(col, DAY_HC_INK, cHead);
+  } else {
+    col = mix(col, farCol, cFar);
+    col = mix(col, headCol, cHead);
+  }
+  return col;
+}
+
+// The lake by day: a body of blue-green water that mirrors the sky above it more
+// the closer it lies to the far shore, broken by the same ripples as at night.
+vec3 dayLake(vec2 pc, vec2 res, float depth, vec2 rp, vec2 slope, vec2 wa) {
+  if (uHC > 0.5) return DAY_HC_WATER;
+  float H = res.y;
+  vec2 Cc = uMoonC / uDpr;
+  float Rc = uMoonR / uDpr;
+  float lum = pow(uIllum, 1.3) * uReady;
+  vec3 body = mix(DAY_LAKE_FAR, DAY_LAKE_NEAR, smoothstep(0.0, 0.3, depth));
+  float fres = mix(0.07, 0.3, exp(-depth * 12.0));
+  vec3 col = mix(body, dayAbove(rp, res), fres);
+  col *= 1.0 + 0.06 * clamp(slope.y, -1.0, 1.0);          // facets tilted from the sky read darker
+
+  float ripple = smoothstep(0.5, 0.85, fbm2(wa * 3.0 + slope * 2.0));
+  // the Moon's reflection: a pale sheen under it, broken into brighter ripple facets
+  float halfW = Rc * (0.5 + depth * 5.0);
+  float colMask = exp(-pow((pc.x - Cc.x) / halfW, 2.0));
+  float streakFade = lum * (0.35 + 1.1 * depth) * (0.4 + 0.6 * exp(-depth * 4.0));
+  col = mix(col, DAY_MOON_CHALK, clamp(colMask * streakFade * (0.18 + 0.9 * ripple), 0.0, 0.85));
+  // soft white glints on the ripples, finer and fainter toward the far shore
+  float glint = smoothstep(0.62, 0.86, fbm2(wa * vec2(4.0, 7.0) + slope * 3.0 + 7.0)) * smoothstep(0.02, 0.3, depth);
+  return mix(col, DAY_GLINT, glint * 0.55);
+}
+
 void main() {
   // ---- mini Moon mode (calendar) ------------------------------------------
   if (uMode > 0.5) {
     vec2 C = uRes * 0.5;
     float R = uRes.x * 0.46;
     vec4 m = moon(gl_FragCoord.xy, R, C);
+    if (uDay > 0.5 && uHC < 0.5) {
+      // by day the panel behind is paper: draw the unlit part, shade the lit part, ring the limb
+      float lit = smoothstep(0.004, 0.03, dot(m.rgb, vec3(0.3, 0.6, 0.1)));
+      float relief = smoothstep(0.02, 0.55, dot(m.rgb, vec3(0.3, 0.6, 0.1)));
+      vec3 chalk = mix(DAY_MOON_MARIA, DAY_MOON_CHALK, relief);
+      vec3 disc = mix(DAY_MINI_UNLIT, chalk, lit);
+      float len = length((gl_FragCoord.xy - C) / R);
+      disc = mix(disc, DAY_MINI_RIM, 0.85 * smoothstep(1.0 - 1.6 / R, 1.0 - 0.6 / R, len));
+      outColor = vec4(disc, m.a);
+      return;
+    }
     // faint ghost of the unlit disc so a New Moon still reads as a shape
     vec3 c = m.rgb + vec3(0.010, 0.013, 0.02);
     c = toSRGB(aces(c * uExposure));
@@ -390,7 +492,7 @@ void main() {
   vec3 col;
   float waterY = uHorizon;
   if (pc.y >= waterY) {
-    col = above(pc, res);
+    col = uDay > 0.5 ? dayAbove(pc, res) : above(pc, res);
   } else {
     // ---- the lake: a perspective-rippled mirror of everything above ----------
     float depth = (waterY - pc.y) / H;                       // 0 at the far shore
@@ -406,29 +508,40 @@ void main() {
     // screen-space distortion shrinks with distance (perspective)
     float amp = H * (0.002 + depth * 0.09 + depth * depth * 0.4);
     vec2 rp = vec2(pc.x + slope.x * amp * 0.6, 2.0 * waterY - pc.y + slope.y * amp * 1.6);
-    float fres = mix(0.14, 0.7, exp(-depth * 12.0));         // grazing water mirrors more
-    col = above(rp, res) * fres + vec3(0.0005, 0.0008, 0.0012);
+    if (uDay > 0.5) {
+      col = dayLake(pc, res, depth, rp, slope, wa);
+    } else {
+      float fres = mix(0.14, 0.7, exp(-depth * 12.0));         // grazing water mirrors more
+      col = above(rp, res) * fres + vec3(0.0005, 0.0008, 0.0012);
 
-    // moon glade: wave facets that catch the Moon, in a column below it,
-    // widening toward the viewer
-    float halfW = Rc * (0.5 + depth * 5.0);
-    float colMask = exp(-pow((pc.x - Cc.x) / halfW, 2.0));
-    float facets = smoothstep(0.62, 0.95, fbm2(wa * 3.0 + slope * 2.0));
-    float glade = colMask * facets * lum * (0.35 + 1.4 * depth) * (0.4 + 0.6 * exp(-depth * 4.0));
-    col += vec3(0.95, 0.96, 1.0) * glade * 0.5 * (uHC > 0.5 ? 0.0 : 1.0);
-    col += vec3(0.8, 0.86, 1.0) * colMask * lum * 0.02 * exp(-depth * 3.0);  // soft sheen
-    if (uHC > 0.5) col = vec3(0.0);
+      // moon glade: wave facets that catch the Moon, in a column below it,
+      // widening toward the viewer
+      float halfW = Rc * (0.5 + depth * 5.0);
+      float colMask = exp(-pow((pc.x - Cc.x) / halfW, 2.0));
+      float facets = smoothstep(0.62, 0.95, fbm2(wa * 3.0 + slope * 2.0));
+      float glade = colMask * facets * lum * (0.35 + 1.4 * depth) * (0.4 + 0.6 * exp(-depth * 4.0));
+      col += vec3(0.95, 0.96, 1.0) * glade * 0.5 * (uHC > 0.5 ? 0.0 : 1.0);
+      col += vec3(0.8, 0.86, 1.0) * colMask * lum * 0.02 * exp(-depth * 3.0);  // soft sheen
+      if (uHC > 0.5) col = vec3(0.0);
+    }
   }
 
   // ---- foreground banks with pines -------------------------------------------
   float yShore = shore(pc.x, W, H);
   float cShore = clamp((yShore - pc.y) * uDpr + 0.5, 0.0, 1.0);
   cShore = max(cShore, pines(pc, W, H));
-  col = mix(col, vec3(0.0007, 0.0009, 0.0014), cShore);
+  if (uDay > 0.5) {
+    col = mix(col, uHC > 0.5 ? DAY_HC_INK : DAY_SHORE, cShore);
+  } else {
+    col = mix(col, vec3(0.0007, 0.0009, 0.0014), cShore);
+  }
 
   // ---- output: filmic tone map, sRGB, dither ------------------------------------
-  vec3 outc = toSRGB(aces(col * uExposure));
-  float dither = (hash12(gl_FragCoord.xy + fract(uTime * 7.0) * 311.0) - 0.5) / 255.0;
+  // (the day palette is already sRGB, so it skips the tone map)
+  vec3 outc = uDay > 0.5 ? col : toSRGB(aces(col * uExposure));
+  vec2 seed = gl_FragCoord.xy + fract(uTime * 7.0) * 311.0;
+  // the day's long smooth gradients need a triangular dither to hide their banding
+  float dither = (uDay > 0.5 ? hash12(seed) + hash12(seed + 17.0) - 1.0 : hash12(seed) - 0.5) / 255.0;
   outColor = vec4(outc + dither, 1.0);
 }
 `;

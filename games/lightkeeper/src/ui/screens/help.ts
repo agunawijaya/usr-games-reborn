@@ -100,6 +100,7 @@ export function helpScreen(app: App): Screen {
   );
   return {
     element,
+    page: true,
     focus: () =>
       element.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true }),
   };

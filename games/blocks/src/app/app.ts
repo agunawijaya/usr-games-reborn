@@ -103,7 +103,7 @@ export class SinkersApp {
     this.screen = screen;
     this.root.append(screen.element);
     screen.mounted?.();
-    this.context.setOnTitleScreen(onTitle);
+    this.context.setScreen(onTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     screen.focus?.();
   }
@@ -304,7 +304,7 @@ export class SinkersApp {
     void this.context.audio.resume();
     this.clear();
     this.lastMode = mode;
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.session = new PlaySession(this.root, mode, {
       look: () => this.look(),
       reducedMotion: () => this.reducedMotion(),
@@ -345,8 +345,27 @@ export class SinkersApp {
       },
     ];
     if (mode?.kind === 'dive')
-      items.push({ id: 'restart', label: 'Start the dive again', run: () => this.play(mode) });
+      items.push({
+        id: 'restart',
+        label: 'Start the dive again',
+        run: () => void this.restartDive(mode),
+      });
     this.context.pauseMenuItems(items);
+  }
+
+  /** Asks only while a dive is running: one that has already ended has nothing left to lose. */
+  private async restartDive(mode: PlayMode): Promise<void> {
+    const session = this.session;
+    if (session && !session.isOver && session.game.landings > 0) {
+      const restart = await this.context.confirm({
+        title: 'Start this dive again?',
+        body: "This dive's tank is emptied.",
+        confirm: 'Start again',
+        cancel: 'Keep diving',
+      });
+      if (!restart || this.session !== session) return;
+    }
+    this.play(mode);
   }
 
   private async leaveRun(): Promise<void> {
@@ -492,6 +511,7 @@ export class SinkersApp {
     if (receipt.xpGained > 0)
       model = { ...model, footnotes: [...(model.footnotes ?? []), `+${receipt.xpGained} XP`] };
     session.showResults(model);
+    this.context.setScreen('page');
     this.listenForResultsKeys();
   }
 

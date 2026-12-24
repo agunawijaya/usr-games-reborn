@@ -136,6 +136,29 @@ test.describe('the ways out', () => {
     await expect(page.getByTestId('zm-title')).toBeVisible();
   });
 
+  test('Escape on the house map steps back to the game menu, and a restart asks first', async ({
+    page,
+  }) => {
+    await openGame(page);
+    await page.getByTestId('zm-menu-house').click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('zm-title')).toBeVisible();
+    await expect(page.getByTestId('pl-pause')).toHaveCount(0);
+
+    await page.getByTestId('zm-menu-house').click();
+    await page.getByTestId('zm-room-hallway').click();
+    await expect(page.getByTestId('zm-intro')).toBeVisible();
+    // The intro is a modal card: the board behind it cannot be tabbed to.
+    await expect(page.getByTestId('zm-board')).toHaveJSProperty('inert', true);
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('pl-pause').getByRole('button', { name: 'Restart the room' }).click();
+    const ask = page.getByTestId('pl-confirm');
+    await ask.getByRole('button', { name: 'Keep playing' }).click();
+    await expect(page.getByTestId('zm-board')).toBeVisible();
+    await expect(page.getByTestId('zm-intro')).toHaveCount(0);
+  });
+
   test('H on the results goes back to the Hall', async ({ page }) => {
     await openGame(page);
     await clearHallway(page);

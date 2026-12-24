@@ -4,6 +4,16 @@ import type { Plugin } from 'vite';
 import { REPO_ROOT } from './paths.ts';
 
 const MANIFEST = 'manifest.json';
+const POLL_MS = 1000;
+
+/**
+ * A checkout on a Windows drive opened from WSL (`/mnt/<drive>/…`) never delivers file-system
+ * events to Linux watchers, so neither Vite nor `fs.watch` hears an edit there. Such checkouts
+ * poll instead.
+ */
+export function needsPolling(root: string, platform: NodeJS.Platform = process.platform): boolean {
+  return platform === 'linux' && /^\/mnt\/[a-z]\//i.test(root);
+}
 
 /**
  * Keeps the Hall's dev server in step with the games folder. The Hall bundles every
@@ -13,14 +23,19 @@ const MANIFEST = 'manifest.json';
  * until a restart. Vite turns chokidar's globbing off and chokidar cannot wait inside a folder
  * that does not exist yet, so this keeps its own small watch: `games/` for new folders and each
  * game folder for its manifest, and reports what it sees to Vite's watcher. Changes to a known
- * manifest need nothing extra: the Hall imports it, so Vite already watches the file.
+ * manifest need nothing extra: the Hall imports it, so Vite already watches the file. Where events
+ * never arrive (see `needsPolling`), it looks at the folder once a second instead.
  */
-export function catalogDevPlugin(options: { repoRoot?: string } = {}): Plugin {
+export function catalogDevPlugin(options: { repoRoot?: string; poll?: boolean } = {}): Plugin {
+  const repoRoot = options.repoRoot ?? REPO_ROOT;
+  const poll = options.poll ?? needsPolling(repoRoot);
   return {
     name: 'usr-games:catalog-dev',
     apply: 'serve',
+    config: () =>
+      poll ? { server: { watch: { usePolling: true, interval: 1000, binaryInterval: 3000 } } } : {},
     configureServer(server) {
-      const gamesDir = join(options.repoRoot ?? REPO_ROOT, 'games');
+      const gamesDir = join(repoRoot, 'games');
       if (!existsSync(gamesDir)) return;
       const known = new Set<string>();
       const folders = new Map<string, FSWatcher>();
@@ -49,6 +64,21 @@ export function catalogDevPlugin(options: { repoRoot?: string } = {}): Plugin {
         folders.delete(name);
         recheck(join(gamesDir, name, MANIFEST));
       };
+
+      if (poll) {
+        for (const name of readdirSync(gamesDir)) {
+          const manifest = join(gamesDir, name, MANIFEST);
+          if (existsSync(manifest)) known.add(manifest);
+        }
+        const timer = setInterval(() => {
+          const present = new Set(
+            readdirSync(gamesDir).map((name) => join(gamesDir, name, MANIFEST)),
+          );
+          for (const manifest of new Set([...present, ...known])) recheck(manifest);
+        }, POLL_MS);
+        server.httpServer?.once('close', () => clearInterval(timer));
+        return;
+      }
 
       const top = watch(gamesDir, (_event, name) => {
         if (!name) return;

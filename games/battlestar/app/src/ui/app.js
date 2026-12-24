@@ -13,7 +13,7 @@ import { store } from './store.js';
 import { FlightController } from './flight.js';
 import { Soundscape } from '../audio/audio.js';
 import {
-  afterStageFrame, followHall, hallPaused, noteAutoplayUsed, noteEvents, noteGameStarted, reportGameOver,
+  afterStageFrame, followHall, hallPaused, inHall, leaveFor, noteAutoplayUsed, noteEvents, noteGameStarted, reportGameOver,
 } from '../hall.js';
 
 const $ = (id) => document.getElementById(id);
@@ -23,6 +23,9 @@ const reduceMotionOS = window.matchMedia?.('(prefers-reduced-motion: reduce)').m
 const settings = store.settings({
   quality: 'auto', contrast: false, motion: reduceMotionOS, turnBased: reduceMotionOS, strict: false, sound: false,
 });
+// What the player chose themselves. The Hall's sound and motion are applied to `settings` for the
+// visit, but must not be written back as if they were the player's own choice (see the Settings dialog's close handler).
+const ownChoice = { motion: settings.motion, sound: settings.sound };
 if (params.get('q')) settings.quality = params.get('q');
 if (params.get('hc')) settings.contrast = params.get('hc') === '1';
 if (params.get('motion') === 'reduce') settings.motion = true;
@@ -107,12 +110,27 @@ function submit(line, typed) {
   let send = line;
   let note = null;
   if (req.prompt === '>-: ' || req.prompt === '<fight!>-: ') {
+    if (typed && isQuitCommand(line)) { confirmQuit(line); return; }
     const a = assist(line, { strict: settings.strict });
     if (a.rewritten) { send = a.line; note = `${a.line}   (${a.note})`; }
   }
   con.echo(req.prompt, line, note);
   const r = game.send(send);
   handle(r, line);
+}
+
+// "quit" (or its one-letter form) ends the game at once and clears the autosave, so the command
+// line asks first, in the game's own dialog. The engine's reply and the parser stay as they were.
+const isQuitCommand = (line) => /^\s*(quit|q)(\s|$)/i.test(line);
+
+function confirmQuit(line) {
+  const d = $('dlg-confirm');
+  d.addEventListener('close', () => {
+    if (d.returnValue === 'end' && game && !ended && !flight) submit(line, false);
+    else con.focus();
+  }, { once: true });
+  d.returnValue = '';
+  d.showModal();
 }
 
 function handle(r, typedLine) {
@@ -253,14 +271,38 @@ function gameOver(r) {
   $('end-title').textContent = won ? 'You win!' : r.endKind === 'quit' ? 'Game over' : 'You have died';
   const tail = con.log.innerText.split('\n').slice(-14).join('\n');
   $('end-text').textContent = `${tail}\n\nPLEASURE ${game.pleasure} · POWER ${game.power} · EGO ${game.ego}\nRating: ${game.rate()} in ${game.ourtime} turns${game.cheated ? '\n[Override was used: this score is marked as cheated.]' : ''}`;
+  // Closed with Escape, a dialog keeps the last button's value, which would replay the last choice.
+  $('dlg-end').returnValue = '';
   setTimeout(() => $('dlg-end').showModal(), won ? 1600 : 900);
 }
 
+// The end dialog follows the collection's results order: Play again (R), Game menu, Back to the
+// Hall (H). The last two exist only inside the Hall.
+for (const b of document.querySelectorAll('#dlg-end .hosted-only')) b.hidden = !inHall;
+
+$('dlg-end').addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (key === 'r') $('dlg-end').close('new');
+  else if (key === 'h' && inHall) $('dlg-end').close('hall');
+  else return;
+  e.preventDefault();
+});
+
 $('dlg-end').addEventListener('close', () => {
   const v = $('dlg-end').returnValue;
+  if (v === 'hall' || v === 'menu') {
+    leaveFor(v === 'hall' ? 'hall' : 'game-menu');
+    return;
+  }
+  if (v === 'new') {
+    newGame({ username: game?.username });
+    con.focus();
+    return;
+  }
   if (v === 'scores') {
     const list = store.fame().slice(-15).reverse();
-    con.note('— Hall of fame —');
+    con.note('— High scores —');
     for (const e of list) con.note(`${new Date(e.at).toLocaleDateString()}  ${e.ch === '!' ? '!' : ' '} ${String(e.rating).padEnd(18)} ${e.username || 'player'}  ${e.wizard}${e.cheated ? ' [cheated]' : ''}`);
   }
   openTitle();
@@ -393,26 +435,41 @@ $('dlg-settings').addEventListener('close', () => {
   const needReload = q !== (settings.quality === 'auto' ? quality : settings.quality) || $('s-motion').checked !== settings.motion;
   settings.quality = q;
   settings.contrast = $('s-contrast').checked;
+  // Only a change made in this dialog is the player's own; otherwise the Hall's value stays the Hall's.
+  if ($('s-motion').checked !== settings.motion) ownChoice.motion = $('s-motion').checked;
   settings.motion = $('s-motion').checked;
   settings.turnBased = $('s-turnbased').checked;
   settings.strict = $('s-strict').checked;
-  store.saveSettings(settings);
+  store.saveSettings({ ...settings, motion: ownChoice.motion, sound: ownChoice.sound });
   if (stage) stage.highContrast = settings.contrast;
   refreshUI();
   if (needReload) location.reload();
 });
-$('btn-sound').addEventListener('click', () => {
-  settings.sound = !settings.sound;
-  sound.setMuted(!settings.sound);
+function renderSoundButton() {
   $('btn-sound').setAttribute('aria-pressed', String(settings.sound));
   $('btn-sound').querySelector('use').setAttribute('href', settings.sound ? '#i-sound-on' : '#i-sound-off');
   $('btn-sound').querySelector('span').textContent = settings.sound ? 'Sound on' : 'Sound off';
   $('btn-sound').title = settings.sound ? 'Sound is on — click to mute' : 'Sound is off — click to unmute';
+}
+$('btn-sound').addEventListener('click', (e) => {
+  settings.sound = !settings.sound;
+  // The Hall flips this switch with a script-made click; only the player's own click is remembered.
+  if (e.isTrusted) ownChoice.sound = settings.sound;
+  sound.setMuted(!settings.sound);
+  renderSoundButton();
   if (game) sound.setScene(composeRoom(game));
 });
 
 // ---------------------------------------------------------------- keyboard
 function consoleKey(e) {
+  // Tab belongs to word completion here, so Escape is the way out: it closes the hint panel first,
+  // and on its own leaves the command line, after which Tab moves on through the page and the Hall.
+  if (e.key === 'Escape' && !e.shiftKey) {
+    e.preventDefault();
+    if ($('hint-panel').hidden) con.input.blur();
+    else toggleHints(false);
+    return true;
+  }
   if (e.key === '`' && !e.shiftKey) { e.preventDefault(); toggleHints(); return true; }
   if (e.key === '~' || (e.key === '`' && e.shiftKey)) { e.preventDefault(); openOverride(); return true; }
   return false;
@@ -453,6 +510,7 @@ $('dlg-title').addEventListener('close', () => {
 // ---------------------------------------------------------------- boot
 await initRenderer();
 sound.setMuted(!settings.sound);
+renderSoundButton();
 // /usr/games Reborn: inside the Hall its sound, reduced motion and pause reach the game (src/hall.js).
 followHall({
   settings,
@@ -467,6 +525,14 @@ followHall({
     if (stage?.cockpit) stage.cockpit.reduced = settings.motion;
   },
 });
+// On its own, a remembered "sound on" makes the audio context before any gesture, where the browser
+// keeps it suspended: the first key or click wakes it. (In the Hall, followHall has already put the
+// switch off for the Hall's sound to turn on.)
+if (settings.sound && sound.ctx?.state === 'suspended') {
+  const wake = () => sound.ctx.resume();
+  window.addEventListener('pointerdown', wake, { once: true, capture: true });
+  window.addEventListener('keydown', wake, { once: true, capture: true });
+}
 if (params.get('autostart') === '1' || params.get('fresh') === '1') {
   newGame({ seed: parseInt(params.get('seed'), 10) || 1, username: params.get('wizard') === '1' ? 'riggle' : (params.get('user') || '') });
 } else openTitle();

@@ -107,7 +107,8 @@
     canvas {
       display: block;
       max-width: 100%;
-      max-height: 72vh;
+      /* Leaves room under the field for the status line, the contracts and this page's hint line at 1280×720. */
+      max-height: min(72vh, calc(100vh - 250px));
       box-shadow:
         0 30px 60px -20px rgba(0,0,0,0.20),
         0 12px 24px -8px rgba(0,0,0,0.10),
@@ -231,6 +232,8 @@
   <link rel="modulepreload" href="src/rules.mjs">
   <link rel="modulepreload" href="src/store.mjs">
   <link rel="modulepreload" href="src/hens.mjs">
+  <link rel="modulepreload" href="src/sound.mjs">
+  <link rel="modulepreload" href="src/synth.mjs">
   <script>
     // Counted from here, before any of them can have arrived: the card's bar reads this.
     window.__deskLoading = { total: 0, done: 0 };
@@ -264,6 +267,7 @@
         <span class="label">best</span><span class="value" id="bestLabel">0</span>
       </div>
       <div class="state"><span class="label">eagle</span><span class="value" id="stateLabel">GLIDE</span></div>
+      <button class="desk-btn desk-btn-small" id="deskPause" type="button" data-testid="desk-pause" hidden>Pause <kbd>Esc</kbd></button>
     </div>
   </div>
 

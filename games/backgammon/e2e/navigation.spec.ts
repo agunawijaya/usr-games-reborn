@@ -50,6 +50,20 @@ test('Escape on the title goes back to the Hall; on a page it goes back to the t
   await expect(page.getByTestId('hw-title')).toBeVisible();
 });
 
+test('Escape from a focused radio or switch goes back to the title', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('hw-menu-match').click();
+  await page.locator('#hw-opponent-strategist').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('hw-title')).toBeVisible();
+
+  await page.getByTestId('hw-menu-settings').click();
+  await expect(page.getByTestId('hw-settings')).toBeVisible();
+  await page.locator('[data-testid=hw-settings] input[type=checkbox]').first().focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('hw-title')).toBeVisible();
+});
+
 test.describe('the results card', () => {
   test('Game menu goes to the title', async ({ page }) => {
     await open(page);
@@ -202,6 +216,21 @@ test('Continue: a match left after a turn is there on the title and picks up whe
   await expect(resume).toBeVisible();
   await expect(resume).toContainText('Match to 3');
   await expect(resume).toContainText('You 0');
+
+  // A new match over the saved one asks first; keeping the saved match leaves things as they were.
+  const asked: string[] = [];
+  page.once('dialog', (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.getByTestId('hw-menu-match').click();
+  await page.getByTestId('hw-match-start').click();
+  await expect.poll(() => asked.length).toBe(1);
+  expect(asked[0]).toContain('saved match');
+  await expect(page.getByTestId('hw-match-setup')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(resume).toBeVisible();
+
   await resume.click();
   await page.waitForFunction(
     () => (window.__hw!.run() as unknown as RunView)?.waiting?.kind === 'pre-roll',

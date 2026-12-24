@@ -66,6 +66,24 @@ test.describe('Deeds & Dice in the Hall @hall', () => {
     await expect(page.locator('canvas.dd-map')).toBeVisible();
   });
 
+  test('the pause menu’s New game asks first, and Keep playing leaves the game alone', async ({
+    page,
+  }) => {
+    await openGame(page);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.dd-actions')).toBeVisible({ timeout: 60_000 });
+    await page.keyboard.press('Escape');
+    await page
+      .getByTestId('pl-pause')
+      .getByRole('button', { name: /New game/ })
+      .click();
+    const question = page.getByTestId('pl-confirm');
+    await expect(question).toContainText('Start a new game?');
+    await question.getByRole('button', { name: 'Keep playing' }).click();
+    await expect(question).toBeHidden();
+    await expect(page.locator('.dd-actions')).toBeVisible();
+  });
+
   test('a scenario ends in the game’s own recap with the Hall’s receipt; H goes home', async ({
     page,
   }) => {

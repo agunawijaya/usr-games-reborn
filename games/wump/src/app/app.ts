@@ -41,6 +41,8 @@ export class WumpApp {
   private readonly offered = new Set<string>();
   private readonly stops: (() => void)[] = [];
   private resultsKeys: ((event: KeyboardEvent) => void) | null = null;
+  /** While the Hall's pause sheet is open, keys belong to the sheet. */
+  private hallPaused = false;
   private readonly escape = (event: KeyboardEvent) => this.onEscape(event);
 
   constructor(
@@ -55,8 +57,14 @@ export class WumpApp {
     this.stops.push(
       context.onAppearanceChange(() => this.screen?.setLook?.(this.look())),
       context.onSettingsChange(() => context.audio.refresh()),
-      context.onPause(() => this.session?.pause()),
-      context.onResume(() => this.session?.resume()),
+      context.onPause(() => {
+        this.hallPaused = true;
+        this.session?.pause();
+      }),
+      context.onResume(() => {
+        this.hallPaused = false;
+        this.session?.resume();
+      }),
     );
     window.addEventListener('keydown', this.escape, true);
     this.stops.push(() => window.removeEventListener('keydown', this.escape, true));
@@ -83,7 +91,7 @@ export class WumpApp {
     this.clear();
     this.screen = screen;
     this.root.append(screen.element);
-    this.context.setOnTitleScreen(onTitle);
+    this.context.setScreen(onTitle ? 'title' : 'page');
     this.context.pauseMenuItems([]);
     (screen.focus ?? screen.element).focus?.();
   }
@@ -100,9 +108,8 @@ export class WumpApp {
   /** Escape on a page goes back to the game menu; on the game menu itself the Hall takes it. */
   private onEscape(event: KeyboardEvent): void {
     if (event.key !== 'Escape' || this.session || !this.screen || event.defaultPrevented) return;
-    if (this.screen.element.classList.contains('hw-titlescreen')) return;
+    if (this.hallPaused || this.screen.element.classList.contains('hw-titlescreen')) return;
     event.preventDefault();
-    event.stopImmediatePropagation();
     this.showTitle();
   }
 
@@ -243,7 +250,7 @@ export class WumpApp {
   play(mode: ExpeditionMode): void {
     this.clear();
     this.lastMode = mode;
-    this.context.setOnTitleScreen(false);
+    this.context.setScreen('play');
     this.session = new PlaySession(this.root, mode, {
       look: () => this.look(),
       reducedMotion: () => this.reducedMotion(),
@@ -385,6 +392,7 @@ export class WumpApp {
         : 0;
     const receipt = this.report(summary, starCount, score, dailyCounted);
     session.showResults(this.resultsFor(summary, cave, stars, score, record, receipt.xpGained));
+    this.context.setScreen('page');
     this.listenForResultsKeys();
   }
 
@@ -445,18 +453,23 @@ export class WumpApp {
         );
       }
     }
+    const nextCave = this.nextCave(mode);
+    // The way on comes first and takes the emphasis, as in Skyloom and Zoomies.
     const actions: ResultsAction[] = [
-      { label: 'Play again', key: 'R', primary: true, run: () => this.playAgain() },
+      ...(nextCave
+        ? [
+            {
+              label: `Next: ${nextCave.name}`,
+              key: 'N',
+              primary: true,
+              run: () => this.play({ kind: 'cave', cave: nextCave }),
+            },
+          ]
+        : []),
+      { label: 'Play again', key: 'R', primary: !nextCave, run: () => this.playAgain() },
       { label: 'Game menu', run: () => this.showTitle() },
       { label: 'Back to the Hall', key: 'H', run: () => this.context.navigate('hall') },
     ];
-    const nextCave = this.nextCave(mode);
-    if (nextCave)
-      actions.push({
-        label: `Next: ${nextCave.name}`,
-        key: 'N',
-        run: () => this.play({ kind: 'cave', cave: nextCave }),
-      });
     if (mode.kind === 'daily') {
       actions.push({
         label: 'Share',
@@ -516,6 +529,8 @@ export class WumpApp {
     const shownAt = performance.now();
     this.resultsKeys = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+      // Behind the Hall's pause sheet the card's keys are not ours to take.
+      if (this.hallPaused) return;
       const key = event.key.toLowerCase();
       // A Space meant to skip the ending must not land on the card's first button as it appears.
       if ((key === ' ' || key === 'enter') && performance.now() - shownAt < 700) {

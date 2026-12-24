@@ -20,6 +20,7 @@ const PREFIX = 'usr-games:hangman-classic:';
 
 const pauseHandlers = { pause: () => {}, resume: () => {} };
 const motionHandlers = { follow: () => {} };
+const soundHandlers = { designed: 1, follow: () => {}, heard: null };
 const hall =
   globalThis.UsrGamesBridge?.connectToHall({
     id: 'hangman-classic',
@@ -27,6 +28,10 @@ const hall =
     onPause: () => pauseHandlers.pause(),
     onResume: () => pauseHandlers.resume(),
     onReducedMotion: (reduced) => motionHandlers.follow(reduced),
+    onSound: (sound) => {
+      soundHandlers.heard = sound;
+      soundHandlers.follow(globalThis.UsrGamesBridge.soundLevel(sound, soundHandlers.designed));
+    },
   }) ?? null;
 const installed = new Set();
 
@@ -42,6 +47,29 @@ export function onHallPause(pause, resume) {
 /** @param {(reduced: boolean) => void} follow  called with the Hall's reduced-motion setting */
 export function onHallMotion(follow) {
   motionHandlers.follow = follow;
+}
+
+/**
+ * `follow(level)` hears the Hall's mute and volume as the game's master gain: `designed` is the
+ * gain at the Hall's default volume, the slider scales it, mute makes it 0. Called at once if the
+ * Hall has already spoken, then on every change.
+ * @param {(level: number) => void} follow
+ * @param {number} designed
+ */
+export function onHallSound(follow, designed) {
+  soundHandlers.follow = follow;
+  soundHandlers.designed = designed;
+  if (soundHandlers.heard) follow(globalThis.UsrGamesBridge.soundLevel(soundHandlers.heard, designed));
+}
+
+/** The start card is this game's menu: while it shows, Escape leads back to the Hall. */
+export function setOnTitle(active) {
+  hall?.setTitleScreen(active);
+}
+
+/** "Back to the Hall" on the start card and the end of a cipher. */
+export function leaveForHall() {
+  hall?.navigate('hall');
 }
 
 /** Rooms escaped at least once, kept on this device. */

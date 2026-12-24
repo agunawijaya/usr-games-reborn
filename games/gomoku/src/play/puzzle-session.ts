@@ -97,6 +97,11 @@ export class PuzzleSession {
     return this.ended;
   }
 
+  /** True once this try has a move of yours on the board that starting again would clear. */
+  get hasMoves(): boolean {
+    return this.yourMoves > 0 && !this.ended;
+  }
+
   private get you(): SideIndex {
     return sideOf(this.attacker);
   }

@@ -1,4 +1,4 @@
-import { expect, test, expectPassed, playLesson, startLesson, type How, type Orders } from './helpers';
+import { expect, test, counselOrders, expectPassed, playLesson, startLesson, type How, type Orders } from './helpers';
 import type { Page } from '@playwright/test';
 
 /**
@@ -12,6 +12,8 @@ type Turn = { orders: Orders; how?: How };
 type Script = (page: Page) => (i: number, task: number) => Promise<Turn | null> | Turn | null;
 
 const fixed = (...turns: Orders[]): Script => () => (i) => (turns[i] ? { orders: turns[i] } : null);
+
+const WEATHER_FINISH: Orders[] = [{ move: 'l' }, { move: '3' }, { move: '3' }];
 
 const SCRIPTS: Record<string, Script> = {
   // lesson 1 asks for one order by button and the same by typing, so it is both whatever the mode
@@ -54,14 +56,13 @@ const SCRIPTS: Record<string, Script> = {
     if (task === 2) return { orders: { board: { target: 1, sections: 3 } } };
     return { orders: { grapple: { target: 1, action: 'u' }, unfoul: 1, move: 'd' } };
   },
-  weather: () => (i) => (i < 7 ? { orders: { move: '4' } } : ([{ move: 'l' }, { move: '3' }, { move: '3' }][i - 7] ? { orders: [{ move: 'l' }, { move: '3' }, { move: '3' }][i - 7] } : null)),
+  weather: () => (i) => {
+    if (i < 7) return { orders: { move: '4' } };
+    const orders = WEATHER_FINISH[i - 7];
+    return orders ? { orders } : null;
+  },
   // the first lieutenant's counsel wins the duel (app/tests/school-lessons-b.test.js)
-  graduation: (page) => async () => ({
-    orders: await page.evaluate(async () => {
-      const { counsel } = await import('/src/career/counsel.js');
-      return counsel((window as any).__game.st, 0)?.orders ?? {};
-    }),
-  }),
+  graduation: (page) => async () => ({ orders: await counselOrders(page) }),
 };
 
 const NUMBERS: Record<string, number> = {
@@ -85,7 +86,9 @@ for (const how of ['button', 'typed'] as const) {
         test.setTimeout(150_000);
         // the first lesson is also where the whole tour is walked through, Next by Next
         await startLesson(page, id, id === 'quarterdeck');
-        await playLesson(page, SCRIPTS[id](page), how, id === 'graduation' ? 60 : 40);
+        const script = SCRIPTS[id];
+        if (!script) throw new Error(`no script for the lesson ${id}`);
+        await playLesson(page, script(page), how, id === 'graduation' ? 60 : 40);
         await expectPassed(page, number);
         expect(await savedPassed(page, id)).toBe(true);
       });
