@@ -53,7 +53,9 @@ test('directory filters narrow the list, and Back returns to every directory', a
   await page.getByRole('link', { name: 'cards', exact: true }).click();
   await expect(page).toHaveURL(/#\/games\/cards$/);
   await expect(page.locator('.shelf')).toHaveCount(1);
-  await expect(page.locator('.proc')).toHaveCount(5);
+  await expect(page.locator('.proc')).toHaveCount(
+    LISTED.filter((game) => game.category === 'cards').length,
+  );
   await page.goBack();
   await expect(page.locator('.proc')).toHaveCount(LISTED.length);
 });
@@ -75,9 +77,14 @@ test('a man page opens from its tile and arrow keys walk its sections', async ({
   await expect(page.locator('#man-name')).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('#man-synopsis')).toBeFocused();
-  // Skyloom has shipped, so its page offers Run; a sleeping game's says it is coming.
   await expect(page.locator('.button--run')).toContainText('Run');
-  await page.goto(`/#/man/${SLEEPING[0]!.id}`);
+});
+
+test('a sleeping game’s man page says it is coming soon', async ({ page }) => {
+  const sleeping = SLEEPING[0];
+  test.skip(!sleeping, 'Every game in the catalog has shipped.');
+  await freshHall(page);
+  await page.goto(`/#/man/${sleeping!.id}`);
   await expect(page.locator('.button--sleeping')).toContainText('Coming soon');
 });
 

@@ -3008,7 +3008,8 @@
       else if (key === 'escape') { e.preventDefault(); openGameMenu(); }
       return;
     }
-    if (key === 'escape' || key === 'p') { e.preventDefault(); pauseGame(); return; }
+    // Only Escape: P is a letter of the cipher here.
+    if (key === 'escape') { e.preventDefault(); pauseGame(); return; }
     const ch = e.key.toUpperCase();
     if (ALPHABET.includes(ch)) guess(ch);
   });

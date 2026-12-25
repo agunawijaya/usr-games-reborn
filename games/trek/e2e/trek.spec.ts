@@ -149,10 +149,12 @@ test.describe('keyboard in play', () => {
     await inGame(page, "document.getElementById('sound-btn').focus()");
     await page.keyboard.press('Space');
     await expect(frame.locator('#sound-btn')).toContainText('sound off');
-    // Typing still reaches the command line when no button has the focus.
-    await inGame(page, 'document.activeElement.blur()');
-    await page.keyboard.type('dock');
-    await expect(frame.locator('#cmd-buffer')).toHaveText('dock');
+    // The button keeps the focus, yet an order typed after it is still sent by Enter.
+    await page.keyboard.type('srs');
+    await expect(frame.locator('#cmd-buffer')).toHaveText('srs');
+    await page.keyboard.press('Enter');
+    await expect(frame.locator('#cmd-buffer')).toHaveText('');
+    await expect(frame.locator('#sound-btn')).toContainText('sound off');
 
     // The override panel is closed: its buttons are neither visible nor focusable.
     expect(

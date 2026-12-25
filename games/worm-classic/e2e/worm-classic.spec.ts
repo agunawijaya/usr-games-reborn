@@ -91,9 +91,12 @@ test.describe('Orchard Crawl in the Hall', () => {
     page,
   }) => {
     await openGame(page);
-    expect(
-      await inGame<boolean>(page, "document.documentElement.classList.contains('is-starting')"),
-    ).toBe(false);
+    // The class goes with the first frame after the menu is drawn.
+    await expect
+      .poll(() =>
+        inGame<boolean>(page, "document.documentElement.classList.contains('is-starting')"),
+      )
+      .toBe(false);
     // While starting, the field and its HUD are hidden; the desk shows them only behind the menu.
     const starting = await inGame<{ stage: string; card: string }>(
       page,

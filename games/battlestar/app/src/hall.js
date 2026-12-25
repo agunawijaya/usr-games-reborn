@@ -214,6 +214,8 @@ function onGesture(event) {
 // game's motion setting, and keeps following it.
 function followHallMotion(reduced) {
   hallReducedMotion = reduced;
+  // a Hall at full motion wins over the system's setting in the page's CSS (ui/styles.css)
+  document.documentElement.dataset.motion = reduced ? 'reduce' : 'full';
   app?.setReducedMotion(reduced);
 }
 

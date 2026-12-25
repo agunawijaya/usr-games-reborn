@@ -273,6 +273,10 @@ test.describe('the logbook', () => {
     await page.keyboard.press('b');
     await frame.locator('[data-page="dive"]').click();
     await frame.getByTestId('dive-start').click();
+    // The page hands out its state once a frame, so the dive shows up with the next one.
+    await expect
+      .poll(() => inGame<boolean>(page, 'window.__abyss.logbook.dive !== null'))
+      .toBe(true);
     const dive = await inGame<{ seed: number; seek: string[] }>(
       page,
       'window.__abyss.logbook.dive',

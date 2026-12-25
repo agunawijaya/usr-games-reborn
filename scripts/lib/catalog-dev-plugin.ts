@@ -29,12 +29,20 @@ export function needsPolling(root: string, platform: NodeJS.Platform = process.p
 export function catalogDevPlugin(options: { repoRoot?: string; poll?: boolean } = {}): Plugin {
   const repoRoot = options.repoRoot ?? REPO_ROOT;
   const poll = options.poll ?? needsPolling(repoRoot);
+  // A browser suite wants a server that holds still: no reload when a file changes mid-test, and
+  // no polling, which on a Windows drive slows every answer to several seconds.
+  const watching = process.env.HALL_WATCH !== '0';
   return {
     name: 'usr-games:catalog-dev',
     apply: 'serve',
-    config: () =>
-      poll ? { server: { watch: { usePolling: true, interval: 1000, binaryInterval: 3000 } } } : {},
+    config: () => {
+      if (!watching) return { server: { watch: null } };
+      return poll
+        ? { server: { watch: { usePolling: true, interval: 1000, binaryInterval: 3000 } } }
+        : {};
+    },
     configureServer(server) {
+      if (!watching) return;
       const gamesDir = join(repoRoot, 'games');
       if (!existsSync(gamesDir)) return;
       const known = new Set<string>();

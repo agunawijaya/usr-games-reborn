@@ -156,7 +156,10 @@ test('the style menu switches to another style', async ({ page }) => {
     'true',
   );
   await menu.getByRole('menuitemradio', { name: 'Machine Room' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-style', 'machine-room');
+  // The dev server hands out every game's demo, file by file, before it gets to the new style.
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'machine-room', {
+    timeout: 45_000,
+  });
 });
 
 for (const scene of ['console-home', 'console-detail'] as const) {

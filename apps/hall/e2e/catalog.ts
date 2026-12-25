@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 export interface CatalogGame {
   id: string;
   title: string;
+  category: string;
   status: 'coming-soon' | 'adopting' | 'shipped' | 'unlisted';
   kind: 'native' | 'hosted';
 }

@@ -189,6 +189,10 @@ test.describe('Escape the Gallows in the Hall', () => {
     expect(await inGame<number>(page, "document.querySelectorAll('.key:disabled').length")).toBe(0);
     await page.keyboard.press('KeyE');
     expect(await inGame<number>(page, "document.querySelectorAll('.key:disabled').length")).toBe(1);
+    // P is a guess like any other letter, never the pause key.
+    await page.keyboard.press('KeyP');
+    expect(await inGame<number>(page, "document.querySelectorAll('.key:disabled').length")).toBe(2);
+    expect(await inGame<string>(page, 'window.__gallows.screen')).toBe('play');
   });
 
   test('Esc pauses the round, Resume goes on, and Restart and Game menu ask first', async ({

@@ -68,17 +68,26 @@ test('Escape closes the help opened over the game menu, and stays in the game', 
   await frame.getByRole('button', { name: 'How to command' }).click();
   await expect(frame.locator('#help')).toHaveClass(/\bopen\b/);
   await expect(page.locator('.pl-page')).not.toHaveClass(/is-on-title/);
+  // The help reads Escape once it has the focus, a moment after it opens.
+  await expect(frame.locator('#help :focus')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(frame.locator('#help')).not.toHaveClass(/\bopen\b/);
   await expect(page.locator('.pl-page')).toHaveClass(/is-on-title/);
   await expect(page.locator('html')).toHaveAttribute('data-style', 'player');
 });
 
+/** Types the original's quit command and answers the question it asks. */
+async function giveUp(page: Page) {
+  // The command waits for the answer, so its promise is not awaited here.
+  await inGame(page, "void window.__game.runCommand('Q')");
+  await gameFrame(page).getByRole('button', { name: 'Give up', exact: true }).click();
+}
+
 test('giving up command reports the battle to the Hall', async ({ page }) => {
   await runInHall(page, game.id);
   await waitForGame(page, game.ready);
   await setSail(page);
-  await inGame(page, "window.__game.runCommand('Q')");
+  await giveUp(page);
   await expect
     .poll(() => savedGameStats(page, game.id), { timeout: 15_000 })
     .toMatchObject({ sessions: 1, completed: 0 });
@@ -91,7 +100,7 @@ test('an action of the Sea Service ends on a report with its commendations', asy
   await gameFrame(page).getByRole('button', { name: 'Take command' }).click();
   await expect(page.locator('.pl-page')).not.toHaveClass(/is-on-title/);
   // Give up at once: the report still lists the action's commendations, none earned.
-  await inGame(page, "window.__game.runCommand('Q')");
+  await giveUp(page);
   const report = gameFrame(page).locator('#end.open');
   await expect(report).toContainText('Command relinquished', { timeout: 15_000 });
   await expect(report).toContainText('Win by turn 12');

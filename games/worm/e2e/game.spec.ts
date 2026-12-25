@@ -84,7 +84,8 @@ test.describe('Noodle Nine on its workbench @game', () => {
         tutorial.after(events);
         while (tutorial.game.dashLeft > 0) tutorial.after(continueDash(tutorial.game));
         await page.keyboard.press(`Shift+${KEYS[dashDir]}`);
-        await page.waitForTimeout(450);
+        // The dash runs a cell at a time, slowly where the frames are slow, and ends the lesson.
+        await expect(page.locator('.nn-coach__title')).not.toHaveText(lessonTitle(lesson));
         continue;
       }
       const dir = chooseMove(tutorial.game)!;

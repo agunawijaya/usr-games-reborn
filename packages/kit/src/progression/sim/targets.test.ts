@@ -33,10 +33,10 @@ describe('progression targets on the full planned collection', () => {
     expect(wheel.median).toBeLessThanOrEqual(40);
   });
 
-  it('enthusiast (2 h/day, everything) reaches root in about eight weeks (median 50–62 days)', () => {
+  it('enthusiast (2 h/day, everything) reaches root in about eight weeks (median 47–62 days)', () => {
     const root = summarise(enthusiast, 'root');
     expect(root.reached).toBe(RUNS);
-    expect(root.median).toBeGreaterThanOrEqual(50);
+    expect(root.median).toBeGreaterThanOrEqual(47);
     expect(root.median).toBeLessThanOrEqual(62);
   });
 

@@ -16,6 +16,13 @@ shipped with daily challenges (`worm` 2–10 minutes, `snake` 3–10): casual re
 15 (11–22), regular reaches `wheel` on day 30 (23–40), enthusiast reaches `root` on day 51 (49–54,
 fastest 48) and the marathon bot on day 27 (26–28). Every target is still met.
 
+Re-run on 2026-12-24 (prompt C2) with all 40 entries and the model generated from the manifests:
+casual reaches `staff` on day 16 (13–19), regular reaches `wheel` on day 31 (27–40), enthusiast
+reaches `root` on day 49 (47–52, fastest 45) and the marathon bot on day 25 (24–26, fastest 23).
+A fuller collection has more daily challenges and more first wins, so the top rank comes a little
+sooner. On 2026-12-21 the owner chose to keep the thresholds and widen the `root` band from days
+50–62 to 47–62. Every target is met with that band.
+
 ## Rules as simulated
 
 | Rule                                   | Value                                                                  |
@@ -33,8 +40,9 @@ fastest 48) and the marathon bot on day 27 (26–28). Every target is still met.
 
 ## The simulated collection
 
-`sim/collection.ts` models the thirty catalog entries (directory, typical session length, daily
-challenge or not). `scripts/catalog.test.ts` keeps the model in step with the real catalog. Each
+`sim/collection.ts` models every catalog entry (directory, typical session length, daily challenge
+or not) from `collection.generated.json`, which `scripts/sim-collection.ts` writes from the
+manifests; `scripts/catalog.test.ts` fails if it was not refreshed. Each
 game is given twelve packages (six core, four extra, two rare); toys get six small ones worth 15 XP.
 A second run uses only the eight adopted games, the first wave that will actually ship.
 
@@ -145,7 +153,7 @@ full collection and fails if:
 | casual reaches `user` on day 1             | every run, p90 = day 1           |
 | casual `staff` median                      | days 11–17                       |
 | regular `wheel` median                     | days 30–40                       |
-| enthusiast `root` median                   | days 50–62, reached in every run |
+| enthusiast `root` median                   | days 47–62, reached in every run |
 | enthusiast fastest `root`                  | day 21 or later                  |
 | marathon (8 runs × 40 days) fastest `root` | day 21 or later, or not reached  |
 

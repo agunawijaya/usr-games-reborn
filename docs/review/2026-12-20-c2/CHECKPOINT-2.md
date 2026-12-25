@@ -9,11 +9,11 @@ Abyssal Worms shows its "No GPU found" notice; a real GPU doesn't show it.
 Each game now follows the Hall's Day/Night live. Outside the Hall it stays on its night look, as
 before. Every colour of a new look lives in one palette file per game.
 
-| Game | The idea | Light | Dark (unchanged) | Before |
-| --- | --- | --- | --- | --- |
-| Selene (`pom`) | **The Moon by day**: the same lake, hills and Moon on a clear afternoon. The unlit limb melts into the blue sky, the lit side is chalk white, and the lake reflects the sky. | `after-pom-light.webp` | `after-pom-dark.webp` | `before-pom-hall-light.webp` |
-| Abyssal Worms (`worms`) | **Sunlit shallows**: a sandy lagoon floor under drifting caustic light. The eight species are drawn as dark, saturated bodies with highlights and soft shadows. The sighting ring is cream light with a dark outline. Classic mode becomes ink on sand. | `after-worms-light.webp`, `after-worms-light-logbook.webp`, `after-worms-light-classic.webp` | `after-worms-dark.webp` | `before-worms-hall-light.webp` |
-| Rain on Still Water (`rain`) | **A grey afternoon**: an even overcast sky reflected on slate-green water. Each ripple is a dark line with a thin light rim, so it reads as relief rather than glow. The rain is soft grey and the banks are sage and stone. | `after-rain-light.webp`, `after-rain-light-ui.webp` | `after-rain-dark.webp` | `before-rain-hall-light.webp` |
+| Game                         | The idea                                                                                                                                                                                                                                                | Light                                                                                        | Dark (unchanged)        | Before                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------ |
+| Selene (`pom`)               | **The Moon by day**: the same lake, hills and Moon on a clear afternoon. The unlit limb melts into the blue sky, the lit side is chalk white, and the lake reflects the sky.                                                                            | `after-pom-light.webp`                                                                       | `after-pom-dark.webp`   | `before-pom-hall-light.webp`   |
+| Abyssal Worms (`worms`)      | **Sunlit shallows**: a sandy lagoon floor under drifting caustic light. The eight species are drawn as dark, saturated bodies with highlights and soft shadows. The sighting ring is cream light with a dark outline. Classic mode becomes ink on sand. | `after-worms-light.webp`, `after-worms-light-logbook.webp`, `after-worms-light-classic.webp` | `after-worms-dark.webp` | `before-worms-hall-light.webp` |
+| Rain on Still Water (`rain`) | **A grey afternoon**: an even overcast sky reflected on slate-green water. Each ripple is a dark line with a thin light rim, so it reads as relief rather than glow. The rain is soft grey and the banks are sage and stone.                            | `after-rain-light.webp`, `after-rain-light-ui.webp`                                          | `after-rain-dark.webp`  | `before-rain-hall-light.webp`  |
 
 Every text colour in the new looks measures 4.5:1 or better against its worst-case background.
 Each game's NOTES and ARCHITECTURE list the values.
@@ -52,8 +52,7 @@ losing the room is two slow, gentle falling notes.
 - Broken Well shows touch controls on phones and other coarse pointers (Left, Right, Rotate, Soft,
   Drop, Pause), drawn in the port's own palette.
 
-## Not verified yet
+## Approved
 
-The browser suites for these games and the Hall did not get a clean run. Every failure was a load
-timeout (the laptop was at load average 20–58 with other projects' servers and tests running), not
-an assertion. They need a rerun on a quiet machine before C2 is finished.
+The owner approved everything above on 2026-12-24. The browser suites that had not had a clean run
+at this checkpoint were rerun afterwards; the results are in [`REPORT.md`](REPORT.md).

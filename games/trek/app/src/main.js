@@ -496,8 +496,9 @@ function onKeyDown(e) {
     return;
   }
   // A button reached with Tab (Sound, Quality, Override, the view toggles) is pressed by Enter or
-  // Space like any button, not taken as the end of a command or a space in one.
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('button')) return;
+  // Space like any button. Once an order has been started they belong to the order again, because a
+  // button keeps the focus after a click while the player types on.
+  if ((e.key === 'Enter' || e.key === ' ') && cmdText === '' && e.target.closest?.('button')) return;
   // Global shortcuts (in-game)
   if (e.key === '?') { showHelp(); e.preventDefault(); return; }
   if (e.key === '\\') { toggleRefPanel(); e.preventDefault(); return; }

@@ -49,8 +49,11 @@ export function openOverlay(
 
   document.addEventListener('keydown', onKey, true);
   document.addEventListener('pointerdown', onPointer, true);
-  active = { close: () => close() };
+  const opened = { close: () => close() };
+  active = opened;
   requestAnimationFrame(() => {
+    // Closed before its first frame: the focus is already back on the trigger.
+    if (active !== opened) return;
     element.classList.add('is-open');
     (
       options.initialFocus?.() ?? element.querySelector<HTMLElement>('button, a, [tabindex]')

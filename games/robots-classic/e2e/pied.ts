@@ -10,7 +10,7 @@ import { expect, test as base, type Page } from '@playwright/test';
 declare global {
   interface Window {
     // The hooks are plain JavaScript in the page; their shape is documented in src/main.js.
-    __pied: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    __pied: any;
     __ready?: boolean;
   }
 }

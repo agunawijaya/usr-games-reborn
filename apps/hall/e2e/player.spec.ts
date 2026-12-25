@@ -448,16 +448,21 @@ test.describe('native games', () => {
     );
   });
 
-  test('an unknown game gets a still page with the ways onward', async ({ page }) => {
-    const sleeping = SLEEPING[0]!.id;
-    await openPlayer(page, sleeping);
+  test('a sleeping game gets a still page with a way to its game page', async ({ page }) => {
+    const sleeping = SLEEPING[0]?.id;
+    test.skip(!sleeping, 'Every game in the catalog has shipped.');
+    await openPlayer(page, sleeping!);
     const closed = page.getByTestId('pl-closed');
     await expect(closed.getByRole('heading', { name: 'Coming soon' })).toBeVisible();
     await expect(closed.getByRole('link', { name: 'About this game' })).toHaveAttribute(
       'href',
       `#/game/${sleeping}`,
     );
+  });
+
+  test('an unknown game gets a still page with the ways onward', async ({ page }) => {
     await openPlayer(page, 'no-such-game');
+    const closed = page.getByTestId('pl-closed');
     await expect(closed.getByRole('heading', { level: 1 })).toHaveText(
       'There is no game by that name',
     );

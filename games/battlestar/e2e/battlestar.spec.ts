@@ -73,9 +73,14 @@ test.describe('the end dialog follows the results order', () => {
 
   test('R starts another game and Game menu reloads the game at its menu', async ({ page }) => {
     const frame = await endTheGame(page);
+    await inGame(page, 'void (window.__endedGame = window.__bs.game)');
     await page.keyboard.press('r');
     await expect(frame.locator('#dlg-end')).not.toHaveAttribute('open', '');
-    await expect.poll(() => inGame<boolean>(page, 'window.__bs.game.ourtime === 0')).toBe(true);
+    // The ended game was quit on its first turn, so only a different game tells the new one apart.
+    await expect
+      .poll(() => inGame<boolean>(page, 'window.__bs.game !== window.__endedGame'))
+      .toBe(true);
+    expect(await inGame<number>(page, 'window.__bs.game.ourtime')).toBe(0);
     await frame.locator('#cmd').fill('quit');
     await frame.locator('#cmd').press('Enter');
     await frame.locator('#dlg-confirm button[value="end"]').click();

@@ -16,15 +16,17 @@ export interface Noise2 {
 }
 
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
-const wrap = (i: number, n: number) => ((i % n) + n) % n;
+/** One remainder, not two: a texture asks for this millions of times. */
+const wrap = (i: number, n: number) => {
+  const rest = i % n;
+  return rest < 0 ? rest + n : rest;
+};
 
 export function createNoise(seed: string): Noise2 {
   const rng: Rng = createRng(`noise:${seed}`);
   const size = 256;
   const table = new Float32Array(size * size);
   for (let i = 0; i < table.length; i += 1) table[i] = rng.next();
-  const lattice = (ix: number, iy: number, period: number) =>
-    table[wrap(iy, period) * size + wrap(ix, period)] ?? 0;
   const jitter = new Float32Array(size * size * 2);
   for (let i = 0; i < jitter.length; i += 1) jitter[i] = rng.next();
 
@@ -33,10 +35,14 @@ export function createNoise(seed: string): Noise2 {
     const iy = Math.floor(y);
     const fx = smooth(x - ix);
     const fy = smooth(y - iy);
-    const a = lattice(ix, iy, period);
-    const b = lattice(ix + 1, iy, period);
-    const c = lattice(ix, iy + 1, period);
-    const d = lattice(ix + 1, iy + 1, period);
+    const left = wrap(ix, period);
+    const right = wrap(ix + 1, period);
+    const top = wrap(iy, period) * size;
+    const bottom = wrap(iy + 1, period) * size;
+    const a = table[top + left] ?? 0;
+    const b = table[top + right] ?? 0;
+    const c = table[bottom + left] ?? 0;
+    const d = table[bottom + right] ?? 0;
     return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
   };
 

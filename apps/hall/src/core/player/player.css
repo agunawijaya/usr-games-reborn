@@ -152,7 +152,7 @@
  * The safe zones of a native game (docs/ARCHITECTURE.md, "The player's safe zones"). The game
  * keeps its own status out of the top-right 220 × 64 px, where the Pause pill sits during play,
  * and out of the bottom-left corner, where toasts stack 64 px up (above any bottom bar the game
- * draws), at most 400 px wide.
+ * draws), at most 400 px wide (340 px on a small desktop).
  */
 .pl-page--native {
   --pl-safe-pill-width: 220px;
@@ -160,6 +160,13 @@
   --pl-safe-inset: 10px;
   --pl-toast-lift: 64px;
   --pl-toast-width: 400px;
+}
+
+/* On a small desktop a wider toast would reach the board in the middle of the stage. */
+@media (max-width: 1400px) {
+  .pl-page--native {
+    --pl-toast-width: 340px;
+  }
 }
 
 .pl-chrome {

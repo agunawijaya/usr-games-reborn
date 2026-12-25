@@ -154,8 +154,11 @@ export function startHostedSession(options: SessionOptions & { frameUrl: string 
   }
 
   function focusFrame() {
+    // Focusing the frame takes the focus off the control the game chose, such as its Start button.
+    const chosen = frame.contentDocument?.activeElement as HTMLElement | null | undefined;
     frame.focus({ preventScroll: true });
     frame.contentWindow?.focus();
+    if (chosen && chosen !== chosen.ownerDocument.body) chosen.focus({ preventScroll: true });
   }
 
   function holdGame(reason: PauseReason, held: boolean) {

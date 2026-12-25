@@ -307,7 +307,7 @@
   body.coach-zoom-vane #vane { transform: scale(1.55); z-index: 16; box-shadow: 0 14px 40px rgba(0,0,0,.6); }
   body.coach-zoom-vane #log { top: 478px; max-height: calc(100vh - 790px); min-height: 80px; }
   :root[data-reduced-motion] #vane, .reduce-motion #vane { transition: none; }
-  @media (prefers-reduced-motion: reduce) { #vane { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { :root:not([data-motion='full']) #vane { transition: none; } }
   .deck-orders .mark, .coach-ask { font-family: 'Segoe UI Symbol', var(--serif); }
   @media (max-width: 1500px) {
     #gauge { top: 262px; bottom: auto; width: 330px; }
@@ -321,8 +321,8 @@
     #roster { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #cine { transition: none; }
-    * { scroll-behavior: auto !important; }
+    :root:not([data-motion='full']) #cine { transition: none; }
+    :root:not([data-motion='full']) * { scroll-behavior: auto !important; }
   }
   /* the same when the Hall asks for reduced motion (src/hall.js) */
   :root[data-reduced-motion] #cine { transition: none; }

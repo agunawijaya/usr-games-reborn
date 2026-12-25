@@ -93,11 +93,11 @@ sets of frames, then let them continue. Only the atc session may change `package
   Trek and robots were gamified on 2026-10-02 and have second interpretations (Lightkeeper; Zoomies and
   Pied Type); battlestar stays as the original. Their remaining gaps (trek's bridge glue, keyboard and
   focus, silent games, missing light appearances) move into C2.
-- **C2 READY (2026-12-20; drafted 2026-12-19):** [C2 Consolidation: the whole collection](c2-consolidation.md)
+- **C2 DONE (2026-12-24; drafted 2026-12-19):** [C2 Consolidation: the whole collection](c2-consolidation.md)
   (Opus 5.5 `xhigh` director, alone; audit of every game → owner checkpoint → integration, kit,
   tooling and keyboard fixes → look fixes (sound for the three silent games, light appearances) →
-  owner checkpoint). Run only after 21 and 23 are shipped and committed; the architect refreshes the
-  issue numbers first.
+  owner checkpoint). Report:
+  `docs/review/2026-12-20-c2/REPORT.md`.
 
 - **25 READY, WAITS FOR C2 (2026-12-23):** [25 Slippers Ashore - second interpretation of
   battlestar](25-moonstep.md) (port 5304; Opus 5.6 `xhigh` director; all ages; an island as a cut 3D model

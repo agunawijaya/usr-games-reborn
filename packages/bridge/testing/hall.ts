@@ -33,6 +33,8 @@ export function hostedSuiteConfig() {
     webServer: {
       command: `pnpm --filter @usr-games/hall exec vite --port ${port} --strictPort`,
       url: `http://localhost:${port}/`,
+      // A server for tests does not watch files (scripts/lib/catalog-dev-plugin.ts).
+      env: { HALL_WATCH: '0' },
       reuseExistingServer: true,
       timeout: 90_000,
     },

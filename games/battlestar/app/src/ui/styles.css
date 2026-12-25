@@ -229,7 +229,7 @@ body.hc { --panel: #000; --panel-2: #000; --line: #fff; --ink: #fff; --ink-dim: 
 body.hc #log { font-size: 16px; }
 body.hc #exits button { background: #000; opacity: 1; border-color: #fff; }
 body.hc .meter em { background: #ffe000 !important; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion='full']) * { transition: none !important; } }
 body.reduce-motion * { transition: none !important; }
 
 /* narrow screens: scene, console, then the panel below */

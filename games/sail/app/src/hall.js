@@ -244,6 +244,8 @@ function followHallSound(sound) {
 function followHallMotion(reduced) {
   hallReducedMotion = reduced;
   document.documentElement.toggleAttribute('data-reduced-motion', reduced);
+  // a Hall at full motion wins over the system's setting in the page's CSS
+  document.documentElement.dataset.motion = reduced ? 'reduce' : 'full';
   game?.setReducedMotion(reduced);
 }
 

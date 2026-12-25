@@ -1,4 +1,4 @@
-import type { Appearance, PosterHandle } from '@usr-games/kit';
+import type { Appearance, GameModule, PosterHandle } from '@usr-games/kit';
 import type { CatalogEntry } from '../../catalog/catalog';
 import { cachedStill, sizeBucket, stillKey } from './cache';
 import { gamePosterSource, onPosterChange, posterLoaded } from './game-posters';
@@ -207,6 +207,37 @@ export function drawStill(
   );
 }
 
+/** Native posters waiting for their turn; some games build a whole scene to draw one. */
+const waiting: (() => void)[] = [];
+let painting = false;
+
+/** Safari has no `requestIdleCallback` by default; a short pause leaves it room for a frame too. */
+function whenIdle(run: () => void): void {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 500 });
+  else setTimeout(run, 50);
+}
+
+/** Paints one poster per idle moment, so a page of cards stays responsive while it fills in. */
+function paintInTurn(paint: () => void): void {
+  waiting.push(paint);
+  if (painting) return;
+  painting = true;
+  const next = () => {
+    const turn = waiting.shift();
+    if (!turn) {
+      painting = false;
+      return;
+    }
+    try {
+      turn();
+    } catch (error) {
+      reportError(error);
+    }
+    whenIdle(next);
+  };
+  whenIdle(next);
+}
+
 /** A canvas that fills `host` and keeps the game's poster drawn at the right size. */
 const ART_FRAME_MS = 1000 / 30;
 
@@ -283,15 +314,19 @@ export function mountPoster(
     frame = requestAnimationFrame(loop);
   }
 
-  /** A native game's own poster takes over the canvas once its code has loaded. */
+  /** A native game's own poster takes over the canvas once its code has loaded and its turn comes. */
   async function adoptGamePoster() {
     if (!entry.loadModule || isSleeping(entry)) return;
-    const module = await entry.loadModule();
-    if (!module.poster || destroyed) return;
+    const { poster } = await entry.loadModule();
+    if (poster && !destroyed) paintInTurn(() => paintGamePoster(poster));
+  }
+
+  function paintGamePoster(poster: NonNullable<GameModule['poster']>) {
+    if (destroyed || gameHandle) return;
     cancelAnimationFrame(frame);
     const { width, height } = measure();
     mounted.kind = 'game';
-    gameHandle = module.poster(canvas, {
+    gameHandle = poster(canvas, {
       seed: `poster:${entry.manifest.id}`,
       appearance,
       width,
@@ -335,11 +370,21 @@ export function mountPoster(
       cancelAnimationFrame(frame);
       if (gameHandle) gameHandle.stop();
       resize.disconnect();
+      nearby.disconnect();
       stopListening();
       canvas.remove();
     },
   };
   restart();
-  void adoptGamePoster();
+  // Cards far down a page keep the stand-in, and their game's code unloaded, until they come near.
+  const nearby = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((seen) => seen.isIntersecting)) return;
+      nearby.disconnect();
+      void adoptGamePoster();
+    },
+    { rootMargin: '200px' },
+  );
+  nearby.observe(host);
   return mounted;
 }

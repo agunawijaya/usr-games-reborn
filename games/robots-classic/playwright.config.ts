@@ -48,7 +48,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `node games/robots-classic/scripts/serve.mjs ${STANDALONE_PORT}`,
+      // Playwright starts it in this folder, whatever folder the run was started from.
+      command: `node scripts/serve.mjs ${STANDALONE_PORT}`,
       url: `http://localhost:${STANDALONE_PORT}/`,
       reuseExistingServer: true,
       timeout: 30_000,

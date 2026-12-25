@@ -19,50 +19,70 @@ Of 480 cells (40 games × 12 checks): **306 P, 99 partial, 27 F, 42 n.a., 6 RT.*
 vitest worker start timeouts), words ✗ (two “you missed” in sail), hosted tests ✓, catalog ✓,
 zero-raster ✓, network ✓, Mermaid ✓, provenance skipped (originals not mounted at the Windows path).
 
+## After C2: the counts
+
+Of the same 480 cells: **381 P, 39 partial, 12 F, 42 n.a., 6 RT.** Counted on 2026-12-24 by going
+back to each cell that was not a pass and checking in the code whether the gap named in its note is
+closed. The table and the notes below stay as they were before C2.
+
+| Check           | Closed             | Still open                                                                                                                                           |
+| --------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| nav             | 23                 | 4 partial: pom, worms and rain have no title screen by decision; snake-classic says “Expedition” where the standard says “Game menu”                 |
+| looks           | 4                  | 9 F: sail, trek, hunt, robots, battlestar, atc-classic, wump-classic and hangman-classic have no light look, snake-classic no dark one               |
+| keyboard        | 11                 | none                                                                                                                                                 |
+| touch           | 0                  | 4 RT: robots-classic, adventure, hack, phantasia                                                                                                     |
+| hall-settings   | 15                 | 3 partial: zoomies keeps drawing behind the pause sheet, signal keeps a few short timers running in a pause, snake-classic's motion outside the Hall |
+| contrast        | 6 F became partial | 22 partial, 1 RT: the first screens were fixed; play and results screens were not all measured                                                       |
+| fps             | 0                  | 3 F (robots, battlestar, worm-classic), 3 partial, 1 RT                                                                                              |
+| poster-demo     | 3                  | none                                                                                                                                                 |
+| manifest-guards | 8                  | 5 partial, all wording for the owner: sail, trek, battlestar, atc-classic, wump                                                                      |
+| docs            | 0                  | 2 partial: hack and phantasia keep their screenshots in `docs/review/` instead of `docs/media/`                                                      |
+| credits         | 11                 | none                                                                                                                                                 |
+
 ## The table
 
-| id | title | kind | nav | looks | keyboard | touch | hall-settings | contrast | fps | poster-demo | daily | manifest-guards | docs | credits |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| pom | Selene | hosted | ~ | F | P | n.a. | ~ | P | P | P | n.a. | P | P | P |
-| worms | Abyssal Worms | hosted | ~ | F | ~ | n.a. | P | P | P | P | P | P | P | P |
-| rain | Rain on Still Water | hosted | ~ | F | ~ | n.a. | P | P | P | P | n.a. | P | P | P |
-| sail | Broadside | hosted | ~ | F | ~ | n.a. | P | ~ | P | P | P | ~ | P | ~ |
-| trek | Trek — Deep Space | hosted | P | F | ~ | n.a. | F | P | P | P | P | ~ | P | ~ |
-| hunt | Hunt — Ricochet | hosted | P | F | P | n.a. | F | P | P | P | n.a. | P | P | ~ |
-| robots | Robots | hosted | P | F | P | n.a. | ~ | P | F | P | P | P | P | ~ |
-| battlestar | Pajamas to Paradise | hosted | ~ | F | F | n.a. | P | P | F | P | n.a. | ~ | P | ~ |
-| atc-classic | Control Room 1986 | hosted | P | F | P | n.a. | P | P | ~ | P | P | ~ | P | P |
-| wump-classic | The Rune Gates | hosted | P | F | F | n.a. | ~ | ~ | RT | P | P | P | P | P |
-| worm-classic | Orchard Crawl | hosted | P | P | P | n.a. | P | RT | F | P | P | P | P | P |
-| snake-classic | Talon's Shadow | hosted | ~ | F | ~ | n.a. | ~ | F | ~ | P | P | P | P | P |
-| blocks-classic | Broken Well | hosted | ~ | P | ~ | n.a. | P | P | P | P | P | P | P | ~ |
-| hangman-classic | Escape the Gallows | hosted | F | F | ~ | n.a. | ~ | F | P | P | n.a. | P | P | P |
-| robots-classic | Pied Type | hosted | P | P | P | RT | P | ~ | P | P | P | P | P | ~ |
-| lightkeeper | Lightkeeper | native | ~ | P | P | n.a. | P | P | P | P | P | P | P | P |
-| figurehead | Figurehead | native | ~ | ~ | P | n.a. | ~ | P | P | P | P | P | P | P |
-| zoomies | Zoomies | native | ~ | P | P | n.a. | ~ | P | P | P | P | P | P | P |
-| atc | Skyloom | native | P | P | P | n.a. | ~ | P | P | P | P | P | P | P |
-| wump | Hush the Wumpus | native | P | P | P | n.a. | P | P | P | P | P | ~ | P | P |
-| worm | Noodle Nine | native | ~ | P | P | n.a. | ~ | F | P | ~ | P | P | P | P |
-| snake | Full Pockets | native | ~ | P | P | n.a. | ~ | P | P | P | P | P | P | P |
-| blocks | Sinkers | native | ~ | P | P | n.a. | ~ | F | P | ~ | P | ~ | P | P |
-| gomoku | Fivefold | native | ~ | P | P | n.a. | ~ | ~ | P | ~ | P | ~ | P | P |
-| dab | Double Cross | native | ~ | P | P | n.a. | P | ~ | P | P | P | P | P | P |
-| backgammon | Homeward | native | ~ | P | P | n.a. | P | P | P | P | P | P | P | P |
-| monop | Deeds & Dice | native | ~ | P | P | n.a. | P | ~ | P | P | P | P | P | P |
-| cribbage | Fifteen-Two | native | ~ | P | P | n.a. | P | ~ | P | P | P | P | P | P |
-| canfield | Thirteen Down | native | ~ | P | P | n.a. | P | P | P | P | P | P | P | P |
-| fish | Gone Fishing | native | P | P | P | n.a. | P | ~ | P | P | P | P | P | P |
-| mille | Detour | native | ~ | P | ~ | n.a. | P | ~ | P | P | P | ~ | P | P |
-| pig | Oinkway | native | P | P | P | n.a. | P | ~ | P | P | P | ~ | P | ~ |
-| letters | Chain Letter | native | ~ | P | P | n.a. | ~ | F | P | P | P | P | P | P |
-| hangman | Before the Tide | native | ~ | P | P | n.a. | P | F | P | P | P | ~ | P | P |
-| quiz | Either Way | native | P | P | P | n.a. | P | ~ | P | P | P | ~ | P | P |
-| arithmetic | Number Sprint | native | P | P | ~ | n.a. | P | ~ | P | P | P | P | P | P |
-| signal | Dits & Daws | native | ~ | P | P | n.a. | ~ | ~ | P | P | P | P | P | P |
-| adventure | Underfold | native | ~ | P | P | RT | P | ~ | P | P | n.a. | P | P | ~ |
-| hack | Deepwick | native | ~ | P | P | RT | F | ~ | ~ | P | P | ~ | ~ | ~ |
-| phantasia | Ringward | native | ~ | P | P | RT | ~ | ~ | P | P | P | ~ | ~ | ~ |
+| id              | title               | kind   | nav | looks | keyboard | touch | hall-settings | contrast | fps | poster-demo | daily | manifest-guards | docs | credits |
+| --------------- | ------------------- | ------ | --- | ----- | -------- | ----- | ------------- | -------- | --- | ----------- | ----- | --------------- | ---- | ------- |
+| pom             | Selene              | hosted | ~   | F     | P        | n.a.  | ~             | P        | P   | P           | n.a.  | P               | P    | P       |
+| worms           | Abyssal Worms       | hosted | ~   | F     | ~        | n.a.  | P             | P        | P   | P           | P     | P               | P    | P       |
+| rain            | Rain on Still Water | hosted | ~   | F     | ~        | n.a.  | P             | P        | P   | P           | n.a.  | P               | P    | P       |
+| sail            | Broadside           | hosted | ~   | F     | ~        | n.a.  | P             | ~        | P   | P           | P     | ~               | P    | ~       |
+| trek            | Trek — Deep Space   | hosted | P   | F     | ~        | n.a.  | F             | P        | P   | P           | P     | ~               | P    | ~       |
+| hunt            | Hunt — Ricochet     | hosted | P   | F     | P        | n.a.  | F             | P        | P   | P           | n.a.  | P               | P    | ~       |
+| robots          | Robots              | hosted | P   | F     | P        | n.a.  | ~             | P        | F   | P           | P     | P               | P    | ~       |
+| battlestar      | Pajamas to Paradise | hosted | ~   | F     | F        | n.a.  | P             | P        | F   | P           | n.a.  | ~               | P    | ~       |
+| atc-classic     | Control Room 1986   | hosted | P   | F     | P        | n.a.  | P             | P        | ~   | P           | P     | ~               | P    | P       |
+| wump-classic    | The Rune Gates      | hosted | P   | F     | F        | n.a.  | ~             | ~        | RT  | P           | P     | P               | P    | P       |
+| worm-classic    | Orchard Crawl       | hosted | P   | P     | P        | n.a.  | P             | RT       | F   | P           | P     | P               | P    | P       |
+| snake-classic   | Talon's Shadow      | hosted | ~   | F     | ~        | n.a.  | ~             | F        | ~   | P           | P     | P               | P    | P       |
+| blocks-classic  | Broken Well         | hosted | ~   | P     | ~        | n.a.  | P             | P        | P   | P           | P     | P               | P    | ~       |
+| hangman-classic | Escape the Gallows  | hosted | F   | F     | ~        | n.a.  | ~             | F        | P   | P           | n.a.  | P               | P    | P       |
+| robots-classic  | Pied Type           | hosted | P   | P     | P        | RT    | P             | ~        | P   | P           | P     | P               | P    | ~       |
+| lightkeeper     | Lightkeeper         | native | ~   | P     | P        | n.a.  | P             | P        | P   | P           | P     | P               | P    | P       |
+| figurehead      | Figurehead          | native | ~   | ~     | P        | n.a.  | ~             | P        | P   | P           | P     | P               | P    | P       |
+| zoomies         | Zoomies             | native | ~   | P     | P        | n.a.  | ~             | P        | P   | P           | P     | P               | P    | P       |
+| atc             | Skyloom             | native | P   | P     | P        | n.a.  | ~             | P        | P   | P           | P     | P               | P    | P       |
+| wump            | Hush the Wumpus     | native | P   | P     | P        | n.a.  | P             | P        | P   | P           | P     | ~               | P    | P       |
+| worm            | Noodle Nine         | native | ~   | P     | P        | n.a.  | ~             | F        | P   | ~           | P     | P               | P    | P       |
+| snake           | Full Pockets        | native | ~   | P     | P        | n.a.  | ~             | P        | P   | P           | P     | P               | P    | P       |
+| blocks          | Sinkers             | native | ~   | P     | P        | n.a.  | ~             | F        | P   | ~           | P     | ~               | P    | P       |
+| gomoku          | Fivefold            | native | ~   | P     | P        | n.a.  | ~             | ~        | P   | ~           | P     | ~               | P    | P       |
+| dab             | Double Cross        | native | ~   | P     | P        | n.a.  | P             | ~        | P   | P           | P     | P               | P    | P       |
+| backgammon      | Homeward            | native | ~   | P     | P        | n.a.  | P             | P        | P   | P           | P     | P               | P    | P       |
+| monop           | Deeds & Dice        | native | ~   | P     | P        | n.a.  | P             | ~        | P   | P           | P     | P               | P    | P       |
+| cribbage        | Fifteen-Two         | native | ~   | P     | P        | n.a.  | P             | ~        | P   | P           | P     | P               | P    | P       |
+| canfield        | Thirteen Down       | native | ~   | P     | P        | n.a.  | P             | P        | P   | P           | P     | P               | P    | P       |
+| fish            | Gone Fishing        | native | P   | P     | P        | n.a.  | P             | ~        | P   | P           | P     | P               | P    | P       |
+| mille           | Detour              | native | ~   | P     | ~        | n.a.  | P             | ~        | P   | P           | P     | ~               | P    | P       |
+| pig             | Oinkway             | native | P   | P     | P        | n.a.  | P             | ~        | P   | P           | P     | ~               | P    | ~       |
+| letters         | Chain Letter        | native | ~   | P     | P        | n.a.  | ~             | F        | P   | P           | P     | P               | P    | P       |
+| hangman         | Before the Tide     | native | ~   | P     | P        | n.a.  | P             | F        | P   | P           | P     | ~               | P    | P       |
+| quiz            | Either Way          | native | P   | P     | P        | n.a.  | P             | ~        | P   | P           | P     | ~               | P    | P       |
+| arithmetic      | Number Sprint       | native | P   | P     | ~        | n.a.  | P             | ~        | P   | P           | P     | P               | P    | P       |
+| signal          | Dits & Daws         | native | ~   | P     | P        | n.a.  | ~             | ~        | P   | P           | P     | P               | P    | P       |
+| adventure       | Underfold           | native | ~   | P     | P        | RT    | P             | ~        | P   | P           | n.a.  | P               | P    | ~       |
+| hack            | Deepwick            | native | ~   | P     | P        | RT    | F             | ~        | ~   | P           | P     | ~               | ~    | ~       |
+| phantasia       | Ringward            | native | ~   | P     | P        | RT    | ~             | ~        | P   | P           | P     | ~               | ~    | ~       |
 
 Runtime notes behind the table:
 
@@ -84,25 +104,25 @@ Runtime notes behind the table:
   See `fail-hall-focus-ring-missing.webp`.
 - **fps at 1920×1080** (this setup tops out near 56.5 fps, so 56 means “kept up”):
 
-| game | moment measured | median fps | p5 fps | worst frame (ms) | mean fps | frames over 20 ms |
-|---|---|---|---|---|---|---|
-| figurehead | daily figurehead, make-sail panel open | 56.2 | 54.6 | 89.1 | 56.1 | 0.2% |
-| blocks-classic | Canyon Cut shift, pieces falling | 56.2 | 54.6 | 18.7 | 56.6 | 0% |
-| hangman-classic | first room, three wrong guesses in (trap under way) | 56.5 | 54.6 | 18.8 | 56.5 | 0% |
-| atc-classic | open shift, Killer sector, 3 planes on the radar (see note 1) | 56.5 | 54.6 | 18.8 | 56.4 | 0% |
-| rain | default scene, 6 s in | 56.2 | 54.6 | 18.9 | 56.2 | 0% |
-| rain | signature scene (key 2), 6 s in | 56.5 | 54.9 | 18.7 | 56.6 | 0% |
-| hunt | arena after `autostart=1&seed=1985`, bots in play | 55.9 | 54.6 | 21.3 | 56.2 | 0.2% |
-| robots | exhibition match, robots beamed down | 55.9 | **28.2** | 36.6 | **51.5** | **9.3%** |
-| robots (repeat run) | same | 55.9 | 28.3 | 36.3 | 51.4 | 9.5% |
-| battlestar | room 68 (signature scene), seed 7 | 55.9 | **28.2** | **160.5** | **50.0** | **11%** |
-| battlestar (repeat run) | same | 55.9 | 28.2 | 141.6 | 50.6 | 10.1% |
-| trek | viewscreen with the sector scan, seed 428 | 56.2 | 54.6 | 18.7 | 56.3 | 0% |
-| signal | Signal Room, first message open | 56.5 | 54.6 | 18.8 | 56.4 | 0% |
-| quiz | Classic round, question being typed | 56.5 | 54.9 | 18.9 | 56.6 | 0% |
-| pig | Decode drill, letters hopping | 56.5 | 54.6 | 18.9 | 56.7 | 0% |
-| hack (Medium quality) | first floor, walking every 450 ms, hero, dog and lantern on screen | 56.5 | 54.6 | 268 | 55.1 | 0.2% |
-| worm-classic (extra) | game menu card over the live orchard canvas | **18.8** | **18.1** | 72 | **19.1** | 100% |
+| game                    | moment measured                                                    | median fps | p5 fps   | worst frame (ms) | mean fps | frames over 20 ms |
+| ----------------------- | ------------------------------------------------------------------ | ---------- | -------- | ---------------- | -------- | ----------------- |
+| figurehead              | daily figurehead, make-sail panel open                             | 56.2       | 54.6     | 89.1             | 56.1     | 0.2%              |
+| blocks-classic          | Canyon Cut shift, pieces falling                                   | 56.2       | 54.6     | 18.7             | 56.6     | 0%                |
+| hangman-classic         | first room, three wrong guesses in (trap under way)                | 56.5       | 54.6     | 18.8             | 56.5     | 0%                |
+| atc-classic             | open shift, Killer sector, 3 planes on the radar (see note 1)      | 56.5       | 54.6     | 18.8             | 56.4     | 0%                |
+| rain                    | default scene, 6 s in                                              | 56.2       | 54.6     | 18.9             | 56.2     | 0%                |
+| rain                    | signature scene (key 2), 6 s in                                    | 56.5       | 54.9     | 18.7             | 56.6     | 0%                |
+| hunt                    | arena after `autostart=1&seed=1985`, bots in play                  | 55.9       | 54.6     | 21.3             | 56.2     | 0.2%              |
+| robots                  | exhibition match, robots beamed down                               | 55.9       | **28.2** | 36.6             | **51.5** | **9.3%**          |
+| robots (repeat run)     | same                                                               | 55.9       | 28.3     | 36.3             | 51.4     | 9.5%              |
+| battlestar              | room 68 (signature scene), seed 7                                  | 55.9       | **28.2** | **160.5**        | **50.0** | **11%**           |
+| battlestar (repeat run) | same                                                               | 55.9       | 28.2     | 141.6            | 50.6     | 10.1%             |
+| trek                    | viewscreen with the sector scan, seed 428                          | 56.2       | 54.6     | 18.7             | 56.3     | 0%                |
+| signal                  | Signal Room, first message open                                    | 56.5       | 54.6     | 18.8             | 56.4     | 0%                |
+| quiz                    | Classic round, question being typed                                | 56.5       | 54.9     | 18.9             | 56.6     | 0%                |
+| pig                     | Decode drill, letters hopping                                      | 56.5       | 54.6     | 18.9             | 56.7     | 0%                |
+| hack (Medium quality)   | first floor, walking every 450 ms, hero, dog and lantern on screen | 56.5       | 54.6     | 268              | 55.1     | 0.2%              |
+| worm-classic (extra)    | game menu card over the live orchard canvas                        | **18.8**   | **18.1** | 72               | **19.1** | 100%              |
 
 ## Problems, ranked
 
@@ -200,8 +220,7 @@ hangman-classic; real light appearances for pom, worms and rain.
 **Left open unless the owner moves them:** the other nine single-look games (sail, trek, hunt,
 robots, battlestar, atc-classic, wump-classic, hangman-classic light, snake-classic dark); frame
 time in worm-classic, robots and battlestar (an investigation, likely art-side); upstream wording
-#7, #15, #16, #21, #26, #31 and battlestar's content; #32 (rules); #55 (owner); the wording items in
-17.
+#7, #15, #16, #21, #26, #31 and battlestar's content; #32 (rules); #55 (owner); the wording items in 17.
 
 ## Per-game notes
 
@@ -221,12 +240,14 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits P**: CREDITS row 76 (`pom.c`, BSD-3-Clause-UCB, plus the IAU/USGS gazetteer). Fonts (Cormorant, Inter, JetBrains Mono) are in CREDITS "Fonts" and `LICENSES/FONTS.md`.
 
 **Known issues**
+
 - #7 open, by design: the answer text is the original's wording (`app/src/engine/pom.js`, derived under BSD-3-Clause, notice kept). Still shown.
 - #37 open (minor): the system's `prefers-reduced-motion` (`styles.css:583`) still calms CSS when the Hall says full motion.
 - #43 open (minor): animates behind the Hall's question, and the timelapse jumps in a hidden tab. Still shown (no onPause in `hall.js`).
 - Missing appearances: light.
 
 **New findings**
+
 - A first compile takes several seconds with the "Accreting the Moon..." veil (`NOTES.md` Performance). A teenager would see a blank night for a moment on first open. Runtime check on this machine.
 - No Escape-to-Hall because there is no title signal. Players who learned Escape from the other games get nothing (a toy, decision logged).
 
@@ -250,12 +271,14 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits P**: CREDITS row 78 (`worms.c`, BSD-3-Clause-UCB; glibc `random()` reproduced). Fonts (Inter, JetBrains Mono) listed.
 
 **Known issues**
+
 - #21 open, by design: the original's usage and error messages (`app/src/engine/args.js:10,61,77`). Still shown.
 - #37 open (minor): `styles.css:353` system reduced motion.
 - #13 and #23 fixed for worms, confirmed in `hall.js`.
 - Missing appearances: light.
 
 **New findings**
+
 - The idle fade hides a keyboard-focused control (see keyboard).
 - The Daily Dive epoch constant is duplicated in `dive.js:10`, and the same constant exists in sail and trek. That is a drift risk, since games cannot import the kit (rule 13).
 - Worms keeps the original's cell grid restart on window resize (`app.js:314-321`), which wipes the Daily Dive abyss mid-dive if the window changes. Check in the browser (RT).
@@ -280,6 +303,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits P**: CREDITS row 79 (`rain.c`, BSD-3-Clause-UCB). It uses system fonts only, so no font credit is needed.
 
 **Known issues**
+
 - #12 open: one upstream test is skipped because the original-binary captures were not adopted (`app/tests/engine.test.js:28-34`; `tests/fixtures/` does not exist). Still shown.
 - #21 open, by design: the two original error messages.
 - #37 open (minor): `style.css:310`.
@@ -288,6 +312,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - Missing appearances: light.
 
 **New findings**
+
 - Idle fade with a focused control (see keyboard).
 - The `hear-the-pond` mismatch (#40): a player who hears the pond on arrival cannot earn the package without turning sound off and on again.
 
@@ -311,6 +336,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits ~**: CREDITS row 80 (`globals.c`, `extern.h`, `assorted.c`, BSD-3-Clause-UCB). No font credit is needed (it ships no fonts). The CREDITS Trademarks table has no row for Avalon Hill, Wooden Ships and Iron Men or the Forester names, which appear in the on-screen copy.
 
 **Known issues**
+
 - #18 open: no way to a new battle after "Look around" except the Hall's Game menu (the report offers Game menu first, `report.js:48-50`, so a menu route exists). Q outside the command line reloads the page (`main.js:773`, `697-703`). Sound defaults on standalone (`main.js:711`, `broadside.muted` defaults to `0`); in the Hall the Hall's level wins. Quit is the typed command only (`commands.js:127`).
 - #24 open, largely addressed for sail: the report follows the results order (see nav); the row can be narrowed.
 - #42 open (minor): five stops before the menu now.
@@ -319,6 +345,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - Trademark rows (see manifest-guards). Missing appearances: light and dark.
 
 **New findings** (ranked by what a teenager would notice first)
+
 1. Pressing Q (the usual quit key) when focus is not in the command line reloads the game: `main.js:773` calls `btnQuality.click()`, which does `location.href = ...` (`main.js:697-703`). `save()` returns early for School lessons and the Practice range (`main.js:830-833`), so a lesson or range session is lost without a confirm. It also flashes the page. Needs a browser check (RT) but the code path is clear.
 2. The title screen of the game menu names Avalon Hill's trademark (`deck.js:73`), which hard rule 3 forbids in the UI. It is a recorded temporary exception with no removal date.
 3. Typed `Q`/`quit` gives up the command at once, with no "are you sure" (hard rule 12, confirm before losing progress), though it is a typed word.
@@ -344,6 +371,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits ~**: CREDITS row 81 says "Nothing copied". The CREDITS Trademarks table (`CREDITS.md:133`) still says our entry is `trek — "Deep-space command"`, which is stale (the title is "Trek — Deep Space"). It has no rows for Klingon, Enterprise, Federation or Romulan, which appear on screen by owner decision. Fonts (Orbitron, Share Tech Mono) are credited.
 
 **Known issues**
+
 - #45 open: Trek's share of #6, #13 and #23 (the Hall's reduced motion, pause, sound and mute). Still shown (`hall.js:10`).
 - #17 partly fixed: `:focus-visible` is there; ARIA is still missing (`index.html` has one `aria-` line, the `#game-over` dialog at 799; the HUD, deck and help overlay have no roles).
 - #24: the report follows the results order (fixed since 2026-10-02, confirmed).
@@ -351,6 +379,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - Missing appearances: light.
 
 **New findings** (ranked by what a teenager would notice first)
+
 1. In play the keyboard swallows Enter and Space for the command line, so Tab-focused bezel buttons (Sound, Quality, Override) cannot be activated, and Sound has no shortcut (`main.js:498,500-512`). Needs a browser check to confirm Space and Enter never reach the button (RT), but the handler's `preventDefault` makes it near-certain.
 2. Invisible Tab stops in the closed side panels, including a "full repair" cheat action (`index.html:399`).
 3. The Hall's Mute and volume do not work in this game (hall-settings F). The strip's Mute is silent in effect, which a player would notice in the sound-on state.
@@ -374,6 +403,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits: ~.** `CREDITS.md:82` row with `LICENSES/BSD-UCSF-hunt.txt`, and `CREDITS.md:33`. Chakra Petch and JetBrains Mono are in `LICENSES/FONTS.md`. Vendored three.js (`app/src/vendor/THREE-LICENSE`) has no CREDITS.md row; its MIT credit appears only in the robots-classic row.
 
 **Known issues**
+
 - #14 Tab blocked: fixed in code (`input.js:49-52`).
 - #15 violent wording: still shown (`engine/hunt.js:1154-1157` "Killed", "Stabbed to death", "Shot to death"; `index.html:268` "Kill the others before they kill you"). Open (owner).
 - #34 Hall pause not honoured: **still open**, no pause hook in `hall.js`.
@@ -381,12 +411,14 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - #6 and #23 (motion and sound): fixed.
 
 **New findings** (ranked)
+
 1. During the Hall's "Leave this round?" question a live match continues and the player can be hit out (hall.js has no `onPause`). Same as #34, and the one most visible to a player.
 2. A hidden tab keeps the arena hum playing, because the audio is never suspended (`hall.js`, no `visibilitychange`).
 3. No visible in-play pause button; Esc is the only route and it is documented only in the help sheet (`index.html:271`).
 4. No contrast verification at all for the desk or HUD text (RT).
 
 **Fix scope**
+
 - hall-settings F: `glue`. The pause hook can set `clock.paused`, suspend `audio.ctx` and call the game's existing `setPaused` (`main.js:701`). It needs a small export or a `window.__hunt` handle.
 - looks F: `look` (a light design is new art).
 - credits ~: `glue` (a CREDITS row).
@@ -409,6 +441,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits: ~.** `CREDITS.md:34, 77` with `BSD-3-Clause-UCB`. Orbitron and Rajdhani are in FONTS.md. three.js, react-three-fiber, drei and postprocessing (all MIT, `app/package.json`) have no CREDITS row.
 
 **Known issues**
+
 - #8 upstream "AARRrrgghhhh"/boos: fixed (no match in `app/src`).
 - #9 Vite 8 warnings: fixed (C1).
 - #24 end screen order: robots follows it (`MatchCards.tsx:135-139`).
@@ -416,10 +449,12 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - #37 system reduce with Hall full: open, minor (`remaster.css:70`, `modes.css:130` read the system).
 
 **New findings**
+
 1. The share text is emoji-heavy (`Game.tsx:266-267`, stadium and fire glyphs). That reads fine and has no link, so it is not a breach, but screen readers will announce the glyph names.
 2. `HelpPanel.tsx` uses inline styles for its buttons (`primaryButtonStyle`). The global focus ring should still apply, but confirm it at runtime (RT).
 
 **Fix scope**
+
 - looks F: `look`.
 - hall-settings ~ (#36): `glue` (read the Hall value before the mount effects, or re-run the star hold on hello).
 - credits ~: `glue`.
@@ -442,6 +477,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits: ~.** `CREDITS.md:35, 83` with `BSD-3-Clause-UCB`. Cormorant Garamond, Rajdhani and IBM Plex Mono are in FONTS.md. Vendored three.js (`app/src/vendor/THREE-LICENSE`) has no CREDITS.md row.
 
 **Known issues**
+
 - #16 adult upstream text: open (owner exception), content still present.
 - #19 "Game menu" label on the top bar (`index.html:40` `aria-label="Game menu"`) and "Hall of fame" (`index.html:232`): **still open**.
 - #24 end screen order: **still open** (see nav).
@@ -449,12 +485,14 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - #13 sound and pause in a hidden tab: fixed by `hall.js` (C1).
 
 **New findings**
+
 1. A keyboard-only player is locked in the command line until they type `quit`, which destroys the autosave (the highest-impact item here).
 2. Playing a game to its end leaves no route to Game menu or the Hall except the strip, which a keyboard user cannot Tab to from the dialog without first closing it.
 3. `#cmd` has no visible focus indicator beyond the caret (`styles.css:128`), against the `:focus-visible` rule.
 4. The pause glue depends on private fields of the stage and flight (`hall.js:249-281`). That is a maintenance risk, not a bug today.
 
 **Fix scope**
+
 - nav ~: `glue` (add Game menu and Back to the Hall buttons plus R/H keys to the end dialog, in `index.html` and `app.js`; relabel "Hall of fame"). Rewording "Hall of fame" is story-adjacent but is UI text, so glue.
 - keyboard F: `glue` (for example, Escape in the command line blurs it so Tab can leave; a focus ring on `#cmd`; a confirm before `quit`). Does not touch the parser or rules.
 - looks F: `look`.
@@ -478,6 +516,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits: P.** `CREDITS.md:36, 84` with `BSD-3-Clause-UCB` and `atc-Ed-James`. Share Tech Mono and VT323 are in FONTS.md.
 
 **Known issues**
+
 - #26 loss wording: fixed (P1-C).
 - #27 pause: fixed.
 - #28 accessibility: fixed (P1-C), verified in code and e2e.
@@ -488,10 +527,12 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - Trademark table: "Claude Opus" credit line, open (owner).
 
 **New findings**
+
 1. The "Claude Opus" credit (`index.html:2202`) is a product name in player-facing text; it is listed as an owner decision.
 2. Fps has no recorded measurement for this build; the 20+ plane Killer sector is the busiest moment (RT).
 
 **Fix scope**
+
 - looks F: `look`.
 - fps RT: needs a runtime check, no code change implied.
 - manifest ~: `glue` (one credit line).
@@ -514,6 +555,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits: P.** `CREDITS.md:37, 85` with `BSD-3-Clause-UCB`. Yob's cave and the Openclipart public-domain SVG textures are named in the row. Cinzel and Cinzel Decorative are in FONTS.md. The Openclipart textures have no licence file, which is acceptable for public domain.
 
 **Known issues**
+
 - #31 upstream wording: open (owner decision).
 - #32 upstream rule differences: open (documented in CHANGES-FROM-ORIGINAL.md).
 - #33 accessibility gaps: **still open** (no reduced-motion path; gates not focusable; emoji in the HUD).
@@ -521,16 +563,19 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - #6 and #23: sound fixed, motion still open as part of #33.
 
 **New findings**
+
 1. A keyboard player Tabbing through the play screen hits 14 invisible controls before Continue (the dialogs' buttons and fields), which is the first thing a keyboard user notices.
 2. The Hall's reduced-motion setting does nothing for this game (it never calls `onReducedMotion`).
 3. `index.html` contains the game's own modal keyboard code that checks `.modal-backdrop.open` (`1804-1810`), so any fix for #39 must keep that class as the open signal.
 
 **Fix scope**
+
 - keyboard F: `glue` (add `visibility:hidden` or `inert` on closed `.modal-backdrop`, plus a `tabindex` and Enter on the gates, all CSS and ARIA).
 - hall-settings ~: `glue` for wiring `onReducedMotion` to a flag, but dropping the drift needs a read in the game's art loop (`index.html:1500`, `art.js`), so it touches the game's presentation. Rate it `glue` if limited to stopping the drift and the shake, otherwise `look`.
 - looks F: `look`.
 
 #### worm-classic — Orchard Crawl
+
 - **nav P**: `desk.mjs:171` and `:706` send `setTitleScreen` (true on the orchards page only). Pause card (`desk.mjs:1143-1164`) is Resume · Restart · How to play · Settings · Game menu · Back to the Hall, each leave goes through a "will not be recorded" confirm (`:1131-1139`). Report (`:1060-1067`): Read the ending (only when the season ends) · Crawl again (R) · Game menu · Back to the Hall (H) · Share. Visible Pause (Esc) button in the run bar (`:754`, `:780`). Esc on desk sub-pages goes back, `describeWaysOut` with `titleScreen: true` at spec end. Label says "Crawl again", not "Play again" (game wording, order is right).
 - **looks P**: light and dark token sets in `index.html:29-66`, written as separate palettes ("an evening version of the same paper, not an inversion"); first paint reads the frame's colour-scheme, then `onHello`/`onAppearanceChange` call `setAppearance` (`desk.mjs:1336`, `hall.mjs:28-35`). e2e checks both (`worm-classic.spec.ts:374-386`). Canvas scene themes are per orchard by design.
 - **keyboard P**: whole desk is buttons; `focusFirst` on every page (`desk.mjs:140`); `:focus-visible` 3px ring (`desk.css:134-139`); Esc/P pause, Esc/Backspace back, R/H/Esc on report (`:1290-1330`); hidden panels use the `hidden` attribute with a `[hidden]` rule (`desk.css:5`), so no invisible stops.
@@ -551,6 +596,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 ---
 
 #### snake-classic — Talon's Shadow
+
 - **nav ~**: `setOnDesk` true only on the expedition page (`desk.mjs:89`, false on a flight `:416,455`); Esc there returns (spec end `describeWaysOut ... titleScreen: true`). Report order is Fly again (R) · Expedition · Back to the Hall (H) · Share (`desk.mjs:663-667`), challenge report Play again (R) · Challenges · Back to the Hall (H) (`:645-651`): right order, but "Expedition"/"Challenges" instead of "Game menu". There is **no pause at all**: no Esc/P handler during a flight (`desk.mjs:753-771` handles only Space and the report), no visible Pause button, no way back to the desk mid-flight (KNOWN-ISSUES #50). Leaving uses the Hall strip only.
 - **looks F**: single look, light gallery frame (KNOWN-ISSUES "Missing appearances" table: "dark appearance"; that table logs the gap but records no owner decision). `hall.mjs` has no `onHello`/`onAppearanceChange`; `index.html` has no `data-appearance`. In a dark Hall the card stays light; the strip follows the Hall.
 - **keyboard ~**: all desk pages are buttons with a 3px ring (`desk.css:127-131`, hard-coded `#1b5fd0`, fine for the single light look). Play is WASD/arrows/Space. Esc does nothing on desk sub-pages (only Backspace goes back, `desk.mjs:768`) and mid-flight the only exit is Shift+Tab to the Hall strip.
@@ -565,19 +611,22 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits P**: CREDITS.md:86 (BSD-3-Clause-UCB, shape reference only for the eagle, public domain, drawn in code); no raster in the game folder.
 
 **Known issues**:
+
 - #50 silent: still true, no sound code and no `onSound` (`hall.mjs:11-20`).
 - #50 no in-game way back to the desk: still true (`desk.mjs:753-771`, `index.html:839-856`: the key handler steers or restarts only).
 - #50 hint line under the fold at 1280×720 and toasts covering the report: RT, not verifiable statically.
 - Missing-appearance row (dark): still true.
-**New findings** (what a player sees first):
+  **New findings** (what a player sees first):
+
 1. No pause during a flight: Esc does nothing, and the first thing a player reaches for is a pause. A flight can only be left by waiting for it to end or by using the Hall strip.
 2. Dark Hall plus the light card is the most visible mismatch of the group (the strip is dark).
 3. Esc on a desk sub-page (briefing, field book) does nothing; only Backspace or the buttons go back (`desk.mjs:768`).
-**Fix scope**: Esc/P pause card with Resume · Game menu · Back to the Hall and the confirm: `glue` (a desk card plus `setPaused`; the game's rules untouched). Esc on sub-pages: `glue`. Dark appearance: `look` (needs a designed dark frame). Sound: `look`.
+   **Fix scope**: Esc/P pause card with Resume · Game menu · Back to the Hall and the confirm: `glue` (a desk card plus `setPaused`; the game's rules untouched). Esc on sub-pages: `glue`. Dark appearance: `look` (needs a designed dark frame). Sound: `look`.
 
 ---
 
 #### blocks-classic — Broken Well
+
 - **nav ~**: `setOnGameMenu(true)` only from `show(..., { menu: true })` (`desk.mjs:81`, `closeDesk` false `:93`); describeWaysOut with `titleScreen: true`. Pause card (`desk.mjs:296-304`): Resume · Restart this shift · How to play · Free Dig settings · Game menu · Back to the Hall, with a "Leave this shift?" confirm (`:310-323`) that reports a quit. Report (`:466-469`): Play again (R) · Game menu · Back to the Hall (H), with R/H keys (`:481-484`): exact. Visible Pause button with Esc hint (`index.html:168`). Gap: once the pause menu is open, **Esc does not close it** (`desk.mjs:478` only acts while `desk === 'play'`; `show('pause')` sets `desk` to `pause`), although the button says "Esc". Enter on the focused Resume works (e2e `blocks-classic.spec.ts:88`).
 - **looks P**: `:root[data-theme='light']` and a dark default (`index.html:27`), `onHallAppearance` sets `data-theme` live and repaints the earth (`desk.mjs:515`, `index.html:371-377`); e2e `blocks-classic.spec.ts:109-117`. The Hall's value is used; standalone follows the system.
 - **keyboard ~**: global `:focus-visible` 2px lamp-gold ring (`index.html:54`); desk is buttons with the first focused (`desk.mjs:90-93`). The desk is `role="dialog" aria-modal="true"` but the page behind is not made `inert`: the Pause button (`index.html:168`) stays a Tab stop under the open menu or pause dialog (RT to confirm it is reachable and visible under the scrim). No trap otherwise.
@@ -592,18 +641,21 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits ~**: CREDITS.md:88 and BSD-3-Clause-UCB are right, but `app/src/fonts/` ships Rajdhani (3 weights) and JetBrains Mono woff2 files. `LICENSES/FONTS.md` lists those families for other games only (Robots, Pajamas to Paradise, Selene, Abyssal Worms, Hunt) and the Broken Well row does not mention fonts.
 
 **Known issues**:
+
 - #52 touch controls not rebuilt: still true (no pointer or touch code in the page; `docs/NOTES.md:83`).
 - #53 no sound: still true, level wired and unused (`index.html:347`).
-**New findings**:
+  **New findings**:
+
 1. Esc in the pause menu does not resume although the Pause button advertises Esc (`desk.mjs:478`).
 2. The Pause button stays focusable behind an open modal (above), RT.
 3. The 60 fps claim in the done criteria has no measurement behind it (NOTES:74-78); the docs say so honestly.
 4. Fonts shipped without a CREDITS/FONTS.md mention.
-**Fix scope**: Esc to resume: `glue` (extend the `desk === 'pause'` branch). Inert/hidden background: `glue`. Fonts credit: `glue` (docs and CREDITS only). fps: runtime measurement. Sound: `look`.
+   **Fix scope**: Esc to resume: `glue` (extend the `desk === 'pause'` branch). Inert/hidden background: `glue`. Fonts credit: `glue` (docs and CREDITS only). fps: runtime measurement. Sound: `look`.
 
 ---
 
 #### hangman-classic — Escape the Gallows
+
 - **nav F**: the game has no title screen or game menu: the page opens straight into the Pirate's Hold (`index.html:1040-1052`, `setTheme('pirate')` at the end) and never sends `title-screen` (`hall.mjs` has no `setTitleScreen`; `describeWaysOut` is called without `titleScreen`). Esc does nothing. No pause, no visible Pause button. The only end screen is one overlay with a single button, "Next Cipher" or "Try Again" (`index.html:2733,2744`), with Enter as its key: no Play again (R) · Game menu · Back to the Hall (H). The Hall strip supplies Game menu and Back to the Hall.
 - **looks F**: five dark rooms, single look (KNOWN-ISSUES "Missing appearances": "light appearance"; no owner decision recorded, NOTES:110 only says it was checked in the one look). `hall.mjs` ignores the hello's appearance.
 - **keyboard ~**: letters type into the cipher (`index.html:2748-2752`) and Enter advances, so play is keyboard-complete. But: there is no `:focus-visible` rule or `outline` anywhere in the page (only the UA's default ring shows on `.key`, `.theme-btn`); `renderKeyboard()` rebuilds all 26 buttons after every guess (`index.html:2618-2638`), so a keyboard focus on an on-screen key is lost each time; the end overlay's button is `opacity: 0; pointer-events: none` when hidden (`:953-962`) but stays in the tab order, an invisible focus stop; focus is never moved to the overlay button when it appears.
@@ -618,19 +670,22 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits P**: CREDITS.md:89 (nothing copied; own word lists checked against SCOWL and ENABLE2K, both noticed in `LICENSES/`); no font files shipped.
 
 **Known issues**:
+
 - #56 no sound: still true (no `AudioContext`, no `onSound`).
 - Missing-appearance row (light): still true.
-**New findings**:
+  **New findings**:
+
 1. Modifier keys are not filtered: any key combination such as Ctrl+C, Ctrl+F or Cmd+L is read as a letter guess and can spend a mistake (`index.html:2748-2752`, no `ctrlKey/metaKey/altKey` check).
 2. Nothing for Esc and no pause; a player who presses Esc sees nothing happen.
 3. Enter on the focused overlay button likely fires twice (keydown handler calls `newGame`, then the button's own click does too, `:2749-2751` and `:2754`): RT.
 4. No `aria-live` on the revealed word, error count or end overlay, so a screen reader hears nothing of the result (rest of the page is `aria-hidden` art).
 5. Hidden overlay button is a focus stop (above).
-**Fix scope**: title-screen signal (treat "no guess yet in the room" as the title state, so Esc leaves): `glue`. Modifier filter, focus ring CSS, keep focus on rebuilt keys, `inert` or `visibility: hidden` on the hidden overlay, `aria-live`: `glue`. A real game menu, pause menu and Play again · Game menu · Back order: `glue` for the overlay's extra buttons (the Hall's navigate calls exist), `redesign` for a full title screen. Light look and sound: `look`.
+   **Fix scope**: title-screen signal (treat "no guess yet in the room" as the title state, so Esc leaves): `glue`. Modifier filter, focus ring CSS, keep focus on rebuilt keys, `inert` or `visibility: hidden` on the hidden overlay, `aria-live`: `glue`. A real game menu, pause menu and Play again · Game menu · Back order: `glue` for the overlay's extra buttons (the Hall's navigate calls exist), `redesign` for a full title screen. Light look and sound: `look`.
 
 ---
 
 #### robots-classic — Pied Type
+
 - **nav P**: `setOnGameMenu(page === 'menu')` (`main.js:216,254,783`); `describeWaysOut` with `titleScreen: true` (`hall.spec.ts:105`). Pause menu order is asserted by e2e (`run-flow.spec.ts:41-52`): Resume · Hint panel · View · Override · How to play · Settings · Game menu (then Back to the Hall when hosted, `hall.spec.ts:66`), with a confirm on leaving (`run-flow.spec.ts:75`). Results (`screens.js:329-334`): Next job (N) · Play again (R) · Game menu (Esc) · Back to the Hall (H, only hosted). Visible Pause button with an Esc hint (`index.html:23`). Esc toggles pause (`run-flow.spec.ts:14`); H on results leaves (`hall.spec.ts:94`).
 - **looks P**: separate "dawn" and "night" appearances (`look.spec.ts:25` checks the page paints differently), following the Hall live through `onHallAppearance` (`main.js:194`, `hall.spec.ts:109-120`) and the system when standalone; the 3D stage re-lights (`main.js:623`).
 - **keyboard P**: `:focus-visible` 3px ring (`style.css:93-95,188-189`), menus and sheets are real buttons with a lead button focused (`screens.js:343`), keys typed on a menu never reach the game (`run-flow.spec.ts:293`), `hidden` panels, a panel closes with Esc before the menu does anything (`run-flow.spec.ts:128`).
@@ -645,12 +700,14 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - **credits ~**: CREDITS.md:99 row with BSD-3-Clause-UCB, NetBSD (auto.c), MIT for Three.js (`app/src/vendor/THREE-LICENSE`), and OFL texts beside Alfa Slab One and Caveat. But `app/src/fonts/` also ships IBM Plex Mono (400, 700); the row names only Alfa Slab One and Caveat, `LICENSES/FONTS.md` lists IBM Plex Mono for other games only, and no OFL text sits beside the Plex files.
 
 **Known issues**:
+
 - #65 kit has no row for robots-classic (`scripts/catalog.test.ts` fails): still true, `packages/kit` has no `robots-classic` entry (grep over `packages/kit/src` and `scripts`).
 - #24 adopted end screens: robots-classic follows the order.
-**New findings**:
+  **New findings**:
+
 1. IBM Plex Mono shipped without credit or licence text (credits).
 2. Touch path at 390 px unverified (RT).
-**Fix scope**: font credit: `glue` (CREDITS and a licence file). Kit row (#65): `glue`, outside this game (kit owner). Touch check: runtime.
+   **Fix scope**: font credit: `glue` (CREDITS and a licence file). Kit row (#65): `glue`, outside this game (kit owner). Touch check: runtime.
 
 ---
 
@@ -670,9 +727,11 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 12. credits P : CREDITS.md:100 (trek, Eric Allman, BSD-3-Clause-UCB), `LICENSES/BSD-3-Clause-UCB.txt`; fonts are the Hall's.
 
 **Known issues**
+
 - #47 (Pause pill on game menu / over "Red alert" chips): marked fixed (P1-Z). Code agrees: `padding-right: 236px` on `.lk-status` (styles.css:694-702), no pill on the menu (title.ts:160). Hall e2e `safe-zones.spec.ts` covers lightkeeper in play, not yet run here.
 
 **New findings**
+
 1. (visible) Escape on Briefing, Open watch, Service record and How to play opens the Hall's "Paused" sheet instead of going back; its Game menu then asks "Leave this round? Your progress in it will be lost" although nothing is in progress (briefing.ts:158-167, open-watch.ts:173-181, help.ts, record.ts have no `onTitle`/Escape handling).
 2. (visible) "End this watch" in the pause menu ends and scores the watch in one click (play.ts:1578-1580); the abandon-the-ship button right next to it does confirm (play.ts:1225-1237).
 3. (a11y) axe covers only the play screen (polish.spec.ts:221); results card and title are unscanned.
@@ -701,6 +760,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 **Known issues**: none open for figurehead in KNOWN-ISSUES.
 
 **New findings**
+
 1. (visible) Escape on How to play, Launch, Ship's log and Open water opens the Hall pause sheet; the in-game Escape handlers are dead code (help.ts:89, launch.ts:144, log.ts:104, open.ts:128). Not covered by e2e.
 2. (visible, audible) The wind loop keeps sounding while paused or in a hidden tab (battle.ts:914, 1014-1015).
 3. (visible) Launch screen figurehead art does not follow a live light/dark change (launch.ts:16, 72).
@@ -728,10 +788,12 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 12. credits P : CREDITS.md:98 (robots Ken Arnold, BSD-3-Clause-UCB; auto.c Zoulas, BSD-NetBSD-Foundation with the required acknowledgement).
 
 **Known issues**
+
 - #48 (toasts over side panel in quick play): marked fixed (P1-Z). Code has no safe-zone CSS of its own; relies on layout, checked by `apps/hall/e2e/safe-zones.spec.ts` (zoomies in START). RT to confirm.
 - #47 (pill on menu): fixed for the game menu (title.ts:179); other sub-screens show the pill by design.
 
 **New findings**
+
 1. (visible) Restart / House map in the pause menu discard the room with no question (play.ts:231-250). Rooms are short but the standard says confirm.
 2. (visible) Escape on House map, Pattern Lab, Records, How to play, Settings opens the pause sheet; its Game menu says "Leave this round?".
 3. (minor) Backspace is both "undo" in play and "back" on pages; fine, but the pause sheet's controls list shows only the manifest's keys.
@@ -758,9 +820,11 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 12. credits P : CREDITS.md:97 with `LICENSES/BSD-3-Clause-UCB.txt` and `LICENSES/atc-Ed-James.txt`; Fraunces is listed among the Hall fonts.
 
 **Known issues**
+
 - #44 (INEFFECTIVE_DYNAMIC_IMPORT for `modes/daily.ts`): still true. `app.ts:4` and `cards.ts:7` import it statically while `app.ts:574` does `import('../modes/daily')`; also `menus.ts:7` and `session.ts:25` (type only).
 
 **New findings**
+
 1. (a11y) Hall reduced motion does not reach the CSS `sk-rise` animation (skyloom.css:1056-1061 vs screens.css:513); wump shows the right pattern (`:root[data-motion='reduce']`, wump.css:991).
 2. (minor) Demo ignores a live reduced-motion change (index.ts:71, 81).
 3. (minor) Two sound switches (Hall mute plus the game's Sound toggle, saves.ts:19) can confuse; default on.
@@ -787,10 +851,12 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 12. credits P : CREDITS.md:102 (Dave Taylor, Gregory Yob's cave credited), BSD-3-Clause-UCB; fonts from the Hall.
 
 **Known issues**
+
 - #49 (room card, and the tip card at 1280x720, in the bottom-left where toasts stack): still true. `.hw-room__caption` is at `left/bottom` (wump.css:293-304, content from play-screen.ts:531-540), `.hw-coach` bottom corner inside the room pane (wump.css:1028-1034). The Hall spec's allowance `/^(span|strong)\.(hw-room__|hw-coach__|)/` has an empty last alternative, so it permits any `span`/`strong` under the toasts, not just those two cards (apps/hall/e2e/safe-zones.spec.ts, `UNDER_TOASTS_ALLOWED`).
 - #31-33 and #39 belong to wump-classic (hosted), not this game.
 
 **New findings**
+
 1. (visible) Safe-zone breach #49: a toast covers the room name and its tunnels for a few seconds, which is exactly what a player needs to read.
 2. (visible) Title credit and man page name another game's title (see 10).
 3. (a11y) Safe-zone spec allowance is much wider than the two cards it describes.
@@ -917,6 +983,7 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 ---
 
 #### backgammon — Homeward
+
 - nav ~: Title sets `setOnTitleScreen(screen.isTitle === true)` (app.ts 197) and play sets false (app.ts 341). Pause items are the coach toggle and "Resign this game" (app.ts 434-452); Resign asks first (`confirmResign`, table-run.ts 731; navigation.spec.ts 91). Results are its own (`presentation: 'game'`, app.ts 496/576/622): Play again (R) · Game menu (M) · Back to the Hall (H), Share only added on the Daily (ui/results.ts 62-73). Hall e2e `hall.spec.ts` covers Escape on the title and on a page. Two gaps: (a) the page handler returns on `input, select` targets before testing Escape (menus.ts 50-53), so Escape from a focused radio or switch on Match set-up or Settings goes to the Hall, which opens its pause menu instead of returning to the game menu; (b) starting a new match, table or classic game overwrites a saved match on its first checkpoint (app.ts 284/266-267 and 424) with no confirm, although the title shows Continue.
 - looks P: `lookFor(appearance === 'dark')` gives café (light) and study (dark), a designed pair (NOTES.md 177-186 lists both sets of colours); `onAppearanceChange` re-renders live (app.ts 124, 142); `looks.spec.ts` 134-148 checks the live switch.
 - keyboard P: whole game by keyboard (play.spec.ts 93), notation box, all lessons by keyboard (lessons.spec.ts). `.hw-app :focus-visible` 3 px ring (homeward.css 90). `[hidden]` is `display:none !important` (homeward.css 78), so no invisible stops. The notation box captures Tab for completion but Shift+Tab and Esc leave it (table-run.ts 648-662), not a trap. The results card is `role="dialog"` but not modal, so Tab can reach the table buttons behind it (low).
@@ -931,15 +998,18 @@ time in worm-classic, robots and battlestar (an investigation, likely art-side);
 - credits P: CREDITS.md row 43 and row 119 (Gamekeeper port, move language, BSD-3-Clause-UCB, `teachgammon` chapter order only, no text). `LICENSES/BSD-3-Clause-UCB.txt` present. No fonts of its own (Hall's shared fonts).
 
 Known issues
+
 - #64 (kit progression model still has backgammon 10-25 minutes, no daily; manifest says 5-20 with a daily): still shown, `packages/kit/src/progression/sim/collection.ts:44` is `['backgammon', 'board', 10, 25, false]`. `scripts/catalog.test.ts` stays red until the row is changed; players are not affected.
 
 New findings
+
 1. Escape from a radio, switch or select on any game-menu page (Match set-up, Settings) does not go back to the game menu; the Hall's pause menu opens (menus.ts 50-53, with the Hall's `isTyping` not covering radios). A 16-year-old on Match set-up pressing Esc after picking an opponent sees "Paused: Resume" over a menu.
 2. A new match, table-for-two or classic challenge silently replaces a saved match (app.ts 284, 266-267; checkpoint at 424). Add a confirm when `saves.table` is non-empty.
 3. Safe zones (Pause pill top-right 220×64, toasts bottom-left) not covered by `safe-zones.spec.ts`; the fixed 1920×1080 sheet scaled down puts the right column at x 1556-1892 from y 84, probably clear of the pill but unverified: RT.
 4. Smallest text is 14 px in a 1920×1080 sheet (homeward.css 192, 235; screens.css 396), so about 9.3 px on screen at 1280×720 (low, legibility, not contrast).
 
 Fix scope
+
 - Escape from inputs: `glue` (move the Escape test above the input test in `page()`, or handle Escape in the capture phase as monop does).
 - Overwrite confirm: `glue` (a confirm like fish's `ask`, on the three start paths).
 - Safe-zone coverage: `glue` (add a START line to the Hall spec; any move of the right column would be `look`).
@@ -948,6 +1018,7 @@ Fix scope
 ---
 
 #### monop — Deeds & Dice
+
 - nav ~: Menu and every page call `setOnTitleScreen(true)` (app.ts 323), play calls false (app.ts 847), results stay false. Pause items: Coach, Map view, Music, "New game (this one ends)" / "Restart the scenario" (app.ts 860-895); the Hall adds Resume/How to play/Settings/Game menu/Back. Results: Play again (R) · Game menu · Back to the Hall (H), Share after (ui/results.ts 108-113; keys R/H/S at app.ts 1263-1266). Escape on pages returns to the menu in a capture-phase handler (app.ts 1200-1203, installed at 142), so it works inside the Hall; Hall `hall.spec.ts` 48 tests the menu. A fresh game over a saved one asks for a second press (`startFresh`, app.ts 737-749). Gaps: the pause-menu "New game" / "Restart" run `startGame` at once with no confirm (app.ts 890-893); Escape on the results card is not handled (excluded at app.ts 1200), so it opens the Hall pause menu (low).
 - looks P: three towns × light/dark, each a designed set (`.dd-app[data-board][data-look]` in styles.css 17-80); `onAppearanceChange` → `setDark` live (app.ts 133-136); `world.still` follows reduced motion.
 - keyboard P: window capture handler for menus and `PlayScreen.handleKey` for play (play.ts 913+: Space roll, B buy, H build, M mortgage, T trade, E end turn, V map, digits for choices, Enter skips animations, Escape closes panels). `:focus-visible` rings on every button family (styles.css 391, 959-963, 1544-1549, 1909). Only the Trade deed lists use `tabindex` (ui/trade.ts 46); no other tabindex, no trap found. Hidden dialogs: not verified in a browser (RT).
@@ -962,20 +1033,24 @@ Fix scope
 - credits P: CREDITS.md rows 44 and 115 (`monop` by Ken Arnold, BSD-3-Clause-UCB, "no board names, card texts, prices, rents or messages"); "Monopoly" only in CREDITS row 130; licence file present.
 
 Known issues
+
 - #61 (kit model gives monop 20-60 minutes and no daily; manifest 20-90 with a daily): still shown, `collection.ts:45` is `['monop', 'board', 20, 60, false]`. Catalog test stays red until changed.
 
 New findings
+
 1. "New game (this one ends)" and "Restart the scenario" in the pause menu replace the running game with no confirm (app.ts 890-893), while the menu path does confirm (app.ts 737-749). The label warns but the standard says confirm.
 2. Escape on the results card opens the Hall's pause menu rather than going to the Game menu, unlike cribbage and fish (app.ts 1200).
 3. No contrast evidence at all for a 3D game with colour-coded district strips and gain/loss pops; RT, worth an axe pass on menu, play HUD and results in both looks and three boards.
 4. Safe zones not in `safe-zones.spec.ts`: it has a bottom-right ticker (`.dd-ticker` right/bottom 1.4 vw, styles.css 395-399); bottom-left is where toasts stack, so probably clear, but RT.
 
 Fix scope
+
 - 1: `glue` (a two-press or dialog confirm on those two items). 2: `glue`. 3-4: `glue` (tests only); contrast fixes themselves would be `look` if any fail.
 
 ---
 
 #### cribbage — Fifteen-Two
+
 - nav ~: `setOnTitleScreen(screen.isTitle === true)` (app.ts 254) and false for play, results, trainer and daily (app.ts 392, 594, 637, 740). Pause item: Coach on/off (app.ts 440-452). Results: Play again (R) · Game menu · Back to the Hall (H) (`standardActions`, app.ts 581-586); the Daily relabels the first button "Play a game" and adds Share (app.ts 790-793). Escape on a page goes to the game menu before the Hall hears it, regardless of the focused control (menus.ts 71-79); Escape on the results card goes to the game menu (ui/results.ts 94-100). `hall.spec.ts` 49-100 covers menu Escape, page Escape, pause items, Game menu confirm, results and Play again. Gap: "New game" starts and the first step overwrites a saved game (`newGame` app.ts 360-366, `keepGame` 424-436) with no confirm, though the title shows Continue.
 - looks P: Porch (light) and Fireside (dark) (render/look.ts; NOTES.md decision 2026-10-24); `onAppearanceChange → onLook` live (app.ts 138); fireside ambience tied to the dark look (app.ts 184).
 - keyboard P: a whole game by keyboard counting your own hands (game.spec.ts 99), every way out (322). `.ft-app :focus-visible` 3 px (cribbage.css 66). `[hidden]` rules exist per hidden element (cribbage.css 144, 214; screens.css 14, 613, 653). Keys sit on the root (`tabindex -1`, app.ts 147), so they depend on the Hall returning focus to the game after a pause (RT).
@@ -990,20 +1065,24 @@ Fix scope
 - credits P: CREDITS.md rows 45 and 116 (Earl T. Cohen, Ken Arnold, BSD-3-Clause-UCB; crib table recomputed by our own counter); licence present.
 
 Known issues
+
 - #62 (kit model gives cribbage 10-20 minutes; manifest 10-30): still shown, `collection.ts:46` is `['cribbage', 'cards', 10, 20, true]`. Catalog test stays red until changed.
 
 New findings
+
 1. "New game" over a saved game has no confirm (app.ts 341, 360-366).
 2. Contrast covered on three screens only (see above); pegging, show and results are where the pegs, highlights and coloured scores live: RT.
 3. Safe zones not covered by the Hall spec: RT.
 4. Results and page keys listen on elements, so a click on the veil outside the card drops focus and R/H stop working until Tab (low, RT).
 
 Fix scope
+
 - 1: `glue`. 2-3: `glue` (tests). 4: `glue`.
 
 ---
 
 #### canfield — Thirteen Down
+
 - nav ~: `setOnTitleScreen(screen.isTitle === true)` (app.ts 216), false in play (513). Pause items: Take back a move (Z), Hint (H), Insight (C), End this deal (app.ts 582-600); End this deal asks (deal-table.ts 304-318). Results: Play again (R) · Game menu · Back to the Hall (H), then Share and Next challenge, keys through a capture listener with the 600 ms hold-off (app.ts 858-870, 925-941). In-Hall e2e covers menu Escape, pause items, results and Play again (hall.spec.ts 25-87). Gaps: (a) Escape on a page or on the results card is handled only by `window.addEventListener('keydown', this.escape)` (app.ts 127-128, 237-258), which runs after the Hall's listener; with `isTitle` false the Hall has already opened its pause menu and stopped propagation, so the game's Escape-to-menu never runs in the Hall (the page `withKeys` has no Escape, menus.ts 54-66, and no Hall spec tests it); (b) starting another deal silently ends the unfinished one (`settleAbandoned`, app.ts 401-406, 471), and in Bank mode its charges are booked, with no confirm.
 - looks P: `lookFor(dark)`, two designed rooms; `onAppearanceChange → onLook` live (app.ts 122); NOTES.md hero frames approved in both rooms.
 - keyboard P: keyboard-alone challenge and typed original commands (game.spec.ts 107, 120); HOW-TO-PLAY key table with remapping (line 52); `.td-app :focus-visible` 3 px (thirteen.css 302-303, headings with `tabindex -1` excluded on purpose, screens.css 963-965); `.td-hud__button[hidden]` rule present (thirteen.css 240). Insight/undo/hint are all keyed.
@@ -1018,19 +1097,23 @@ Fix scope
 - credits P: CREDITS.md rows 46 and 109 (Levine and others, BSD-3-Clause-UCB, "no text, layout or messages"); licence present.
 
 Known issues
+
 - None open for canfield. Its kit row (`collection.ts:47`, 5-15, daily) matches the manifest.
 
 New findings
+
 1. Escape on every canfield page (Deal set-up, Daily, Challenges, Settings, Help, Records) and on the results card opens the Hall's pause menu ("Resume") instead of returning to the game menu, because the game's handler is a window bubble listener behind the Hall's (see cross-game facts; app.ts 127-128 and 237-258). The workbench spec passes because there is no Hall there; `hall.spec.ts` has no page test, unlike cribbage, fish and backgammon. Code-evident, RT to confirm.
 2. A new deal silently abandons the one in progress, Bank charges included (app.ts 401-406). The behaviour is documented in the code but unannounced to the player.
 3. No contrast evidence, and a canvas table with suit colours and four-colour option: RT.
 
 Fix scope
+
 - 1: `glue` (handle Escape on the page and results elements, or in the capture phase, as monop and cribbage do; add a Hall spec line). 2: `glue` (confirm, or say so on the Deal button). 3: `glue` (tests); fixes would be `look`.
 
 ---
 
 #### fish — Gone Fishing
+
 - nav P: menu `setOnTitleScreen(true)` (app.ts 272), play false (512). Pause items: Notebook open or closed (N), and "Pro mode for your rival" in Classic 1993 only (app.ts 548-566). Results: [Play again | Next round | New tournament] (R) · Game menu · Back to the Hall (H), Share last on the Daily (app.ts 725-751). Escape on a page goes to the game menu (menus.ts 76-85, Escape tested first), and on the results card to the game menu (ui/results.ts 101-108); `hall.spec.ts` 35-95 covers menu Escape, page Escape, pause items and confirm, results, Play again. Tournament restart confirms (app.ts 384-392). No save means no overwrite risk. The `Game menu` button on results has no key (as in the other games).
 - looks P: `lookFor(dark)`, Morning pond and Firefly pond, designed pair (fish.css 526-541); `onAppearanceChange → onLook` live (app.ts 115, 188-193).
 - keyboard P: a whole game by keyboard (Q, Enter, rival number, rank key) (game.spec.ts 75); `.gf-app :focus-visible` 3 px (fish.css 43); no `[hidden]` rule, but the only `hidden` elements are `.gf-bubble` and `.gf-dim`, which set no `display`, and the rival plates are created only for rivals that exist (ui/hud.ts 128-146), so no invisible stops found.
@@ -1045,14 +1128,17 @@ Fix scope
 - credits P: CREDITS.md rows 47 and 113 (Muffy Barkocy, BSD-3-Clause-UCB, "no text, layout or messages"; 1-in-1024 parting roll reproduced; `random()` for tests only); licence present.
 
 Known issues
+
 - #59 (kit model gives fish 5-10 minutes and no daily; manifest 3-8 with a daily): still shown, `collection.ts:48` is `['fish', 'cards', 5, 10, false]`. Catalog test stays red until changed.
 
 New findings
+
 1. Contrast only proven at token level; text on the pond and over the veil is unmeasured (RT).
 2. Safe zones not covered by the Hall spec (the HUD status panel and rival plates are near the top and sides): RT.
 3. Result keys listen on the card element; a click outside it drops focus and R/H stop until Tab (low, RT; same as cribbage).
 
 Fix scope
+
 - 1-2: `glue` (tests). 3: `glue`.
 
 ---
@@ -1256,10 +1342,12 @@ Fix scope
 12. **credits** P. CREDITS rows at lines 53-55 (arithmetic, factor/primes, number) and the native row at 112; `LICENSES/BSD-3-Clause-UCB.txt`; fonts are the Hall's.
 
 **Known issues**
+
 - #57 (kit model gives 2-5 min, manifest 2-10): still true. `packages/kit/src/progression/sim/collection.ts:55` has `['arithmetic','numbers',2,5,true]`, manifest `sessionMinutes [2,10]`.
 - #47/#48 (pill and toasts) are fixed; `hall.spec.ts:106-139` checks both zones in every mode.
 
 **New findings**
+
 1. Unscoped `kbd { ... }` in `src/ui/screens.css:662` (font, padding, radius, border and background from `--ns-key*`, which exist only under `.ns`). The CSS stays loaded after leaving the game, so Hall `kbd` elements that rely on tag styling (login tip `apps/hall/src/login/login.css:305`, rank-up skip hints) may change after playing. RT.
 2. Restart confirm dialog and the game keys, see keyboard above (digits typed under the dialog, Enter swallowed). RT.
 3. Sub-pages are not title screens (minor, see nav).
@@ -1284,9 +1372,11 @@ Fix scope
 12. **credits** P. CREDITS lines 56-59 (caesar/rot13, bcd, morse/ppt, banner) and native row at 110; `BSD-3-Clause-UCB.txt` named in NOTES/CHANGES; semaphore from public manuals.
 
 **Known issues**
+
 - #58 (kit model 3-10, manifest 3-15): still true, `collection.ts:56`.
 
 **New findings**
+
 1. Mid-message "Back to the desk" without a confirm (`message.ts:616`). `glue`.
 2. Timers and held-key state across a Hall pause (see hall-settings). RT, `glue`.
 3. R/H/N by `event.code` (low). `glue`.
@@ -1314,6 +1404,7 @@ Fix scope
 **Known issues**: none open for adventure in KNOWN-ISSUES.
 
 **New findings**
+
 1. Unscoped `.screen` rules in `src/ui/screens.css:68-84,187-190` (`.screen h1,.screen h2 {font-family:var(--display); color:var(--ink); margin:0}`, `.screen p`, `.screen [hidden]`, `.screen button:focus-visible`). The Hall's Machine Room uses the class `screen` on its home, man-page and about pages (`apps/hall/src/styles/machine-room/screens/home/home.ts:308`, `man/man-page.ts:209`, `about/about.ts:12`, `css/base.css:85`). The game's CSS stays loaded after leaving, and the Hall defines none of `--display`, `--ink`, `--serif`, so headings and paragraphs there may lose margins or inherit wrong type after playing Underfold. RT; this is the first thing a player might see.
 2. "New journey" overwrites the autosave unasked (see nav). `glue`.
 3. Safe zones unchecked in the Hall (the spec does not list it); the settings gear and hint lamp sit in the book strip (`app.ts:316`). RT.
@@ -1341,6 +1432,7 @@ Fix scope
 **Known issues**: none open for hack in KNOWN-ISSUES.
 
 **New findings**
+
 1. Hall volume and mute ignored (see hall-settings). A player who mutes the Hall still hears the game. `glue`.
 2. Starting a run silently clears a saved run in that mode (`app.ts:455`). `glue` (confirm step plus a line of copy).
 3. Kit model `sessionMinutes` mismatch (`collection.ts:58` vs manifest) is unrecorded. `glue` (a number in the kit row, or an owner decision on 15 vs 25).
@@ -1369,6 +1461,7 @@ Fix scope
 **Known issues**: none open for phantasia in KNOWN-ISSUES.
 
 **New findings**
+
 1. "New saga" and a new Quest replace a saved one without asking (`session.ts:96-99`). A saga is the long-form save, so this is the most costly overwrite in the group. `glue`.
 2. Kit model `daily` flag drift (see manifest-guards). `glue`.
 3. Title music in a hidden tab (RT, likely). `glue` (visibilitychange handler calling `sound.pause()/resume()` on the title).
@@ -1384,7 +1477,7 @@ Fix scope
 1. hack ignores the Hall's volume and mute (F, `glue`).
 2. Three games overwrite a saved run, journey or saga without asking: hack (`app.ts:455`), phantasia (`session.ts:96`), adventure (`app.ts:200`); signal also drops a message in progress via "Back to the desk" (`message.ts:616`). `glue`.
 3. Unscoped CSS that outlives the game: adventure's `.screen` rules collide with the Hall's Machine Room `screen` class (`screens.css:68-84`), arithmetic's bare `kbd` (`screens.css:662`). RT, `glue`.
-Also: undocumented kit-model drift for hack (minutes) and phantasia (daily flag), on top of open #57/#58; arithmetic's restart confirm lets game keys through (RT).
+   Also: undocumented kit-model drift for hack (minutes) and phantasia (daily flag), on top of open #57/#58; arithmetic's restart confirm lets game keys through (RT).
 
 ## Runtime pass, in full
 
@@ -1395,6 +1488,7 @@ WebGL games ran in their lite looks), Console Home style, 1280x720. `@axe-core/p
 frames included. Nothing in the repo was edited. The runner scripts were scratch work outside the repo.
 
 How to read the table
+
 - `axe title day / night`: violations on the game's own first screen with the Hall in Day (light) / Night (dark). Only game-side
   nodes are listed; the Hall's own strip never had a violation (`[Hall]` would mark it). `0` = none.
 - `axe play`: run only where a play screen is reachable in one or two steps (the START table in `safe-zones.spec.ts`, and
@@ -1410,48 +1504,48 @@ How to read the table
   No focus trap: every game's Tab cycle left the document and wrapped (Tab 40 times never stuck on a few elements); lowest unique stops: arithmetic 2 game stops.
 - `contrast unverifiable by axe on N nodes`: axe reports these as "incomplete" (text over canvas, gradients, glass); see "pixel contrast" below.
 
-| id | axe title day | axe title night | axe play | invisible focus stops | focus ring | Esc->Hall | notes |
-|---|---|---|---|---|---|---|---|
-| pom | 0 | 0 | = title (play from the first frame) | 0 | 5/6 | n (no title screen) | contrast unverifiable by axe on 34 nodes; one text input without a ring |
-| worms | 0 | 0 | 0 (play via ?args=-t…) | 0 | 7/7 | n (no title screen) | contrast unverifiable by axe on 11 nodes |
-| rain | 0 | 0 | = title (play from the first frame) | 0 | 13/13 | n (no title screen) | contrast unverifiable by axe on 4 nodes |
-| lightkeeper | 0 | 0 | 0 | 0 | 5/5 | y | contrast unverifiable by axe on 15 nodes |
-| sail | 0 | 0 | not reached | 0 | 13/13 | y | contrast unverifiable by axe on 35 nodes |
-| figurehead | 0 | 0 | 0 | 0 | 5/5 | y | contrast unverifiable by axe on 5 nodes |
-| trek | 0 | 0 | scrollable-region-focusable×2 | 0 | 12/12 | y | contrast unverifiable by axe on 37 nodes; play: #event-log-body and .ref-body scroll but have no focusable content |
-| hunt | 0 | 0 | 0 | 0 | 8/8 | y | contrast unverifiable by axe on 22 nodes |
-| robots | 0 | 0 | 0 | 0 | 10/10 | y | contrast unverifiable by axe on 28 nodes |
-| zoomies | 0 | 0 | aria-prohibited-attr×1 | 0 | 7/7 | y | contrast unverifiable by axe on 15 nodes; play: span[data-testid=zm-pips] aria-label without a role |
-| robots-classic | 0 | 0 | not reached | 0 | 10/10 | y | contrast unverifiable by axe on 27 nodes |
-| battlestar | 0 | 0 | 0 | 0 | 3/3 | y | contrast unverifiable by axe on 5 nodes |
-| atc | 0 | 0 | 0 | 0 | 10/10 | y | contrast unverifiable by axe on 25 nodes |
-| atc-classic | 0 | 0 | 0 | 0 | 7/7 | y | contrast unverifiable by axe on 57 nodes |
-| wump | 0 | 0 | 0 | 0 | 14/14 | y | contrast unverifiable by axe on 1 nodes |
-| wump-classic | 0 | 0 | not reached | 13 | 20/20 | y | contrast unverifiable by axe on 24 nodes; focus lands on 13 controls at opacity 0 (hidden modal and HUD buttons) |
-| worm | color-contrast×1 | 0 | 0 | 0 | 9/9 | y | contrast unverifiable by axe on 23 nodes |
-| worm-classic | not reached (page hangs) | not reached (page hangs) | not reached | not tried | not tried | not tried | WSL Chromium main thread pegged for 150 s+ on load, so nothing run; on Windows GPU Chrome it loads, menu at 19 fps |
-| snake | 0 | 0 | 0 | 0 | 7/7 | y | contrast unverifiable by axe on 19 nodes |
-| snake-classic | color-contrast×2 | color-contrast×2 | not reached | 0 | 6/6 | y | contrast unverifiable by axe on 22 nodes |
-| blocks | color-contrast×2 | 0 | not reached | 0 | 9/9 | y | contrast unverifiable by axe on 22 nodes |
-| blocks-classic | 0 | 0 | 0 | 0 | 7/7 | y | contrast unverifiable by axe on 27 nodes |
-| gomoku | 0 | 0 | not reached | 0 | 8/8 | y | contrast unverifiable by axe on 20 nodes |
-| dab | 0 | 0 | not reached | 0 | 9/9 | y | contrast unverifiable by axe on 28 nodes |
-| backgammon | 0 | 0 | not reached | 0 | 11/11 | y | contrast unverifiable by axe on 21 nodes |
-| monop | 0 | 0 | not reached | 0 | 17/17 | y | contrast unverifiable by axe on 33 nodes |
-| cribbage | 0 | 0 | not reached | 0 | 6/6 | y | contrast unverifiable by axe on 20 nodes |
-| canfield | 0 | 0 | 0 | 0 | 7/7 | y | contrast unverifiable by axe on 9 nodes |
-| fish | aria-prohibited-attr×1 | aria-prohibited-attr×1 | not reached | 0 | 6/6 | y | contrast unverifiable by axe on 6 nodes; .gf-pond has aria-label without a role |
-| mille | 0 | 0 | not reached | 0 | 7/7 | y | contrast unverifiable by axe on 18 nodes |
-| pig | 0 | 0 | not reached | 0 | 11/11 | y | contrast unverifiable by axe on 12 nodes |
-| letters | color-contrast×2 | 0 | not reached | 0 | 10/10 | y | contrast unverifiable by axe on 6 nodes |
-| hangman | color-contrast×1 | 0 | not reached | 0 | 9/9 | y | contrast unverifiable by axe on 24 nodes |
-| hangman-classic | color-contrast×1 | color-contrast×1 | color-contrast×1 | 1 | 32/32 | n (no title screen) | contrast unverifiable by axe on 42 nodes; an .overlay-btn at opacity 0 takes focus; the game has no title screen, so Esc does nothing |
-| quiz | 0 | 0 | not reached | 0 | 8/8 | y | contrast unverifiable by axe on 48 nodes |
-| arithmetic | 0 | 0 | not reached | 0 | 2/2 | y | contrast unverifiable by axe on 5 nodes; only 2 game tab stops |
-| signal | 0 | 0 | not reached | 0 | 13/13 | y | contrast unverifiable by axe on 3 nodes |
-| adventure | 0 | 0 | not reached | 0 | 4/4 | y | contrast unverifiable by axe on 5 nodes |
-| hack | 0 | 0 | not reached | 0 | 5/5 | y | contrast unverifiable by axe on 12 nodes |
-| phantasia | 0 | 0 | not reached | 0 | 6/6 | y | contrast unverifiable by axe on 13 nodes |
+| id              | axe title day            | axe title night          | axe play                            | invisible focus stops | focus ring | Esc->Hall           | notes                                                                                                                                 |
+| --------------- | ------------------------ | ------------------------ | ----------------------------------- | --------------------- | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| pom             | 0                        | 0                        | = title (play from the first frame) | 0                     | 5/6        | n (no title screen) | contrast unverifiable by axe on 34 nodes; one text input without a ring                                                               |
+| worms           | 0                        | 0                        | 0 (play via ?args=-t…)              | 0                     | 7/7        | n (no title screen) | contrast unverifiable by axe on 11 nodes                                                                                              |
+| rain            | 0                        | 0                        | = title (play from the first frame) | 0                     | 13/13      | n (no title screen) | contrast unverifiable by axe on 4 nodes                                                                                               |
+| lightkeeper     | 0                        | 0                        | 0                                   | 0                     | 5/5        | y                   | contrast unverifiable by axe on 15 nodes                                                                                              |
+| sail            | 0                        | 0                        | not reached                         | 0                     | 13/13      | y                   | contrast unverifiable by axe on 35 nodes                                                                                              |
+| figurehead      | 0                        | 0                        | 0                                   | 0                     | 5/5        | y                   | contrast unverifiable by axe on 5 nodes                                                                                               |
+| trek            | 0                        | 0                        | scrollable-region-focusable×2       | 0                     | 12/12      | y                   | contrast unverifiable by axe on 37 nodes; play: #event-log-body and .ref-body scroll but have no focusable content                    |
+| hunt            | 0                        | 0                        | 0                                   | 0                     | 8/8        | y                   | contrast unverifiable by axe on 22 nodes                                                                                              |
+| robots          | 0                        | 0                        | 0                                   | 0                     | 10/10      | y                   | contrast unverifiable by axe on 28 nodes                                                                                              |
+| zoomies         | 0                        | 0                        | aria-prohibited-attr×1              | 0                     | 7/7        | y                   | contrast unverifiable by axe on 15 nodes; play: span[data-testid=zm-pips] aria-label without a role                                   |
+| robots-classic  | 0                        | 0                        | not reached                         | 0                     | 10/10      | y                   | contrast unverifiable by axe on 27 nodes                                                                                              |
+| battlestar      | 0                        | 0                        | 0                                   | 0                     | 3/3        | y                   | contrast unverifiable by axe on 5 nodes                                                                                               |
+| atc             | 0                        | 0                        | 0                                   | 0                     | 10/10      | y                   | contrast unverifiable by axe on 25 nodes                                                                                              |
+| atc-classic     | 0                        | 0                        | 0                                   | 0                     | 7/7        | y                   | contrast unverifiable by axe on 57 nodes                                                                                              |
+| wump            | 0                        | 0                        | 0                                   | 0                     | 14/14      | y                   | contrast unverifiable by axe on 1 nodes                                                                                               |
+| wump-classic    | 0                        | 0                        | not reached                         | 13                    | 20/20      | y                   | contrast unverifiable by axe on 24 nodes; focus lands on 13 controls at opacity 0 (hidden modal and HUD buttons)                      |
+| worm            | color-contrast×1         | 0                        | 0                                   | 0                     | 9/9        | y                   | contrast unverifiable by axe on 23 nodes                                                                                              |
+| worm-classic    | not reached (page hangs) | not reached (page hangs) | not reached                         | not tried             | not tried  | not tried           | WSL Chromium main thread pegged for 150 s+ on load, so nothing run; on Windows GPU Chrome it loads, menu at 19 fps                    |
+| snake           | 0                        | 0                        | 0                                   | 0                     | 7/7        | y                   | contrast unverifiable by axe on 19 nodes                                                                                              |
+| snake-classic   | color-contrast×2         | color-contrast×2         | not reached                         | 0                     | 6/6        | y                   | contrast unverifiable by axe on 22 nodes                                                                                              |
+| blocks          | color-contrast×2         | 0                        | not reached                         | 0                     | 9/9        | y                   | contrast unverifiable by axe on 22 nodes                                                                                              |
+| blocks-classic  | 0                        | 0                        | 0                                   | 0                     | 7/7        | y                   | contrast unverifiable by axe on 27 nodes                                                                                              |
+| gomoku          | 0                        | 0                        | not reached                         | 0                     | 8/8        | y                   | contrast unverifiable by axe on 20 nodes                                                                                              |
+| dab             | 0                        | 0                        | not reached                         | 0                     | 9/9        | y                   | contrast unverifiable by axe on 28 nodes                                                                                              |
+| backgammon      | 0                        | 0                        | not reached                         | 0                     | 11/11      | y                   | contrast unverifiable by axe on 21 nodes                                                                                              |
+| monop           | 0                        | 0                        | not reached                         | 0                     | 17/17      | y                   | contrast unverifiable by axe on 33 nodes                                                                                              |
+| cribbage        | 0                        | 0                        | not reached                         | 0                     | 6/6        | y                   | contrast unverifiable by axe on 20 nodes                                                                                              |
+| canfield        | 0                        | 0                        | 0                                   | 0                     | 7/7        | y                   | contrast unverifiable by axe on 9 nodes                                                                                               |
+| fish            | aria-prohibited-attr×1   | aria-prohibited-attr×1   | not reached                         | 0                     | 6/6        | y                   | contrast unverifiable by axe on 6 nodes; .gf-pond has aria-label without a role                                                       |
+| mille           | 0                        | 0                        | not reached                         | 0                     | 7/7        | y                   | contrast unverifiable by axe on 18 nodes                                                                                              |
+| pig             | 0                        | 0                        | not reached                         | 0                     | 11/11      | y                   | contrast unverifiable by axe on 12 nodes                                                                                              |
+| letters         | color-contrast×2         | 0                        | not reached                         | 0                     | 10/10      | y                   | contrast unverifiable by axe on 6 nodes                                                                                               |
+| hangman         | color-contrast×1         | 0                        | not reached                         | 0                     | 9/9        | y                   | contrast unverifiable by axe on 24 nodes                                                                                              |
+| hangman-classic | color-contrast×1         | color-contrast×1         | color-contrast×1                    | 1                     | 32/32      | n (no title screen) | contrast unverifiable by axe on 42 nodes; an .overlay-btn at opacity 0 takes focus; the game has no title screen, so Esc does nothing |
+| quiz            | 0                        | 0                        | not reached                         | 0                     | 8/8        | y                   | contrast unverifiable by axe on 48 nodes                                                                                              |
+| arithmetic      | 0                        | 0                        | not reached                         | 0                     | 2/2        | y                   | contrast unverifiable by axe on 5 nodes; only 2 game tab stops                                                                        |
+| signal          | 0                        | 0                        | not reached                         | 0                     | 13/13      | y                   | contrast unverifiable by axe on 3 nodes                                                                                               |
+| adventure       | 0                        | 0                        | not reached                         | 0                     | 4/4        | y                   | contrast unverifiable by axe on 5 nodes                                                                                               |
+| hack            | 0                        | 0                        | not reached                         | 0                     | 5/5        | y                   | contrast unverifiable by axe on 12 nodes                                                                                              |
+| phantasia       | 0                        | 0                        | not reached                         | 0                     | 6/6        | y                   | contrast unverifiable by axe on 13 nodes                                                                                              |
 
 #### Findings
 
@@ -1491,6 +1585,7 @@ For the games the audit flagged `contrast RT`, each node axe could not judge was
 computing the worst-case ratio of the real text colour against them. Median = typical pixel, p5 = the darkest-contrast 5% of pixels (stars, edges).
 WebGL games ran in the lite look (no GPU), so pom shows a loading veil and worms' measurement read an overlay (inconclusive, ratio 1.0 on 7 of 10);
 treat these as indicative only.
+
 - pom (dark): 34 axe-incomplete nodes, 30 measured; median below AA on 2, 5th-percentile pixel below AA on 7
 - worms (dark): 11 axe-incomplete nodes, 10 measured; median below AA on 7, 5th-percentile pixel below AA on 7
 - rain (dark): 4 axe-incomplete nodes, 4 measured; median below AA on 0, 5th-percentile pixel below AA on 0
@@ -1512,4 +1607,3 @@ Readings worth acting on: trek `Galaxy Chart` 4.40 and `⚠ override` 4.22 (10 p
 `Elongation`, 10.5 px) are 5.5 median but 3.7-4.3 over stars; hangman-classic HUD 2.61 (above). hunt, robots, battlestar, sail, rain, atc-classic,
 robots-classic, wump-classic, blocks-classic, quiz (flaps, median 17) and dab showed no median under AA (monop has one glyph, `C`, at a 2.87 median; sail had only 3 measurable nodes). The Hall strip's `Esc` hint reads
 2.77 at its worst pixel only.
-

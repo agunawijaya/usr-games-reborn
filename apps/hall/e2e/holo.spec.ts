@@ -144,7 +144,10 @@ test('the album sorts by rarity and the style switch leaves for another style', 
   await expect(page.locator('.hc-album__page .hc-set__title').first()).toHaveText('Rare');
   await page.locator('[data-focus-key="popover:look"]').click();
   await page.getByRole('button', { name: 'Machine Room' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-style', 'machine-room');
+  // The dev server hands out every game's demo, file by file, before it gets to the new style.
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'machine-room', {
+    timeout: 45_000,
+  });
 });
 
 test('reduced motion keeps cards upright', async ({ browser }) => {

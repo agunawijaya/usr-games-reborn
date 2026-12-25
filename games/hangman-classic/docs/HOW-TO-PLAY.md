@@ -28,15 +28,15 @@ mistakes; the sixth ends the room.
 
 ## Controls
 
-| Action                 | Keyboard | Mouse                         | Remappable |
-| ---------------------- | -------- | ----------------------------- | ---------- |
-| Guess a letter         | A–Z      | Click the letter on the board | no         |
-| Choose a room          | —        | The buttons above the room    | no         |
-| Begin                  | Enter    | The Begin button              | no         |
-| Next cipher, play again | Enter or R | The buttons on the overlay | no         |
-| Game menu              | Esc (at the end of a cipher) | The Game menu button | no |
-| Back to the Hall       | H (on the start card and the overlay), Esc on the start card | The Back to the Hall button, or the Hall's strip | no |
-| Pause                  | Esc or P | The Pause button              | no         |
+| Action                  | Keyboard                                                     | Mouse                                            | Remappable |
+| ----------------------- | ------------------------------------------------------------ | ------------------------------------------------ | ---------- |
+| Guess a letter          | A–Z                                                          | Click the letter on the board                    | no         |
+| Choose a room           | —                                                            | The buttons above the room                       | no         |
+| Begin                   | Enter                                                        | The Begin button                                 | no         |
+| Next cipher, play again | Enter or R                                                   | The buttons on the overlay                       | no         |
+| Game menu               | Esc (at the end of a cipher)                                 | The Game menu button                             | no         |
+| Back to the Hall        | H (on the start card and the overlay), Esc on the start card | The Back to the Hall button, or the Hall's strip | no         |
+| Pause                   | Esc                                                          | The Pause button                                 | no         |
 
 The game opens on a start card for the room (its game menu). Esc or P during a cipher opens a
 pause card: Resume, Restart the room, or Game menu, the last two asking first. Ctrl, Alt and
