@@ -3,7 +3,8 @@ import { addSkinnedFur, type FurStyle } from '../creatures/fur';
 import { rimFor, withRim, type Rim } from '../creatures/rim';
 import { bodyDistance, shapeBounds, shapeDistance, type Part, type Vec3 } from './sdf';
 import { withSurfaceDetail, type SurfaceDetail } from './detail';
-import { surfaceNets } from './surface-nets';
+import { doWork, type Work } from '../workshop';
+import { surfaceNetsInSteps } from './surface-nets';
 
 /**
  * A creature sculpted from blended shapes and skinned to a skeleton automatically: every vertex
@@ -46,6 +47,9 @@ export interface Sculpted {
   rest: Record<string, THREE.Euler>;
 }
 
+/** How many vertices are painted and skinned between yields. */
+const VERTICES_PER_STEP = 128;
+
 const geometryCache = new Map<string, THREE.BufferGeometry>();
 
 function linear(hex: number): [number, number, number] {
@@ -56,6 +60,16 @@ function linear(hex: number): [number, number, number] {
 function sculptGeometry(spec: SculptSpec): THREE.BufferGeometry {
   const hit = geometryCache.get(spec.id);
   if (hit) return hit;
+  const geometry = new THREE.BufferGeometry();
+  // Materials and fur are chosen by which attributes a body has, before the sculpting is done.
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute([], 3));
+  geometry.setAttribute('furMask', new THREE.Float32BufferAttribute([], 1));
+  geometryCache.set(spec.id, geometry);
+  doWork(sculptInto(geometry, spec));
+  return geometry;
+}
+
+function* sculptInto(geometry: THREE.BufferGeometry, spec: SculptSpec): Work {
   const solid = spec.parts.filter((p) => !p.paint && !p.carve);
   const min: [number, number, number] = [Infinity, Infinity, Infinity];
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
@@ -71,7 +85,12 @@ function sculptGeometry(spec: SculptSpec): THREE.BufferGeometry {
     min[i] = min[i]! - margin;
     max[i] = max[i]! + margin;
   }
-  const net = surfaceNets((x, y, z) => bodyDistance(spec.parts, x, y, z), min, max, spec.cell);
+  const net = yield* surfaceNetsInSteps(
+    (x, y, z) => bodyDistance(spec.parts, x, y, z),
+    min,
+    max,
+    spec.cell,
+  );
 
   const boneIndex = new Map(spec.bones.map((b, i) => [b.name, i]));
   const count = net.positions.length / 3;
@@ -162,9 +181,9 @@ function sculptGeometry(spec: SculptSpec): THREE.BufferGeometry {
       skinIndex[v * 4 + slot] = bone;
       skinWeight[v * 4 + slot] = total > 0 ? perBone[bone]! / total : slot === 0 ? 1 : 0;
     });
+    if (v % VERTICES_PER_STEP === 0) yield;
   }
 
-  const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(net.positions, 3));
   geometry.setAttribute('normal', new THREE.BufferAttribute(net.normals, 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
@@ -173,8 +192,6 @@ function sculptGeometry(spec: SculptSpec): THREE.BufferGeometry {
   geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeight, 4));
   geometry.setIndex(new THREE.BufferAttribute(net.indices, 1));
   geometry.computeBoundingSphere();
-  geometryCache.set(spec.id, geometry);
-  return geometry;
 }
 
 /** Joint positions keyed by "boneA:boneB" for every parent and child pair, both ways round. */

@@ -47,6 +47,11 @@
         "reason": "Developer tools that came with the adopted games (local servers, screenshot and timing scripts). The build leaves them out (scripts/lib/hosted.ts), so they never ship (ADR 0011)."
       },
       {
+        "path": "dist/assets/*.js",
+        "match": "http://developer.nvidia.com/",
+        "reason": "The source credit in a comment of three.js's edge-smoothing shader, bundled with Deepwick; text only, never requested."
+      },
+      {
         "path": "dist/play/robots/assets/*.js",
         "match": "THREE.FileLoader",
         "reason": "three.js file loaders are bundled with the adopted robots game but never called: every texture, mesh and sound in it is generated in code. Its end-to-end suite records zero requests beyond its own files (ADR 0011)."

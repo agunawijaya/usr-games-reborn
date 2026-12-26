@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { doWork, type Work } from '../workshop';
 
 /**
  * A surface painted in code: colour, height, roughness, ambient occlusion and metalness per pixel,
@@ -47,11 +48,29 @@ function dataTexture(
 
 /**
  * Paints a square surface of `size` pixels. `bumpiness` scales the height slopes into the normal
- * map: brick mortar wants a strong value, smooth concrete a gentle one.
+ * map: brick mortar wants a strong value, smooth concrete a gentle one. The painting itself is
+ * workshop work: the maps come back at once, and are filled when that work is done.
  */
 export function paintSurface(size: number, bumpiness: number, paint: SurfacePainter): SurfaceMaps {
   const colour = new Uint8Array(size * size * 4);
+  const normal = new Uint8Array(size * size * 4);
   const orm = new Uint8Array(size * size * 4);
+  const maps: SurfaceMaps = {
+    map: dataTexture(colour, size, true),
+    normalMap: dataTexture(normal, size, false),
+    ormMap: dataTexture(orm, size, false),
+  };
+  doWork(paintMaps(maps, { colour, normal, orm }, size, bumpiness, paint));
+  return maps;
+}
+
+function* paintMaps(
+  maps: SurfaceMaps,
+  { colour, normal, orm }: Record<'colour' | 'normal' | 'orm', Uint8Array>,
+  size: number,
+  bumpiness: number,
+  paint: SurfacePainter,
+): Work {
   const heights = new Float32Array(size * size);
   const sample: SurfaceSample = { r: 0, g: 0, b: 0, height: 0, roughness: 1 };
   for (let y = 0; y < size; y += 1) {
@@ -70,21 +89,19 @@ export function paintSurface(size: number, bumpiness: number, paint: SurfacePain
       orm[i * 4 + 3] = 255;
       heights[i] = sample.height;
     }
+    yield;
   }
-  return {
-    map: dataTexture(colour, size, true),
-    normalMap: dataTexture(heightToNormal(heights, size, bumpiness), size, false),
-    ormMap: dataTexture(orm, size, false),
-  };
+  yield* heightToNormal(heights, size, bumpiness, normal);
+  for (const texture of [maps.map, maps.normalMap, maps.ormMap]) texture.needsUpdate = true;
 }
 
 /** Sobel slopes of a wrapping height field, packed as a tangent-space normal map. */
-function heightToNormal(
+function* heightToNormal(
   heights: Float32Array,
   size: number,
   bumpiness: number,
-): Uint8Array<ArrayBuffer> {
-  const out = new Uint8Array(size * size * 4);
+  out: Uint8Array,
+): Work {
   const at = (x: number, y: number) =>
     heights[((y + size) % size) * size + ((x + size) % size)] ?? 0;
   for (let y = 0; y < size; y += 1) {
@@ -109,8 +126,8 @@ function heightToNormal(
       out[i + 2] = clamp255(((1 / length) * 0.5 + 0.5) * 255);
       out[i + 3] = 255;
     }
+    yield;
   }
-  return out;
 }
 
 /** Mixes two sRGB colours given as [r, g, b] in 0–255. */

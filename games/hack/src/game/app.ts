@@ -3,6 +3,8 @@ import { deepestFloor } from '../engine/score';
 import { DAY, NIGHT, type Look } from '../render/looks';
 import { setQuality, type QualityLevel } from '../render/quality';
 import { createStage, type Stage } from '../render/stage';
+import { breathe, setWorkAside } from '../render/workshop';
+import { showLoading, type LoadingScreen } from '../ui/loading';
 import { createMenu, lookOf, type Menu, type MenuChoice } from '../ui/menu';
 import '../ui/game.css';
 import { buildBackdrop, type Backdrop } from './backdrop';
@@ -56,6 +58,7 @@ export interface DevOptions {
 }
 
 const SAVE_KEY = 'menu';
+const GOING_DOWN = 'Lighting the lantern…';
 
 /** The game's own sliders were set against the kit's default volume; the Hall's scales them. */
 const KIT_BASELINE_VOLUME = KIT_DEFAULTS.volume;
@@ -81,6 +84,9 @@ export class DeepwickApp {
   private readonly settingsStore: SettingsStore;
   private settings: DeepwickSettings;
   private pendingQuality: QualityLevel | null = null;
+  /** The scene being made, if one is; nothing is drawn or played until it is ready. */
+  private loading: { screen: LoadingScreen; stop: AbortController } | null = null;
+  private hallPaused = false;
 
   constructor(
     private readonly host: HTMLElement,
@@ -129,15 +135,16 @@ export class DeepwickApp {
       context.onAppearanceChange(() => this.applyLook()),
       context.onSettingsChange(() => this.applySettings()),
       context.onPause(() => {
+        this.hallPaused = true;
         this.runHooks?.flush();
         this.sound.suspend();
         this.run?.setPaused(true);
         this.stage.stop();
       }),
       context.onResume(() => {
+        this.hallPaused = false;
         this.sound.resume();
-        this.run?.setPaused(false);
-        this.stage.start();
+        this.goOn();
       }),
     );
     if (dev.play) this.play();
@@ -210,7 +217,7 @@ export class DeepwickApp {
       () => {
         this.settingsPanel?.remove();
         this.settingsPanel = null;
-        this.run?.setPaused(false);
+        this.goOn();
         this.menu?.element.removeAttribute('hidden');
         // A new quality rebuilds the renderer: at once on the title, at the next title in a run.
         if (!this.run && this.applyPendingQuality()) {
@@ -225,10 +232,51 @@ export class DeepwickApp {
   private makeStage(): Stage {
     const stage = createStage(this.host, { reducedMotion: this.reducedMotion() });
     stage.setLook(this.look());
-    stage.start();
     // The workbench's performance and scene checks listen for this; the Hall ignores it.
     this.host.dispatchEvent(new CustomEvent('deepwick:stage', { detail: stage }));
     return stage;
+  }
+
+  /** Sets the world moving, unless the Hall has paused it or it is still being made. */
+  private goOn(): void {
+    if (this.loading || this.hallPaused) return;
+    this.stage.start();
+    if (!this.settingsPanel) this.run?.setPaused(false);
+  }
+
+  /**
+   * Makes a scene behind the loading screen, then hands over to `ready`. The slow parts are done
+   * in slices, so the page never freezes, and `clear` (leaving, or asking for another scene)
+   * stops the work.
+   */
+  private async makeScene(message: string, build: () => void, ready: () => void): Promise<void> {
+    this.stage.stop();
+    const loading = {
+      screen: showLoading(this.host, this.look().name, message),
+      stop: new AbortController(),
+    };
+    this.loading = loading;
+    const { signal } = loading.stop;
+    await painted();
+    if (signal.aborted) return;
+    try {
+      setWorkAside(build);
+      this.run?.setPaused(true);
+      const done = await this.stage.prepare({
+        signal,
+        onProgress: (share) => loading.screen.setProgress(share),
+      });
+      if (!done || signal.aborted) return;
+      // The very first frame is slow, so it is drawn while the loading screen still covers it.
+      this.stage.renderOnce();
+    } catch (error) {
+      loading.screen.say('The cellar could not be made. Try again from the Hall.');
+      throw error;
+    }
+    this.loading = null;
+    loading.screen.remove();
+    ready();
+    this.goOn();
   }
 
   private applyLook(): void {
@@ -241,9 +289,13 @@ export class DeepwickApp {
     this.journalScreen?.setAppearance(look.name);
     this.settingsPanel?.setAppearance(look.name);
     this.coach?.setAppearance(look.name);
+    this.loading?.screen.setAppearance(look.name);
   }
 
   private clear(): void {
+    this.loading?.stop.abort();
+    this.loading?.screen.remove();
+    this.loading = null;
     this.runHooks?.flush();
     this.runHooks = null;
     this.journalScreen?.remove();
@@ -282,10 +334,20 @@ export class DeepwickApp {
     this.clear();
     this.applyPendingQuality();
     this.context.setScreen('title');
-    this.backdrop = buildBackdrop(this.stage, this.look());
-    this.backdrop.setRole(this.choice.role);
-    this.backdrop.setPet(this.choice.pet);
-    this.backdrop.setHero(lookOf(this.choice));
+    const { pet } = this.choice;
+    void this.makeScene(
+      'Finding the cellar steps…',
+      () => {
+        this.backdrop = buildBackdrop(this.stage, this.look(), undefined, {
+          hero: lookOf(this.choice),
+          pet,
+        });
+      },
+      () => this.openMenu(),
+    );
+  }
+
+  private openMenu(): void {
     this.menu = createMenu(this.host, this.choice, this.look().name, this.canContinue(), {
       start: (choice) => {
         this.choice = choice;
@@ -364,32 +426,39 @@ export class DeepwickApp {
       this.coach = null;
       this.play();
     };
-    this.run = startRun({
-      stage: this.stage,
-      host: this.host,
-      look: this.look(),
-      seed: 'deepwick-tutorial',
-      role: this.choice.role,
-      petName: this.choice.petName,
-      petSpecies: this.choice.pet,
-      heroLook: lookOf(this.choice),
-      stepSeconds: STEP_PACE[this.settings.autoWalkSpeed],
-      gentle: this.settings.scareIntensity === 'gentle',
-      sound: this.sound,
-      lastFloor: 1,
-      prepare: (state: GameState) => tutorialState(state),
-      hooks: { afterAct: (events, _before, after) => coach?.observe(events, after) },
-      onLastStairs: finish,
-      onEnd: () => undefined,
-      onNavigate: (target) => {
-        if (target === 'again') this.playTutorial();
-        else if (target === 'menu') this.showMenu();
-        else this.context.navigate('hall');
+    void this.makeScene(
+      GOING_DOWN,
+      () => {
+        this.run = startRun({
+          stage: this.stage,
+          host: this.host,
+          look: this.look(),
+          seed: 'deepwick-tutorial',
+          role: this.choice.role,
+          petName: this.choice.petName,
+          petSpecies: this.choice.pet,
+          heroLook: lookOf(this.choice),
+          stepSeconds: STEP_PACE[this.settings.autoWalkSpeed],
+          gentle: this.settings.scareIntensity === 'gentle',
+          sound: this.sound,
+          lastFloor: 1,
+          prepare: (state: GameState) => tutorialState(state),
+          hooks: { afterAct: (events, _before, after) => coach?.observe(events, after) },
+          onLastStairs: finish,
+          onEnd: () => undefined,
+          onNavigate: (target) => {
+            if (target === 'again') this.playTutorial();
+            else if (target === 'menu') this.showMenu();
+            else this.context.navigate('hall');
+          },
+        });
       },
-    });
-    coach = createCoach(this.host, this.look().name, finish);
-    this.coach = coach;
-    this.host.dispatchEvent(new CustomEvent('deepwick:run', { detail: this.run }));
+      () => {
+        coach = createCoach(this.host, this.look().name, finish);
+        this.coach = coach;
+        this.announceRun();
+      },
+    );
   }
 
   /** A saved run in the mode last chosen; a Daily only on its own day. */
@@ -496,44 +565,62 @@ export class DeepwickApp {
       (this.choice.mode === 'daily'
         ? this.context.daily.seed()
         : `deepwick-${Date.now().toString(36)}`);
-    this.run = startRun({
-      stage: this.stage,
-      host: this.host,
-      look: this.look(),
-      seed,
-      role: this.choice.role,
-      petName: this.choice.petName,
-      petSpecies: this.choice.pet,
-      heroLook: lookOf(this.choice),
-      stepSeconds: STEP_PACE[this.settings.autoWalkSpeed],
-      gentle: this.settings.scareIntensity === 'gentle',
-      ...(saved ? { resume: saved } : {}),
-      ghostLooks: (name: string) => this.chronicle.ghostLook(name),
-      ...(this.runHooks ? { hooks: this.runHooks } : {}),
-      mode: this.choice.mode,
-      relaxed: this.choice.mode !== 'daily' && this.choice.relaxed,
-      sound: this.sound,
-      ...(this.dev.lastFloor ? { lastFloor: this.dev.lastFloor } : {}),
-      ...(this.dev.frail || this.dev.startDepth || this.dev.goto
-        ? { prepare: (state: GameState) => this.prepare(state) }
-        : {}),
-      packageTitle,
-      ...(this.choice.mode === 'daily'
-        ? {
-            share: {
-              inputFor: (result) => this.dailyShare(result),
-              send: (input) => this.context.share(input),
-            },
-          }
-        : {}),
-      onEnd: (result) => this.reportRun(result),
-      onNavigate: (target) => {
-        if (target === 'again') this.play();
-        else if (target === 'menu') this.showMenu();
-        else this.context.navigate('hall');
+    void this.makeScene(
+      GOING_DOWN,
+      () => {
+        this.run = startRun({
+          stage: this.stage,
+          host: this.host,
+          look: this.look(),
+          seed,
+          role: this.choice.role,
+          petName: this.choice.petName,
+          petSpecies: this.choice.pet,
+          heroLook: lookOf(this.choice),
+          stepSeconds: STEP_PACE[this.settings.autoWalkSpeed],
+          gentle: this.settings.scareIntensity === 'gentle',
+          ...(saved ? { resume: saved } : {}),
+          ghostLooks: (name: string) => this.chronicle.ghostLook(name),
+          ...(this.runHooks ? { hooks: this.runHooks } : {}),
+          mode: this.choice.mode,
+          relaxed: this.choice.mode !== 'daily' && this.choice.relaxed,
+          sound: this.sound,
+          ...(this.dev.lastFloor ? { lastFloor: this.dev.lastFloor } : {}),
+          ...(this.dev.frail || this.dev.startDepth || this.dev.goto
+            ? { prepare: (state: GameState) => this.prepare(state) }
+            : {}),
+          packageTitle,
+          ...(this.choice.mode === 'daily'
+            ? {
+                share: {
+                  inputFor: (result) => this.dailyShare(result),
+                  send: (input) => this.context.share(input),
+                },
+              }
+            : {}),
+          onEnd: (result) => this.reportRun(result),
+          onNavigate: (target) => {
+            if (target === 'again') this.play();
+            else if (target === 'menu') this.showMenu();
+            else this.context.navigate('hall');
+          },
+        });
       },
-    });
-    // The workbench's autopilot and tests listen for this; the Hall ignores it.
+      () => this.announceRun(),
+    );
+  }
+
+  /** The workbench's autopilot and tests listen for this; the Hall ignores it. */
+  private announceRun(): void {
     this.host.dispatchEvent(new CustomEvent('deepwick:run', { detail: this.run }));
   }
+}
+
+/** Lets the loading screen reach the display; a hidden tab draws no frames, so do not insist. */
+function painted(): Promise<void> {
+  return new Promise((resolve) => {
+    const go = () => void breathe().then(resolve);
+    requestAnimationFrame(go);
+    setTimeout(go, 100);
+  });
 }

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Look } from './looks';
 import { createPost, type Post } from './post';
 import { quality } from './quality';
+import { breathe, finishWork, type FinishOptions } from './workshop';
 
 /**
  * The renderer, scene, camera and finishing passes, sized to a host element. Scenes (the game,
@@ -21,6 +22,11 @@ export interface Stage {
   onFrame(callback: (time: number, dt: number) => void): () => void;
   /** Moves the world on by `seconds` in 60 Hz steps without drawing (for stills). */
   advance(seconds: number): void;
+  /**
+   * Finishes a scene built with `setWorkAside` and readies it for the graphics card (textures
+   * uploaded, shaders compiled), all without holding the page up. Resolves to false if stopped.
+   */
+  prepare(options?: FinishOptions): Promise<boolean>;
   /** Draws exactly one frame now (for stills and tests). */
   renderOnce(): void;
   /**
@@ -87,6 +93,7 @@ export function createStage(host: HTMLElement, options: StageOptions = {}): Stag
   };
   const clock = new THREE.Clock(false);
   let running = false;
+  let disposed = false;
   let handle = 0;
 
   const resize = () => {
@@ -141,6 +148,23 @@ export function createStage(host: HTMLElement, options: StageOptions = {}): Stag
         for (const callback of frames) callback(elapsed, 1 / 60);
       }
     },
+    async prepare(options = {}) {
+      const stopped = () => options.signal?.aborted || disposed;
+      if (!(await finishWork(options)) || stopped()) return false;
+      for (const texture of texturesIn(scene)) {
+        await breathe();
+        if (stopped()) return false;
+        renderer.initTexture(texture);
+      }
+      // One tick first: it decides which lights are on, and shaders are compiled for the lights.
+      for (const callback of frames) callback(elapsed, 0);
+      // Compiled for the target the scene is drawn into; the screen itself needs other shaders.
+      renderer.setRenderTarget(post.composer.readBuffer);
+      const compiled = renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(null);
+      await compiled;
+      return !stopped();
+    },
     renderOnce() {
       for (const callback of frames) callback(elapsed, 0);
       renderer.shadowMap.needsUpdate = true;
@@ -164,6 +188,7 @@ export function createStage(host: HTMLElement, options: StageOptions = {}): Stag
       clock.stop();
     },
     dispose() {
+      disposed = true;
       stage.stop();
       observer.disconnect();
       renderer.dispose();
@@ -171,4 +196,15 @@ export function createStage(host: HTMLElement, options: StageOptions = {}): Stag
     },
   };
   return stage;
+}
+
+function texturesIn(scene: THREE.Scene): Set<THREE.Texture> {
+  const textures = new Set<THREE.Texture>();
+  scene.traverse((object) => {
+    const { material } = object as THREE.Mesh;
+    for (const one of Array.isArray(material) ? material : [material])
+      for (const value of Object.values(one ?? {}))
+        if (value instanceof THREE.DataTexture) textures.add(value);
+  });
+  return textures;
 }

@@ -1329,7 +1329,8 @@ export function startRun(options: RunOptions): Run {
   syncQuestions();
 
   const stopFrames = stage.onFrame((time, dt) => {
-    if (paused) return;
+    // A tick of no time still settles the lights and the camera while the run waits to begin.
+    if (paused && dt > 0) return;
     const reduced = stage.reducedMotion;
     animating = Math.max(0, animating - dt);
     if (animating <= 0 && !ended) {

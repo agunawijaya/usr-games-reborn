@@ -46,7 +46,7 @@ export function buildBackdrop(
   stage: Stage,
   look: Look,
   seed = 'menu-d',
-  options: { attract?: boolean } = {},
+  options: { attract?: boolean; hero?: HeroLook; pet?: 'dog' | 'cat' } = {},
 ): Backdrop & { attract: Attract | null } {
   const floor = makeFloor(diceFromSeed(seed), {
     depth: 1,
@@ -82,8 +82,8 @@ export function buildBackdrop(
       .map(([dx, dy]) => ({ x: at.x + dx!, y: at.y + dy! }))
       .find((p) => floor.tiles[p.y * 80 + p.x] === 'floor') ?? at;
   let currentLook = look;
-  let hero: Hero = buildHero(DEFAULT_LOOKS.caver);
-  let pet: Creature = buildDog();
+  let hero: Hero = buildHero(options.hero ?? DEFAULT_LOOKS.caver);
+  let pet: Creature = options.pet === 'cat' ? buildCat() : buildDog();
   let facing = -0.25;
   const place = () => {
     hero.root.position.set(at.x, 0, at.y);

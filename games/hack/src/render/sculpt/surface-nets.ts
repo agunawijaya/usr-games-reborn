@@ -14,6 +14,9 @@ export interface NetMesh {
   indices: Uint32Array;
 }
 
+/** Three numbers a vertex: a yield every couple of hundred vertices. */
+const NORMALS_PER_STEP = 768;
+
 const CUBE_EDGES: readonly (readonly [number, number])[] = (() => {
   const edges: [number, number][] = [];
   for (let i = 0; i < 8; i += 1) {
@@ -25,12 +28,24 @@ const CUBE_EDGES: readonly (readonly [number, number])[] = (() => {
   return edges;
 })();
 
-export function surfaceNets(
+type NetInput = [
   field: Field,
   min: readonly [number, number, number],
   max: readonly [number, number, number],
   cell: number,
-): NetMesh {
+];
+
+export function surfaceNets(...input: NetInput): NetMesh {
+  const steps = surfaceNetsInSteps(...input);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/** The same mesh made a slab at a time, for the workshop (see `render/workshop.ts`). */
+export function* surfaceNetsInSteps(
+  ...[field, min, max, cell]: NetInput
+): Generator<void, NetMesh, void> {
   const nx = Math.ceil((max[0] - min[0]) / cell) + 1;
   const ny = Math.ceil((max[1] - min[1]) / cell) + 1;
   const nz = Math.ceil((max[2] - min[2]) / cell) + 1;
@@ -45,6 +60,7 @@ export function surfaceNets(
         );
       }
     }
+    yield;
   }
   const at = (i: number, j: number, k: number) => samples[(k * ny + j) * nx + i] ?? 1;
 
@@ -84,6 +100,7 @@ export function surfaceNets(
         );
       }
     }
+    yield;
   }
 
   const indices: number[] = [];
@@ -127,6 +144,7 @@ export function surfaceNets(
         }
       }
     }
+    yield;
   }
 
   const normals = new Float32Array(positions.length);
@@ -142,6 +160,7 @@ export function surfaceNets(
     normals[v] = gx / length;
     normals[v + 1] = gy / length;
     normals[v + 2] = gz / length;
+    if (v % NORMALS_PER_STEP === 0) yield;
   }
   return { positions: new Float32Array(positions), normals, indices: new Uint32Array(indices) };
 }

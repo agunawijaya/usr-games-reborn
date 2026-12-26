@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { doWork, type Work } from '../workshop';
 import { createNoise } from './noise';
 import { hex3, mix3, paintSurface, smoothstep, type SurfaceMaps } from './surface';
 
@@ -243,30 +244,40 @@ export function mattressTicking(): SurfaceMaps {
  */
 export function furStrands(density = 96): THREE.DataTexture {
   return cached(`fur-${density}`, () => {
-    const n = createNoise(`fur-${density}`);
     const size = 512;
     const data = new Uint8Array(size * size * 4);
-    for (let y = 0; y < size; y += 1) {
-      for (let x = 0; x < size; x += 1) {
-        const cell = n.cells((x / size) * density, (y / size) * density, density);
-        const length = 0.45 + hash(cell.id) * 0.55;
-        const strand = smoothstep(0.42, 0.18, cell.near) * length;
-        const clump = n.fbm((x / size) * 12, (y / size) * 12, 12, 2);
-        const i = (y * size + x) * 4;
-        const value = Math.round(Math.min(1, strand * (0.75 + clump * 0.5)) * 255);
-        data[i] = value;
-        data[i + 1] = Math.round(clump * 255);
-        data[i + 2] = 0;
-        data[i + 3] = 255;
-      }
-    }
     const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     texture.minFilter = THREE.LinearMipmapLinearFilter;
     texture.magFilter = THREE.LinearFilter;
     texture.generateMipmaps = true;
-    texture.needsUpdate = true;
+    doWork(paintStrands(texture, data, size, density));
     return texture;
   });
+}
+
+function* paintStrands(
+  texture: THREE.DataTexture,
+  data: Uint8Array,
+  size: number,
+  density: number,
+): Work {
+  const n = createNoise(`fur-${density}`);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const cell = n.cells((x / size) * density, (y / size) * density, density);
+      const length = 0.45 + hash(cell.id) * 0.55;
+      const strand = smoothstep(0.42, 0.18, cell.near) * length;
+      const clump = n.fbm((x / size) * 12, (y / size) * 12, 12, 2);
+      const i = (y * size + x) * 4;
+      const value = Math.round(Math.min(1, strand * (0.75 + clump * 0.5)) * 255);
+      data[i] = value;
+      data[i + 1] = Math.round(clump * 255);
+      data[i + 2] = 0;
+      data[i + 3] = 255;
+    }
+    yield;
+  }
+  texture.needsUpdate = true;
 }

@@ -1,7 +1,8 @@
 import type { Appearance, GameModule, PosterHandle } from '@usr-games/kit';
 import type { CatalogEntry } from '../../catalog/catalog';
 import { cachedStill, sizeBucket, stillKey } from './cache';
-import { gamePosterSource, onPosterChange, posterLoaded } from './game-posters';
+import { buildPostersListed } from './build-posters';
+import { gamePosterSource, hasBuildPoster, onPosterChange, posterLoaded } from './game-posters';
 import { imageArt } from './image-art';
 import { pomArt } from './key-art/pom';
 import { robotsArt } from './key-art/robots';
@@ -20,7 +21,8 @@ export {
 /**
  * Game art for the styles that show real key art (Console Home, Holo Collection).
  *
- * Every game gets a poster: its own `poster()` when it ships one; for a hosted game, a snapshot it
+ * Every game gets a poster: its own `poster()` when it ships one, unless that is so slow to draw
+ * that `pnpm build` drew it ahead (scripts/lib/posters.ts); for a hosted game, a snapshot it
  * sent of itself (this visit or an earlier one, see poster-shelf.ts), else the still `pnpm build`
  * captured of it; otherwise the Hall's placeholder key art for a few games, otherwise a procedural
  * poster made from its emblem and accent. Only a single poster animates at a time at full size
@@ -112,12 +114,12 @@ export interface ChosenArt {
   cacheId: string;
 }
 
-export function posterArtFor(entry: CatalogEntry): ChosenArt {
+export function posterArtFor(entry: CatalogEntry, appearance: Appearance): ChosenArt {
   const { id, category } = entry.manifest;
   // Coming-soon games always get the calm procedural poster: key art would promise a game
   // that cannot be launched yet.
   if (!isSleeping(entry)) {
-    const fromGame = gamePosterSource(id);
+    const fromGame = gamePosterSource(id, appearance);
     if (fromGame) {
       return {
         kind: 'game',
@@ -168,7 +170,7 @@ export function posterStill(
   width: number,
   height: number,
 ): HTMLCanvasElement {
-  const { art, cacheId } = posterArtFor(entry);
+  const { art, cacheId } = posterArtFor(entry, appearance);
   const ratio = devicePixelRatio();
   const bucketWidth = sizeBucket(width);
   const bucketHeight = sizeBucket(height);
@@ -246,7 +248,7 @@ export function mountPoster(
   entry: CatalogEntry,
   options: PosterOptions,
 ): MountedPoster {
-  let source = posterArtFor(entry);
+  let source = posterArtFor(entry, options.appearance);
   const canvas = document.createElement('canvas');
   canvas.className = options.className ?? 'poster';
   canvas.setAttribute('aria-hidden', 'true');
@@ -317,6 +319,8 @@ export function mountPoster(
   /** A native game's own poster takes over the canvas once its code has loaded and its turn comes. */
   async function adoptGamePoster() {
     if (!entry.loadModule || isSleeping(entry)) return;
+    await buildPostersListed();
+    if (destroyed || hasBuildPoster(entry.manifest.id)) return;
     const { poster } = await entry.loadModule();
     if (poster && !destroyed) paintInTurn(() => paintGamePoster(poster));
   }
@@ -326,12 +330,17 @@ export function mountPoster(
     cancelAnimationFrame(frame);
     const { width, height } = measure();
     mounted.kind = 'game';
-    gameHandle = poster(canvas, {
+    const handle = poster(canvas, {
       seed: `poster:${entry.manifest.id}`,
       appearance,
       width,
       height,
       animate: moving() && options.frozenAt === undefined,
+    });
+    gameHandle = handle;
+    // `pnpm build` waits for this before it captures the poster (scripts/lib/posters.ts).
+    void Promise.resolve(handle?.ready).then(() => {
+      if (!destroyed && gameHandle === handle) canvas.dataset.painted = 'game';
     });
   }
 
@@ -343,7 +352,7 @@ export function mountPoster(
   // A hosted game's snapshot can arrive (or finish loading) while its poster is on screen.
   const stopListening = onPosterChange((gameId) => {
     if (gameId !== entry.manifest.id || gameHandle) return;
-    source = posterArtFor(entry);
+    source = posterArtFor(entry, appearance);
     mounted.kind = source.kind;
     restart();
   });
@@ -358,7 +367,9 @@ export function mountPoster(
     },
     setAppearance(next) {
       appearance = next;
+      source = posterArtFor(entry, appearance);
       if (gameHandle) {
+        delete canvas.dataset.painted;
         gameHandle.stop();
         gameHandle = undefined;
         void adoptGamePoster();

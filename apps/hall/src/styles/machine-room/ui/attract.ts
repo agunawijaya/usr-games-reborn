@@ -30,7 +30,8 @@ export async function startPreview(
     demo.element.classList.add('proc__preview');
     return { element: demo.element, destroy: () => demo.destroy() };
   }
-  if (posterArtFor(entry).kind === 'game') return snapshotPreview(entry, theme, host);
+  if (posterArtFor(entry, theme.appearance).kind === 'game')
+    return snapshotPreview(entry, theme, host);
   return emblemTrace(entry, theme, host);
 }
 

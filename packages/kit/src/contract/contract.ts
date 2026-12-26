@@ -160,6 +160,11 @@ export interface PosterOptions {
 
 export interface PosterHandle {
   stop(): void;
+  /**
+   * For a poster that takes its time: settles once the picture is on the canvas (or it was
+   * stopped). Until then whatever the Hall painted there stays. Left out, it is there at once.
+   */
+  ready?: Promise<void>;
 }
 
 export interface GameModule {

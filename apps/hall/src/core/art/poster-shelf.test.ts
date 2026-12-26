@@ -73,11 +73,11 @@ describe('the poster shelf in the Hall’s storage', () => {
     keepGamePoster(storage, 'atc', poster(200), 11);
     forgetGamePoster('worms');
     forgetGamePoster('atc');
-    expect(posterArtFor(entry('worms', 'hosted')).kind).toBe('procedural');
+    expect(posterArtFor(entry('worms', 'hosted'), 'dark').kind).toBe('procedural');
 
     restoreGamePosters(storage, catalog);
-    expect(posterArtFor(entry('worms', 'hosted')).kind).toBe('game');
-    expect(posterArtFor(entry('atc', 'native')).kind).toBe('procedural');
+    expect(posterArtFor(entry('worms', 'hosted'), 'dark').kind).toBe('game');
+    expect(posterArtFor(entry('atc', 'native'), 'dark').kind).toBe('procedural');
     const saved = JSON.parse(storage.getItem('usr-games:hall:posters') ?? '{}') as { v: number };
     expect(saved.v).toBe(1);
   });
@@ -93,22 +93,34 @@ describe('the poster shelf in the Hall’s storage', () => {
       }),
     );
     restoreGamePosters(storage, catalog);
-    expect(posterArtFor(entry('worms', 'hosted')).kind).toBe('procedural');
+    expect(posterArtFor(entry('worms', 'hosted'), 'dark').kind).toBe('procedural');
   });
 });
 
 describe('build-time posters', () => {
   it('stand in until the game sends its own, which then takes over', () => {
     rememberBuildPoster('rain', '/play/rain/poster.webp');
-    const fromBuild = posterArtFor(entry('rain', 'hosted'));
+    const fromBuild = posterArtFor(entry('rain', 'hosted'), 'dark');
     expect(fromBuild.kind).toBe('game');
 
     keepGamePoster(memoryStorage(), 'rain', poster(300));
-    const fromGame = posterArtFor(entry('rain', 'hosted'));
+    const fromGame = posterArtFor(entry('rain', 'hosted'), 'dark');
     expect(fromGame.art).not.toBe(fromBuild.art);
     expect(fromGame.cacheId).not.toBe(fromBuild.cacheId);
 
     forgetGamePoster('rain');
-    expect(posterArtFor(entry('rain', 'hosted')).art).toBe(fromBuild.art);
+    expect(posterArtFor(entry('rain', 'hosted'), 'dark').art).toBe(fromBuild.art);
+  });
+
+  it('can differ between the dark and the light appearance', () => {
+    rememberBuildPoster('hack', {
+      dark: '/play/hack/poster.dark.jpg',
+      light: '/play/hack/poster.light.jpg',
+    });
+    const dark = posterArtFor(entry('hack', 'native'), 'dark');
+    const light = posterArtFor(entry('hack', 'native'), 'light');
+    expect(dark.kind).toBe('game');
+    expect(light.art).not.toBe(dark.art);
+    expect(light.cacheId).not.toBe(dark.cacheId);
   });
 });

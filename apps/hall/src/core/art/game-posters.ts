@@ -1,6 +1,8 @@
+import type { Appearance } from '@usr-games/kit';
+
 /**
- * Where each hosted game's own key art comes from: a snapshot it sent (this visit, or kept on the
- * poster shelf from an earlier one) or the still `pnpm build` captured of it. Only the sources
+ * Where key art that is a picture comes from: a snapshot a hosted game sent (this visit, or kept on
+ * the poster shelf from an earlier one) or the still `pnpm build` captured of a game. Only the sources
  * live here, apart from the drawing code in art.ts, so the Hall can restore them at start-up
  * without loading every poster renderer into its first download.
  */
@@ -13,7 +15,7 @@ export interface PosterSource {
 }
 
 const snapshots = new Map<string, PosterSource>();
-const builds = new Map<string, PosterSource>();
+const builds = new Map<string, Record<Appearance, PosterSource>>();
 const listeners = new Set<(gameId: string) => void>();
 let revisions = 0;
 
@@ -37,21 +39,36 @@ export function forgetGamePoster(gameId: string): void {
   if (snapshots.delete(gameId)) announce(gameId);
 }
 
-/** A still of a hosted game captured at build time (`play/<id>/poster.*`). */
-export function rememberBuildPoster(gameId: string, url: string): void {
-  builds.set(gameId, { url, revision: ++revisions });
+/** A still captured at build time (`play/<id>/poster.*`): one for both appearances, or one each. */
+export function rememberBuildPoster(
+  gameId: string,
+  still: string | Readonly<Record<Appearance, string>>,
+): void {
+  const { dark, light } = typeof still === 'string' ? { dark: still, light: still } : still;
+  const darkSource = { url: dark, revision: ++revisions };
+  builds.set(gameId, {
+    dark: darkSource,
+    light: light === dark ? darkSource : { url: light, revision: ++revisions },
+  });
   announce(gameId);
 }
 
+export function hasBuildPoster(gameId: string): boolean {
+  return builds.has(gameId);
+}
+
 /** The game's own art: its snapshot when it has sent one, else its build-time still. */
-export function gamePosterSource(gameId: string): PosterSource | undefined {
-  return snapshots.get(gameId) ?? builds.get(gameId);
+export function gamePosterSource(gameId: string, appearance: Appearance): PosterSource | undefined {
+  return snapshots.get(gameId) ?? builds.get(gameId)?.[appearance];
 }
 
 /** The image behind a source has loaded; stills painted before it showed only a placeholder. */
 export function posterLoaded(gameId: string, url: string): void {
-  const source = gamePosterSource(gameId);
-  if (source?.url !== url) return;
+  const still = builds.get(gameId);
+  const source = [snapshots.get(gameId), still?.dark, still?.light].find(
+    (candidate) => candidate?.url === url,
+  );
+  if (!source) return;
   source.revision = ++revisions;
   announce(gameId);
 }

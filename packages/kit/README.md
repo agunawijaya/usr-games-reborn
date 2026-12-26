@@ -272,7 +272,8 @@ export default game;
 Optional `poster(canvas, options)` draws the game's key art for Console Home and Holo Collection
 with the game's own renderer; without it the Hall uses the demo, then placeholder art, then a
 procedural poster from the emblem and accent. Hosted games send a still over the bridge instead
-(`poster` message).
+(`poster` message). A poster that needs more than a moment is made in slices, never in one long
+task, and its handle carries `ready`, a promise that settles when the picture is on the canvas.
 
 `GameContext` offers `gameId`, `settings()`, `appearance()` (theme, appearance, tokens, your legible
 accent, reduced motion), `onAppearanceChange`, `onSettingsChange`, `audio`, `save(...)`, `daily`

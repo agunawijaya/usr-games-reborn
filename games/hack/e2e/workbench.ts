@@ -43,8 +43,13 @@ export async function openWorkbench(
   if (play) await waitForRun(page);
 }
 
+/** Waits for a run that can be played: while a new one is being made, the last one is still set. */
 export async function waitForRun(page: Page): Promise<void> {
-  await page.waitForFunction(() => Boolean(window.__dwRun), null, { timeout: 120_000 });
+  await page.waitForFunction(
+    () => Boolean(window.__dwRun) && !document.querySelector('.dw-loading'),
+    null,
+    { timeout: 120_000 },
+  );
 }
 
 /** Waits until nothing is queued or animating, so the next key lands on a settled turn. */

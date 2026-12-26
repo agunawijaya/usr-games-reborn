@@ -71,6 +71,11 @@ a terminal title bar, Console Home a soft glass gradient, Holo Collection a line
 - **Which art shows**, for a hosted game: its snapshot (this visit or kept), else its build-time
   poster, else the Hall's placeholder key art, else the procedural poster.
 
+**Addition, 2026-12-26.** The same step also draws the posters of native games that are slow to draw
+(`SLOW_NATIVE_POSTERS`; so far Deepwick, whose poster is a whole 3D scene): `poster.dark.jpg` and
+`poster.light.jpg`, from the game's own `poster()` in the built Hall. `PosterHandle.ready` tells the
+step when such a poster is on the canvas.
+
 ## Consequences
 
 - Hosted games give up 42 px of height to the strip, at every size; in exchange nothing ever covers

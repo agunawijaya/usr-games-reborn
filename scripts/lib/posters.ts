@@ -17,7 +17,11 @@ import { POSTER_LIST } from './hosted.ts';
  *   play are first walked past their menu the way a player would (`START_PLAY`);
  * - otherwise a still of its frame once the page has settled, as JPEG.
  *
- * Each lands in `dist/play/<id>/poster.<ext>`, listed in `dist/play/posters.js`, which the Hall
+ * Native games draw their own posters live. The few whose poster takes seconds to draw
+ * (`SLOW_NATIVE_POSTERS`) are drawn once here instead, for each appearance.
+ *
+ * Each lands in `dist/play/<id>/poster.<ext>` (`poster.dark.<ext>` and `poster.light.<ext>` for a
+ * native game), listed in `dist/play/posters.js`, which the Hall
  * imports at start-up. The files exist only in `dist/`: the repository holds no raster files
  * (ADR 0002, ADR 0012).
  */
@@ -67,11 +71,19 @@ const START_PLAY: Readonly<Record<string, (page: Page, game: Frame) => Promise<v
 };
 const MENU_SETTLE_MS = 3_000;
 
+/** Native games whose `poster()` builds a whole scene: seconds of work for one still picture. */
+export const SLOW_NATIVE_POSTERS: readonly string[] = ['hack'];
+/** Drawn large: the same still fills the widest hero on a big screen. */
+const NATIVE_VIEWPORT = { width: 1920, height: 1080 };
+const NATIVE_POSTER_WAIT_MS = 120_000;
+const APPEARANCES = ['dark', 'light'] as const;
+type Appearance = (typeof APPEARANCES)[number];
+
 export interface PosterCapture {
   id: string;
   /** Site-relative path of the poster, or null when none could be made. */
-  path: string | null;
-  how: 'snapshot' | 'frame' | 'failed';
+  path: string | Record<Appearance, string> | null;
+  how: 'snapshot' | 'frame' | 'poster' | 'failed';
 }
 
 /** Serves the built site under its base path, like GitHub Pages would. */
@@ -108,12 +120,12 @@ function serveDist(dist: string, base: string): Promise<{ server: Server; origin
 }
 
 /** A signed-in guest with a muted Hall, opening the game the way a player would. */
-function seedScript(): string {
+function seedScript(appearance: Appearance, motion: 'full' | 'reduce'): string {
   return `
     if (window.top === window) {
       const put = (key, version, data) => window.localStorage.setItem(
         'usr-games:hall:' + key, JSON.stringify({ v: version, savedAt: '', data }));
-      put('settings', 2, { style: 'console', appearance: 'dark', motion: 'full', muted: true });
+      put('settings', 2, { style: 'console', appearance: '${appearance}', motion: '${motion}', muted: true });
       put('profile', 2, { username: null, guest: true, createdOn: null, hintsSeen: [], styleChosen: true });
     }`;
 }
@@ -135,7 +147,7 @@ async function captureOne(
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 });
   const page = await context.newPage();
   try {
-    await page.addInitScript(seedScript());
+    await page.addInitScript(seedScript('dark', 'full'));
     await page.goto(`${origin}${base}`);
     await page.waitForSelector('html[data-style="console"]', { timeout: 30_000 });
     await page.goto(`${origin}${base}#/run/${id}`);
@@ -175,6 +187,39 @@ async function captureOne(
   }
 }
 
+/** A native game's own poster, as the Hall paints it on the game's page, in both appearances. */
+async function captureNative(
+  browser: Browser,
+  origin: string,
+  base: string,
+  dist: string,
+  id: string,
+): Promise<PosterCapture> {
+  const paths: Partial<Record<Appearance, string>> = {};
+  for (const appearance of APPEARANCES) {
+    const context = await browser.newContext({ viewport: NATIVE_VIEWPORT, deviceScaleFactor: 1 });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(seedScript(appearance, 'reduce'));
+      await page.goto(`${origin}${base}#/game/${id}`);
+      const canvas = page.locator('.ch-detail__art canvas[data-painted="game"]');
+      await canvas.waitFor({ state: 'attached', timeout: NATIVE_POSTER_WAIT_MS });
+      const image = await canvas.evaluate((element) =>
+        (element as HTMLCanvasElement).toDataURL('image/jpeg', 0.86),
+      );
+      const path = `play/${id}/poster.${appearance}.jpg`;
+      mkdirSync(join(dist, 'play', id), { recursive: true });
+      writeFileSync(join(dist, path), Buffer.from(image.split(',')[1] ?? '', 'base64'));
+      paths[appearance] = path;
+    } catch {
+      return { id, path: null, how: 'failed' };
+    } finally {
+      await context.close();
+    }
+  }
+  return { id, path: paths as Record<Appearance, string>, how: 'poster' };
+}
+
 export function writePosterList(dist: string, captures: readonly PosterCapture[]): void {
   const listed = Object.fromEntries(
     captures.filter((capture) => capture.path).map((capture) => [capture.id, capture.path]),
@@ -182,18 +227,19 @@ export function writePosterList(dist: string, captures: readonly PosterCapture[]
   mkdirSync(join(dist, 'play'), { recursive: true });
   writeFileSync(
     join(dist, POSTER_LIST),
-    `// Build-time posters of the hosted games (scripts/lib/posters.ts).\nexport default ${JSON.stringify(listed, null, 2)};\n`,
+    `// Build-time posters (scripts/lib/posters.ts).\nexport default ${JSON.stringify(listed, null, 2)};\n`,
   );
 }
 
 /**
- * Captures a poster for each hosted game in `ids` from the built site in `dist`. Returns null
+ * Captures a poster for each hosted game in `ids`, and each native one in `nativeIds`, from the built site in `dist`. Returns null
  * when no headless browser is available; the Hall then keeps its own key art for first visits.
  */
 export async function capturePosters(options: {
   dist: string;
   base: string;
   ids: readonly string[];
+  nativeIds: readonly string[];
 }): Promise<PosterCapture[] | null> {
   // The list exists even if nothing is captured, so the Hall never asks for a missing file.
   writePosterList(options.dist, []);
@@ -207,10 +253,14 @@ export async function capturePosters(options: {
   const { server, origin } = await serveDist(options.dist, options.base);
   const captures: PosterCapture[] = [];
   try {
-    const queue = [...options.ids];
+    const queue = [
+      ...options.nativeIds.map((id) => ({ id, capture: captureNative })),
+      ...options.ids.map((id) => ({ id, capture: captureOne })),
+    ];
     const worker = async () => {
-      for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
-        captures.push(await captureOne(browser, origin, options.base, options.dist, id));
+      for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+        const { id, capture } = next;
+        captures.push(await capture(browser, origin, options.base, options.dist, id));
       }
     };
     await Promise.all(Array.from({ length: PAGES_AT_ONCE }, worker));
@@ -218,7 +268,8 @@ export async function capturePosters(options: {
     await browser.close();
     server.close();
   }
-  captures.sort((a, b) => options.ids.indexOf(a.id) - options.ids.indexOf(b.id));
+  const order = [...options.ids, ...options.nativeIds];
+  captures.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   writePosterList(options.dist, captures);
   return captures;
 }

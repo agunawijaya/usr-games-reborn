@@ -298,10 +298,11 @@ the game-side client `onSound`, `onReducedMotion`, `pauseWhenHidden` and `soundL
 ([ADR 0012](adr/0012-bridge-1-1-strip-and-posters.md)). See
 [ADR 0004](adr/0004-bridge-protocol-v1.md) and `packages/bridge/README.md`.
 
-## Hosted games' key art
+## Key art that is a picture
 
 ```mermaid
 flowchart LR
+  slow["a native game whose own poster is slow<br/>drawn ahead, dark and light"] --> build
   snapshot["the game's own snapshot<br/>poster message, this visit"] --> shelf[("poster shelf<br/>usr-games:hall:posters<br/>versioned, size-capped")]
   shelf --> shown{"art for a hosted game"}
   build["build-time poster<br/>dist/play/id/poster.*<br/>listed in play/posters.js"] --> shown
@@ -312,7 +313,10 @@ flowchart LR
 A hosted game's art comes, in order, from its own snapshot (sent this visit or kept on the poster
 shelf from an earlier one), the still `pnpm build` captured of it, the Hall's placeholder key art,
 and finally a procedural poster (`core/art/art.ts`, `core/art/poster-shelf.ts`,
-`core/art/build-posters.ts`). The shelf keeps one poster per game (at most 400 000 characters, the
+`core/art/build-posters.ts`). A native game paints its own poster live, one game per idle moment;
+the few whose poster takes seconds of work (`SLOW_NATIVE_POSTERS` in `scripts/lib/posters.ts`,
+today only Deepwick) are drawn ahead by `pnpm build`, once for each appearance, and the Hall shows
+that still and never runs their `poster()`. The dev server has no stills, so there it does. The shelf keeps one poster per game (at most 400 000 characters, the
 whole shelf 1 600 000; the oldest leave first) and is wiped by "Forget my data".
 
 ## Progression flow
@@ -350,7 +354,7 @@ flowchart TB
   each -- "source folder missing" --> skip["skip with a warning"]
   each -- "hosted-static" --> copy["copy source<br/>→ dist/play/id/"]
   each -- "hosted-vite" --> vite["game's own Vite build<br/>base = SITE_BASE + play/id/<br/>→ dist/play/id/"]
-  copy --> posters["4 · posters<br/>each hosted game opened in the built Hall<br/>its snapshot or a frame still → play/id/poster.*"]
+  copy --> posters["4 · posters<br/>each hosted game opened in the built Hall<br/>its snapshot or a frame still → play/id/poster.*<br/>slow native posters → poster.dark.* and poster.light.*"]
   vite --> posters
   skip --> posters
   posters --> report["5 · size report"]

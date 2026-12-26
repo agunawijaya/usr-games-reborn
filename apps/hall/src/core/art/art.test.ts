@@ -26,30 +26,30 @@ afterEach(() => clearArtCaches());
 describe('posterArtFor', () => {
   it('gives the four first-wave games their placeholder key art', () => {
     for (const id of ['sail', 'robots', 'trek', 'pom']) {
-      expect(posterArtFor(entry(id, 'adopting')).kind).toBe('key-art');
-      expect(posterArtFor(entry(id, 'shipped')).kind).toBe('key-art');
+      expect(posterArtFor(entry(id, 'adopting'), 'dark').kind).toBe('key-art');
+      expect(posterArtFor(entry(id, 'shipped'), 'dark').kind).toBe('key-art');
     }
   });
 
   it('gives every other game a procedural poster, one shared art per category', () => {
-    const atc = posterArtFor(entry('atc', 'shipped', 'arcade'));
-    const snake = posterArtFor(entry('snake', 'shipped', 'arcade'));
-    const fish = posterArtFor(entry('fish', 'shipped', 'cards'));
+    const atc = posterArtFor(entry('atc', 'shipped', 'arcade'), 'dark');
+    const snake = posterArtFor(entry('snake', 'shipped', 'arcade'), 'dark');
+    const fish = posterArtFor(entry('fish', 'shipped', 'cards'), 'dark');
     expect(atc.kind).toBe('procedural');
     expect(snake.art).toBe(atc.art);
     expect(fish.art).not.toBe(atc.art);
   });
 
   it('keeps coming-soon games on the calm procedural poster, even with key art available', () => {
-    expect(posterArtFor(entry('sail', 'coming-soon', 'strategy')).kind).toBe('procedural');
+    expect(posterArtFor(entry('sail', 'coming-soon', 'strategy'), 'dark').kind).toBe('procedural');
   });
 
   it('prefers art a hosted game sent over the bridge', () => {
     rememberGamePoster('pom', 'data:image/png;base64,iVBORw0KGgo=');
-    expect(posterArtFor(entry('pom', 'shipped', 'toys')).kind).toBe('game');
-    expect(posterArtFor(entry('pom', 'coming-soon', 'toys')).kind).toBe('procedural');
+    expect(posterArtFor(entry('pom', 'shipped', 'toys'), 'dark').kind).toBe('game');
+    expect(posterArtFor(entry('pom', 'coming-soon', 'toys'), 'dark').kind).toBe('procedural');
     forgetGamePoster('pom');
-    expect(posterArtFor(entry('pom', 'shipped', 'toys')).kind).toBe('key-art');
+    expect(posterArtFor(entry('pom', 'shipped', 'toys'), 'dark').kind).toBe('key-art');
   });
 });
 

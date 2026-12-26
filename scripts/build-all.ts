@@ -5,7 +5,8 @@
  *   dist/bridge/        bridge.js (classic script) and bridge.mjs for hosted games
  *   dist/play/<id>/     each hosted game, copied or built by its own Vite step
  *   dist/play/posters.js, dist/play/<id>/poster.*
- *                       key art of each hosted game, captured from the built site
+ *                       key art of each hosted game (and of native games whose own poster is slow
+ *                       to draw), captured from the built site
  *
  * `SITE_BASE` sets the public path (GitHub Pages serves a project at `/<repo>/`).
  * `--fixtures` (or `HALL_FIXTURES=1`) adds the bridge fixture games, for end-to-end tests.
@@ -17,7 +18,7 @@ import { gzipSync } from 'node:zlib';
 import { hostedEntries, readCatalog, type ResolvedEntry } from './lib/catalog';
 import { buildHostedViteGame, copyStaticGame, loadBuildBridge, normaliseBase } from './lib/hosted';
 import { fromRepo, isMainModule } from './lib/paths';
-import { capturePosters, writePosterList } from './lib/posters';
+import { capturePosters, SLOW_NATIVE_POSTERS, writePosterList } from './lib/posters';
 import { dim, green, red, yellow } from './lib/report';
 import { walkFiles } from './lib/walk';
 import { writeSimCollection } from './sim-collection';
@@ -157,19 +158,24 @@ function printSizes(firstLoads: FirstLoads): number {
 }
 
 /** Key art for every hosted game that was built, so first visits show the games themselves. */
-async function buildPosters(base: string, hosted: ResolvedEntry[], skip: boolean): Promise<void> {
+async function buildPosters(
+  base: string,
+  hosted: ResolvedEntry[],
+  nativeIds: readonly string[],
+  skip: boolean,
+): Promise<void> {
   const ids = hosted
     .filter((entry) => {
       const build = entry.manifest!.build;
       return build.kind !== 'native' && existsSync(join(DIST, build.output));
     })
     .map((entry) => entry.id);
-  if (skip || ids.length === 0) {
+  if (skip || ids.length + nativeIds.length === 0) {
     writePosterList(DIST, []);
-    console.log(dim(skip ? '  skipped (--no-posters)' : '  no hosted games'));
+    console.log(dim(skip ? '  skipped (--no-posters)' : '  none to capture'));
     return;
   }
-  const captures = await capturePosters({ dist: DIST, base, ids });
+  const captures = await capturePosters({ dist: DIST, base, ids, nativeIds });
   if (!captures) {
     console.warn(
       yellow(
@@ -180,12 +186,15 @@ async function buildPosters(base: string, hosted: ResolvedEntry[], skip: boolean
   }
   for (const capture of captures) {
     if (capture.how === 'failed') console.warn(yellow(`  ! ${capture.id}: no poster`));
-    else
-      console.log(
-        `  ${green('✓')} ${capture.id} ${dim(capture.how === 'snapshot' ? 'its own snapshot' : 'a still of its frame')}`,
-      );
+    else console.log(`  ${green('✓')} ${capture.id} ${dim(HOW_CAPTURED[capture.how])}`);
   }
 }
+
+const HOW_CAPTURED = {
+  snapshot: 'its own snapshot',
+  frame: 'a still of its frame',
+  poster: 'its own poster, dark and light',
+} as const;
 
 function listPlayFolders(): string[] {
   const play = join(DIST, 'play');
@@ -225,7 +234,11 @@ async function main(): Promise<number> {
   for (const entry of hosted) await buildHostedGame(entry, base);
 
   console.log('\nPosters');
-  await buildPosters(base, hosted, process.argv.includes('--no-posters'));
+  const slowNative = catalog.games
+    .filter((entry) => entry.manifest?.build.kind === 'native')
+    .map((entry) => entry.id)
+    .filter((id) => SLOW_NATIVE_POSTERS.includes(id));
+  await buildPosters(base, hosted, slowNative, process.argv.includes('--no-posters'));
 
   // GitHub Pages would otherwise run Jekyll and hide folders that start with an underscore.
   writeFileSync(join(DIST, '.nojekyll'), '');

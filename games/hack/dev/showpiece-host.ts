@@ -7,7 +7,7 @@ import game from '../src/index';
  * in CSS pixels, at the device's pixel ratio. `appearance=light` shows Day; `reduced` turns on
  * reduced motion.
  */
-export function mountShowpiece(host: HTMLElement, params: URLSearchParams): void {
+export async function mountShowpiece(host: HTMLElement, params: URLSearchParams): Promise<void> {
   const appearance = params.get('appearance') === 'light' ? 'light' : 'dark';
   if (params.has('poster')) {
     // Like the Hall: a canvas sized for the device's pixel ratio, already painted once through a
@@ -26,7 +26,9 @@ export function mountShowpiece(host: HTMLElement, params: URLSearchParams): void
     // A colour no scene has, so a test can see whether any of the stand-in is left.
     stand.fillStyle = '#ff00ff';
     stand.fillRect(0, 0, width, height);
-    game.poster?.(canvas, { seed: 'workbench', appearance, width, height, animate: false });
+    const options = { seed: 'workbench', appearance, width, height, animate: false } as const;
+    const poster = game.poster?.(canvas, options);
+    if (poster) await poster.ready;
     return;
   }
   // The demo reads only the appearance and the motion preference; the rest is the Hall's.

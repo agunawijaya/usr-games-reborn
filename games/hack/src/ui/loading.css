@@ -1,0 +1,49 @@
+/* While a scene is made: the dark before the lantern is lit at Night, bare linen by Day. */
+.dw-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  font:
+    400 19px/1.45 'Atkinson Hyperlegible Next',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+}
+.dw-loading.dw-night {
+  --ground: radial-gradient(circle at 50% 46%, #2a1c10 0%, #0c0907 34%, #030304 70%);
+  --ink: #f2e8d8;
+  --accent: #ffb45e;
+  --track: rgba(255, 220, 170, 0.16);
+}
+.dw-loading.dw-day {
+  --ground: radial-gradient(circle at 50% 46%, #fbf7ee 0%, #efe7d8 45%, #e2d7c3 100%);
+  --ink: #221b15;
+  --accent: #9a520c;
+  --track: rgba(70, 54, 36, 0.18);
+}
+.dw-loading-card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.dw-loading-card p {
+  margin: 0;
+}
+.dw-loading-bar {
+  width: min(260px, 60vw);
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--track);
+}
+.dw-loading-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
