@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Dice } from '../../engine/dice';
-import { oldWood, rustyIron } from '../textures/cellar';
+import { oldWood, rustyIron } from '../textures/surfaces';
 import { envSurface, mesh } from './materials';
 
 /**

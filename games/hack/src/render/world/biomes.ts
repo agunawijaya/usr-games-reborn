@@ -7,7 +7,7 @@ import {
   rivetedIron,
   steelDeck,
   wornMosaic,
-} from '../textures/biomes';
+} from '../textures/surfaces';
 import { CELLAR_ROOM, type RoomStyle } from './room';
 
 /**

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { brickWall, concreteFloor } from '../textures/cellar';
-import type { SurfaceMaps } from '../textures/surface';
+import { brickWall, concreteFloor } from '../textures/surfaces';
+import type { SurfaceMaps } from '../textures/surfaces';
 import { withMemory } from './memory';
 
 /**

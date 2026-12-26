@@ -9,9 +9,10 @@ import {
   wobble,
 } from '../creatures/kit';
 import { pair } from '../sculpt/anatomy';
-import { sculpt, type BoneSpec } from '../sculpt/sculpted';
+import type { BoneSpec } from '../sculpt/body';
+import { sculpt } from '../sculpt/sculpted';
 import type { Part, Vec3 } from '../sculpt/sdf';
-import { weave } from '../textures/cloth';
+import { weave } from '../textures/surfaces';
 import type { HeroLook, HairStyle } from './look';
 
 /**

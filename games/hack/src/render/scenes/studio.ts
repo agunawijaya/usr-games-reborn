@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { concreteFloor } from '../textures/cellar';
+import { concreteFloor } from '../textures/surfaces';
 
 /**
  * A small photographic studio for characters: a concrete plinth in a dark cellar, a soft cool key,

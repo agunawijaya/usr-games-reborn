@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { furStrands } from '../textures/cellar';
+import { furStrands } from '../textures/surfaces';
 import { withRim, type Rim } from './rim';
 
 /**

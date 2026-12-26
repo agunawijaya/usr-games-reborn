@@ -1,7 +1,5 @@
-import * as THREE from 'three';
-import { doWork, type Work } from '../workshop';
 import { createNoise } from './noise';
-import { hex3, mix3, paintSurface, smoothstep, type SurfaceMaps } from './surface';
+import { hex3, mix3, smoothstep, type Painting } from './painting';
 
 /**
  * The Old cellar's surfaces, all painted in code (zero raster). Each painter works in texture
@@ -9,39 +7,32 @@ import { hex3, mix3, paintSurface, smoothstep, type SurfaceMaps } from './surfac
  * builder sets the UVs to match.
  */
 
-const cache = new Map<string, SurfaceMaps | THREE.DataTexture>();
-function cached<T extends SurfaceMaps | THREE.DataTexture>(key: string, make: () => T): T {
-  const hit = cache.get(key);
-  if (hit) return hit as T;
-  const made = make();
-  cache.set(key, made);
-  return made;
-}
-
 const hash = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
 
 /** Brick laid in stretcher bond. One texture covers 2 × 2 world units; v = 0 is the floor. */
-export function brickWall(): SurfaceMaps {
-  return cached('brick', () => {
-    const n = createNoise('brick');
-    const rows = 26;
-    const perRow = 8;
-    const mortar = 0.075;
-    const brickTones = [
-      hex3(0x8a4b37),
-      hex3(0x7a3f2f),
-      hex3(0x9b5a41),
-      hex3(0x6c3a2c),
-      hex3(0xa06a52),
-    ];
-    const mortarTone = hex3(0x6f675c);
-    const moss = hex3(0x3f5a2a);
-    const mossDeep = hex3(0x24361a);
-    const salt = hex3(0xc9c2b2);
-    return paintSurface(1024, 2.6, (u, v, out) => {
+export function brickWall(): Painting {
+  const n = createNoise('brick');
+  const rows = 26;
+  const perRow = 8;
+  const mortar = 0.075;
+  const brickTones = [
+    hex3(0x8a4b37),
+    hex3(0x7a3f2f),
+    hex3(0x9b5a41),
+    hex3(0x6c3a2c),
+    hex3(0xa06a52),
+  ];
+  const mortarTone = hex3(0x6f675c);
+  const moss = hex3(0x3f5a2a);
+  const mossDeep = hex3(0x24361a);
+  const salt = hex3(0xc9c2b2);
+  return {
+    size: 1024,
+    bumpiness: 2.6,
+    paint: (u, v, out) => {
       // v runs down the texture; flip it so height above the floor grows upwards.
       const up = 1 - v;
       const rowF = up * rows;
@@ -93,18 +84,20 @@ export function brickWall(): SurfaceMaps {
       out.height = inBrick * (0.8 + grain * 0.2) - pits * 0.25 + mossMask * 0.25;
       out.roughness = 0.92 - damp * 0.45 - streak * 0.1;
       out.ao = 0.55 + inBrick * 0.45;
-    });
-  });
+    },
+  };
 }
 
 /** Poured concrete, old and cracked. One texture covers 4 × 4 floor tiles. */
-export function concreteFloor(): SurfaceMaps {
-  return cached('concrete', () => {
-    const n = createNoise('concrete');
-    const base = hex3(0x77726a);
-    const dark = hex3(0x45413b);
-    const pale = hex3(0x9a948a);
-    return paintSurface(1024, 1.1, (u, v, out) => {
+export function concreteFloor(): Painting {
+  const n = createNoise('concrete');
+  const base = hex3(0x77726a);
+  const dark = hex3(0x45413b);
+  const pale = hex3(0x9a948a);
+  return {
+    size: 1024,
+    bumpiness: 1.1,
+    paint: (u, v, out) => {
       const mottle = n.fbm(u * 8, v * 8, 8, 5);
       const fine = n.fbm(u * 96, v * 96, 96, 3);
       const stones = n.cells(u * 220, v * 220, 220);
@@ -128,17 +121,19 @@ export function concreteFloor(): SurfaceMaps {
       out.height = mottle * 0.3 + fine * 0.08 + aggregate * 0.04 - crack * 1.0 - pit * 0.12;
       out.roughness = 0.88 - stain * 0.35;
       out.ao = 1 - crack * 0.6 - pit * 0.25;
-    });
-  });
+    },
+  };
 }
 
 /** Old timber boards running along u. One texture covers 1 × 1 unit, four boards wide. */
-export function oldWood(tone: 'dark' | 'pale' = 'dark'): SurfaceMaps {
-  return cached(`wood-${tone}`, () => {
-    const n = createNoise(`wood-${tone}`);
-    const light = hex3(tone === 'dark' ? 0x6b4a30 : 0x9c7a55);
-    const deep = hex3(tone === 'dark' ? 0x3a2717 : 0x6a4d32);
-    return paintSurface(512, 2.0, (u, v, out) => {
+export function oldWood(tone: 'dark' | 'pale'): Painting {
+  const n = createNoise(`wood-${tone}`);
+  const light = hex3(tone === 'dark' ? 0x6b4a30 : 0x9c7a55);
+  const deep = hex3(tone === 'dark' ? 0x3a2717 : 0x6a4d32);
+  return {
+    size: 512,
+    bumpiness: 2.0,
+    paint: (u, v, out) => {
       const boards = 4;
       const boardF = v * boards;
       const board = Math.floor(boardF);
@@ -160,16 +155,18 @@ export function oldWood(tone: 'dark' | 'pale' = 'dark'): SurfaceMaps {
       out.height = gap * (0.6 + grain * 0.4) - knot * 0.2;
       out.roughness = 0.8 + grain * 0.1;
       out.ao = 0.4 + gap * 0.6;
-    });
-  });
+    },
+  };
 }
 
 /** Soft, water-stained cardboard with a strip of brown tape. Covers one box face. */
-export function cardboard(): SurfaceMaps {
-  return cached('cardboard', () => {
-    const n = createNoise('cardboard');
-    const base = hex3(0x9a7650);
-    return paintSurface(256, 0.8, (u, v, out) => {
+export function cardboard(): Painting {
+  const n = createNoise('cardboard');
+  const base = hex3(0x9a7650);
+  return {
+    size: 256,
+    bumpiness: 0.8,
+    paint: (u, v, out) => {
       const flute = Math.sin(u * Math.PI * 2 * 42) * 0.5 + 0.5;
       const fibres = n.fbm(u * 64, v * 64, 64, 3);
       let c = mix3(base, hex3(0x7a5a3a), fibres * 0.5);
@@ -184,18 +181,20 @@ export function cardboard(): SurfaceMaps {
       out.b = c[2];
       out.height = flute * 0.08 + tape * 0.05 - water * 0.1;
       out.roughness = 0.95 - tape * 0.4;
-    });
-  });
+    },
+  };
 }
 
 /** Painted iron gone to rust: flaking paint over brown scale. Covers 1 × 1 unit. */
-export function rustyIron(paint = 0x3b4a4a): SurfaceMaps {
-  return cached(`rust-${paint}`, () => {
-    const n = createNoise(`rust-${paint}`);
-    const painted = hex3(paint);
-    const rust = hex3(0x7a3e1d);
-    const rustDeep = hex3(0x3e1f0e);
-    return paintSurface(512, 1.8, (u, v, out) => {
+export function rustyIron(paint: number): Painting {
+  const n = createNoise(`rust-${paint}`);
+  const painted = hex3(paint);
+  const rust = hex3(0x7a3e1d);
+  const rustDeep = hex3(0x3e1f0e);
+  return {
+    size: 512,
+    bumpiness: 1.8,
+    paint: (u, v, out) => {
       const patch = n.fbm(u * 6, v * 6, 6, 5);
       const rusted = smoothstep(0.45, 0.6, patch);
       const flake = smoothstep(0.58, 0.62, patch);
@@ -210,15 +209,17 @@ export function rustyIron(paint = 0x3b4a4a): SurfaceMaps {
       out.height = (1 - rusted) * 0.3 + flake * 0.3 + rusted * scale * 0.4;
       out.roughness = 0.45 + rusted * 0.5;
       out.metal = (1 - rusted) * 0.55;
-    });
-  });
+    },
+  };
 }
 
 /** An old mattress: faded ticking stripes, buttons pressed in, a tea-coloured stain. */
-export function mattressTicking(): SurfaceMaps {
-  return cached('ticking', () => {
-    const n = createNoise('ticking');
-    return paintSurface(512, 1.4, (u, v, out) => {
+export function mattressTicking(): Painting {
+  const n = createNoise('ticking');
+  return {
+    size: 512,
+    bumpiness: 1.4,
+    paint: (u, v, out) => {
       const stripe = smoothstep(0.42, 0.46, Math.abs(((u * 14) % 1) - 0.5));
       let c = mix3(hex3(0xcfc6b2), hex3(0x55657a), stripe * 0.75);
       const fibre = n.fbm(u * 120, v * 120, 120, 2);
@@ -234,35 +235,19 @@ export function mattressTicking(): SurfaceMaps {
       out.height = -dimple * 0.8 + (1 - tuft.near) * 0.3;
       out.roughness = 0.95;
       out.ao = 1 - dimple * 0.5;
-    });
-  });
+    },
+  };
 }
 
 /**
  * Strand cross-sections for shell fur: each texel holds how far up a hair reaches (0–1) and
  * nothing between hairs. `density` is hairs per texture side.
  */
-export function furStrands(density = 96): THREE.DataTexture {
-  return cached(`fur-${density}`, () => {
-    const size = 512;
-    const data = new Uint8Array(size * size * 4);
-    const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
-    texture.minFilter = THREE.LinearMipmapLinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.generateMipmaps = true;
-    doWork(paintStrands(texture, data, size, density));
-    return texture;
-  });
-}
-
-function* paintStrands(
-  texture: THREE.DataTexture,
-  data: Uint8Array,
-  size: number,
+export function* paintStrands(
   density: number,
-): Work {
+  size: number,
+): Generator<void, Uint8Array<ArrayBuffer>, void> {
+  const data = new Uint8Array(size * size * 4);
   const n = createNoise(`fur-${density}`);
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
@@ -279,5 +264,5 @@ function* paintStrands(
     }
     yield;
   }
-  texture.needsUpdate = true;
+  return data;
 }

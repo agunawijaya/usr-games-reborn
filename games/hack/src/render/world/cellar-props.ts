@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { lathe, sculpt, taperedTube, wobble } from '../creatures/kit';
-import { cardboard, mattressTicking, oldWood, rustyIron } from '../textures/cellar';
+import { cardboard, mattressTicking, oldWood, rustyIron } from '../textures/surfaces';
 import { envSurface, mesh } from './materials';
 
 /**

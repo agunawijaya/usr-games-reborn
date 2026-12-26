@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { SurfaceMaps } from '../textures/surface';
+import type { SurfaceMaps } from '../textures/surfaces';
 import { withMemory } from './memory';
 
 /**

@@ -9,10 +9,13 @@ export interface Field {
 }
 
 export interface NetMesh {
-  positions: Float32Array;
-  normals: Float32Array;
-  indices: Uint32Array;
+  positions: Float32Array<ArrayBuffer>;
+  normals: Float32Array<ArrayBuffer>;
+  indices: Uint32Array<ArrayBuffer>;
 }
+
+/** Grid points along each side of a block that is measured as one first. */
+const BLOCK = 4;
 
 /** Three numbers a vertex: a yield every couple of hundred vertices. */
 const NORMALS_PER_STEP = 768;
@@ -33,6 +36,11 @@ type NetInput = [
   min: readonly [number, number, number],
   max: readonly [number, number, number],
   cell: number,
+  /**
+   * How far the field may overstate a distance, as a factor. Infinity (the default) trusts it not
+   * at all and samples every point, for fields that are not distances.
+   */
+  safety?: number,
 ];
 
 export function surfaceNets(...input: NetInput): NetMesh {
@@ -44,20 +52,33 @@ export function surfaceNets(...input: NetInput): NetMesh {
 
 /** The same mesh made a slab at a time, for the workshop (see `render/workshop.ts`). */
 export function* surfaceNetsInSteps(
-  ...[field, min, max, cell]: NetInput
+  ...[field, min, max, cell, safety = Infinity]: NetInput
 ): Generator<void, NetMesh, void> {
   const nx = Math.ceil((max[0] - min[0]) / cell) + 1;
   const ny = Math.ceil((max[1] - min[1]) / cell) + 1;
   const nz = Math.ceil((max[2] - min[2]) / cell) + 1;
   const samples = new Float32Array(nx * ny * nz);
-  for (let k = 0; k < nz; k += 1) {
-    for (let j = 0; j < ny; j += 1) {
-      for (let i = 0; i < nx; i += 1) {
-        samples[(k * ny + j) * nx + i] = field(
-          min[0] + i * cell,
-          min[1] + j * cell,
-          min[2] + k * cell,
+  // Only cells the surface passes through need exact samples; elsewhere the sign is enough. So
+  // each block is measured at its centre first, and filled with that when the surface is far off.
+  const reach = (BLOCK / 2) * Math.sqrt(3) * cell * safety;
+  for (let k0 = 0; k0 < nz; k0 += BLOCK) {
+    for (let j0 = 0; j0 < ny; j0 += BLOCK) {
+      for (let i0 = 0; i0 < nx; i0 += BLOCK) {
+        const middle = field(
+          min[0] + (i0 + (BLOCK - 1) / 2) * cell,
+          min[1] + (j0 + (BLOCK - 1) / 2) * cell,
+          min[2] + (k0 + (BLOCK - 1) / 2) * cell,
         );
+        const far = Math.abs(middle) > reach;
+        for (let k = k0; k < Math.min(k0 + BLOCK, nz); k += 1) {
+          for (let j = j0; j < Math.min(j0 + BLOCK, ny); j += 1) {
+            for (let i = i0; i < Math.min(i0 + BLOCK, nx); i += 1) {
+              samples[(k * ny + j) * nx + i] = far
+                ? middle
+                : field(min[0] + i * cell, min[1] + j * cell, min[2] + k * cell);
+            }
+          }
+        }
       }
     }
     yield;

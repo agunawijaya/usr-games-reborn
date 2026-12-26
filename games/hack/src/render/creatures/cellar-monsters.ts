@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { chain, legPair, pair, paint } from '../sculpt/anatomy';
-import { pose, sculpt, type BoneSpec, type Sculpted } from '../sculpt/sculpted';
+import type { BoneSpec } from '../sculpt/body';
+import { pose, sculpt, type Sculpted } from '../sculpt/sculpted';
 import type { Part } from '../sculpt/sdf';
 import { ringedTail } from '../textures/coats';
 import { restPose, type Creature } from './creature';

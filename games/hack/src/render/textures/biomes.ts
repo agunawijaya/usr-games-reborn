@@ -1,33 +1,26 @@
 import { createNoise } from './noise';
-import { hex3, mix3, paintSurface, smoothstep, type SurfaceMaps } from './surface';
+import { hex3, mix3, smoothstep, type Painting } from './painting';
 
 /**
  * Walls and floors of the three deeper biomes, painted in code like the cellar's. The same UV
  * contract as the cellar: a wall texture covers 2 × 2 world units (v = 0 at the floor) and a floor
  * texture 4 × 4 tiles.
  */
-const cache = new Map<string, SurfaceMaps>();
-const cached = (key: string, make: () => SurfaceMaps) => {
-  let hit = cache.get(key);
-  if (!hit) {
-    hit = make();
-    cache.set(key, hit);
-  }
-  return hit;
-};
 const hash = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
 
 /** Boiler works walls: riveted iron plates, flaking green paint, rust running from every rivet. */
-export function rivetedIron(): SurfaceMaps {
-  return cached('riveted-iron', () => {
-    const n = createNoise('riveted');
-    const paint = hex3(0x3e5248);
-    const iron = hex3(0x4a3a30);
-    const rust = hex3(0x7a3e1e);
-    return paintSurface(512, 2.2, (u, v, out) => {
+export function rivetedIron(): Painting {
+  const n = createNoise('riveted');
+  const paint = hex3(0x3e5248);
+  const iron = hex3(0x4a3a30);
+  const rust = hex3(0x7a3e1e);
+  return {
+    size: 512,
+    bumpiness: 2.2,
+    paint: (u, v, out) => {
       const up = 1 - v;
       // Plates two to a texture across, four high, with overlapping seams.
       const px = u * 2;
@@ -62,15 +55,17 @@ export function rivetedIron(): SurfaceMaps {
       out.roughness = 0.7 - rivet * 0.3 + rustMask * 0.25;
       out.metal = (1 - flake) * 0.15 + rivet * 0.5;
       out.ao = 0.5 + plate * 0.5;
-    });
-  });
+    },
+  };
 }
 
 /** Boiler works floor: steel deck plates with a raised diamond tread, coal dust in the grooves. */
-export function steelDeck(): SurfaceMaps {
-  return cached('steel-deck', () => {
-    const n = createNoise('deck');
-    return paintSurface(512, 1.6, (u, v, out) => {
+export function steelDeck(): Painting {
+  const n = createNoise('deck');
+  return {
+    size: 512,
+    bumpiness: 1.6,
+    paint: (u, v, out) => {
       const px = (u * 4) % 1;
       const py = (v * 4) % 1;
       const seam = Math.min(px, 1 - px, py, 1 - py);
@@ -98,15 +93,17 @@ export function steelDeck(): SurfaceMaps {
       out.roughness = 0.55 + dust * 0.35 - tread * wear * 0.25;
       out.metal = 0.55 - dust * 0.4;
       out.ao = 0.55 + plate * 0.45;
-    });
-  });
+    },
+  };
 }
 
 /** Catacomb walls: big dressed blocks of pale limestone, worn soft, with soot from old candles. */
-export function carvedStone(): SurfaceMaps {
-  return cached('carved-stone', () => {
-    const n = createNoise('limestone');
-    return paintSurface(512, 2.0, (u, v, out) => {
+export function carvedStone(): Painting {
+  const n = createNoise('limestone');
+  return {
+    size: 512,
+    bumpiness: 2.0,
+    paint: (u, v, out) => {
       const up = 1 - v;
       const rows = 5;
       const rowF = up * rows;
@@ -140,23 +137,19 @@ export function carvedStone(): SurfaceMaps {
       out.height = block * 0.7 + n.fbm(u * 48, up * 48, 48, 3) * 0.2;
       out.roughness = 0.9;
       out.ao = 0.45 + block * 0.55;
-    });
-  });
+    },
+  };
 }
 
 /** Catacomb floor: a worn mosaic of small tiles in borders and rosettes, many missing or cracked. */
-export function wornMosaic(): SurfaceMaps {
-  return cached('worn-mosaic', () => {
-    const n = createNoise('mosaic');
-    // Earth colours faded by centuries of dust: the pattern is there if you look, never loud.
-    const palette = [
-      hex3(0x6a3a2e),
-      hex3(0x8a7e66),
-      hex3(0x324048),
-      hex3(0x7a6e58),
-      hex3(0x2e2822),
-    ];
-    return paintSurface(512, 1.4, (u, v, out) => {
+export function wornMosaic(): Painting {
+  const n = createNoise('mosaic');
+  // Earth colours faded by centuries of dust: the pattern is there if you look, never loud.
+  const palette = [hex3(0x6a3a2e), hex3(0x8a7e66), hex3(0x324048), hex3(0x7a6e58), hex3(0x2e2822)];
+  return {
+    size: 512,
+    bumpiness: 1.4,
+    paint: (u, v, out) => {
       const tu = u * 64;
       const tv = v * 64;
       const fu = tu - Math.floor(tu);
@@ -198,15 +191,17 @@ export function wornMosaic(): SurfaceMaps {
       out.height = tile * (1 - lost) * 0.4 - crack * 0.8;
       out.roughness = 0.6 + lost * 0.3;
       out.ao = 0.6 + tile * 0.4 - crack * 0.4;
-    });
-  });
+    },
+  };
 }
 
 /** Deep hollows walls: natural rock in tilted strata, wet sheen, veins of pale mineral. */
-export function caveRock(): SurfaceMaps {
-  return cached('cave-rock', () => {
-    const n = createNoise('cave');
-    return paintSurface(512, 2.6, (u, v, out) => {
+export function caveRock(): Painting {
+  const n = createNoise('cave');
+  return {
+    size: 512,
+    bumpiness: 2.6,
+    paint: (u, v, out) => {
       const up = 1 - v;
       const strata = Math.sin((up * 14 + u * 3 + n.fbm(u * 4, up * 4, 4, 3) * 2.5) * Math.PI);
       const layer = smoothstep(-0.2, 0.6, strata);
@@ -226,15 +221,17 @@ export function caveRock(): SurfaceMaps {
       out.height = lumps * 0.8 + layer * 0.3 + vein * 0.1;
       out.roughness = 0.85 - wet * 0.55;
       out.ao = 0.4 + lumps * 0.6;
-    });
-  });
+    },
+  };
 }
 
 /** Deep hollows floor: uneven stone worn smooth by water, gravel in the dips, wet patches. */
-export function caveFloor(): SurfaceMaps {
-  return cached('cave-floor', () => {
-    const n = createNoise('cave-floor');
-    return paintSurface(512, 1.8, (u, v, out) => {
+export function caveFloor(): Painting {
+  const n = createNoise('cave-floor');
+  return {
+    size: 512,
+    bumpiness: 1.8,
+    paint: (u, v, out) => {
       const big = n.fbm(u * 5, v * 5, 5, 4);
       const pebbles = n.cells(u * 120, v * 120, 120);
       const pebble = smoothstep(0.4, 0.25, pebbles.near) * smoothstep(0.45, 0.25, big);
@@ -249,15 +246,17 @@ export function caveFloor(): SurfaceMaps {
       out.height = big * 0.9 + pebble * 0.3;
       out.roughness = 0.8 - wet * 0.6;
       out.ao = 0.5 + big * 0.5;
-    });
-  });
+    },
+  };
 }
 
 /** The Wizard's sanctum floor: black polished stone inlaid with a pale silver circle-work. */
-export function sanctumFloor(): SurfaceMaps {
-  return cached('sanctum-floor', () => {
-    const n = createNoise('sanctum');
-    return paintSurface(512, 0.8, (u, v, out) => {
+export function sanctumFloor(): Painting {
+  const n = createNoise('sanctum');
+  return {
+    size: 512,
+    bumpiness: 0.8,
+    paint: (u, v, out) => {
       const fu = (u * 4) % 1;
       const fv = (v * 4) % 1;
       const r = Math.hypot(fu - 0.5, fv - 0.5);
@@ -277,6 +276,6 @@ export function sanctumFloor(): SurfaceMaps {
       out.roughness = 0.18 + (1 - inlay) * 0.1;
       out.metal = inlay * 0.8;
       out.ao = 1;
-    });
-  });
+    },
+  };
 }

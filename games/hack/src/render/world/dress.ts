@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import type { Dice } from '../../engine/dice';
 import type { Floor, Room } from '../../engine/types';
 import { WIDTH } from '../../engine/types';
-import { oldWood } from '../textures/cellar';
+import { oldWood } from '../textures/surfaces';
 import {
   bicycleWheel,
   boxHeap,

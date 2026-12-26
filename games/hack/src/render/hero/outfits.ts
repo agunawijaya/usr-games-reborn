@@ -10,7 +10,7 @@ import {
   surface,
   taperedTube,
 } from '../creatures/kit';
-import { knit, leather } from '../textures/cloth';
+import { knit, leather } from '../textures/surfaces';
 import type { Part } from '../sculpt/sdf';
 import { clothMaterial, HEAD_RADIUS, type BodyColours, type HeroBody } from './body';
 import type { HeroLook, RoleId } from './look';

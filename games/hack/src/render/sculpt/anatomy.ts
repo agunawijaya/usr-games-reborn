@@ -1,4 +1,4 @@
-import type { BoneSpec } from './sculpted';
+import type { BoneSpec } from './body';
 import type { Part, Vec3 } from './sdf';
 
 /**

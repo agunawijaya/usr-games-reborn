@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { carvedStone, sanctumFloor } from '../textures/biomes';
+import { carvedStone, sanctumFloor } from '../textures/surfaces';
 import { glowHalo } from './hollow-props';
 import { envSurface, mesh } from './materials';
 

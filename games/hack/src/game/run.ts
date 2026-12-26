@@ -4,6 +4,7 @@ import { OBJECTS } from '../data/objects.generated';
 import { POTION_APPEARANCES, type BottleShape } from '../data/appearances';
 import {
   act,
+  biomeForFloor,
   canDescend,
   displayName,
   fieldOfView,
@@ -22,7 +23,8 @@ import { potionBottle, type Potion } from '../render/props/items';
 import { DEFAULT_LOOKS, type HeroLook } from '../render/hero/look';
 import type { Look } from '../render/looks';
 import type { Stage } from '../render/stage';
-import { biomeLook } from '../render/world/biomes';
+import { workAhead } from '../render/workshop';
+import { BIOME_ROOMS, biomeLook } from '../render/world/biomes';
 import { buildFloorView, type FloorView } from '../render/world/floor-view';
 import { createBag, type Bag, type BagAction, type BagModel } from '../ui/bag';
 import { createHud, type Hud, type HudAction, type HudState } from '../ui/hud';
@@ -904,6 +906,16 @@ export function startRun(options: RunOptions): Run {
     while (log.length > 40) log.shift();
   }
 
+  /** Has the next floor's walls and ground painted before the hero gets there. */
+  function prepareFloorBelow(): void {
+    if (state.depth >= state.floorCount) return;
+    const { wall, floor } = BIOME_ROOMS[biomeForFloor(state.depth + 1, state.floorCount)];
+    workAhead(() => {
+      wall();
+      floor();
+    });
+  }
+
   function changeFloor(): void {
     floorView.dispose();
     actors.clear();
@@ -916,6 +928,7 @@ export function startRun(options: RunOptions): Run {
     heroT = 1;
     rig.snap();
     stage.invalidateShadows();
+    prepareFloorBelow();
   }
 
   function die(): void {
@@ -1403,6 +1416,7 @@ export function startRun(options: RunOptions): Run {
     },
     setPaused(value) {
       paused = value;
+      if (!paused) prepareFloorBelow();
     },
     dispose() {
       stopFrames();

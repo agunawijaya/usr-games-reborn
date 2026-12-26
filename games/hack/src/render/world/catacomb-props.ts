@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Dice } from '../../engine/dice';
-import { carvedStone } from '../textures/biomes';
+import { carvedStone } from '../textures/surfaces';
 import { lathe, taperedTube } from '../creatures/kit';
 import { envSurface, mesh } from './materials';
 

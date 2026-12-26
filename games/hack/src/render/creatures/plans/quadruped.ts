@@ -14,7 +14,8 @@ import type { Creature } from '../creature';
 import { restPose } from '../creature';
 import type { FurStyle } from '../fur';
 import { chain, legPair, pair, paint } from '../../sculpt/anatomy';
-import { pose, sculpt, type BoneSpec, type Sculpted } from '../../sculpt/sculpted';
+import type { BoneSpec } from '../../sculpt/body';
+import { pose, sculpt, type Sculpted } from '../../sculpt/sculpted';
 import type { Part, Vec3 } from '../../sculpt/sdf';
 
 /**

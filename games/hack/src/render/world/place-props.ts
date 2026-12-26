@@ -3,7 +3,7 @@ import { lathe } from '../creatures/kit';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Dice } from '../../engine/dice';
 import type { ShopKind, TrapKind } from '../../engine/types';
-import { oldWood } from '../textures/cellar';
+import { oldWood } from '../textures/surfaces';
 import { potionBottle } from '../props/items';
 import { envSurface, mesh } from './materials';
 
